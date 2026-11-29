@@ -135,6 +135,20 @@ MJ.Terrain = (function () {
     star: { spawn(p, w, h, r) { p.x = r() * w; p.y = r() * h; p.t = r() * 10; p.s = 0.6 + r() * 1.4; },
             update(p, dt) { p.t += dt; },
             draw(g, p, c) { g.fillStyle = c; g.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(p.t * 1.5)); g.fillRect(p.x, p.y, p.s, p.s); } },
+    rain: { spawn(p, w, h, r) { p.x = r() * w; p.y = r() * h; p.v = 380 + r() * 220; p.l = 8 + r() * 10; },
+            update(p, dt, w, h) { p.y += p.v * dt; p.x += p.v * 0.18 * dt; if (p.y > h) { p.y = -p.l; p.x = Math.random() * w - 30; } },
+            draw(g, p, c) { g.strokeStyle = c; g.globalAlpha = 0.5; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.l * 0.18, p.y - p.l); g.stroke(); } },
+    twinkle: { spawn(p, w, h, r) { p.x = r() * w; p.y = r() * h; p.t = r() * 10; p.s = 1.5 + r() * 2.5; p.vy = -(3 + r() * 6); },
+               update(p, dt, w, h) { p.t += dt; p.y += p.vy * dt; if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w; } },
+               draw(g, p, c) { const a = Math.abs(Math.sin(p.t * 1.6)); g.fillStyle = c; g.globalAlpha = 0.2 + 0.8 * a; g.shadowColor = c; g.shadowBlur = 6;
+                               const s = p.s * (0.6 + a * 0.6); g.beginPath();
+                               for (let j = 0; j < 8; j++) { const an = j * Math.PI / 4, rr = j % 2 ? s * 0.3 : s; g.lineTo(p.x + Math.cos(an) * rr, p.y + Math.sin(an) * rr); }
+                               g.closePath(); g.fill(); g.shadowBlur = 0; } },
+    maple: { spawn(p, w, h, r) { particles.petal.spawn(p, w, h, r); p.s = 4 + r() * 3; p.vx = -10 + r() * 30; },
+             update(...a) { particles.petal.update(...a); },
+             draw(g, p, c) { g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = c; g.globalAlpha = 0.85; g.beginPath();
+                             for (let j = 0; j < 10; j++) { const an = j * Math.PI / 5 - Math.PI / 2, rr = j % 2 ? p.s * 0.45 : p.s; g.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); }
+                             g.closePath(); g.fill(); g.restore(); } },
     sand: { spawn(p, w, h, r) { p.x = r() * w; p.y = r() * h; p.vx = 40 + r() * 60; p.s = 0.8 + r() * 1.2; },
             update(p, dt, w) { p.x += p.vx * dt; p.y += Math.sin(p.x * 0.02) * 0.3; if (p.x > w) p.x = -5; },
             draw(g, p, c) { g.fillStyle = c; g.globalAlpha = 0.6; g.fillRect(p.x, p.y, p.s * 3, p.s); } },

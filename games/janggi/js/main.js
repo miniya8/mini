@@ -22,6 +22,8 @@
     'pass': () => MJ.Game.pass(),
     'resign': () => MJ.Game.resign(),
     'game-menu': () => MJ.Game.menu(),
+    'custom-random': () => MJ.UI.randomCustom(),
+    'dex': () => MJ.UI.openDex(),
   };
   MJ.ACTIONS = ACTIONS; // 외부 팩에서 MJ.ACTIONS.myAction = fn 으로 확장 가능
 
@@ -36,6 +38,7 @@
 
   function boot() {
     MJ.Store.load();
+    MJ.Style.applyTeamColors();
     MJ.UI.init();
     MJ.Game.init();
     MJ.Chat.init();

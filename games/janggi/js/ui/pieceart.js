@@ -85,6 +85,7 @@ MJ.PieceArt = (function () {
   }
 
   function glyphOf(skin, piece, king) {
+    if (skin.glyphForce) return (MJ.CONFIG.glyphSets[skin.glyphForce] || MJ.CONFIG.glyphSets.hanja)[piece.s][piece.t];
     if (piece.t === 'K' && king) return typeof king.glyph === 'object' ? (king.glyph[piece.s] || '王') : king.glyph;
     if (skin.glyphs && skin.glyphs[piece.s] && skin.glyphs[piece.s][piece.t]) return skin.glyphs[piece.s][piece.t];
     const set = MJ.CONFIG.glyphSets[skin.glyphSet || 'hanja'] || MJ.CONFIG.glyphSets.hanja;
@@ -93,6 +94,7 @@ MJ.PieceArt = (function () {
 
   function draw(g, x, y, r, piece, o) {
     o = o || {};
+    if (!(r > 1)) return;
     const king = piece.t === 'K' ? o.king : null;
     let skin = king ? kingAsSkin(king) : (o.skin || MJ.Registry.get('skin', 'classic'));
     // 장기알 상태(대기) → 진영 대표 스킨으로 통일
@@ -104,6 +106,13 @@ MJ.PieceArt = (function () {
     }
     const side = piece.s;
     const col = c => MJ.resolveColor(c, side);
+    // 장기알 디자인을 직접 꾸몄으면: 모든 스킨의 대기 장기알을 그 디자인으로 그림
+    const DS = MJ.Style && !o.anim && !o.noDesign ? MJ.Style.design() : null;
+    if (DS && MJ.Style.custom()) {
+      if (skin.sprite || skin.image) skin = Object.assign({}, skin, { sprite: null, image: null });
+      if (DS.shape !== 'skin') skin = Object.assign({}, skin, { shape: DS.shape });
+      if (DS.glyph !== 'skin') skin = Object.assign({}, skin, { glyphForce: DS.glyph });
+    }
 
     g.save();
     g.translate(x, y);
@@ -201,11 +210,14 @@ MJ.PieceArt = (function () {
     shapePath(g, skin.shape, r); g.fill();
     g.shadowBlur = 0;
 
-    // 테두리
-    g.lineWidth = r * (skin.rimWidth || 0.07);
-    g.strokeStyle = col(skin.rim);
+    // 테두리 (재질: 금·은·옥·나무·네온 선택 가능)
+    const RP = DS ? MJ.Style.rimPaint(g, r, side) : null;
+    g.lineWidth = r * (RP && RP.width ? RP.width : (skin.rimWidth || 0.07));
+    g.strokeStyle = RP ? (RP.paint || RP.color) : col(skin.rim);
+    if (RP && RP.neon) { g.lineWidth = r * 0.1; g.shadowColor = RP.color; g.shadowBlur = r * 0.6; }
     if (skin.pixel) g.lineJoin = 'miter';
     shapePath(g, skin.shape, r - g.lineWidth / 2); g.stroke();
+    if (RP && RP.neon) { g.lineWidth = r * 0.035; g.strokeStyle = '#ffffff'; shapePath(g, skin.shape, r - r * 0.05); g.stroke(); g.shadowBlur = 0; }
 
     // 안쪽 링
     if (skin.inner) {

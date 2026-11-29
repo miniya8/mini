@@ -422,7 +422,7 @@ MJ.Game = (function () {
     if (checked && !legal.length) return end(mover, '왕이 빠져나갈 곳이 없습니다', 'mate');
     if (checked) {
       const k = king(mover), kIdx = R.findKing(st.board, defender);
-      MJ.UI.banner('장군!', `${k.name}: "${pick(k.quotes.check)}"`, MJ.CONFIG.sides[mover].color, 'check');
+      MJ.UI.banner('장군!', `${k.name}: "${pick(MJ.quotesOf(k, 'check'))}"`, MJ.CONFIG.sides[mover].color, 'check');
       MJ.Audio.sfx('check', mover, k.voice);
       MJ.Spectacle.check(rd, { side: mover, king: kIdx, from: attackers(st.board, mover, kIdx),
         mine: st.mode !== 'local' && defender === st.mySide });
@@ -594,6 +594,20 @@ MJ.Game = (function () {
     end(c > h ? 'cho' : 'han', `${MJ.CONFIG.moveLimit}수 도달 — 점수 판정 (초 ${c} : 한 ${h})`);
   }
 
+  /* 도감 기록: 이번 판에 쓴 스킨·왕·판의 판수/승수 (2인 대전은 양쪽 모두) */
+  function recordDex(winner) {
+    const S = MJ.Store.get(), D = S.dex = S.dex || { skin: {}, king: {}, board: {} };
+    ['skin', 'king', 'board'].forEach(k => { D[k] = D[k] || {}; });
+    const add = (kind, id, won) => { if (!id) return; const r = D[kind][id] = D[kind][id] || { p: 0, w: 0 }; r.p++; if (won) r.w++; };
+    const sides = st.mode === 'local' ? ['cho', 'han'] : [st.mySide];
+    sides.forEach(side => {
+      const won = winner === side, Lo = st.mode === 'online' ? MJ.Store.get().loadout : (st.loadout || MJ.Store.get().loadout);
+      new Set(Object.values((Lo.skins || {})[side] || {})).forEach(id => add('skin', id, won));
+      add('king', (Lo.kings || {})[side], won);
+    });
+    add('board', (st.loadout || MJ.Store.get().loadout).board, st.mode === 'local' ? true : winner === st.mySide);
+  }
+
   function end(winner, reason, kind) {
     const mate = kind === 'mate';
     if (st.over) return;
@@ -609,6 +623,7 @@ MJ.Game = (function () {
       const opp = st.nicks[MJ.other(st.mySide)];
       m.vs[opp] = m.vs[opp] || { win: 0, lose: 0 }; iWon ? m.vs[opp].win++ : m.vs[opp].lose++;
     }
+    recordDex(winner);
     MJ.Store.save();
     const me = st;
     const loserKing = R.findKing(st.board, MJ.other(winner));
@@ -642,7 +657,7 @@ MJ.Game = (function () {
         king: wk, side: winner, node,
         title: mate ? (st.mode === 'local' ? `🏆 ${sideName(winner)} 외통승리!` : iWon ? '🏆 외통승리!' : '외통패배')
           : st.mode === 'local' ? `${sideName(winner)} 승리` : iWon ? '🎉 승리!' : '패배',
-        text: `${reason}\n\n${wk.name}: "${pick(wk.quotes.win)}"\n${lk.name}: "${pick(lk.quotes.lose)}"`,
+        text: `${reason}\n\n${wk.name}: "${pick(MJ.quotesOf(wk, 'win'))}"\n${lk.name}: "${pick(MJ.quotesOf(lk, 'lose'))}"`,
         buttons,
       });
     }, mate ? 3600 : 2800);
@@ -651,7 +666,7 @@ MJ.Game = (function () {
   /* ---------- HUD ---------- */
   function say(side, kind) {
     if (!settings().quotes || !st) return;
-    const k = king(side), txt = pick(k.quotes[kind]);
+    const k = king(side), txt = pick(MJ.quotesOf(k, kind));
     if (!txt) return;
     const card = side === rd.state.view ? $('#cardBottom') : $('#cardTop');
     const b = card.querySelector('.bubble'); if (!b) return;
@@ -699,32 +714,30 @@ MJ.Game = (function () {
     if (undoBtn) undoBtn.disabled = !st.history.length || st.over;
   }
   function fillCard(el, side) {
-    const k = king(side), S = MJ.CONFIG.sides[side];
-    const key = side + ':' + k.id;
-    if (el.dataset.key !== key) {
-      el.dataset.key = key;
-      el.innerHTML = `<canvas width="120" height="120"></canvas>
-        <div class="info"><div class="name"><span class="kname"></span><span class="side-badge" style="background:${S.color}">${S.name}</span></div>
-        <div class="caps"></div></div>
-        <div class="score"><span class="who"></span><b class="pts"></b><span class="timer"></span></div>
-        <div class="bubble"></div>`;
-      el.querySelector('.kname').textContent = k.name;
-      MJ.UI.portraitInto(el.querySelector('canvas'), k, side);
+    // 닉네임 카드 대신 얇은 줄: 진영 표식 · 잡은 기물 진열대 · 스킬 · 점수 · 시간
+    const S = MJ.CONFIG.sides[side], O = MJ.CONFIG.sides[MJ.other(side)];
+    if (el.dataset.key !== side) {
+      el.dataset.key = side; el.dataset.ncap = '0';
+      el.innerHTML = `<span class="sbadge"></span><div class="tray"></div><span class="skmini"></span>
+        <span class="who"></span><b class="pts"></b><span class="timer"></span><div class="bubble"></div>`;
     }
+    const sb = el.querySelector('.sbadge');
+    sb.textContent = S.short; sb.style.setProperty('--sc', S.aura || S.color);
+    // 진열대: 이 진영이 잡은 상대 기물 (상대 진영색 작은 알)
     const rv = revivedIds();
-    const caps = st.history.filter(h => h.m && h.side === side && h.m.cap && !rv.has(h.m.cap.id))
-      .map(h => MJ.PieceArt.glyphOf(MJ.Registry.get('skin', 'classic'), h.m.cap, null));
-    el.querySelector('.caps').textContent = caps.length ? caps.join('') : k.title;
-    let skEl = el.querySelector('.skmini');
-    if (!skEl) { skEl = document.createElement('span'); skEl.className = 'skmini'; el.querySelector('.name').appendChild(skEl); }
+    const caps = st.history.filter(h => h.m && h.side === side && h.m.cap && !rv.has(h.m.cap.id)).map(h => h.m.cap);
+    const tray = el.querySelector('.tray'), prev = +el.dataset.ncap || 0;
+    if (caps.length !== prev || tray.childElementCount !== caps.length) {
+      const sk = MJ.Registry.get('skin', 'classic');
+      tray.innerHTML = caps.map((p, i) => `<i class="ct${i >= prev && caps.length > prev ? ' new' : ''}" style="--c1:${O.token.face[0]};--c2:${O.token.face[1]}">${MJ.PieceArt.glyphOf(sk, p, null)}</i>`).join('');
+      el.dataset.ncap = caps.length;
+    }
     const SS = st.skills[side];
-    skEl.innerHTML = SS.eq.map(id => { const d = MJ.Registry.get('skill', id); return d ? `<i class="${SS.used.includes(id) ? 'u' : ''}">${d.icon}</i>` : ''; }).join('');
+    el.querySelector('.skmini').innerHTML = SS.eq.map(id => { const d = MJ.Registry.get('skill', id); return d ? `<i class="${SS.used.includes(id) ? 'u' : ''}">${d.icon}</i>` : ''; }).join('');
     el.querySelector('.pts').textContent = R.material(st.board, side);
-    let who = '';
-    if (st.mode === 'ai') who = side === st.mySide ? '나' : `AI·${MJ.CONFIG.difficulties[st.diff].name}`;
-    if (st.mode === 'online') who = st.nicks[side] + (side !== st.mySide && st.netLost ? ' ⚠️' : '');
-    el.querySelector('.who').textContent = st.thinking && side === st.aiSide ? '생각 중…' : who;
+    el.querySelector('.who').textContent = st.thinking && side === st.aiSide ? '생각 중…' : '';
     el.classList.toggle('turn', st.turn === side && !st.over);
+    el.style.setProperty('--sc', S.aura || S.color);
     hudTimer();
   }
   /* 스킬 바 (내 스킬 4칸) */

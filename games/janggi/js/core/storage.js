@@ -15,10 +15,13 @@ MJ.Store = (function () {
     });
     return {
       version: VERSION,
-      loadout: { board: 'castle-yard', kings: { cho: 'warlord-king', han: 'warlord-king' }, skins, skills: MJ.CONFIG.skills.playerDefault.slice() },
+      loadout: { board: 'castle-yard', kings: { cho: 'warlord-king', han: 'warlord-king' }, skins, skills: MJ.CONFIG.skills.playerDefault.slice(),
+                 weather: 'auto', trail: 'stars', victory: 'fireworks', token: { shape: 'skin', rim: 'team', glyph: 'skin' } },
       settings: { bgmVol: 0.45, sfxVol: 0.8, bgmOn: true, sfxOn: true,
                   particles: true, hints: true, quotes: true, animSpeed: 1.2,
-                  aura: true, vibrate: true, fullscreen: true, wakeLock: true },
+                  aura: true, vibrate: true, fullscreen: true, wakeLock: true, teamColors: {} },
+      customQuotes: {},   // 왕 대사 직접 쓰기 { 왕id: { select:[..], check:[..], ... } }
+      dex: { skin: {}, king: {}, board: {} },   // 스킨 도감 기록 { id: { p: 판수, w: 승 } }
       resume: null,
       presets: [null, null, null, null, null],
       lastSetup: { mode: 'ai', mySide: 'cho', diff: 'normal', myForm: '마상마상', oppForm: 'random', time: 0 },
@@ -51,6 +54,8 @@ MJ.Store = (function () {
         if (!sk || (sk.types && !sk.types.includes(t))) L.skins[s][t] = Rg.get('skin', D.skins[s][t]) ? D.skins[s][t] : 'classic';
       });
     });
+    L.weather = L.weather || 'auto'; L.trail = L.trail || 'stars'; L.victory = L.victory || 'fireworks';
+    L.token = Object.assign({ shape: 'skin', rim: 'team', glyph: 'skin' }, L.token || {});
     if (!Array.isArray(L.skills)) L.skills = MJ.CONFIG.skills.playerDefault.slice();
     L.skills = L.skills.filter(id => Rg.get('skill', id)).slice(0, MJ.CONFIG.skills.slots);
     return L;

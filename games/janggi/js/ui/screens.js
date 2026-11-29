@@ -286,9 +286,13 @@ MJ.UI = (function () {
         chips.appendChild(b);
       });
       sub.appendChild(chips);
+      const tb = el('button', 'btn small gold-btn', '🎭 쇼케이스 극장에서 크게 보기');
+      tb.onclick = () => MJ.Theater.open({ side: C.side, type: C.type === 'ALL' ? 'R' : C.type });
+      sub.appendChild(tb);
     }
 
     if (C.tab === 'skill') { renderSkillTab(sub, grid); return; }
+    if (C.tab === 'fx') { grid.style.display = 'block'; renderFxTab(sub, grid); return; }
     if (C.tab === 'preset') { grid.style.display = 'block'; renderPresetTab(sub, grid); return; }
 
     if (C.tab === 'board') {
@@ -302,6 +306,9 @@ MJ.UI = (function () {
     }
 
     if (C.tab === 'king') {
+      const qb = el('button', 'btn small gold-btn', '✍️ 이 왕의 대사 직접 쓰기');
+      qb.onclick = () => editQuotes(MJ.Registry.get('king', L().kings[C.side]));
+      sub.appendChild(qb);
       const ks = MJ.Registry.list('king').sort((a, b) => score(b) - score(a));
       function score(k) { return k.side === C.side ? 2 : k.side === 'any' ? 1 : 0; }
       ks.forEach(k => {
@@ -309,7 +316,7 @@ MJ.UI = (function () {
         grid.appendChild(card(`${k.name}`, k.title, L().kings[C.side] === k.id, c => portraitInto(c, k, C.side), () => {
           L().kings[C.side] = k.id; saveLoadout(); renderCustom();
           setTimeout(() => prevRd.demo(MJ.Rules.findKing(prevRd.state.board, C.side)), 80);
-          toast(`${k.emoji || ''} ${k.name}: "${(k.quotes.select || [''])[0]}"`);
+          toast(`${k.emoji || ''} ${k.name}: "${(MJ.quotesOf(k, 'select') || [''])[0]}"`);
         }, MJ.Assets.status(k.portrait) === 'ok', tag));
       });
       const k = MJ.Registry.get('king', L().kings[C.side]);
@@ -346,6 +353,138 @@ MJ.UI = (function () {
       const p = MJ.Assets.fill(pat, { side: C.side, type: t === 'ALL' ? '{type}' : t, id: curId });
       hint(`${cur && cur.sprite ? '🎬 애니메이션 시트' : '🖼️ 기물 이미지'} 경로: ${p || '(없음)'}  — type: R C H E A P · 카드를 누르면 미리보기에서 시연`, null);
     }
+  }
+
+
+  /* ---------- ✨ 효과 탭: 판 분위기 · 이동 궤적 · 승리 연출 · 장기알 디자인 · 진영 색 ---------- */
+  function renderFxTab(sub, box) {
+    const ST = MJ.Style, Lo = L();
+    sub.appendChild(el('div', 'hint-line', '여기 설정은 내 화면에만 적용돼요 (멀티 상대 화면은 상대 설정).'));
+    const sec = (title, desc) => { const d = el('div', 'fx-sec'); d.appendChild(el('div', 'fx-h', `<b>${title}</b>${desc ? `<small>${desc}</small>` : ''}`)); box.appendChild(d); return d; };
+    const chips = (list, cur, fn) => {
+      const w = el('div', 'fx-chips');
+      list.forEach(o => {
+        const b = el('button', 'fx-chip' + (o.id === cur ? ' on' : ''), `${o.icon ? `<i>${o.icon}</i>` : ''}<span>${o.name}</span>`);
+        b.onclick = () => { w.querySelectorAll('.fx-chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); MJ.Audio.sfx('select'); fn(o.id); };
+        w.appendChild(b);
+      });
+      return w;
+    };
+    // 판 분위기
+    sec('🌦️ 판 분위기', '판 위에 흩날리는 효과 (기물·선 아래)').appendChild(chips(ST.WEATHER, Lo.weather, v => { Lo.weather = v; saveLoadout(); prevRd.refreshParticles(); }));
+    // 이동 궤적
+    const demoMove = () => {
+      const B = prevRd.state.board, from = B.findIndex(p => p && p.s === 'cho' && p.t === 'R');
+      if (from >= 0) prevRd.animateMove({ from, to: from - 18 }, B[from], {});
+    };
+    sec('✨ 이동 궤적', '기물이 지나간 자리 효과').appendChild(chips(ST.TRAILS, Lo.trail, v => { Lo.trail = v; saveLoadout(); demoMove(); }));
+    // 승리 연출
+    const vs = sec('🏆 승리 연출', '이겼을 때 화면 전체 연출');
+    vs.appendChild(chips(ST.VICTORY, Lo.victory, v => { Lo.victory = v; saveLoadout(); MJ.Spectacle.previewVictory(v); }));
+    const pv = el('button', 'btn small lacq', '▶ 미리보기'); pv.onclick = () => MJ.Spectacle.previewVictory(Lo.victory); vs.appendChild(pv);
+    // 장기알 디자인
+    const ds = sec('🎴 장기알 디자인', '바꾸면 모든 스킨의 장기알(대기 상태)이 이 디자인으로 그려져요');
+    const T = Lo.token;
+    const upd = () => { saveLoadout(); ST.bump(); prevRd.invalidate(); };
+    ds.appendChild(el('div', 'fx-sub', '모양'));
+    ds.appendChild(seg(ST.SHAPES.map(o => ({ v: o.id, label: o.name })), T.shape, v => { T.shape = v; upd(); }));
+    ds.appendChild(el('div', 'fx-sub', '테두리 재질'));
+    ds.appendChild(seg(ST.RIMS.map(o => ({ v: o.id, label: o.name })), T.rim, v => { T.rim = v; upd(); }));
+    ds.appendChild(el('div', 'fx-sub', '글자'));
+    ds.appendChild(seg(ST.GLYPHS.map(o => ({ v: o.id, label: o.name })), T.glyph, v => { T.glyph = v; upd(); }));
+    // 진영 색
+    const cs = sec('🎨 진영 색', '장기알·오라·표식 색을 바꿔요');
+    const TC = store().settings.teamColors = store().settings.teamColors || {};
+    ['cho', 'han'].forEach(side => {
+      const row = el('div', 'fx-colors');
+      row.appendChild(el('b', 'fx-cname', MJ.CONFIG.sides[side].name));
+      const cur = TC[side] || ST.DEF_COL[side];
+      const apply = c => { if (c) TC[side] = c; else delete TC[side]; MJ.Store.save(); ST.applyTeamColors(); prevRd.invalidate(); renderCustom(); };
+      ST.SWATCH[side].forEach(c => { const b = el('button', 'sw' + (c.toLowerCase() === cur.toLowerCase() ? ' on' : '')); b.style.background = c; b.onclick = () => apply(c); row.appendChild(b); });
+      const inp = el('input'); inp.type = 'color'; inp.value = cur; inp.className = 'sw-in'; inp.onchange = () => apply(inp.value); row.appendChild(inp);
+      const rs = el('button', 'btn small ghost', '기본'); rs.onclick = () => apply(null); row.appendChild(rs);
+      cs.appendChild(row);
+    });
+  }
+
+  /* ---------- 왕 대사 직접 쓰기 ---------- */
+  function editQuotes(k) {
+    if (!k) return;
+    const CQ = store().customQuotes = store().customQuotes || {};
+    const cur = CQ[k.id] || {};
+    const wrap = el('div', 'qedit');
+    MJ.Style.QKEYS.forEach(([key, label]) => {
+      wrap.appendChild(el('div', 'fx-sub', label + ' <small>(한 줄에 하나, 여러 줄이면 무작위)</small>'));
+      const ta = el('textarea', 'text-in'); ta.rows = 2; ta.dataset.k = key; ta.maxLength = 200;
+      ta.placeholder = (k.quotes[key] || []).join('\n');
+      ta.value = (cur[key] || []).join('\n');
+      wrap.appendChild(ta);
+    });
+    modal({
+      title: `✍️ ${k.name} 대사`, text: '비워 두면 원래 대사를 써요.', node: wrap,
+      buttons: [{ label: '저장', cls: 'primary', fn: () => {
+        const o = {};
+        wrap.querySelectorAll('textarea').forEach(ta => { const v = ta.value.split('\n').map(x => x.trim().slice(0, 40)).filter(Boolean); if (v.length) o[ta.dataset.k] = v; });
+        if (Object.keys(o).length) CQ[k.id] = o; else delete CQ[k.id];
+        MJ.Store.save(); toast(`${k.name}: "${MJ.quotesOf(k, 'select')[0]}"`);
+      } }, { label: '취소' }],
+    });
+  }
+
+  /* ---------- 🎲 랜덤 뽑기 ---------- */
+  let rolling = false;
+  function randomCustom() {
+    if (rolling) return; rolling = true;
+    let n = 0;
+    const tick = () => {
+      MJ.Style.randomLoadout(); prevRd.state.loadout = L(); prevRd.setBoardDef(MJ.Registry.get('board', L().board)); MJ.Audio.sfx('select');
+      if (++n < 9) setTimeout(tick, 70 + n * 18);
+      else {
+        rolling = false; saveLoadout(); renderCustom();
+        const kc = MJ.Registry.get('king', L().kings.cho), kh = MJ.Registry.get('king', L().kings.han);
+        toast(`🎲 ${MJ.Registry.get('board', L().board).name} · ${kc.name} vs ${kh.name} — 마음에 들면 💾 저장 탭에서 프리셋으로!`, 3200);
+        const B = prevRd.state.board; setTimeout(() => prevRd.demo(B.findIndex(p => p && p.s === 'cho' && p.t === 'R')), 200);
+      }
+    };
+    tick();
+  }
+
+  /* ================= 📖 스킨 도감 ================= */
+  const DX = { tab: 'skin' };
+  function openDex() { show('dex'); renderDex(); }
+  function renderDex() {
+    const body = $('#dexBody'); body.innerHTML = '';
+    const D = store().dex || { skin: {}, king: {}, board: {} };
+    const tabs = el('div', 'tabs');
+    [['skin', '♟️ 기물 스킨'], ['king', '👑 왕'], ['board', '🗺️ 장기판']].forEach(([v, n]) => {
+      const b = el('button', v === DX.tab ? 'on' : '', n); b.onclick = () => { DX.tab = v; MJ.Audio.sfx('button'); renderDex(); }; tabs.appendChild(b);
+    });
+    body.appendChild(tabs);
+    const list = MJ.Registry.list(DX.tab, x => DX.tab !== 'skin' || !x.types);
+    const rec = D[DX.tab] || {};
+    const used = list.filter(x => rec[x.id] && rec[x.id].p).length;
+    body.appendChild(el('div', 'dex-sum', `모은 ${DX.tab === 'skin' ? '스킨' : DX.tab === 'king' ? '왕' : '장기판'} <b>${list.length}</b>종 · 써 본 것 <b>${used}</b>종`));
+    const grid = el('div', 'grid dex-grid');
+    list.forEach(x => {
+      const r = rec[x.id] || { p: 0, w: 0 };
+      const rate = r.p ? Math.round(r.w / r.p * 100) + '%' : '-';
+      const d = el('button', 'card dex-card' + (r.p ? '' : ' new'));
+      const c = el('canvas'); c.width = 128; c.height = 128;
+      if (DX.tab === 'skin') thumbPiece(c, { s: 'cho', t: 'H' }, x);
+      else if (DX.tab === 'king') portraitInto(c, x, 'cho');
+      else thumbBoard(c, x);
+      d.appendChild(c); d.appendChild(el('b', null, x.name));
+      d.appendChild(el('small', null, r.p ? `${r.p}판 · 승률 ${rate}` : '아직 안 써 봤어요'));
+      if (r.p && r.w / r.p >= 0.6 && r.p >= 3) d.appendChild(el('span', 'badge', '🔥 에이스'));
+      d.onclick = () => {
+        MJ.Audio.sfx('select');
+        if (DX.tab === 'skin') MJ.Theater.open({ side: 'cho', type: 'H', skin: x.id });
+        else if (DX.tab === 'king') MJ.Theater.open({ side: 'cho', type: 'K', king: x.id });
+        else confirm('장기판', `'${x.name}' 판으로 바꿀까요?`, () => { L().board = x.id; saveLoadout(); toast(`🗺️ ${x.name}`); });
+      };
+      grid.appendChild(d);
+    });
+    body.appendChild(grid);
   }
 
   /* ---------- 프리셋 탭: 꾸미기 5개 저장 ---------- */
@@ -534,7 +673,7 @@ MJ.UI = (function () {
     MJ.Assets.onLoad(() => { if (current() === 'custom') renderCustom(); });
   }
 
-  return { init, show, back, current, toast, banner, modal, closeModal, confirm, presetPicker, openCustom, openSetup, openSettings, seg, help, editNick,
+  return { init, show, back, current, toast, banner, modal, closeModal, confirm, presetPicker, randomCustom, openDex, renderDex, thumbPiece, thumbBoard, openCustom, openSetup, openSettings, seg, help, editNick,
            refreshMenu, portraitInto, resetCustom: () => {
              const d = MJ.Store.defaults().loadout; Object.assign(L(), d); saveLoadout();
              prevRd.setBoardDef(MJ.Registry.get('board', L().board)); renderCustom(); toast('기본 꾸미기로 되돌렸어요');

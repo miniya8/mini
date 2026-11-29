@@ -9,7 +9,7 @@ MJ.Renderer = function (canvas, opt) {
   const R = MJ.Rules;
   const self = this;
   let W = 0, H = 0, dpr = 1, cell = 40, cx = 40, cy = 40, ox = 0, oy = 0, imgRect = null, gxs = null, gys = null;
-  let bgCache = null, bgDirty = true, parts = [], fxList = [], actors = [], scripts = [], clock = 0;
+  let bgCache = null, bgDirty = true, parts = [], fxList = [], actors = [], scripts = [], clock = 0, trail = [];
   const hiddenIdx = new Set();
   let last = performance.now(), shake = 0, running = true;
 
@@ -54,8 +54,11 @@ MJ.Renderer = function (canvas, opt) {
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     layout();
     bgDirty = true;
-    if (opt.particles !== false) parts = MJ.Terrain.makeParticles(self.state.boardDef, W, H);
+    if (opt.particles !== false) parts = MJ.Terrain.makeParticles(effDef(), W, H);
   };
+  /* 판 분위기(날씨) 설정을 반영한 보드 정의 */
+  function effDef() { return MJ.Style ? MJ.Style.particlesFor(self.state.boardDef) : self.state.boardDef; }
+  this.refreshParticles = () => { if (opt.particles !== false) parts = MJ.Terrain.makeParticles(effDef(), W, H); };
 
   /* 판 배치: 이미지 장기판이면 이미지 속 격자에 맞춤, 아니면 코드 판 */
   function boardImage() {
@@ -104,7 +107,7 @@ MJ.Renderer = function (canvas, opt) {
 
   this.setBoardDef = function (def) {
     self.state.boardDef = def; bgDirty = true; layout();
-    parts = opt.particles === false ? [] : MJ.Terrain.makeParticles(def, W, H);
+    parts = opt.particles === false ? [] : MJ.Terrain.makeParticles(effDef(), W, H);
   };
   this.invalidate = () => { bgDirty = true; };
   MJ.Assets.onLoad(() => { bgDirty = true; });
@@ -251,7 +254,7 @@ MJ.Renderer = function (canvas, opt) {
     return msMemo[side];
   }
   function auraImg(side, R) {
-    const key = side + '|' + Math.round(R * dpr);
+    const key = side + '|' + Math.round(R * dpr) + '|' + (MJ.Style ? MJ.Style.ver() : 0);
     let c = acache.get(key);
     if (!c) {
       const S2 = R * 3.2; c = document.createElement('canvas');
@@ -268,12 +271,12 @@ MJ.Renderer = function (canvas, opt) {
     const sk = skinFor(p), ms = mainSkinFast(p.s), kg = p.t === 'K' ? kingFor(p.s) : null;
     // 대기 모습이 아직 안 불러온 시트에 의존하면 캐시하지 않음
     let need = null;
-    if (!ms.codeToken) {
+    if (!ms.codeToken && !(MJ.Style && MJ.Style.custom())) {
       if (p.t === 'K') need = ms.kingSprite ? MJ.spriteFor(ms.kingSprite, p.s, 'K') : null;
       else need = ms.sprite ? MJ.spriteFor(ms.sprite, p.s, p.t) : null;
     }
     if (need && !MJ.Assets.img(need.sheet)) return null;
-    const key = [p.s, p.t, sk.id, ms.id, kg ? kg.id : '', Math.round(R * dpr)].join('|');
+    const key = [p.s, p.t, sk.id, ms.id, kg ? kg.id : '', Math.round(R * dpr), MJ.Style ? MJ.Style.ver() : 0].join('|');
     let c = pcache.get(key);
     if (!c) {
       const S2 = R * 5; c = document.createElement('canvas');
@@ -452,7 +455,7 @@ MJ.Renderer = function (canvas, opt) {
       const sp = A.sp, spd = speed();
       if (sp) yield play(A, 'transform');
       // 원거리 공격: 시트에 ranged + proj 가 있고 2칸 이상 떨어진 상대를 잡을 때
-      const canRanged = V && sp && sp.anims.ranged && sp.anims.proj && dist >= cell * 1.9;
+      const canRanged = V && sp && sp.anims.ranged && dist >= cell * 1.9;
       let rest = 0;
       if (canRanged) {
         A.flip = dx < -1 ? true : dx > 1 ? false : defaultFlip(piece);
@@ -460,6 +463,7 @@ MJ.Renderer = function (canvas, opt) {
         yield tot * 0.7;
         // 투사체 발사
         const P = actor(piece, m.from); P.sp = sp; P.proj = true; P.anim = 'proj'; P.t0 = clock; P.loop = true;
+        if (!sp.anims.proj) { P.orb = true; P.proj = false; }
         P.rot = Math.atan2(dy, dx); P.scale = 1;
         const fly = Math.max(0.18, dist / (cell * 14)) / spd;
         tween(P, tx, ty, fly, 0);
@@ -526,6 +530,15 @@ MJ.Renderer = function (canvas, opt) {
     })());
   };
   function remove(a) { const i = actors.indexOf(a); if (i >= 0) actors.splice(i, 1); }
+  /* 발사체 그림이 없는 시트용: 진영색 빛 구슬 */
+  function drawOrb(a) {
+    const c = (MJ.CONFIG.sides[a.piece.s] || {}).aura || '#fff', R0 = cell * 0.22;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const gr = g.createRadialGradient(a.x, a.y, 0, a.x, a.y, R0 * 2.2);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.3, c); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(a.x, a.y, R0 * 2.2, 0, 7); g.fill();
+    g.restore();
+  }
   this.fx = function (type, o) {
     const e = MJ.Effects.create(type, Object.assign({ r: cell * 0.5, w: W, h: H }, o));
     if (e) fxList.push(e);
@@ -543,7 +556,7 @@ MJ.Renderer = function (canvas, opt) {
     if (!canvas.offsetParent) { last = now; return; } // 화면에 안 보이면 쉼
     // 성능: 연출이 없을 땐 프레임 수를 낮춰 배터리 절약 (파티클 있으면 30fps, 없으면 20fps)
     const S0 = self.state;
-    const active = scripts.length || fxList.length || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
+    const active = scripts.length || fxList.length || trail.length || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
     const parts0 = MJ.Store.get().settings.particles && parts.length;
     const minGap = active ? 0 : (parts0 ? 32 : 48);
     if (now - lastDraw < minGap) return;
@@ -593,8 +606,9 @@ MJ.Renderer = function (canvas, opt) {
     }
     // ── 그리는 순서: 이펙트·파티클(아래) → 판 선 → 움직이는 기물 → 서 있는 기물 → 선택 표시(맨 위)
     //    → 기물과 판 선은 어떤 연출에도 가려지지 않음 (게임 플레이 우선)
-    if (MJ.Store.get().settings.particles) { g.save(); g.globalAlpha = 0.75; MJ.Terrain.updateDraw(g, S.boardDef, parts, dt, W, H); g.restore(); }
+    if (MJ.Store.get().settings.particles) { g.save(); g.globalAlpha = 0.75; MJ.Terrain.updateDraw(g, effDef(), parts, dt, W, H); g.restore(); }
     MJ.Effects.step(fxList, g, dt);
+    if (MJ.Style) MJ.Style.trailStep(trail, g, dt);  // 이동 궤적 (기물·선 아래)
     if (linesCache) g.drawImage(linesCache, 0, 0, W, H);
 
     // 애니메이션 중인 기물 (아래쪽에 있는 것부터)
@@ -605,10 +619,13 @@ MJ.Renderer = function (canvas, opt) {
         a.x = a.tw.x0 + (a.tw.x1 - a.tw.x0) * e; a.y = a.tw.y0 + (a.tw.y1 - a.tw.y0) * e;
         hop = Math.sin(u * Math.PI) * a.tw.hop;
         if (u >= 1) a.tw = null;
+        if (MJ.Style) { const tt = MJ.Store.get().loadout.trail; if (tt && tt !== 'none') MJ.Style.trailEmit(trail, tt, a.x, a.y - hop, cell * 0.5, a.piece.s, a.lx, a.ly); }
+        a.lx = a.x; a.ly = a.y - hop;
       }
       let alpha = 1;
       if (a.fade) alpha = Math.max(0, 1 - (clock - a.fade.t0) / a.fade.dur);
-      if (a.proj) drawPiece(a.piece, a.x, a.y, { anim: frameOf(a), rotate: a.rot, aura: false, alpha: 1, flip: false });
+      if (a.orb) drawOrb(a);
+      else if (a.proj) drawPiece(a.piece, a.x, a.y, { anim: frameOf(a), rotate: a.rot, aura: false, alpha: 1, flip: false });
       else drawPiece(a.piece, a.x, a.y - hop, { anim: frameOf(a), flip: a.flip, alpha, scale: a.scale });
     });
 

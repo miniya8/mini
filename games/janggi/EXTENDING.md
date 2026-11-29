@@ -266,3 +266,14 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
 - **효과음** `assets/audio/sfx/*.mp3` (tools/make_sfx.py 로 합성, 같은 이름 파일로 교체 가능)
 - **진영 구분**: `MJ.CONFIG.team` — 장기알 진영색(초=청록, 한=진홍), 변신 캐릭터 진영색 외곽선 + 머리 위 초/한 표식
 - **궁성 선**: 불꽃 용궁·바다 궁전·요정의 숲 판 그림의 아래 궁성 X 를 올바른 위치로 다시 그림 (tools/fix_palace.py, 원본은 tools/board_originals/)
+
+## v2.0 추가
+- **스킨 2종**: 중세 기사단(`medieval`) · 주식 트레이더(`stock`) + 왕 2종(중세 군주 · CEO 펀드매니저) — `js/data/skins_pack5.js`
+  - 어두운 배경 시트 가공: `tools/sheet_extract/darkbg.py`, `dark_seg.py` → `build_dark.py`
+  - 원거리 시트에 발사체 그림이 없으면 진영색 빛 구슬이 날아감
+- **대국 화면**: 닉네임 카드 → 얇은 줄(진영 표식 · 잡은 기물 진열대 · 스킬 · 점수 · 시간), 판은 화면 폭 가득, 메뉴는 판 아래
+- **✨ 효과 탭** (`js/ui/style.js` 의 목록에 추가하면 자동 표시)
+  - 판 분위기 `WEATHER` · 이동 궤적 `TRAILS` · 승리 연출 `VICTORY` · 장기알 디자인 `SHAPES/RIMS/GLYPHS` · 진영 색 `SWATCH`
+- **🎭 쇼케이스 극장** `js/ui/theater.js` — `MJ.Theater.open({ side, type, skin, king })`
+- **✍️ 왕 대사 직접 쓰기** — 저장 위치 `save.customQuotes[왕id]`, 읽기 `MJ.quotesOf(king, key)`
+- **🎲 랜덤 뽑기** `MJ.Style.randomLoadout()` · **📖 도감** (기록: `save.dex`)

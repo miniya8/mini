@@ -141,8 +141,8 @@ MJ.Spectacle = (function () {
     });
   }
   /* 금화·꽃가루 비 */
-  function goldRain(life, n) {
-    const ps = Array.from({ length: n || 90 }, () => ({ x: Math.random() * W, y: -Math.random() * H * 0.8, vy: rand(140, 300), vx: rand(-30, 30), a: Math.random() * 6, va: rand(-6, 6), s: rand(5, 10), coin: Math.random() < 0.45, c: pick(['#ffd34d', '#ff5a5f', '#4dd2ff', '#7dff8a', '#ffffff', '#c77dff']) }));
+  function goldRain(life, n, coinRatio) {
+    const ps = Array.from({ length: n || 90 }, () => ({ x: Math.random() * W, y: -Math.random() * H * 0.8, vy: rand(140, 300), vx: rand(-30, 30), a: Math.random() * 6, va: rand(-6, 6), s: rand(5, 10) * (coinRatio ? 1.3 : 1), coin: Math.random() < (coinRatio || 0.45), c: pick(['#ffd34d', '#ff5a5f', '#4dd2ff', '#7dff8a', '#ffffff', '#c77dff']) }));
     add({ life, update(dt) { ps.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; if (p.y > H + 20 && this.t < this.life - 2) { p.y = -20; p.x = Math.random() * W; } }); },
       draw(g) {
         g.save(); g.globalAlpha = Math.min(1, (this.life - this.t) / 1.2);
@@ -155,6 +155,54 @@ MJ.Spectacle = (function () {
         g.restore();
       } });
   }
+  /* 벚꽃 폭풍 */
+  function petalStorm(life, n) {
+    const ps = Array.from({ length: n }, () => ({ x: rand(-W * 0.3, W), y: rand(-H, 0), vx: rand(40, 120), vy: rand(60, 160), a: Math.random() * 6, va: rand(-4, 4), s: rand(5, 11), c: pick(['#ffc2d6', '#ffb3cc', '#ffe3ee', '#ff8fb8']) }));
+    add({ life, update(dt) { ps.forEach(p => { p.x += (p.vx + Math.sin(this.t * 2 + p.a) * 40) * dt; p.y += p.vy * dt; p.a += p.va * dt; if ((p.y > H + 20 || p.x > W + 20) && this.t < this.life - 2) { p.y = rand(-60, -10); p.x = rand(-W * 0.3, W * 0.8); } }); },
+      draw(g) {
+        g.save(); g.globalAlpha = Math.min(1, (this.life - this.t) / 1.2);
+        ps.forEach(p => { g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(p.a * 1.7))); g.fillStyle = p.c;
+          g.beginPath(); g.moveTo(0, -p.s); g.quadraticCurveTo(p.s * 0.9, -p.s * 0.2, 0, p.s); g.quadraticCurveTo(-p.s * 0.9, -p.s * 0.2, 0, -p.s); g.fill(); g.restore(); });
+        g.restore();
+      } });
+  }
+  /* 별똥별 */
+  function meteor() {
+    const x0 = rand(W * 0.2, W * 1.1), y0 = rand(-40, H * 0.25), ang = rand(2.2, 2.6), sp = rand(600, 900), L0 = rand(90, 180);
+    const c = pick(['#ffffff', '#9fd8ff', '#ffe680', '#c9a6ff']);
+    add({ life: 1.1, draw(g) {
+      const d = this.t * sp, x = x0 + Math.cos(ang) * d, y = y0 + Math.sin(ang) * d, a = Math.min(1, (this.life - this.t) / 0.4);
+      const gr = g.createLinearGradient(x, y, x - Math.cos(ang) * L0, y - Math.sin(ang) * L0);
+      gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.strokeStyle = gr; g.lineWidth = 3; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(ang) * L0, y - Math.sin(ang) * L0); g.stroke();
+      g.fillStyle = '#fff'; g.shadowColor = c; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); g.restore();
+    } });
+    if (Math.random() < 0.4) MJ.Audio.play('firework', { vol: 0.12, rate: 1.8 });
+  }
+  /* 반짝이는 밤하늘 */
+  function sky(life) {
+    const st = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.7, s: rand(0.8, 2.2), ph: Math.random() * 6 }));
+    add({ life, draw(g) {
+      const a = Math.min(1, this.t / 0.8, (this.life - this.t) / 1.2);
+      g.save(); g.fillStyle = `rgba(10,10,40,${0.35 * a})`; g.fillRect(0, 0, W, H);
+      st.forEach(p => { g.globalAlpha = a * (0.3 + 0.7 * Math.abs(Math.sin(this.t * 2 + p.ph))); g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); });
+      g.restore();
+    } });
+  }
+  /* 미리보기 (꾸미기 › 효과) */
+  function previewVictory(style) {
+    stop(); W = window.innerWidth; H = window.innerHeight;
+    const o = { style };
+    const rayCol = { fireworks: '#ffd34d', sakura: '#ffb3d1', gold: '#ffd34d', meteor: '#9fd8ff' }[style] || '#ffd34d';
+    godRays(W / 2, H * 0.42, rayCol, 3.5);
+    if (style === 'fireworks') for (let i = 0; i < 5; i++) later(i * 500, () => firework(rand(W * 0.15, W * 0.85), rand(H * 0.15, H * 0.45), null, i % 2 === 0));
+    if (style === 'sakura') petalStorm(4, 140);
+    if (style === 'gold') goldRain(4, 160, 1);
+    if (style === 'meteor') { sky(4); for (let i = 0; i < 9; i++) later(i * 380, () => meteor()); }
+    void o;
+  }
+
   /* 패배: 금 간 화면 + 재 */
   function cracks(x, y, life) {
     const lines = [];
@@ -236,11 +284,26 @@ MJ.Spectacle = (function () {
     const dly = o.mate ? 1100 : 500;
     if (win) {
       document.body.classList.add('fx-celebrate');
-      later(dly - 300, () => { vignette('#ffd34d', 'hold'); godRays(W / 2, H * 0.42, '#ffd34d', o.mate ? 9 : 6); });
+      const style = o.style || (MJ.Store.get().loadout.victory) || 'fireworks';
+      const rayCol = { fireworks: '#ffd34d', sakura: '#ffb3d1', gold: '#ffd34d', meteor: '#9fd8ff' }[style] || '#ffd34d';
+      later(dly - 300, () => { vignette(rayCol, 'hold'); godRays(W / 2, H * 0.42, rayCol, o.mate ? 9 : 6); });
       later(dly + 150, () => MJ.Audio.play('win'));
-      const N = o.mate ? 16 : 9, dur = o.mate ? 6500 : 4200;
-      for (let i = 0; i < N; i++) later(dly + i * (dur / N) + rand(-80, 80), () => firework(rand(W * 0.12, W * 0.88), rand(H * 0.12, H * 0.48), null, i % 2 === 0));
-      later(dly + 300, () => goldRain(o.mate ? 8 : 5.5, o.mate ? 120 : 80));
+      const dur = o.mate ? 6500 : 4200;
+      if (style === 'fireworks') {
+        const N = o.mate ? 16 : 9;
+        for (let i = 0; i < N; i++) later(dly + i * (dur / N) + rand(-80, 80), () => firework(rand(W * 0.12, W * 0.88), rand(H * 0.12, H * 0.48), null, i % 2 === 0));
+        later(dly + 300, () => goldRain(o.mate ? 8 : 5.5, o.mate ? 120 : 80));
+      } else if (style === 'sakura') {
+        later(dly, () => petalStorm(o.mate ? 9 : 6.5, o.mate ? 220 : 150));
+        for (let i = 0; i < 4; i++) later(dly + 400 + i * 900, () => firework(rand(W * 0.2, W * 0.8), rand(H * 0.15, H * 0.4), ['#ff8fb8', '#ffe3ee'], i % 2 === 0));
+      } else if (style === 'gold') {
+        later(dly, () => goldRain(o.mate ? 9 : 6.5, o.mate ? 260 : 180, 1));
+        later(dly + 200, () => MJ.Audio.play('firework', { vol: 0.35, rate: 1.4 }));
+      } else if (style === 'meteor') {
+        const N = o.mate ? 22 : 14;
+        for (let i = 0; i < N; i++) later(dly + i * (dur / N) + rand(-60, 60), () => meteor());
+        later(dly + 300, () => sky(o.mate ? 9 : 6.5));
+      }
     } else {
       later(o.mate ? 500 : 200, () => {
         document.body.classList.add('fx-defeat');
@@ -251,5 +314,5 @@ MJ.Spectacle = (function () {
     }
   }
 
-  return { init, check, end, stop, firework, flash, vignette };
+  return { init, check, end, stop, firework, flash, vignette, previewVictory };
 })();
