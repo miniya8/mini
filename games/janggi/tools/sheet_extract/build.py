@@ -5,7 +5,7 @@ FW, FH = 200, 150          # 프레임 칸 크기
 BASE = 126                 # 캐릭터 발 위치(y)
 CHAR_H = 92                # 이동 프레임 캐릭터 평균 키
 TOK = 66                   # 장기알 지름
-ORDER = ['transform','move','attack','hit','death','revert','ranged','proj']
+ORDER = ['transform','move','attack','hit','death','revert','ranged','proj','dance']
 OUT='/home/claude/mini-janggi/assets/images/pieces'
 
 def pil(f): return Image.fromarray(f['img'])

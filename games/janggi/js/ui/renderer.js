@@ -493,6 +493,37 @@ MJ.Renderer = function (canvas, opt) {
     f = a.loop ? f % A.n : Math.min(A.n - 1, f);
     return [a.anim, f];
   }
+  /* ---------- 대기 댄스: 시트에 dance 줄이 있는 기물은 쉬는 동안 5~10초마다 변신해 춤을 춤 ---------- */
+  const dancers = new Map(), nextDance = new Map();
+  function danceTick(S, nowMs) {
+    const t = nowMs / 1000;
+    if (scripts.length || actors.length || S.over || MJ.Store.get().settings.idleDance === false) { dancers.clear(); return; }
+    for (const [i, d] of dancers) {
+      const p = S.board[i];
+      if (!p || p.id !== d.id || t >= d.end || i === S.selected) { dancers.delete(i); if (p && p.id === d.id) nextDance.set(p.id, t + 5 + Math.random() * 5); }
+    }
+    for (let i = 0; i < 90; i++) {
+      const p = S.board[i];
+      if (!p || dancers.has(i) || hiddenIdx.has(i)) continue;
+      const sp = spriteOf(p);
+      if (!sp || !sp.anims.dance) continue;
+      const nt = nextDance.get(p.id);
+      if (nt == null) { nextDance.set(p.id, t + 2 + Math.random() * 8); continue; } // 처음엔 흩어서 시작
+      if (t < nt || i === S.selected || dancers.size >= 4) continue;
+      const f = sp.fps * speed(), A = sp.anims;
+      const seq = [['transform', A.transform.n / f], ['dance', 2 * A.dance.n / f, true], ['revert', A.revert.n / f]];
+      dancers.set(i, { id: p.id, sp, t0: t, seq, end: t + seq.reduce((a, b) => a + b[1], 0) });
+    }
+  }
+  this.danceCount = () => dancers.size;
+  function danceFrame(d, nowMs) {
+    let el = nowMs / 1000 - d.t0;
+    for (const [an, dur, loop] of d.seq) {
+      if (el < dur) { const n = d.sp.anims[an].n; let f = Math.floor(el * d.sp.fps * speed()); f = loop ? f % n : Math.min(n - 1, f); return [an, f]; }
+      el -= dur;
+    }
+    return null;
+  }
   const speed = () => (MJ.Store.get().settings.animSpeed || 1) * 0.82; // 기물 속도 약간 느리게
   function defaultFlip(piece) { return piece.s !== self.state.view; } // 위쪽 진영은 왼쪽을 봄
 
@@ -766,11 +797,17 @@ MJ.Renderer = function (canvas, opt) {
     });
 
     // 서 있는 기물 (항상 맨 위)
+    danceTick(S, now);
     for (let i = 0; i < 90; i++) {
       const p = S.board[i];
       if (!p || hiddenIdx.has(i)) continue;
       const [x, y] = toXY(i);
-      drawPiece(p, x, y, { selected: i === S.selected });
+      const dn = dancers.get(i), df = dn && danceFrame(dn, now);
+      if (df) {
+        const R0 = radius(p);
+        g.save(); g.globalAlpha = 0.34; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y + R0 * 0.98, R0 * 0.9, R0 * 0.26, 0, 0, 7); g.fill(); g.restore();
+        drawPiece(p, x, y, { anim: df, flip: defaultFlip(p) });
+      } else drawPiece(p, x, y, { selected: i === S.selected });
       if (S.marks && S.marks.has(p.id)) drawMarks(S.marks.get(p.id), x, y, radius(p), now);
     }
 

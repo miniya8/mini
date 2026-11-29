@@ -94,7 +94,7 @@ MJ.Game = (function () {
     st.skills = { cho: { eq: skillSet('cho', mySide, setup), used: [] }, han: { eq: skillSet('han', mySide, setup), used: [] } };
     refreshFx();
     MJ.Assets.preloadLoadout(st.loadout);
-    Object.assign(rd.state, { board: st.board, view: mySide, selected: -1, targets: [], lastMove: null, checkIdx: -1, loadout: st.loadout, skillTargets: null });
+    Object.assign(rd.state, { board: st.board, view: mySide, selected: -1, targets: [], lastMove: null, checkIdx: -1, loadout: st.loadout, skillTargets: null, over: false });
     document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; });
     MJ.UI.show('game');
 
@@ -651,7 +651,7 @@ MJ.Game = (function () {
   function end(winner, reason, kind) {
     const mate = kind === 'mate';
     if (st.over) return;
-    st.over = true; st.winner = winner;
+    st.over = true; st.winner = winner; rd.state.over = true;
     stopTimer(); clearSel(); hud();
     saveResume(); keepAwake(false);
     const wk = king(winner), lk = king(MJ.other(winner));

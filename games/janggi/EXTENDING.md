@@ -291,3 +291,11 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
 - 타격 정지(`hitstop`) + 맞은 기물 밀려남·하얗게 번쩍(`knock`)
 - 출발 웅크림·착지 눌림(`squash`) + 착지 먼지(`fx dust`), 높이 뛰면 판 살짝 흔들림
 - 그래픽: 뛸 때 작아지는 바닥 그림자, 멀리 달리면 잔상, 고품질 이미지 보간
+
+## v2.3 — 케이팝 아이돌 · 격투가 스킨 + 대기 댄스
+- `js/data/skins_pack7.js`: 스킨 `idol`(케이팝 아이돌), `kof`(격투가) / 왕 `idol-king`(아이돌 리더), `kof-king`(권법 대사부).
+- 시트 가공: `tools/sheet_extract/idol_seg.py`(행 구분선 자동 찾기 + 잔여 격자·칸 번호·바닥 띠 제거) → `build_idol.py`.
+  왕 시트는 `hanlib.to_han`으로 한나라용(빨강 + 漢) 시트를 따로 만듦.
+- 시트에 `dance` 줄이 있으면 **대기 댄스**: 쉬는 기물이 5~10초마다 변신 → 댄스 2번 → 장기알 복귀.
+  동시에 최대 4개, 수 연출 중·선택한 기물·대국 종료 후에는 쉼. `settings.idleDance === false`면 끔.
+  새 스킨도 매니페스트에 `"dance":{"row":..,"n":..}`만 있으면 자동 적용. 쇼케이스에도 '대기 댄스' 단계가 나옴.
