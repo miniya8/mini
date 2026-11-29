@@ -10,6 +10,7 @@
     'multi-back': () => MJ.Lobby.back(),
     'help': () => MJ.UI.help(),
     'chat': () => MJ.Chat.toggle(),
+    'emote': () => MJ.Game.emotePanel(),
     'nick': () => MJ.UI.editNick(),
     'setup-ai': () => MJ.UI.openSetup('ai'),
     'setup-local': () => MJ.UI.openSetup('local'),

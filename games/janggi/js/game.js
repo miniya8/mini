@@ -143,6 +143,7 @@ MJ.Game = (function () {
     el.appendChild(half(top, 'top')); el.appendChild(half(view, 'bot'));
     el.insertAdjacentHTML('beforeend', '<div class="vs-big">VS</div><div class="vs-flash"></div><div class="skip">눌러서 건너뛰기</div>');
     document.body.appendChild(el);
+    MJ.Show.decorateIntro(el, MJ.Store.get().loadout.intro);
     setTimeout(() => { MJ.Audio.play('slam'); buzz(60); }, 420);
     let fin = false;
     const finish = () => { if (fin) return; fin = true; el.classList.add('out'); setTimeout(() => el.remove(), 450); done(); };
@@ -434,6 +435,7 @@ MJ.Game = (function () {
         buzz(m.cap.t === 'R' ? 70 : 40);
         MJ.Audio.sfx('capture', side, voice, skinId, piece.t);
         if ('RCH'.includes(m.cap.t)) say(side, 'capture');
+        MJ.Mascot.react(side === rd.state.view ? 'cheer' : 'shock');
       },
       arrive: () => {
         rd.fxAt('ring', m.to, { color: 'rgba(255,255,255,0.7)', life: 0.4 });
@@ -469,6 +471,8 @@ MJ.Game = (function () {
       MJ.Audio.sfx('check', mover, k.voice);
       MJ.Spectacle.check(rd, { side: mover, king: kIdx, from: attackers(st.board, mover, kIdx),
         mine: st.mode !== 'local' && defender === st.mySide });
+      MJ.Show.cutin({ side: mover, king: k, text: '장군!', quote: pick(MJ.quotesOf(k, 'check')), fromTop: mover !== rd.state.view });
+      MJ.Mascot.react(mover === rd.state.view ? 'hype' : 'scared');
       setTimeout(() => say(defender, 'checked'), 1200);
     }
     if (st.ply >= MJ.CONFIG.moveLimit) return endByScore();
@@ -631,6 +635,7 @@ MJ.Game = (function () {
           ],
         });
         break;
+      case 'emote': showEmote(MJ.other(st.mySide), msg.e); break;
       case 'undo-ok': st.waitingUndo = false; popPly(1); break;
       case 'undo-no': st.waitingUndo = false; MJ.UI.toast('상대가 무르기를 거절했어요'); break;
     }
@@ -676,6 +681,13 @@ MJ.Game = (function () {
     const me = st;
     const loserKing = R.findKing(st.board, MJ.other(winner));
     MJ.Spectacle.end(rd, { win: iWon, mate, winner, loserKing, from: mate || kind === 'check' ? attackers(st.board, winner, loserKing) : [] });
+    if (mate) MJ.Show.cutin({ side: winner, king: wk, text: '외통!', mate: true, quote: pick(MJ.quotesOf(wk, 'win')), fromTop: winner !== rd.state.view });
+    MJ.Mascot.react(winner === rd.state.view ? 'win' : 'lose');
+    const cereOn = iWon && (MJ.Store.get().loadout.ceremony || 'stage') !== 'none';
+    if (cereOn) setTimeout(() => {
+      if (st !== me) return;
+      MJ.Show.ceremony({ side: winner, king: wk, title: mate ? '외통승리!' : '승리!', quote: pick(MJ.quotesOf(wk, 'win')) });
+    }, mate ? 1700 : 1000);
     setTimeout(() => {
       if (st !== me) return;
       if (mate) {
@@ -690,6 +702,7 @@ MJ.Game = (function () {
     }, mate ? 350 : 250);
     setTimeout(() => {
       if (st !== me) return;
+      MJ.Show.stopCeremony();
       const buttons = st.mode === 'online'
         ? [
           { label: '🔄 재대결 신청', cls: 'primary', fn: () => MJ.Lobby.requestRematch() },
@@ -708,7 +721,7 @@ MJ.Game = (function () {
         text: `${reason}\n\n${wk.name}: "${pick(MJ.quotesOf(wk, 'win'))}"\n${lk.name}: "${pick(MJ.quotesOf(lk, 'lose'))}"`,
         buttons,
       });
-    }, mate ? 3600 : 2800);
+    }, (mate ? 3600 : 2800) + (cereOn ? 2200 : 0));
   }
 
   /* ---------- HUD ---------- */
@@ -754,6 +767,7 @@ MJ.Game = (function () {
     if (!st) return;
     renderEval();
     const cb = document.querySelector('[data-act="chat"]'); if (cb) cb.hidden = st.mode !== 'online';
+    const eb = document.querySelector('[data-act="emote"]'); if (eb) eb.hidden = st.mode !== 'online';
     const view = rd.state.view;
     fillCard($('#cardBottom'), view);
     fillCard($('#cardTop'), MJ.other(view));
@@ -790,6 +804,39 @@ MJ.Game = (function () {
     a.onfinish = () => { f.remove(); fin(); MJ.Audio.sfx('select'); };
     a.oncancel = () => { f.remove(); fin(); };
   }
+  /* ---------- 이모트 (멀티 대전) ---------- */
+  const EMOTES = ['😂', '😱', '👍', '😡', '🙏', '🔥', '😎', '😭'];
+  let emoteCool = 0;
+  function emotePanel() {
+    if (!st || st.mode !== 'online') return;
+    let p = document.querySelector('.emote-panel');
+    if (p) { p.remove(); return; }
+    p = document.createElement('div'); p.className = 'emote-panel';
+    EMOTES.forEach(e => {
+      const b = document.createElement('button'); b.textContent = e;
+      b.onclick = () => {
+        if (performance.now() < emoteCool) return;
+        emoteCool = performance.now() + 1500;
+        MJ.Net.send({ t: 'emote', e }); showEmote(st.mySide, e); p.remove();
+      };
+      p.appendChild(b);
+    });
+    document.querySelector('#scr-game').appendChild(p);
+    setTimeout(() => document.addEventListener('pointerdown', function off(ev) { if (!p.contains(ev.target)) { p.remove(); document.removeEventListener('pointerdown', off); } }), 0);
+  }
+  function showEmote(side, e) {
+    if (!st || !EMOTES.includes(e)) return;
+    const k = R.findKing(st.board, side), cv = document.querySelector('#gameCanvas');
+    if (k < 0 || !cv) return;
+    const r = cv.getBoundingClientRect(), [x, y] = rd.toXY(k);
+    const d = document.createElement('div'); d.className = 'emote-pop' + (side === rd.state.view ? ' me' : ' opp');
+    d.textContent = e;
+    d.style.left = (r.left + x) + 'px'; d.style.top = (r.top + y - rd.cell() * 0.55) + 'px';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 2300);
+    MJ.Audio.sfx('chat');
+    if (side === rd.state.view) MJ.Mascot.react('emote', e);
+  }
   function fillCard(el, side) {
     // 닉네임 카드 대신 얇은 줄: 진영 표식 · 잡은 기물 진열대 · 스킬 · 점수 · 시간
     const S = MJ.CONFIG.sides[side], O = MJ.CONFIG.sides[MJ.other(side)];
@@ -813,6 +860,7 @@ MJ.Game = (function () {
     el.querySelector('.skmini').innerHTML = SS.eq.map(id => { const d = MJ.Registry.get('skill', id); return d ? `<i class="${SS.used.includes(id) ? 'u' : ''}">${d.icon}</i>` : ''; }).join('');
     el.querySelector('.pts').textContent = R.material(st.board, side);
     el.querySelector('.who').textContent = st.thinking && side === st.aiSide ? '생각 중…' : '';
+    if (el.id === 'cardBottom' && !el.querySelector('.mascot')) MJ.Mascot.mountGame(side, king(side));
     el.classList.toggle('turn', st.turn === side && !st.over);
     el.style.setProperty('--sc', S.aura || S.color);
     hudTimer();
@@ -889,6 +937,6 @@ MJ.Game = (function () {
     start(R0.setup, { replay: R0.moves });
   }
 
-  return { init, start, undo, resume, showChat, pressSkill, useSkill, canUseSkill, pass: () => passTurn(false), resign, menu, remote, moveList, setNetLost,
+  return { emotePanel, init, start, undo, resume, showChat, pressSkill, useSkill, canUseSkill, pass: () => passTurn(false), resign, menu, remote, moveList, setNetLost,
            state: () => st, stopTimer };
 })();

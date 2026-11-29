@@ -417,6 +417,19 @@ MJ.UI = (function () {
     const vs = sec('🏆 승리 연출', '이겼을 때 화면 전체 연출');
     vs.appendChild(chips(ST.VICTORY, Lo.victory, v => { Lo.victory = v; saveLoadout(); MJ.Spectacle.previewVictory(v); }));
     const pv = el('button', 'btn small lacq', '▶ 미리보기'); pv.onclick = () => MJ.Spectacle.previewVictory(Lo.victory); vs.appendChild(pv);
+    // 입장 연출 · 승리 세리머니 · 컷인 · 마스코트
+    sec('🆚 입장 연출', '대국 시작 VS 화면 스타일 · 누르면 미리보기').appendChild(chips(MJ.Show.INTROS, Lo.intro, v => { Lo.intro = v; saveLoadout(); MJ.Show.preview('intro', v); }));
+    const cer = sec('👑 승리 세리머니', '이기면 내 왕이 크게 나와 포즈·댄스 · 누르면 미리보기');
+    cer.appendChild(chips(MJ.Show.CEREMONIES, Lo.ceremony, v => { Lo.ceremony = v; saveLoadout(); MJ.Show.preview('ceremony', v); }));
+    const cut = sec('⚡ 장군 컷인', '장군·외통 순간 화면을 가르며 왕이 등장 (설정에서 끌 수 있어요)');
+    const cbt = el('button', 'btn small lacq', '▶ 미리보기'); cbt.onclick = () => MJ.Show.preview('cutin'); cut.appendChild(cbt);
+    const ms = sec('🐾 응원 마스코트', '대국 중 내 쪽 줄 위에서 응원해요 · 마스코트를 눌러 보세요');
+    const mrow = el('div', 'mascot-pick'), mk = MJ.Registry.get('king', Lo.kings.cho);
+    const mm = MJ.Mascot.create(mrow, { cls: 'preview' });
+    mm.set(Lo.mascot, 'cho', mk);
+    mm.el.onclick = () => mm.react(['cheer', 'shock', 'hype', 'scared', 'emote'][Math.floor(Math.random() * 5)]);
+    ms.appendChild(chips(MJ.Mascot.TYPES, Lo.mascot, v => { Lo.mascot = v; saveLoadout(); mm.set(v, 'cho', mk); mm.react('hello'); }));
+    ms.appendChild(mrow);
     // 장기알 디자인
     const ds = sec('🎴 장기알 디자인', '바꾸면 모든 스킨의 장기알(대기 상태)이 이 디자인으로 그려져요');
     const T = Lo.token;
@@ -691,6 +704,7 @@ MJ.UI = (function () {
     row('🟢 이동 가능 칸 표시', toggle(S.hints, v => { S.hints = v; MJ.Store.save(); }));
     row('💬 왕 대사 말풍선', toggle(S.quotes, v => { S.quotes = v; MJ.Store.save(); }));
     row('⚔️ 대국 시작 VS 연출', toggle(S.vsIntro !== false, v => { S.vsIntro = v; MJ.Store.save(); }));
+    row('⚡ 장군·외통 컷인', toggle(S.cutin !== false, v => { S.cutin = v; MJ.Store.save(); }));
     row('🖼️ 판 금테두리·조명', toggle(S.boardFrame !== false, v => { S.boardFrame = v; MJ.Store.save(); MJ.emit('resize'); }));
     row('🎥 잡을 때 카메라 연출', toggle(S.camera !== false, v => { S.camera = v; MJ.Store.save(); }));
     body.appendChild(el('div', 'label', '기물 이동 속도'));

@@ -902,3 +902,88 @@ body.dev .asset-hint { display: block; }
 .fm-rps .hand.lose { opacity: .45; filter: grayscale(.7); }
 .fm-rps .vs { font-weight: 900; font-size: 22px; color: #ffe3a3; text-shadow: 0 2px 0 #6b3d10; }
 .fm-note b { color: #ffe3a3; }
+
+/* ============ v2.7 컷인 · 입장 연출 · 세리머니 · 마스코트 · 이모트 ============ */
+.show-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+/* 컷인 */
+.cutin { position: fixed; inset: 0; z-index: 66; pointer-events: none; display: flex; align-items: center; overflow: hidden; }
+.cutin .band { position: relative; width: 140%; margin-left: -20%; height: 34vh; max-height: 260px; transform: skewY(-8deg);
+  background: linear-gradient(90deg, var(--cd), var(--cc) 45%, var(--cd)); box-shadow: 0 0 0 4px #fff, 0 0 0 7px #111, 0 0 50px var(--cc);
+  display: flex; align-items: center; justify-content: center; gap: 4vw; animation: cutIn .28s cubic-bezier(.2,1.3,.4,1) both; overflow: hidden; }
+.cutin.rev .band { transform: skewY(8deg); animation-name: cutInR; flex-direction: row-reverse; }
+.cutin .lines { position: absolute; inset: -20%; background: repeating-linear-gradient(90deg, rgba(255,255,255,.0) 0 18px, rgba(255,255,255,.35) 18px 21px, rgba(255,255,255,0) 21px 44px);
+  animation: cutLines .25s linear infinite; mix-blend-mode: screen; }
+.cutin canvas { position: relative; width: min(46vw, 230px); height: min(46vw, 230px); transform: skewY(8deg) scale(1.15); filter: drop-shadow(0 0 14px #fff) drop-shadow(0 6px 0 rgba(0,0,0,.4));
+  animation: cutChar .5s cubic-bezier(.2,1.2,.4,1) both; }
+.cutin.rev canvas { transform: skewY(-8deg) scale(1.15); }
+.cutin .ctext { position: relative; transform: skewY(8deg); display: flex; flex-direction: column; gap: 4px; animation: cutTxt .4s .1s cubic-bezier(.2,1.6,.4,1) both; }
+.cutin.rev .ctext { transform: skewY(-8deg); align-items: flex-end; }
+.cutin .ctext b { font-family: var(--font-title); font-size: clamp(54px, 17vw, 110px); line-height: 1; color: #fff; -webkit-text-stroke: 3px #111; text-shadow: 0 6px 0 #111, 0 0 30px var(--cc); }
+.cutin .ctext small { font-size: 14px; font-weight: 800; color: #fff; text-shadow: 0 2px 4px #000; max-width: 46vw; }
+.cutin.big .band { height: 42vh; max-height: 330px; }
+.cutin.out .band { animation: cutOut .26s ease-in forwards; }
+@keyframes cutIn { from { transform: skewY(-8deg) translateX(-110%); } }
+@keyframes cutInR { from { transform: skewY(8deg) translateX(110%); } }
+@keyframes cutOut { to { transform: skewY(-8deg) scaleY(0); opacity: 0; } }
+@keyframes cutLines { to { transform: translateX(44px); } }
+@keyframes cutChar { from { opacity: 0; transform: skewY(8deg) translateX(-60px) scale(1.6); } }
+@keyframes cutTxt { from { opacity: 0; transform: skewY(8deg) scale(2.2); } }
+/* 입장 연출 스타일 */
+.vs-intro .half, .vs-intro .vs-big { z-index: 2; }
+.vs-intro .show-fx { z-index: 3; }
+.vs-intro.st-thunder .vs-big { color: #fff; text-shadow: 0 0 20px #9fd8ff, 0 0 50px #ffb03a; }
+.vs-intro.st-sakura .half.top { background: linear-gradient(200deg, var(--c2) 0%, #5a2140 80%); }
+.vs-intro.st-sakura .half.bot { background: linear-gradient(20deg, var(--c1) 0%, #5a2140 80%); }
+.vs-intro.st-sakura .vs-big { color: #fff0f6; text-shadow: 0 0 24px #ff8fb8, 0 6px 0 #a83a6a; }
+.vs-intro.st-stage { background: #0b0614; }
+.vs-intro.st-stage .half.top { background: linear-gradient(200deg, #6b2bd6 0%, #120822 80%); }
+.vs-intro.st-stage .half.bot { background: linear-gradient(20deg, #e0307a 0%, #120822 80%); }
+.vs-intro.st-stage .vs-big { color: #fff; text-shadow: 0 0 16px #ff5fa2, 0 0 40px #5fd8ff; }
+.vs-intro.st-ink { background: #efe2c4; }
+.vs-intro.st-ink .half { background: transparent !important; }
+.vs-intro.st-ink .show-fx { z-index: 1; }
+.vs-intro.st-ink canvas { box-shadow: 0 0 0 4px #1a1410, 0 0 0 7px #efe2c4, 0 0 0 9px var(--ring); }
+.vs-intro.st-ink .who b, .vs-intro.st-ink .who small { color: #fff; text-shadow: 0 2px 0 #000; }
+.vs-intro.st-ink .who q { color: #ffe9c7; }
+.vs-intro.st-ink .vs-big { color: #f4ead2; -webkit-text-stroke: 2px #1a1410; text-shadow: 0 0 0 transparent; }
+.ink-seal { position: absolute; z-index: 4; right: 8%; top: 40%; padding: 6px 10px; border: 4px solid #c21d1d; color: #c21d1d; border-radius: 8px;
+  font-family: var(--font-title); font-size: 30px; line-height: 1; background: rgba(255,240,230,.85); transform: rotate(-12deg) scale(0); animation: seal .35s .9s cubic-bezier(.2,1.8,.4,1) forwards; }
+.ink-seal.big { right: auto; left: 50%; top: 14%; font-size: 52px; margin-left: 50px; animation-delay: .9s; }
+@keyframes seal { to { transform: rotate(-12deg) scale(1); } }
+/* 승리 세리머니 */
+.cere { position: fixed; inset: 0; z-index: 64; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 42%, rgba(30,18,40,.86), rgba(4,2,8,.95) 70%); animation: cereIn .35s ease-out; }
+.cere.out { animation: cereOut .35s ease-in forwards; }
+@keyframes cereIn { from { opacity: 0; } } @keyframes cereOut { to { opacity: 0; } }
+.cere.st-ink { background: radial-gradient(circle at 50% 42%, #f6ecd4, #e3d2ab 75%); }
+.cere-stage { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+.cere-char { width: min(84vw, 340px); height: min(84vw, 340px); animation: cereChar .6s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes cereChar { from { transform: translateY(60px) scale(.4); opacity: 0; } }
+.cere-text { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: -10px; }
+.cere-text b { font-family: var(--font-title); font-size: clamp(46px, 15vw, 84px); line-height: 1; color: #fff; text-shadow: 0 5px 0 rgba(0,0,0,.5), 0 0 26px var(--cc); animation: cutTxt .5s .35s cubic-bezier(.2,1.6,.4,1) both; }
+.cere-text span { font-size: 14px; font-weight: 800; color: #ffe3a3; letter-spacing: 2px; }
+.cere-text q { font-size: 15px; color: #fff; opacity: 0; animation: vsQ .4s .9s forwards; }
+.cere.st-ink .cere-text b { color: #1a1410; text-shadow: none; } .cere.st-ink .cere-text span { color: #7a2a1a; } .cere.st-ink .cere-text q { color: #3a2a20; }
+/* 마스코트 */
+.mascot { position: absolute; width: 60px; height: 60px; z-index: 5; }
+.mascot canvas { width: 100%; height: 100%; display: block; }
+.mascot-bub { position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, 6px) scale(.6); opacity: 0; white-space: nowrap; pointer-events: none;
+  background: #fff; color: #2a1a14; font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 12px; box-shadow: 0 3px 8px rgba(0,0,0,.4); transition: .2s cubic-bezier(.2,1.6,.4,1); }
+.mascot-bub::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: #fff; }
+.mascot-bub.on { opacity: 1; transform: translate(-50%, -2px) scale(1); }
+.mascot.in-strip { left: 34px; bottom: 0; }
+.pcard.strip.has-mascot .tray { margin-left: 58px; }
+.mascot-pick { position: relative; height: 92px; display: flex; justify-content: center; align-items: flex-end; margin-top: 8px; }
+.mascot.preview { position: relative; width: 78px; height: 78px; cursor: pointer; }
+/* 이모트 */
+.emote-panel { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 40; display: grid; grid-template-columns: repeat(4, 52px); gap: 8px; padding: 10px;
+  border-radius: 18px; background: rgba(28,18,10,.95); box-shadow: 0 0 0 2px #e8b65a, 0 12px 30px rgba(0,0,0,.6); animation: cereIn .2s; }
+.emote-panel button { width: 52px; height: 52px; font-size: 30px; border: 0; border-radius: 14px; background: rgba(255,255,255,.08); }
+.emote-panel button:active { transform: scale(.9); }
+.emote-pop { position: fixed; z-index: 62; pointer-events: none; font-size: 46px; transform: translate(-50%, -100%); filter: drop-shadow(0 4px 6px rgba(0,0,0,.6));
+  animation: emPop 2.3s cubic-bezier(.2,1.4,.4,1) forwards; }
+.emote-pop::before { content: ''; position: absolute; inset: -8px -10px; border-radius: 50%; background: radial-gradient(rgba(255,255,255,.9), rgba(255,255,255,0) 70%); z-index: -1; }
+@keyframes emPop { 0% { transform: translate(-50%, -60%) scale(.2); opacity: 0; } 15% { transform: translate(-50%, -100%) scale(1.3); opacity: 1; } 25% { transform: translate(-50%, -100%) scale(1); }
+  80% { transform: translate(-50%, -140%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -170%) scale(.9); opacity: 0; } }
+.pcard.strip .mascot canvas, .mascot canvas { width: 100%; height: 100%; border-radius: 0; }
+.pcard.strip { overflow: visible; }
+.pcard.strip .mascot.in-strip { left: 30px; bottom: -2px; width: 56px; height: 56px; }

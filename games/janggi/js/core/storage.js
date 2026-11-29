@@ -16,7 +16,7 @@ MJ.Store = (function () {
     return {
       version: VERSION,
       loadout: { board: 'castle-yard', kings: { cho: 'warlord-king', han: 'warlord-king' }, skins, skills: MJ.CONFIG.skills.playerDefault.slice(),
-                 weather: 'auto', trail: 'stars', victory: 'fireworks', token: { shape: 'skin', rim: 'team', glyph: 'skin' } },
+                 weather: 'auto', trail: 'stars', victory: 'fireworks', intro: 'thunder', ceremony: 'stage', mascot: 'king', token: { shape: 'skin', rim: 'team', glyph: 'skin' } },
       settings: { bgmVol: 0.45, sfxVol: 0.8, bgmOn: true, sfxOn: true,
                   particles: true, hints: true, quotes: true, animSpeed: 1.2,
                   aura: true, vibrate: true, fullscreen: true, wakeLock: true, teamColors: {} },
@@ -55,6 +55,7 @@ MJ.Store = (function () {
       });
     });
     L.weather = L.weather || 'auto'; L.trail = L.trail || 'stars'; L.victory = L.victory || 'fireworks';
+    L.intro = L.intro || 'thunder'; L.ceremony = L.ceremony || 'stage'; L.mascot = L.mascot || 'king';
     L.token = Object.assign({ shape: 'skin', rim: 'team', glyph: 'skin' }, L.token || {});
     if (!Array.isArray(L.skills)) L.skills = MJ.CONFIG.skills.playerDefault.slice();
     L.skills = L.skills.filter(id => Rg.get('skill', id)).slice(0, MJ.CONFIG.skills.slots);
