@@ -328,7 +328,7 @@ MJ.Renderer = function (canvas, opt) {
     if (!c) {
       const S2 = R * 5; c = document.createElement('canvas');
       c.width = c.height = Math.ceil(S2 * dpr);
-      const cg = c.getContext('2d'); cg.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cg = c.getContext('2d'); cg.setTransform(dpr, 0, 0, dpr, 0, 0); cg.imageSmoothingQuality = 'high';
       MJ.PieceArt.draw(cg, S2 / 2, S2 / 2, R, p, { skin: sk, king: kg, tokenSkin: ms, aura: false, glowPulse: 0.5 });
       pcache.set(key, c);
       if (pcache.size > 120) pcache.delete(pcache.keys().next().value);
@@ -350,7 +350,7 @@ MJ.Renderer = function (canvas, opt) {
   }
 
   function drawPiece(p, x, y, extra) {
-    if (extra && !extra.anim && !extra.selected && extra.alpha == null && !extra.scale && !extra.rotate && !extra.noCache) {
+    if (extra && !extra.anim && !extra.selected && extra.alpha == null && !extra.scale && !extra.rotate && !extra.noCache && !extra.sx && !extra.flash) {
       if (drawIdle(p, x, y, 0.5 + 0.5 * Math.sin(performance.now() / 400))) return;
     }
     MJ.PieceArt.draw(g, x, y, radius(p), p, Object.assign({
@@ -461,7 +461,31 @@ MJ.Renderer = function (canvas, opt) {
     a.anim = name; a.t0 = clock; a.loop = !!loop;
     return a.sp.anims[name].n / (a.sp.fps * speed());
   }
-  function tween(a, x, y, dur, hop) { a.tw = { x0: a.x, y0: a.y, x1: x, y1: y, t0: clock, dur, hop: hop || 0 }; }
+  function tween(a, x, y, dur, hop) { a.tw = { pts: [[a.x, a.y], [x, y]], t0: clock, dur, hop: hop || 0 }; }
+  /* 여러 점을 잇는 길을 따라 이동 (마·상 꺾이는 행마) */
+  function tweenPath(a, pts, dur, hop, ease) { a.tw = { pts, t0: clock, dur, hop: hop || 0, ease: ease || 'io' }; }
+  function along(pts, e) {
+    let L = 0; const seg = [];
+    for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); L += l; }
+    let d = e * L;
+    for (let i = 0; i < seg.length; i++) {
+      if (d <= seg[i] || i === seg.length - 1) { const k = seg[i] ? Math.min(1, d / seg[i]) : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k]; }
+      d -= seg[i];
+    }
+    return pts[pts.length - 1];
+  }
+  function pathLen(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; }
+  /* 길 끝을 stop 만큼 줄임 (상대 앞에서 멈추기) */
+  function trimEnd(pts, stop) {
+    if (!stop) return pts;
+    const a = pts[pts.length - 2], b = pts[pts.length - 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.max(0, (l - stop) / l);
+    return pts.slice(0, -1).concat([[a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]]);
+  }
+  /* 연출 도구: 웅크림·착지 눌림, 밀려남+번쩍, 타격 정지 */
+  function squash(a, type, dur) { a.sq = { type, t0: clock, dur }; }
+  function knock(a, dx, dy) { const l = Math.hypot(dx, dy) || 1; a.kb = { dx: dx / l, dy: dy / l, t0: clock, dur: 0.32 }; a.flashT = clock; }
+  let freezeUntil = 0;
+  function hitstop(ms) { if (MJ.Store.get().settings.camera === false) return; freezeUntil = performance.now() + ms; }
   function frameOf(a) {
     if (!a.sp || !a.anim) return null;
     const A = a.sp.anims[a.anim];
@@ -519,16 +543,38 @@ MJ.Renderer = function (canvas, opt) {
         yield fly;
         remove(P);
         self.camHit(tx, ty); fxImpact(tx, ty, piece.s);
+        hitstop(75); knock(V, dx, dy);
         cb.impact && cb.impact();
       } else {
-        // 이동 (잡는 수면 상대 앞에서 멈춤)
+        // 이동: 행마대로 (마·상은 꺾여 뛰고, 포는 사이 기물을 뛰어넘음) — 잡는 수면 상대 앞에서 멈춤
         const stop = V && sp ? Math.min(cell * 0.8, dist * 0.6) : 0;
-        const ex = tx - (dx / (dist || 1)) * stop, ey = ty - (dy / (dist || 1)) * stop;
-        const travel = Math.max(0.22, dist / (cell * (sp ? 5.5 : 9))) / spd;
-        if (sp) play(A, 'move', true); else A.scale = 1.1;
-        tween(A, ex, ey, travel, sp ? cell * 0.08 : cell * 0.25);
-        yield travel;
-        A.scale = 1;
+        const pts = trimEnd(movePath(m, piece.t), stop);
+        const L = pathLen(pts);
+        const t = piece.t;
+        const jumpy = t === 'H' || t === 'E' || t === 'C';
+        const hopH = t === 'C' ? cell * 1.05 : (t === 'H' || t === 'E') ? cell * 0.55 : (sp ? cell * 0.07 : cell * 0.22);
+        A.ghost = L >= cell * 2.4 || t === 'R';
+        // 출발 전 웅크림
+        squash(A, 'crouch', 0.14 / spd); yield 0.11 / spd;
+        const travel = Math.max(0.24, L / (cell * (sp ? (jumpy ? 4.6 : 5.8) : 9))) / spd;
+        if (sp) play(A, 'move', true); else A.scale = 1.08;
+        tweenPath(A, pts, travel, hopH);
+        // 꺾이는 길에서 방향 바꾸기
+        if (pts.length > 2 && sp) {
+          const segs = [];
+          for (let i = 1; i < pts.length; i++) segs.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+          for (let i = 0; i < segs.length; i++) {
+            const ddx = pts[i + 1][0] - pts[i][0];
+            if (Math.abs(ddx) > 1) A.flip = ddx < 0;
+            yield travel * segs[i] / L;
+          }
+        } else yield travel;
+        A.scale = 1; A.ghost = false;
+        // 착지: 눌림 + 먼지 (높이 뛴 기물은 판이 살짝 흔들림)
+        squash(A, 'land', 0.22 / spd);
+        self.fx('dust', { x: A.x, y: A.y + radius(piece) * 0.9, n: jumpy ? 12 : 7 });
+        if (jumpy && hopH > cell * 0.5) shake = Math.max(shake, 5);
+        if (Math.abs(tx - A.x) > 1) A.flip = tx < A.x;
         if (V) {
           if (sp) {
             const total = play(A, 'attack');
@@ -536,6 +582,7 @@ MJ.Renderer = function (canvas, opt) {
             yield hitAt; rest = total - hitAt;
           }
           self.camHit(tx, ty); fxImpact(tx, ty, piece.s);
+          hitstop(75); knock(V, tx - A.x, ty - A.y);
           cb.impact && cb.impact();
         }
       }
@@ -619,6 +666,7 @@ MJ.Renderer = function (canvas, opt) {
     if (now - lastDraw < minGap) return;
     lastDraw = now;
     let dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (now < freezeUntil) dt = 0;
     if (slow) { const u = (now - slow.t0) / 1000; if (u > slow.dur) slow = null; else dt *= slow.k + (1 - slow.k) * Math.pow(u / slow.dur, 2); }
     if (bgDirty || !bgCache) { layout(); buildBg(); MJ.emit && MJ.emit('board-layout', self); }
     const S = self.state;
@@ -628,6 +676,7 @@ MJ.Renderer = function (canvas, opt) {
     let sx = 0, sy = 0;
     if (shake > 0) { sx = (Math.random() - 0.5) * shake; sy = (Math.random() - 0.5) * shake; shake = Math.max(0, shake - dt * 40); }
     g.setTransform(dpr, 0, 0, dpr, sx * dpr, sy * dpr);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (cam) {
       const u = (now - cam.t0) / 1000 / cam.dur;
       if (u >= 1) cam = null;
@@ -678,18 +727,42 @@ MJ.Renderer = function (canvas, opt) {
     actors.slice().sort((a, b) => a.y - b.y).forEach(a => {
       let hop = 0;
       if (a.tw) {
-        const u = Math.min(1, (clock - a.tw.t0) / a.tw.dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-        a.x = a.tw.x0 + (a.tw.x1 - a.tw.x0) * e; a.y = a.tw.y0 + (a.tw.y1 - a.tw.y0) * e;
+        const u = Math.min(1, (clock - a.tw.t0) / a.tw.dur);
+        const e = a.tw.ease === 'out' ? 1 - Math.pow(1 - u, 3) : (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+        const [px, py] = along(a.tw.pts, e); a.x = px; a.y = py;
         hop = Math.sin(u * Math.PI) * a.tw.hop;
-        if (u >= 1) a.tw = null;
+        a.hop = hop;
+        if (u >= 1) { a.tw = null; a.hop = 0; }
         if (MJ.Style) { const tt = MJ.Store.get().loadout.trail; if (tt && tt !== 'none') MJ.Style.trailEmit(trail, tt, a.x, a.y - hop, cell * 0.5, a.piece.s, a.lx, a.ly); }
         a.lx = a.x; a.ly = a.y - hop;
-      }
+        if (a.ghost) { (a.hist = a.hist || []).push([a.x, a.y - hop]); if (a.hist.length > 7) a.hist.shift(); }
+      } else if (a.hist && a.hist.length) a.hist.shift();
       let alpha = 1;
       if (a.fade) alpha = Math.max(0, 1 - (clock - a.fade.t0) / a.fade.dur);
+      // 밀려남
+      let ox = 0, oy = 0;
+      if (a.kb) { const u = (clock - a.kb.t0) / a.kb.dur; if (u >= 1) a.kb = null; else { const amp = cell * 0.22 * Math.sin(Math.min(1, u * 2.2) * Math.PI) * (1 - u); ox = a.kb.dx * amp; oy = a.kb.dy * amp; } }
+      // 웅크림·늘어남·착지 눌림
+      let sx = 1, sy = 1;
+      if (a.sq) {
+        const u = (clock - a.sq.t0) / a.sq.dur;
+        if (u >= 1) a.sq = null;
+        else if (a.sq.type === 'crouch') { const k = Math.sin(u * Math.PI); sx = 1 + 0.12 * k; sy = 1 - 0.16 * k; }
+        else if (a.sq.type === 'land') { const k = Math.sin(u * Math.PI) * (1 - u * 0.4); sx = 1 + 0.16 * k; sy = 1 - 0.2 * k; }
+      } else if (a.tw && a.tw.hop > cell * 0.2) { const u = Math.min(1, (clock - a.tw.t0) / a.tw.dur); const k = Math.cos(u * Math.PI); sx = 1 - 0.06 * Math.abs(k); sy = 1 + 0.1 * Math.abs(k); }
+      const fl = a.flashT != null ? Math.max(0, 1 - (clock - a.flashT) / 0.22) : 0;
       if (a.orb) drawOrb(a);
       else if (a.proj) drawPiece(a.piece, a.x, a.y, { anim: frameOf(a), rotate: a.rot, aura: false, alpha: 1, flip: false });
-      else drawPiece(a.piece, a.x, a.y - hop, { anim: frameOf(a), flip: a.flip, alpha, scale: a.scale });
+      else {
+        const R0 = radius(a.piece);
+        // 바닥 그림자: 높이 뛸수록 작고 옅게
+        const hk = Math.max(0.35, 1 - hop / (cell * 1.4));
+        g.save(); g.globalAlpha = 0.38 * hk * alpha; g.fillStyle = '#000';
+        g.beginPath(); g.ellipse(a.x + ox, a.y + oy + R0 * 0.98, R0 * 0.95 * hk, R0 * 0.28 * hk, 0, 0, 7); g.fill(); g.restore();
+        // 잔상
+        if (a.hist && a.hist.length > 2) a.hist.forEach((h, i) => { if (i % 2) return; drawPiece(a.piece, h[0], h[1], { anim: frameOf(a), flip: a.flip, alpha: alpha * 0.07 * (i + 1), aura: false, noBadge: true }); });
+        drawPiece(a.piece, a.x + ox, a.y - hop + oy, { anim: frameOf(a), flip: a.flip, alpha, scale: a.scale, sx, sy, flash: fl });
+      }
     });
 
     // 서 있는 기물 (항상 맨 위)

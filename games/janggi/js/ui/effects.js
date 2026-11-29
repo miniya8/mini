@@ -54,6 +54,23 @@ MJ.Effects = (function () {
       },
     },
 
+    /* 착지 먼지 */
+    dust: {
+      init(e) {
+        e.life = 0.6;
+        e.ps = Array.from({ length: e.n || 8 }, (_, i) => {
+          const a = Math.PI + (i / ((e.n || 8) - 1)) * Math.PI + (Math.random() - 0.5) * 0.3, v = e.r * (1.2 + Math.random() * 1.4);
+          return { x: e.x, y: e.y, vx: -Math.cos(a) * v, vy: Math.sin(a) * v * 0.35 - e.r * 0.3, s: e.r * (0.12 + Math.random() * 0.12) };
+        });
+      },
+      update(e, dt) { e.ps.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9; p.s *= 1 + dt * 1.6; }); },
+      draw(g, e) {
+        const k = e.t / e.life;
+        g.save(); g.fillStyle = 'rgba(210,190,160,1)';
+        e.ps.forEach(p => { g.globalAlpha = 0.45 * (1 - k); g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); });
+        g.restore();
+      },
+    },
     /* ===== 장군·외통 연출 (판 위 · 기물 아래 층) ===== */
     // 번개 줄기: x,y → x2,y2
     bolt: {

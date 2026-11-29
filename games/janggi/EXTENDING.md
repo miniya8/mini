@@ -285,3 +285,9 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
   - 설정에서 끄기: VS 연출 `vsIntro` · 판 금테두리 `boardFrame` · 카메라 `camera`
 - **아이콘** `js/ui/icons.js` — `<i class="ic" data-ic="crown"></i>`
 - **화면 전환 애니메이션**, **대국 시작 VS 연출**, **꾸미기 화면 정리**(개발용 경로 안내는 body.dev 일 때만)
+
+## v2.2 움직임 다듬기 (js/ui/renderer.js animateMove)
+- 행마대로 이동: 마·상은 꺾이는 길을 따라 껑충(`movePath` + `tweenPath`), 포는 사이 기물을 높게 뛰어넘음
+- 타격 정지(`hitstop`) + 맞은 기물 밀려남·하얗게 번쩍(`knock`)
+- 출발 웅크림·착지 눌림(`squash`) + 착지 먼지(`fx dust`), 높이 뛰면 판 살짝 흔들림
+- 그래픽: 뛸 때 작아지는 바닥 그림자, 멀리 달리면 잔상, 고품질 이미지 보간

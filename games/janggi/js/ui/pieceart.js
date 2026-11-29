@@ -119,6 +119,7 @@ MJ.PieceArt = (function () {
     if (o.alpha != null) g.globalAlpha = o.alpha;
     if (o.rotate) g.rotate(o.rotate);
     if (o.scale) g.scale(o.scale, o.scale);
+    if ((o.sx && o.sx !== 1) || (o.sy && o.sy !== 1)) { g.translate(0, r * 0.95); g.scale(o.sx || 1, o.sy || 1); g.translate(0, -r * 0.95); } // 발밑 기준 눌림/늘어남
 
     // 스프라이트(애니메이션 시트) 우선
     const sp = skin.sprite ? MJ.spriteFor(skin.sprite, side, piece.t) : null;
@@ -152,6 +153,12 @@ MJ.PieceArt = (function () {
           g.shadowBlur = r * (isToken ? 0.25 : 0.45);
         }
         g.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh);
+        if (o.flash > 0) { // 맞는 순간 하얗게 번쩍
+          g.save(); g.shadowBlur = 0; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, o.flash);
+          g.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh);
+          g.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh);
+          g.restore();
+        }
         if (body && o.aura !== false && T.unitBadge && !o.noBadge) {
           // 머리 위 진영 표식
           g.shadowBlur = 0;
@@ -273,6 +280,7 @@ MJ.PieceArt = (function () {
     if (skin.glow && !skin.isKing) { g.shadowColor = col(skin.glow); g.shadowBlur = r * 0.2; }
     if (skin.glyphStroke) { g.lineJoin = 'round'; g.lineWidth = r * 0.16; g.strokeStyle = skin.glyphStroke; g.strokeText(ch, 0, r * 0.06); }
     g.fillText(ch, 0, r * 0.06);
+    if (o.flash > 0) { g.save(); g.globalAlpha = Math.min(1, o.flash) * 0.8; g.fillStyle = '#fff'; shapePath(g, skin.shape, r); g.fill(); g.restore(); }
     if (TT && piece.t === 'K') { // 궁: 금테
       g.lineWidth = Math.max(1.5, r * 0.07); g.strokeStyle = '#ffd76a'; g.shadowColor = '#ffd76a'; g.shadowBlur = r * 0.3;
       shapePath(g, skin.shape, r * 0.9); g.stroke();
