@@ -18,6 +18,7 @@ MJ.Lobby = (function () {
   MJ.Net.on('open', () => { MJ.Net.send(myHello()); if (MJ.Net.role() === 'host') sendRoom(); });
   MJ.Net.on('error', msg => { if (view === 'connecting') { view = 'home'; render(); } MJ.UI.toast(msg, 3500); });
   MJ.Net.on('lost', () => {
+    if (MJ.FirstMove.active()) { MJ.FirstMove.close(); MJ.UI.toast('⚠️ 상대 연결이 끊겨 선공 정하기를 멈췄어요', 3500); }
     if (inGame) {
       MJ.Game.setNetLost(true);
       MJ.UI.toast('⚠️ 상대 연결이 끊겼어요. 재접속을 기다립니다…', 4000);
@@ -49,6 +50,7 @@ MJ.Lobby = (function () {
       case 'start': rematch = { me: false, opp: false }; startGame(d.setup); break;
       case 'sync': rematch = { me: false, opp: false }; startGame(d.setup, d.moves); break;
       case 'chat': MJ.Chat.receive(d); break;
+      case 'fs': MJ.FirstMove.msg(d); break;
       case 'sync-req': if (MJ.Net.role() === 'host') sendSync(); break;
       case 'rematch':
         rematch.opp = true;
@@ -83,10 +85,13 @@ MJ.Lobby = (function () {
     const R = store().room;
     MJ.Net.send({ t: 'room', side: R.side, time: R.time, form: R.form, nick: store().profile.nick });
   }
-  function hostStart(swap) {
+  /* 매 판 시작 전 선공 정하기 미니게임 → 이긴 사람이 고른 진영으로 시작 */
+  function hostStart() {
     if (!opp) { MJ.UI.toast('상대가 아직 들어오지 않았어요'); return; }
+    MJ.FirstMove.host({ onDecide: side => { if (opp && MJ.Net.connected()) launch(side); } });
+  }
+  function launch(hostSide) {
     const R = store().room;
-    const hostSide = swap && lastHostSide ? MJ.other(lastHostSide) : resolveHostSide();
     lastHostSide = hostSide;
     const gSide = MJ.other(hostSide);
     const forms = { [hostSide]: R.form, [gSide]: opp.form || '마상마상' };
@@ -108,6 +113,7 @@ MJ.Lobby = (function () {
 
   function startGame(setup, moves) {
     inGame = true;
+    MJ.FirstMove.close();
     MJ.UI.closeModal();
     MJ.Game.start(setup, { replay: moves });
   }
@@ -119,7 +125,7 @@ MJ.Lobby = (function () {
     tryRematch();
   }
   function tryRematch() {
-    if (rematch.me && rematch.opp && MJ.Net.role() === 'host') hostStart(true);
+    if (rematch.me && rematch.opp && MJ.Net.role() === 'host') hostStart();
   }
   function desync() { if (MJ.Net.role() === 'host') sendSync(); else MJ.Net.send({ t: 'sync-req' }); }
 
@@ -290,8 +296,8 @@ MJ.Lobby = (function () {
 
     const sec = el('div', 'lb-sec');
     if (view === 'host') {
-      label('내 진영 (초나라가 먼저 둡니다)', sec);
-      sec.appendChild(MJ.UI.seg([{ v: 'cho', label: '초나라', cls: 'cho' }, { v: 'han', label: '한나라', cls: 'han' }, { v: 'random', label: '🎲 랜덤' }], R.side, v => { R.side = v; MJ.Store.save(); sendRoom(); render(); }));
+      label('진영', sec);
+      sec.appendChild(el('div', 'hint-line fm-note', '⚔️ 대국마다 <b>선공 정하기</b> 미니게임(장기알 던지기·타이밍·가위바위보)에서 이긴 사람이 진영을 골라요'));
       label('내 차림', sec);
       sec.appendChild(MJ.UI.seg(forms, R.form, v => { R.form = v; MJ.Store.save(); sendRoom(); }));
       label('한 수 제한시간', sec);
@@ -304,8 +310,7 @@ MJ.Lobby = (function () {
       body.appendChild(go);
     } else {
       if (roomInfo) {
-        const sideTxt = roomInfo.side === 'random' ? '🎲 랜덤' : `방장 ${MJ.CONFIG.sides[roomInfo.side].name} → 나는 ${MJ.CONFIG.sides[MJ.other(roomInfo.side)].name}`;
-        sec.appendChild(el('div', 'hint-line', `진영: ${esc(sideTxt)} · 제한시간: ${roomInfo.time ? roomInfo.time + '초' : '없음'}`));
+        sec.appendChild(el('div', 'hint-line', `진영: 선공 정하기 미니게임으로 · 제한시간: ${roomInfo.time ? roomInfo.time + '초' : '없음'}`));
       }
       label('내 차림', sec);
       sec.appendChild(MJ.UI.seg(forms, R.form, v => { R.form = v; MJ.Store.save(); MJ.Net.send({ t: 'guest-form', form: v }); }));
@@ -346,6 +351,10 @@ MJ.Lobby = (function () {
     }
   }
 
+  function peerInfo() {
+    const kg = (lo) => { try { return MJ.Registry.get('king', (lo && lo.kings && lo.kings.cho)) || MJ.Registry.get('king', store().loadout.kings.cho); } catch (e) { return null; } };
+    return { me: { nick: store().profile.nick || '나', king: kg(store().loadout) }, opp: { nick: (opp && opp.nick) || '상대', king: kg(opp && opp.loadout) } };
+  }
   function resendHello() { if (MJ.Net.connected()) MJ.Net.send({ t: 'loadout', loadout: store().loadout }); }
-  return { open, render, autoJoin, resendHello, requestRematch, leaveToMenu, desync, back: () => { if (MJ.Net.role()) leave(); MJ.UI.back(); } };
+  return { open, render, autoJoin, resendHello, requestRematch, leaveToMenu, desync, peerInfo, back: () => { if (MJ.Net.role()) leave(); MJ.UI.back(); } };
 })();

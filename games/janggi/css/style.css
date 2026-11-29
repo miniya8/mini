@@ -823,3 +823,82 @@ body.dev .asset-hint { display: block; }
   font-family: var(--font-serif); font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7);
   background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2));
   box-shadow: 0 0 0 2px rgba(255,255,255,.5), 0 0 18px 4px rgba(255,236,140,.85), 0 4px 10px rgba(0,0,0,.5); }
+
+/* ============ v2.6 선공 정하기 미니게임 ============ */
+.fm { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  background: radial-gradient(120% 70% at 50% 45%, #3a2a17 0%, #1b130b 55%, #0b0805 100%); color: #fff;
+  opacity: 0; transform: scale(1.04); transition: opacity .25s, transform .25s; font-family: var(--font-sans, sans-serif); overflow: hidden; }
+.fm.in { opacity: 1; transform: none; }
+.fm::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% 46%, rgba(255,210,120,.06) 0 6deg, transparent 6deg 18deg); animation: fmspin 40s linear infinite; }
+@keyframes fmspin { to { transform: rotate(360deg); } }
+.fm > * { position: relative; }
+.fm-top { display: flex; align-items: center; gap: 8px; }
+.fm-title { font-weight: 900; font-size: 18px; color: #ffe3a3; text-shadow: 0 2px 0 #6b3d10, 0 0 14px rgba(255,190,80,.5); }
+.fm-game { padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; background: linear-gradient(#ffdf8a, #c98a2b); color: #3b2206; box-shadow: 0 2px 0 #6b3d10; }
+.fm-skip { margin-left: auto; background: rgba(255,255,255,.1); color: #ddd; border: 1px solid rgba(255,255,255,.2); border-radius: 99px; padding: 5px 12px; font-size: 12px; }
+.fm-p { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px;
+  background: linear-gradient(90deg, rgba(255,215,130,.14), rgba(255,215,130,.03)); border: 1px solid rgba(255,215,130,.25); }
+.fm-p canvas { width: 54px; height: 54px; border-radius: 14px; box-shadow: 0 0 0 2px #e8b65a, 0 4px 10px rgba(0,0,0,.5); background: #2a1c0f; }
+.fm-p .fm-pt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fm-p b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fm-p .fm-st { font-size: 12px; color: #ffe3a3; min-height: 1em; }
+.fm-p.opp { flex-direction: row-reverse; text-align: right; background: linear-gradient(270deg, rgba(255,215,130,.14), rgba(255,215,130,.03)); }
+.fm-p.opp .fm-pt { align-items: flex-end; }
+.fm.won .fm-p.me, .fm.lost .fm-p.opp { box-shadow: 0 0 0 2px #ffd34d, 0 0 26px rgba(255,211,77,.55); animation: fmglow 1s ease-in-out infinite alternate; }
+@keyframes fmglow { to { box-shadow: 0 0 0 2px #fff3b0, 0 0 40px rgba(255,211,77,.8); } }
+.fm-stage { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 220px; }
+.fm-msg { text-align: center; font-size: 16px; font-weight: 800; min-height: 1.4em; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.7); }
+.fm-msg.win { color: #ffe36b; font-size: 20px; } .fm-msg.lose { color: #c9c2b5; } .fm-msg.tie { color: #9fe8ff; font-size: 19px; }
+.fm-msg.chant { font-size: 26px; color: #ffe3a3; } .fm-msg.cho { color: #6dffcf; font-size: 22px; } .fm-msg.han { color: #ff7b8a; font-size: 22px; }
+.fm-act { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 64px; }
+.fm-btn { border: 0; border-radius: 16px; padding: 12px 18px; font-size: 17px; font-weight: 900; color: #3b2206; cursor: pointer;
+  background: linear-gradient(#fff0b8, #e0a640); box-shadow: 0 4px 0 #7a4810, 0 8px 16px rgba(0,0,0,.45); transition: transform .08s; }
+.fm-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #7a4810; }
+.fm-btn.cho { background: linear-gradient(#b8ffe9, #1fbf94); color: #053d2f; box-shadow: 0 4px 0 #0b5c46, 0 8px 16px rgba(0,0,0,.45); font-family: var(--font-serif); font-size: 20px; }
+.fm-btn.han { background: linear-gradient(#ffc4cc, #e0384e); color: #4a0610; box-shadow: 0 4px 0 #7a1020, 0 8px 16px rgba(0,0,0,.45); font-family: var(--font-serif); font-size: 20px; }
+.fm-btn.side { display: flex; flex-direction: column; align-items: center; min-width: 130px; padding: 14px 16px; }
+.fm-btn.side small { font-size: 11px; font-weight: 700; opacity: .8; font-family: var(--font-sans, sans-serif); }
+.fm-btn.hand { display: flex; flex-direction: column; align-items: center; min-width: 84px; font-size: 14px; }
+.fm-btn.hand i { font-style: normal; font-size: 38px; line-height: 1.1; }
+.fm-btn.stop.big { font-size: 26px; padding: 16px 46px; border-radius: 22px; animation: fmpulse .8s ease-in-out infinite alternate; }
+@keyframes fmpulse { to { transform: scale(1.06); } }
+.fm-count { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; color: #ffe3a3; border: 2px solid rgba(255,227,163,.6); }
+.fm-count:empty { display: none; }
+.fm.fm-shake { animation: fmshake .35s; }
+@keyframes fmshake { 25% { transform: translate(-6px, 3px); } 50% { transform: translate(5px, -4px); } 75% { transform: translate(-3px, 2px); } }
+/* 장기알 던지기 */
+.fm-coinwrap { position: relative; width: 150px; height: 190px; display: flex; align-items: flex-end; justify-content: center; perspective: 700px; }
+.fm-coin { position: relative; width: 140px; height: 140px; transform-style: preserve-3d; margin-bottom: 26px; }
+.fm-coin .face { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; backface-visibility: hidden;
+  font-family: var(--font-serif); font-weight: 900; font-size: 74px; color: var(--gc);
+  background: radial-gradient(circle at 35% 30%, #ffe9bd, #d39b55 60%, #9a6026);
+  box-shadow: inset 0 0 0 6px #7a4a1c, inset 0 0 0 9px #e9c37f, inset 0 -8px 18px rgba(0,0,0,.35); text-shadow: 0 2px 0 rgba(255,255,255,.4), 0 0 14px var(--gc); }
+.fm-coin .face.han { transform: rotateX(180deg); }
+.fm-coinshadow { position: absolute; bottom: 8px; width: 120px; height: 20px; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.6), transparent 70%); }
+/* 타이밍 */
+.fm-gauge { position: relative; width: 92%; max-width: 380px; height: 58px; border-radius: 30px; overflow: visible;
+  background: linear-gradient(90deg, #6b1020, #c3512a 22%, #e3c14a 42%, #7dffb0 50%, #e3c14a 58%, #c3512a 78%, #6b1020);
+  box-shadow: inset 0 3px 8px rgba(0,0,0,.6), 0 0 0 3px #e8b65a, 0 0 0 6px #5a3510, 0 10px 24px rgba(0,0,0,.5); }
+.fm-gauge .zone { position: absolute; left: 46%; width: 8%; top: -6px; bottom: -6px; border-radius: 6px; border: 2px solid #fff; box-shadow: 0 0 16px #b6ffd8; animation: fmzone 1s ease-in-out infinite alternate; }
+@keyframes fmzone { to { box-shadow: 0 0 30px #b6ffd8; } }
+.fm-gauge .needle { position: absolute; top: -16px; bottom: -16px; width: 6px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 10px #fff, 0 0 2px #000; left: 50%; }
+.fm-gauge .needle.stopped { background: #ffe36b; box-shadow: 0 0 14px #ffd34d; }
+.fm-gauge .needle::after { content: '나'; position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 900; color: #ffe36b; }
+.fm-gauge .mark.opp { position: absolute; top: -16px; bottom: -16px; width: 6px; margin-left: -3px; border-radius: 3px; background: #ff8a9a; opacity: 0; transition: opacity .3s; }
+.fm-gauge .mark.opp.show { opacity: 1; }
+.fm-gauge .mark.opp::after { content: '상대'; position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 900; color: #ff8a9a; white-space: nowrap; }
+.fm-gtip { font-size: 12px; color: #d9c9a5; margin-top: 10px; }
+/* 가위바위보 */
+.fm-rps { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.fm-rps .hand { font-size: 74px; width: 120px; height: 120px; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(255,240,200,.25), rgba(0,0,0,.25)); border: 2px solid rgba(255,215,130,.35); transition: transform .2s; }
+.fm-rps .hand.opp { transform: rotate(180deg); }
+.fm-rps .hand.reveal { animation: fmslam .35s cubic-bezier(.2,1.6,.4,1); }
+@keyframes fmslam { from { transform: scale(1.6); } }
+.fm-rps .hand.opp.reveal { animation: none; }
+.fm-rps .hand.win { border-color: #ffd34d; box-shadow: 0 0 26px rgba(255,211,77,.8); }
+.fm-rps .hand.lose { opacity: .45; filter: grayscale(.7); }
+.fm-rps .vs { font-weight: 900; font-size: 22px; color: #ffe3a3; text-shadow: 0 2px 0 #6b3d10; }
+.fm-note b { color: #ffe3a3; }
