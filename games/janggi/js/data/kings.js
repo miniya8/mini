@@ -43,17 +43,4 @@ MJ.register('king', [
     },
     portrait: 'assets/images/kings/mecha/{side}_portrait.png', voice: 'mecha',
   },
-  /* ---------- 기본 왕 (1개만 유지) ---------- */
-  {
-    id: 'mini', side: 'any', name: '미니', title: '미니 대왕', glyph: '미', emoji: '🐰', shape: 'circle',
-    colors: { face: ['#ffffff', '#ffd6ec'], rim: '#ff5aa5', glyph: '#ff3d97', aura: '#ff9ccd' },
-    quotes: {
-      select: ['미니가 간다!', '어디로 갈까~?'],
-      check: ['장군이야! 깜짝 놀랐지?', '미니 등장! 장군~!'],
-      capture: ['냠! 맛있다!', '데려간다~'],
-      checked: ['으앗! 반칙이야!', '히잉…'],
-      win: ['미니 최고! 우승!'], lose: ['한 판만 더 해줘~'],
-    },
-    portrait: 'assets/images/kings/mini_portrait.png', piece: 'assets/images/kings/mini_piece.png', voice: 'mini',
-  },
 ]);

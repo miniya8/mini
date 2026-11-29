@@ -494,7 +494,7 @@ MJ.Renderer = function (canvas, opt) {
     return [a.anim, f];
   }
   /* ---------- 대기 댄스: 시트에 dance 줄이 있는 기물은 쉬는 동안 5~10초마다 변신해 춤을 춤 ---------- */
-  const dancers = new Map(), nextDance = new Map();
+  const dancers = new Map(), nextDance = new Map(); let lastDanceSfx = -99;
   function danceTick(S, nowMs) {
     const t = nowMs / 1000;
     if (scripts.length || actors.length || S.over || MJ.Store.get().settings.idleDance === false) { dancers.clear(); return; }
@@ -513,6 +513,11 @@ MJ.Renderer = function (canvas, opt) {
       const f = sp.fps * speed(), A = sp.anims;
       const seq = [['transform', A.transform.n / f], ['dance', 2 * A.dance.n / f, true], ['revert', A.revert.n / f]];
       dancers.set(i, { id: p.id, sp, t0: t, seq, end: t + seq.reduce((a, b) => a + b[1], 0) });
+      if (t - lastDanceSfx > 6 && canvas.id === 'gameCanvas' && canvas.offsetParent) {
+        lastDanceSfx = t;
+        const sid = p.t === 'K' ? ((kingFor(p.s) || {}).id || '').replace(/-king$/, '') : skinFor(p).id;
+        MJ.Audio.sfx('dance', p.s, null, sid, null, { vol: 0.55, delay: A.transform.n / f });
+      }
     }
   }
   this.danceCount = () => dancers.size;
@@ -628,6 +633,7 @@ MJ.Renderer = function (canvas, opt) {
           yield Math.max(0.2 / spd, rest);
         }
         V.fade = { t0: clock, dur: 0.3 / spd };
+        cb.vanish && cb.vanish();
         yield 0.2 / spd;
         if (sp) { const back = (canRanged ? Math.max(0.22, dist / (cell * 7)) : 0.2) / spd; play(A, 'move', true); tween(A, tx, ty, back, 0); yield back; }
         else { tween(A, tx, ty, 0.12, 0); yield 0.12; }

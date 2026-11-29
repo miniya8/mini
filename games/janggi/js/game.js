@@ -85,7 +85,7 @@ MJ.Game = (function () {
     inbox = [];
     st = {
       setup: Object.assign({}, setup), mode: setup.mode, mySide, aiSide: setup.mode === 'ai' ? MJ.other(mySide) : null,
-      diff: setup.diff, board: R.createBoard(F.cho, F.han), turn: 'cho', history: [], over: false,
+      diff: MJ.CONFIG.difficulties[setup.diff] ? setup.diff : 'normal', persona: setup.persona || 'balanced', board: R.createBoard(F.cho, F.han), turn: 'cho', history: [], over: false,
       thinking: false, ply: 0, timeLeft: setup.time, forms: F, waitingUndo: false, rematch: {},
       loadout: setup.mode === 'online' ? mergeLoadout(mySide, setup.oppLoadout) : myLoadout(),
       nicks: { [mySide]: setup.myNick || '나', [MJ.other(mySide)]: setup.oppNick || '상대' },
@@ -94,6 +94,7 @@ MJ.Game = (function () {
     st.skills = { cho: { eq: skillSet('cho', mySide, setup), used: [] }, han: { eq: skillSet('han', mySide, setup), used: [] } };
     refreshFx();
     MJ.Assets.preloadLoadout(st.loadout);
+    { const LL = st.loadout || {}; MJ.Audio.warm([].concat(Object.values((LL.skins || {}).cho || {}), Object.values((LL.skins || {}).han || {}))); }
     Object.assign(rd.state, { board: st.board, view: mySide, selected: -1, targets: [], lastMove: null, checkIdx: -1, loadout: st.loadout, skillTargets: null, over: false });
     document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; });
     MJ.UI.show('game');
@@ -125,7 +126,7 @@ MJ.Game = (function () {
     const el = document.createElement('div'); el.className = 'vs-intro';
     const who = side => {
       if (st.mode === 'online') return st.nicks[side] || MJ.CONFIG.sides[side].name;
-      if (st.mode === 'ai') return side === st.mySide ? '나' : `AI · ${MJ.CONFIG.difficulties[st.diff].name}`;
+      if (st.mode === 'ai') return side === st.mySide ? '나' : aiName();
       return MJ.CONFIG.sides[side].name;
     };
     const half = (side, cls) => {
@@ -422,7 +423,9 @@ MJ.Game = (function () {
     rd.state.lastMove = m;
     rd.state.checkIdx = -1;
     stopTimer();
+    if (m.cap) flying.add(m.cap.id);
     rd.animateMove(m, piece, {
+      vanish: () => flyCapture(m.cap, m.to),
       impact: () => {
         rd.fxAt('slash', m.to, { color: MJ.CONFIG.sides[side].light });
         rd.fxAt('sparks', m.to, { color: MJ.CONFIG.sides[side].color });
@@ -506,6 +509,10 @@ MJ.Game = (function () {
     } else passTurn(true);
   }
 
+  function aiName() {
+    const P = MJ.CONFIG.personas[st.persona];
+    return `AI · ${MJ.CONFIG.difficulties[st.diff].name}` + (P && st.persona !== 'balanced' ? ` · ${P.name}` : '');
+  }
   function aiMove() {
     st.thinking = true;
     hud();
@@ -513,10 +520,11 @@ MJ.Game = (function () {
     const me = st;
     setTimeout(() => {
       if (st !== me || st.over) return;
-      if (st.diff !== 'easy' || Math.random() < 0.5) {
+      const per = MJ.CONFIG.personas[st.persona] || MJ.CONFIG.personas.balanced;
+      if (Math.random() < per.skill * ((st.diff === 'easy' || st.diff === 'novice') ? 0.6 : 1)) {
         if (aiSkill()) { setTimeout(() => { st.thinking = false; if (st === me && !st.over) aiMove(); }, 1100); return; }
       }
-      const m = MJ.AI.think(st.board, st.aiSide, st.diff);
+      const m = MJ.AI.think(st.board, st.aiSide, st.diff, st.persona);
       st.thinking = false;
       if (!m) { passTurn(true); return; }
       const real = R.legalFrom(st.board, st.aiSide, m.from).find(x => x.to === m.to);
@@ -753,6 +761,35 @@ MJ.Game = (function () {
     const undoBtn = document.querySelector('[data-act="undo"]');
     if (undoBtn) undoBtn.disabled = !st.history.length || st.over;
   }
+  /* 잡은 기물이 진열대로 빙글 날아가 쌓임 */
+  const flying = new Set();
+  function flyCapture(cap, idx) {
+    if (!cap) return;
+    const sel = `.strip .tray .ct[data-id="${cap.id}"]`;
+    const fin = () => {
+      flying.delete(cap.id);
+      const it = document.querySelector(sel);
+      if (it) { it.classList.remove('hold', 'new'); void it.offsetWidth; it.classList.add('new'); }
+    };
+    const it = document.querySelector(sel), cv = document.querySelector('#gameCanvas');
+    if (document.hidden || !it || !cv || !it.animate) return fin();
+    const cr = cv.getBoundingClientRect(), [x, y] = rd.toXY(idx), tr = it.getBoundingClientRect();
+    const sx = cr.left + x, sy = cr.top + y, ex = tr.left + tr.width / 2, ey = tr.top + tr.height / 2;
+    const size = Math.max(26, rd.cell() * 0.78), k = tr.width / size, dx = ex - sx, dy = ey - sy;
+    const f = document.createElement('i');
+    f.className = 'cap-fly'; f.innerHTML = it.innerHTML;
+    f.setAttribute('style', it.getAttribute('style') + `;width:${size}px;height:${size}px;font-size:${size * 0.55}px;left:${sx - size / 2}px;top:${sy - size / 2}px`);
+    document.body.appendChild(f);
+    const lift = -Math.min(70, 30 + Math.abs(dy) * 0.15);
+    const a = f.animate([
+      { transform: 'translate(0,0) scale(1.15) rotate(0deg)', opacity: 0.2 },
+      { transform: 'translate(0,-8px) scale(1.25) rotate(40deg)', opacity: 1, offset: 0.12 },
+      { transform: `translate(${dx * 0.5}px,${dy * 0.5 + lift}px) scale(${(1 + k) / 1.7}) rotate(300deg)`, offset: 0.55 },
+      { transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(720deg)`, opacity: 1 },
+    ], { duration: 720, easing: 'cubic-bezier(.4,.0,.4,1)' });
+    a.onfinish = () => { f.remove(); fin(); MJ.Audio.sfx('select'); };
+    a.oncancel = () => { f.remove(); fin(); };
+  }
   function fillCard(el, side) {
     // 닉네임 카드 대신 얇은 줄: 진영 표식 · 잡은 기물 진열대 · 스킬 · 점수 · 시간
     const S = MJ.CONFIG.sides[side], O = MJ.CONFIG.sides[MJ.other(side)];
@@ -769,7 +806,7 @@ MJ.Game = (function () {
     const tray = el.querySelector('.tray'), prev = +el.dataset.ncap || 0;
     if (caps.length !== prev || tray.childElementCount !== caps.length) {
       const sk = MJ.Registry.get('skin', 'classic');
-      tray.innerHTML = caps.map((p, i) => `<i class="ct${i >= prev && caps.length > prev ? ' new' : ''}" style="--c1:${O.token.face[0]};--c2:${O.token.face[1]}">${MJ.PieceArt.glyphOf(sk, p, null)}</i>`).join('');
+      tray.innerHTML = caps.map((p, i) => `<i class="ct${flying.has(p.id) ? ' hold' : (i >= prev && caps.length > prev ? ' new' : '')}" data-id="${p.id}" style="--c1:${O.token.face[0]};--c2:${O.token.face[1]}">${MJ.PieceArt.glyphOf(sk, p, null)}</i>`).join('');
       el.dataset.ncap = caps.length;
     }
     const SS = st.skills[side];

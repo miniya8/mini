@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '2.4.0',
+  version: '2.5.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -63,9 +63,17 @@ MJ.CONFIG = {
   },
 
   difficulties: {
+    novice: { name: '입문', depth: 1, timeMs: 200,  blunder: 0.65, jitter: 3.0 },
     easy:   { name: '초보', depth: 1, timeMs: 300,  blunder: 0.40, jitter: 2.0 },
     normal: { name: '중수', depth: 3, timeMs: 900,  blunder: 0.10, jitter: 0.6 },
     hard:   { name: '고수', depth: 5, timeMs: 1800, blunder: 0.00, jitter: 0.0 },
+    master: { name: '달인', depth: 7, timeMs: 3200, blunder: 0.00, jitter: 0.0 },
+  },
+  /* AI 성격: 평가에 더하는 가중치 (attack: 적 왕 쪽으로 밀고 들어감, guard: 궁 주변을 지킴, skill: 스킬 쓰는 빈도) */
+  personas: {
+    balanced:   { name: '균형형', icon: '⚖️', attack: 0,    guard: 0,    skill: 0.6, desc: '공격과 수비를 고르게' },
+    aggressive: { name: '공격형', icon: '🔥', attack: 0.06, guard: -0.02, skill: 0.95, desc: '적 왕을 향해 거침없이 돌진' },
+    defensive:  { name: '수비형', icon: '🛡️', attack: -0.01, guard: 0.18, skill: 0.35, desc: '궁을 단단히 지키며 실수를 기다림' },
   },
 
   /* 이 수(양쪽 합)를 넘으면 점수로 승패 판정 */

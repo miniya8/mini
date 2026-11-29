@@ -816,3 +816,10 @@ body.dev .asset-hint { display: block; }
 .vs-intro.out { animation: vsOut .45s ease-in forwards; }
 @keyframes vsOut { to { opacity: 0; transform: scale(1.08); } }
 .vs-intro .skip { position: absolute; right: 14px; bottom: calc(14px + var(--safe-b)); z-index: 4; font-size: 12px; color: rgba(255,255,255,.6); }
+
+/* v2.5 잡은 기물 날아가기 */
+.strip .tray .ct.hold { visibility: hidden; }
+.cap-fly { position: fixed; z-index: 60; pointer-events: none; border-radius: 50%; display: grid; place-items: center; font-style: normal;
+  font-family: var(--font-serif); font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7);
+  background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2));
+  box-shadow: 0 0 0 2px rgba(255,255,255,.5), 0 0 18px 4px rgba(255,236,140,.85), 0 4px 10px rgba(0,0,0,.5); }

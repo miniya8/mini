@@ -22,12 +22,30 @@ MJ.AI = (function () {
     }
   }
 
+  let PER = null; // 생각하는 동안의 AI 성격
+  /* 성격 가산점: 공격형은 적 왕과 가까울수록, 수비형은 내 왕 곁을 지킬수록 */
+  function personaBonus(p, i, kings) {
+    if (p.t === 'K') return 0;
+    const ek = kings[MJ.other(p.s)], mk = kings[p.s];
+    const r = Math.floor(i / 9), c = i % 9;
+    let v = 0;
+    if (PER.attack && ek >= 0 && 'RHCP'.includes(p.t)) {
+      const d = Math.abs(r - Math.floor(ek / 9)) + Math.abs(c - ek % 9);
+      v += PER.attack * Math.max(0, 10 - d);
+    }
+    if (PER.guard && mk >= 0 && 'AEHC'.includes(p.t)) {
+      const d = Math.max(Math.abs(r - Math.floor(mk / 9)), Math.abs(c - mk % 9));
+      if (d <= 2) v += PER.guard * (3 - d);
+    }
+    return v;
+  }
   function evaluate(b, side) {
-    let s = 0;
+    let s = 0, kings = null;
+    if (PER) { kings = { cho: -1, han: -1 }; for (let i = 0; i < 90; i++) if (b[i] && b[i].t === 'K') kings[b[i].s] = i; }
     for (let i = 0; i < 90; i++) {
       const p = b[i];
       if (!p) continue;
-      const v = V[p.t] + posBonus(p, i);
+      const v = V[p.t] + posBonus(p, i) + (PER ? personaBonus(p, i, kings) : 0);
       s += p.s === side ? v : -v;
     }
     s += side === 'han' ? MJ.CONFIG.hanBonus : -MJ.CONFIG.hanBonus;
@@ -78,7 +96,12 @@ MJ.AI = (function () {
   }
 
   /* 메인: 최선수 반환 (없으면 null = 한수쉼) */
-  function think(board, side, diffKey) {
+  function think(board, side, diffKey, persona) {
+    PER = MJ.CONFIG.personas[persona] || null;
+    if (PER && !PER.attack && !PER.guard) PER = null;
+    try { return think0(board, side, diffKey); } finally { PER = null; }
+  }
+  function think0(board, side, diffKey) {
     const D = MJ.CONFIG.difficulties[diffKey] || MJ.CONFIG.difficulties.normal;
     const b = board.slice();
     const legal = R.legalMoves(b, side);
@@ -111,7 +134,7 @@ MJ.AI = (function () {
 
     if (D.blunder > 0 && Math.random() < D.blunder && scored.length > 1) {
       // 실수: 상위 몇 개 중 하나 (단, 왕을 바로 내주는 수는 피함)
-      const pool = scored.slice(1, Math.min(scored.length, diffKey === 'easy' ? 8 : 3))
+      const pool = scored.slice(1, Math.min(scored.length, (diffKey === 'easy' || diffKey === 'novice') ? 8 : 3))
         .filter(it => it.s > -KING_CAP / 2);
       if (pool.length) return pool[Math.floor(Math.random() * pool.length)].m;
     }

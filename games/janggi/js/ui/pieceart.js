@@ -289,7 +289,7 @@ MJ.PieceArt = (function () {
   }
 
   /* 초상 카드 (이미지 없으면 큰 글자 + 이모지) */
-  function portrait(g, w, h, king, side) {
+  function portrait(g, w, h, king, side, anim) {
     g.clearRect(0, 0, w, h);
     const im = MJ.Assets.img(MJ.Assets.fill(king.portrait, { side }));
     if (im) { g.drawImage(im, 0, 0, w, h); return; }
@@ -300,9 +300,9 @@ MJ.PieceArt = (function () {
       const gr0 = g.createRadialGradient(w / 2, h * 0.45, 4, w / 2, h / 2, w * 0.75);
       gr0.addColorStop(0, c.light); gr0.addColorStop(1, c.dark);
       g.fillStyle = gr0; g.fillRect(0, 0, w, h);
-      const [an, fi] = sp.thumb;
+      const [an, fi] = anim || sp.thumb;
       const A = sp.anims[an];
-      const k = (w * 1.05) / sp.frameH;
+      const k = (w * 1.05) / (sp.frameW === 240 ? 150 : sp.frameH); // 240x200 시트도 예전(200x150)과 같은 크기로
       const dw = sp.frameW * k, dh = sp.frameH * k;
       g.drawImage(sheet, fi * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, (w - dw) / 2, (h - dh) / 2 + h * 0.04, dw, dh);
       return;

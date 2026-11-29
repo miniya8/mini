@@ -24,7 +24,7 @@ MJ.Store = (function () {
       dex: { skin: {}, king: {}, board: {} },   // 스킨 도감 기록 { id: { p: 판수, w: 승 } }
       resume: null,
       presets: [null, null, null, null, null],
-      lastSetup: { mode: 'ai', mySide: 'cho', diff: 'normal', myForm: '마상마상', oppForm: 'random', time: 0 },
+      lastSetup: { mode: 'ai', mySide: 'cho', diff: 'normal', persona: 'balanced', myForm: '마상마상', oppForm: 'random', time: 0 },
       stats: { played: 0, win: 0, lose: 0, draw: 0 },
       multiStats: { played: 0, win: 0, lose: 0, vs: {} },
       profile: { nick: '' },

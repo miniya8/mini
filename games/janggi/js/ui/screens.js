@@ -127,18 +127,53 @@ MJ.UI = (function () {
       g.beginPath(); g.moveTo(cs * 0.6 + i * cs, cs * 0.6); g.lineTo(cs * 0.6 + i * cs, h - cs * 0.6); g.stroke(); }
     if (B.deco && B.deco[0]) { g.font = `${w * 0.3}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(B.deco[0], w * 0.75, h * 0.75); }
   }
-  function thumbPiece(c, piece, skin, king) {
+  function thumbPiece(c, piece, skin, king, anim) {
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
     const sp = skin && skin.sprite ? MJ.spriteFor(skin.sprite, piece.s, piece.t) : null;
     if (sp && MJ.Assets.img(sp.sheet)) {
-      // 변신한 모습으로 크게
-      const r = (c.width * 0.98 / sp.frameW) * sp.tokenDiam / 2 / 1.04;
-      MJ.PieceArt.draw(g, c.width / 2, c.height / 2 + c.height * 0.05, r * 1.25, piece, { skin, anim: sp.thumb });
+      // 변신한 모습으로 크게 (칸 크기와 상관없이 캐릭터 키 기준)
+      const r = c.width * 0.21;
+      MJ.PieceArt.draw(g, c.width / 2, c.height / 2 + c.height * 0.03, r, piece, { skin, anim: anim || sp.thumb, noBadge: true });
       return;
     }
     MJ.PieceArt.draw(g, c.width / 2, c.height / 2, c.width * 0.38, piece, { skin, king, aura: false });
   }
-  function portraitInto(c, king, side) { MJ.PieceArt.portrait(c.getContext('2d'), c.width, c.height, king, side); }
+  function portraitInto(c, king, side, anim) { MJ.PieceArt.portrait(c.getContext('2d'), c.width, c.height, king, side, anim); }
+
+  /* ---------- 움직이는 카드 미리보기: 화면에 보이는 카드만 (댄스) → 이동 → 공격 → 원거리 순으로 반복 ---------- */
+  const live = new Set(); let liveRaf = 0;
+  const liveIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { e.target._vis = e.isIntersecting; })) : null;
+  function liveSeq(sp) {
+    const A = sp.anims, q = [];
+    if (A.dance) q.push(['dance', 2]);
+    q.push(['move', 2], ['attack', 1]);
+    if (A.ranged) q.push(['ranged', 1]);
+    return q.map(([an, k]) => [an, A[an].n * k / sp.fps, A[an].n]);
+  }
+  function liveCard(c, draw, sp) {
+    if (!sp || store().settings.livePreview === false) return;
+    c._live = { draw, sp, seq: liveSeq(sp), t0: performance.now() / 1000 - Math.random() * 3, last: '' };
+    c._vis = !liveIO; if (liveIO) liveIO.observe(c);
+    live.add(c);
+    if (!liveRaf) liveRaf = requestAnimationFrame(liveTick);
+  }
+  function liveTick(now) {
+    liveRaf = 0;
+    const t = now / 1000;
+    for (const c of live) {
+      if (!c.isConnected) { live.delete(c); if (liveIO) liveIO.unobserve(c); continue; }
+      if (!c._vis) continue;
+      const L0 = c._live; if (!MJ.Assets.img(L0.sp.sheet)) continue;
+      const tot = L0.seq.reduce((a, b) => a + b[1], 0) + 0.6;
+      let e = (t - L0.t0) % tot, fr = null;
+      for (const [an, d, n] of L0.seq) { if (e < d) { fr = [an, Math.floor(e * L0.sp.fps) % n]; break; } e -= d; }
+      if (!fr) fr = ['move', 0];
+      const key = fr.join(':');
+      if (key === L0.last) continue;
+      L0.last = key; L0.draw(fr);
+    }
+    if (live.size) liveRaf = requestAnimationFrame(liveTick);
+  }
 
   /* ================= 메뉴 ================= */
   let menuRd = null;
@@ -313,7 +348,7 @@ MJ.UI = (function () {
       function score(k) { return k.side === C.side ? 2 : k.side === 'any' ? 1 : 0; }
       ks.forEach(k => {
         const tag = k.side === C.side ? '추천' : k.side === 'any' ? '공용' : '';
-        grid.appendChild(card(`${k.name}`, k.title, L().kings[C.side] === k.id, c => portraitInto(c, k, C.side), () => {
+        grid.appendChild(card(`${k.name}`, k.title, L().kings[C.side] === k.id, c => { portraitInto(c, k, C.side); liveCard(c, fr => portraitInto(c, k, C.side, fr), k.sprite && !k.portrait ? MJ.spriteFor(k.sprite, C.side, 'K') : null); }, () => {
           L().kings[C.side] = k.id; saveLoadout(); renderCustom();
           setTimeout(() => prevRd.demo(MJ.Rules.findKing(prevRd.state.board, C.side)), 80);
           toast(`${k.emoji || ''} ${k.name}: "${(MJ.quotesOf(k, 'select') || [''])[0]}"`);
@@ -336,7 +371,7 @@ MJ.UI = (function () {
           : L().skins[C.side][t] === s.id;
         const spr = s.sprite ? MJ.spriteFor(s.sprite, C.side, showType) : null;
         const path = spr ? spr.sheet : MJ.Assets.fill(s.image, { side: C.side, type: showType, id: s.id });
-        grid.appendChild(card(s.name, s.desc, on, c => thumbPiece(c, { s: C.side, t: showType }, s), () => {
+        grid.appendChild(card(s.name, s.desc, on, c => { thumbPiece(c, { s: C.side, t: showType }, s); liveCard(c, fr => thumbPiece(c, { s: C.side, t: showType }, s, null, fr), spr); }, () => {
           if (t === 'ALL') MJ.CONFIG.skinnableTypes.forEach(x => { L().skins[C.side][x] = s.id; });
           else L().skins[C.side][t] = s.id;
           saveLoadout(); renderCustom();
@@ -619,6 +654,9 @@ MJ.UI = (function () {
     if (S.mode === 'ai') {
       add('내 진영 (초나라가 먼저 둡니다)', seg([{ v: 'cho', label: `초나라 · ${kn('cho')}`, cls: 'cho' }, { v: 'han', label: `한나라 · ${kn('han')}`, cls: 'han' }], S.mySide, v => { S.mySide = v; }));
       add('AI 난이도', seg(Object.entries(MJ.CONFIG.difficulties).map(([k, d]) => ({ v: k, label: d.name })), S.diff, v => { S.diff = v; }));
+      const P = MJ.CONFIG.personas, pdesc = el('div', 'label persona-desc', (P[S.persona || 'balanced'] || P.balanced).desc);
+      add('AI 성격', seg(Object.entries(P).map(([k, d]) => ({ v: k, label: d.icon + ' ' + d.name })), S.persona || 'balanced', v => { S.persona = v; pdesc.textContent = P[v].desc; }));
+      body.appendChild(pdesc);
       add('내 차림', seg(forms, S.myForm, v => { S.myForm = v; }));
       add('AI 차림', seg([{ v: 'random', label: '🎲 랜덤' }].concat(forms), S.oppForm, v => { S.oppForm = v; }));
     } else {

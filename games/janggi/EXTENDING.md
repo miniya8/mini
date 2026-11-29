@@ -307,3 +307,11 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
 - `darkbg.py`: `clean`(반투명 회색 잔여물) · `kill_thin`(양옆이 빈 가는 회색 줄) · `clean_band`(칸 번호·바닥 띠·떨어진 조각) 공통화.
 - `build.py`의 `tidy`: 프레임마다 세로 잔선·작은 점 제거, `dewhite=True`면 흰 테두리를 바깥부터 벗김(원피스·세피로스).
 - 다시 만들기: `*_seg.py` 전부 → `build_all / build_fantasy / build_kings / build_dark / build_chibi / build_idol`.
+
+## v2.5 — 잡은 기물 날아가기 · AI 성격 · 움직이는 미리보기 · 스킨별 효과음
+- 잡은 기물: 쓰러진 뒤 진열대(`.strip .tray`)까지 빙글 날아가 쌓임 (`game.js flyCapture`, 렌더러 `cb.vanish`).
+- AI 난이도 5단계(입문·초보·중수·고수·달인) + 성격(`CONFIG.personas`: 균형형·공격형·수비형). `MJ.AI.think(board, side, diff, persona)`.
+- 꾸미기 화면 카드: 화면에 보이는 카드만 (댄스) → 이동 → 공격 → 원거리 순으로 움직임 (`screens.js liveCard`, `settings.livePreview === false`면 끔).
+- 스킨별 효과음: `tools/make_skin_sfx.py` (Mixkit 무료 효과음) → `assets/audio/sfx/{transform|move|capture|dance}_{스킨}[_{기물}].mp3`.
+  `buf:true`는 미리 디코딩, 대국 시작 때 `MJ.Audio.warm(스킨들)`로 불러옴. 대기 댄스 소리는 6초에 한 번까지.
+- 기본 왕 '미니'(토끼) 삭제 — 저장된 꾸미기에 남아 있으면 자동으로 기본 왕으로 바뀜.

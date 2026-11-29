@@ -33,7 +33,7 @@ MJ.Audio = (function () {
     e = { state: def.src ? 'loading' : 'missing', el: null, buf: null };
     sfxCache.set(def.id, e);
     // 웹 서버에서 실행 중이면 미리 디코딩(WebAudio) → 지연 없이 겹쳐 재생
-    if (def.src && def.preload && location.protocol !== 'file:' && ac()) {
+    if (def.src && (def.preload || def.buf) && location.protocol !== 'file:' && ac()) {
       fetch(def.src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
         .then(ab => new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no)))
         .then(buf => { e.buf = buf; e.state = 'ok'; })
@@ -77,6 +77,12 @@ MJ.Audio = (function () {
     if (!bgmEl) return;
     const v = S().bgmVol; bgmEl.volume = v * 0.25;
     clearTimeout(duckT); duckT = setTimeout(() => { if (bgmEl) bgmEl.volume = S().bgmVol; }, (sec || 3) * 1000);
+  }
+  /* 지금 꾸미기에 쓰는 스킨들의 효과음을 미리 불러옴 */
+  function warm(ids) {
+    const want = new Set(ids.filter(Boolean));
+    MJ.Registry.list('sfx').forEach(d => { const m = d.id.split('_'); if (m.length > 1 && want.has(m[1])) probeSfx(d); });
+    const dd = MJ.Registry.get('sfx', 'dance'); if (dd) probeSfx(dd);
   }
   function preload() { MJ.Registry.list('sfx').forEach(d => { if (d.preload) probeSfx(d); }); }
   /* 효과음 + 옵션 (vol, rate, delay) */
@@ -310,6 +316,6 @@ MJ.Audio = (function () {
     MJ.Store.save();
   }
 
-  return { unlock, sfx, play, preload, duck, playBgm, stopBgm, pauseBgm, resumeBgm, next, setVolume, autoScan, tracks,
+  return { unlock, sfx, play, preload, warm, duck, playBgm, stopBgm, pauseBgm, resumeBgm, next, setVolume, autoScan, tracks,
            current: () => current, isUnlocked: () => unlocked, rebuild: buildQueue };
 })();
