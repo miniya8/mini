@@ -6,7 +6,7 @@
  * ========================================================= */
 const CHIBI = (id, m) => {
   const han = Object.assign({}, m, { file: id + '_han', tokenFrames: m.tokenFrames });
-  return { base: 'assets/images/pieces/chibi/', frameW: 200, frameH: 150, tokenDiam: 66, fps: 10, face: 1, manifest: { cho_K: m, han_K: han } };
+  return { base: 'assets/images/pieces/chibi/', frameW: 240, frameH: 200, tokenDiam: 66, fps: 10, face: 1, manifest: { cho_K: m, han_K: han } };
 };
 MJ.register('king', [
   {

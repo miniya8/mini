@@ -1,0 +1,977 @@
+{
+"fighters/cho_E": {
+"file": "cho_E",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 4
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+},
+"ranged": {
+"row": 6,
+"n": 3
+},
+"proj": {
+"row": 7,
+"n": 1
+}
+},
+"tokenFrames": {
+"transform": [
+0,
+1
+],
+"revert": [
+3
+]
+}
+},
+"fighters/han_H": {
+"file": "han_H",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 2
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+},
+"ranged": {
+"row": 6,
+"n": 3
+},
+"proj": {
+"row": 7,
+"n": 1
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+3
+]
+}
+},
+"fighters/han_P": {
+"file": "han_P",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 4
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+3
+]
+}
+},
+"fighters/cho_K": {
+"file": "cho_K",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 4
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 5
+}
+},
+"tokenFrames": {
+"transform": [
+0,
+1
+],
+"revert": [
+4
+]
+}
+},
+"fighters/cho_R": {
+"file": "cho_R",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 4
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0,
+1
+],
+"revert": [
+3
+]
+}
+},
+"fighters/han_C": {
+"file": "han_C",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 4
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+},
+"ranged": {
+"row": 6,
+"n": 2
+},
+"proj": {
+"row": 7,
+"n": 1
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+3
+]
+}
+},
+"pirates/cho_H": {
+"file": "cho_H",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 5
+},
+"hit": {
+"row": 3,
+"n": 2
+},
+"death": {
+"row": 4,
+"n": 3
+},
+"revert": {
+"row": 5,
+"n": 3
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+2
+]
+}
+},
+"pirates/cho_A": {
+"file": "cho_A",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 5
+},
+"hit": {
+"row": 3,
+"n": 4
+},
+"death": {
+"row": 4,
+"n": 3
+},
+"revert": {
+"row": 5,
+"n": 3
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+2
+]
+}
+},
+"pirates/han_A": {
+"file": "han_A",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 5
+},
+"hit": {
+"row": 3,
+"n": 4
+},
+"death": {
+"row": 4,
+"n": 3
+},
+"revert": {
+"row": 5,
+"n": 3
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+2
+]
+}
+},
+"pirates/han_H": {
+"file": "han_H",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 5
+},
+"hit": {
+"row": 3,
+"n": 4
+},
+"death": {
+"row": 4,
+"n": 3
+},
+"revert": {
+"row": 5,
+"n": 3
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+2
+]
+}
+},
+"pirates/cho_K": {
+"file": "cho_K",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0,
+1
+],
+"revert": [
+3
+]
+}
+},
+"pirates/cho_R": {
+"file": "cho_R",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0,
+1
+],
+"revert": [
+3
+]
+}
+},
+"pirates/cho_C": {
+"file": "cho_C",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0,
+1
+],
+"revert": [
+3
+]
+}
+},
+"pirates/cho_E": {
+"file": "cho_E",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0,
+1
+],
+"revert": [
+3
+]
+}
+},
+"pirates/cho_P": {
+"file": "cho_P",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0,
+1
+],
+"revert": [
+3
+]
+}
+},
+"pirates/han_R": {
+"file": "han_R",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 6
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0,
+1,
+2
+],
+"revert": [
+3
+]
+}
+},
+"saiyans/han_E": {
+"file": "han_E",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+},
+"ranged": {
+"row": 6,
+"n": 2
+},
+"proj": {
+"row": 7,
+"n": 1
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+3
+]
+}
+},
+"saiyans/cho_P": {
+"file": "cho_P",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+3
+]
+}
+},
+"saiyans/cho_H": {
+"file": "cho_H",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+3
+]
+}
+},
+"saiyans/cho_A": {
+"file": "cho_A",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+3
+]
+}
+},
+"saiyans/han_A": {
+"file": "han_A",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+3
+]
+}
+},
+"saiyans/han_H": {
+"file": "han_H",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+3
+]
+}
+},
+"saiyans/cho_K": {
+"file": "cho_K",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+3
+]
+}
+},
+"saiyans/han_R": {
+"file": "han_R",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+3
+]
+}
+},
+"saiyans/han_C": {
+"file": "han_C",
+"anims": {
+"transform": {
+"row": 0,
+"n": 4
+},
+"move": {
+"row": 1,
+"n": 5
+},
+"attack": {
+"row": 2,
+"n": 6
+},
+"hit": {
+"row": 3,
+"n": 5
+},
+"death": {
+"row": 4,
+"n": 4
+},
+"revert": {
+"row": 5,
+"n": 4
+},
+"ranged": {
+"row": 6,
+"n": 2
+},
+"proj": {
+"row": 7,
+"n": 1
+}
+},
+"tokenFrames": {
+"transform": [
+0
+],
+"revert": [
+3
+]
+}
+}
+}

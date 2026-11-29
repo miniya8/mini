@@ -88,6 +88,60 @@ def rows_of(rgba, y_min=64, x_min=150, gap=4, min_h=40):
         else: m.append(r)
     return [r for r in m if r[1] - r[0] >= min_h]
 
+
+def clean(rgba):
+    """반투명 회색 잔여물(격자·칸 배경) 제거"""
+    px = rgba[..., :3].astype(int); sat = px.max(2) - px.min(2); val = px.max(2); a = rgba[..., 3]
+    rgba[(a < 235) & (sat < 38) & (val < 120)] = 0
+    rgba[(a < 140) & (sat < 30)] = 0
+    rgba[(val > 48) & (val < 100) & (sat < 42) & (px[..., 2] > px[..., 0] + 8)] = 0
+    return rgba
+
+def kill_thin(rgba, hl=18, vl=14):
+    """양옆이 비어 있는 가늘고 곧은 회색 줄(격자 잔선) 제거"""
+    a = rgba[..., 3] > 25
+    px = rgba[..., :3].astype(int); low = ((px.max(2) - px.min(2)) < 55) & (px.max(2) < 190)
+    H, W = a.shape; P = np.pad(a, 3)
+    up = P[0:H, 3:W + 3] | P[1:H + 1, 3:W + 3]; dn = P[5:H + 5, 3:W + 3] | P[6:H + 6, 3:W + 3]
+    lf = P[3:H + 3, 0:W] | P[3:H + 3, 1:W + 1]; rt = P[3:H + 3, 5:W + 5] | P[3:H + 3, 6:W + 6]
+    hm = a & low & ~up & ~dn; vm = a & low & ~lf & ~rt
+    kill = np.zeros_like(a)
+    for y in range(H):
+        for s0, e0 in _runs(hm[y]):
+            if e0 - s0 >= hl: kill[y, s0:e0] = True
+    for x in range(W):
+        for s0, e0 in _runs(vm[:, x]):
+            if e0 - s0 >= vl: kill[s0:e0, x] = True
+    kill = ndi.binary_dilation(kill, structure=np.ones((3, 3))) & low
+    rgba[kill] = 0
+    return rgba
+
+def clean_band(rgba, y0, y1, x0):
+    """한 줄(행) 안에서 캐릭터와 떨어진 작은 회색 조각·칸 번호·바닥 띠·어두운 칸 덩어리 제거"""
+    B = rgba[y0:y1, x0:]
+    px0 = B[..., :3].astype(int); s0 = px0.max(2) - px0.min(2); v0 = px0.max(2)
+    top = np.zeros(B.shape[:2], bool); top[:20] = True
+    B[top & (s0 < 30) & (v0 > 170)] = 0
+    cov = (B[..., 3] > 40)[:, :1300 - x0].mean(1)
+    floor = np.zeros(B.shape[:2], bool); floor[cov > 0.55] = True
+    B[floor & (s0 < 70) & (v0 < 140)] = 0
+    m = B[..., 3] > 40
+    lab, n = ndi.label(m, structure=np.ones((3, 3)))
+    if not n: return
+    sl = ndi.find_objects(lab); area = ndi.sum(m, lab, range(1, n + 1))
+    main = np.isin(lab, [k + 1 for k in range(n) if area[k] >= 700])
+    near = ndi.binary_dilation(main, iterations=22)
+    px = B[..., :3].astype(int); sat = px.max(2) - px.min(2); val = px.max(2)
+    for k in range(n):
+        reg = lab[sl[k]] == k + 1
+        vm, sm = val[sl[k]][reg].mean(), sat[sl[k]][reg].mean()
+        if vm < 85 and sm < 45: B[sl[k]][reg] = 0; continue
+        if area[k] < 150 and sm < 40 and sl[k][0].start < 24: B[sl[k]][reg] = 0; continue
+        if area[k] >= 700: continue
+        touching = near[sl[k]][reg].any()
+        if not touching and (area[k] < 120 or sm < 40): B[sl[k]][reg] = 0
+        elif touching and area[k] < 25 and sm < 30: B[sl[k]][reg] = 0
+
 PH6 = [('transform', 4), ('move', 5), ('attack', 6), ('hit', 5), ('death', 4), ('revert', 4)]
 PH7 = [('transform', 4), ('move', 5), ('attack', 6), ('ranged', 5), ('hit', 5), ('death', 4), ('revert', 4)]
 
@@ -99,6 +153,8 @@ def process_sheet(sid, x_min=150):
     lines = line_rows(rgba)
     rgba = kill_lines(rgba)
     rgba = kill_text(rgba)
+    rgba = clean(rgba); rgba[:, :x_min] = 0
+    rgba = kill_thin(rgba)
     if not lines or lines[0] > 100: lines = [62] + lines
     bands = [[a + 3, b - 2] for a, b in zip(lines[:-1], lines[1:]) if b - a > 50]
     if lines and rgba.shape[0] - lines[-1] > 50: bands.append([lines[-1] + 3, rgba.shape[0] - 2])
@@ -109,6 +165,7 @@ def process_sheet(sid, x_min=150):
     phases = PH6 if len(rows) == 6 else PH7
     res = {}
     for (name, n), (y0, y1) in zip(phases, rows):
+        clean_band(rgba, y0, y1, x_min)
         res[name] = segment_n(rgba, y0, y1, x_min, rgba.shape[1], n)
     return res, rows
 

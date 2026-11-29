@@ -38,42 +38,6 @@ def sep_lines(c, N):
         if len(pick) == N + 1: break
     return sorted(pick)
 
-def clean(rgba):
-    px = rgba[..., :3].astype(int); sat = px.max(2) - px.min(2); val = px.max(2); a = rgba[..., 3]
-    # 반투명한 어두운 회색(바닥띠·격자 잔여·어두운 칸)은 지움
-    rgba[(a < 235) & (sat < 38) & (val < 120)] = 0
-    rgba[(a < 140) & (sat < 30)] = 0
-    # 배경과 같은 남색 칸 조각 (푸른 기운 + 어둡고 채도 낮음)
-    rgba[(val > 48) & (val < 100) & (sat < 42) & (px[..., 2] > px[..., 0] + 8)] = 0
-    return rgba
-
-def clean_band(rgba, y0, y1, x0):
-    B = rgba[y0:y1, x0:]
-    px0 = B[..., :3].astype(int); s0 = px0.max(2) - px0.min(2); v0 = px0.max(2)
-    top = np.zeros(B.shape[:2], bool); top[:20] = True
-    B[top & (s0 < 30) & (v0 > 170)] = 0                     # 칸 번호(흰 숫자)
-    cov = (B[..., 3] > 40)[:, :1300 - x0].mean(1)
-    floor = np.zeros(B.shape[:2], bool); floor[cov > 0.55] = True
-    B[floor & (s0 < 70) & (v0 < 140)] = 0                    # 바닥 띠
-    m = B[..., 3] > 40
-    lab, n = ndi.label(m, structure=np.ones((3, 3)))
-    if not n: return
-    sl = ndi.find_objects(lab); area = ndi.sum(m, lab, range(1, n + 1))
-    main = np.isin(lab, [k + 1 for k in range(n) if area[k] >= 700])
-    near = ndi.binary_dilation(main, iterations=22)
-    px = B[..., :3].astype(int); sat = px.max(2) - px.min(2)
-    val = px.max(2)
-    for k in range(n):
-        reg = lab[sl[k]] == k + 1
-        vm, sm = val[sl[k]][reg].mean(), sat[sl[k]][reg].mean()
-        if vm < 85 and sm < 45: B[sl[k]][reg] = 0; continue          # 어두운 칸 덩어리
-        if area[k] < 150 and sm < 40 and sl[k][0].start < 24: B[sl[k]][reg] = 0; continue  # 칸 번호
-        if area[k] >= 700: continue
-        touching = near[sl[k]][reg].any()
-        s_mean = sat[sl[k]][reg].mean()
-        if not touching and (area[k] < 120 or s_mean < 40): B[sl[k]][reg] = 0
-        elif touching and area[k] < 25 and s_mean < 30: B[sl[k]][reg] = 0
-
 def proc(sid, x_min, phases):
     c = load(sid)
     L = sep_lines(c, len(phases))
@@ -86,6 +50,7 @@ def proc(sid, x_min, phases):
     rgba[:, :x_min] = 0
     if sid == '2a70598d': rgba[655:756, 655:840] = 0   # 가운데 '장기알로 복귀' 라벨
     rgba = clean(rgba)
+    rgba = kill_thin(rgba)
     rows = [[a + 3, b - 2] for a, b in zip(L[:-1], L[1:])]
     if len(rows) != len(phases):
         raise SystemExit(f'{sid}: rows {len(rows)} vs {len(phases)} lines={L} rows={rows}')
