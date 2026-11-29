@@ -277,3 +277,11 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
 - **🎭 쇼케이스 극장** `js/ui/theater.js` — `MJ.Theater.open({ side, type, skin, king })`
 - **✍️ 왕 대사 직접 쓰기** — 저장 위치 `save.customQuotes[왕id]`, 읽기 `MJ.quotesOf(king, key)`
 - **🎲 랜덤 뽑기** `MJ.Style.randomLoadout()` · **📖 도감** (기록: `save.dex`)
+
+## v2.1 추가
+- **치비 왕 5종** `js/data/skins_pack6.js` (이름은 `name` 만 바꾸면 됨) — 시트 `assets/images/pieces/chibi/chibiN_{cho,han}.webp`
+  - 한나라 시트는 `tools/sheet_extract/build_chibi.py` 가 초록→빨강 색 변환 + 장기알 글자 漢 로 자동 생성
+- **그래픽**: 장기알 두께·광택·바닥 그림자, 선택 고리·이동 칸 빛 구슬·조준선, 잡을 때 카메라(확대+슬로모션), 판 금테두리·조명
+  - 설정에서 끄기: VS 연출 `vsIntro` · 판 금테두리 `boardFrame` · 카메라 `camera`
+- **아이콘** `js/ui/icons.js` — `<i class="ic" data-ic="crown"></i>`
+- **화면 전환 애니메이션**, **대국 시작 VS 연출**, **꾸미기 화면 정리**(개발용 경로 안내는 body.dev 일 때만)

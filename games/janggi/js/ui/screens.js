@@ -652,6 +652,9 @@ MJ.UI = (function () {
     row('✨ 지형 파티클(눈·꽃잎 등)', toggle(S.particles, v => { S.particles = v; MJ.Store.save(); }));
     row('🟢 이동 가능 칸 표시', toggle(S.hints, v => { S.hints = v; MJ.Store.save(); }));
     row('💬 왕 대사 말풍선', toggle(S.quotes, v => { S.quotes = v; MJ.Store.save(); }));
+    row('⚔️ 대국 시작 VS 연출', toggle(S.vsIntro !== false, v => { S.vsIntro = v; MJ.Store.save(); }));
+    row('🖼️ 판 금테두리·조명', toggle(S.boardFrame !== false, v => { S.boardFrame = v; MJ.Store.save(); MJ.emit('resize'); }));
+    row('🎥 잡을 때 카메라 연출', toggle(S.camera !== false, v => { S.camera = v; MJ.Store.save(); }));
     body.appendChild(el('div', 'label', '기물 이동 속도'));
     body.appendChild(seg([{ v: 0.8, label: '느리게' }, { v: 1.2, label: '보통' }, { v: 2, label: '빠르게' }], S.animSpeed, v => { S.animSpeed = v; MJ.Store.save(); }));
     body.appendChild(el('div', 'label', '데이터'));

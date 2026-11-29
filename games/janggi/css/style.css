@@ -747,3 +747,72 @@ body.fx-defeat .modal .box { box-shadow: 0 0 0 1px rgba(255,60,60,.35), 0 0 40px
 .dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .dex-card.new canvas { filter: grayscale(.6) brightness(.75); }
 .dex-card small { font-size: 10.5px; }
+
+/* =========================================================
+ * v2.1 그래픽 다듬기: 그린 아이콘 · 화면 전환 · 꾸미기 정리 · VS 연출
+ * ========================================================= */
+.ic { display: inline-grid; place-items: center; font-style: normal; line-height: 0; vertical-align: -0.18em; }
+.ic svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.ic svg .f { fill: currentColor; stroke: none; }
+.icon-btn .ic svg { width: 22px; height: 22px; }
+.icon-btn.gold { color: #ffe08a; }
+.icon-btn.gold .ic svg { filter: drop-shadow(0 0 4px rgba(255,200,80,.55)); }
+.mbtn .mi { color: #fff1b8; } .mbtn .mi .ic svg { width: 24px; height: 24px; filter: drop-shadow(0 0 5px rgba(255,200,80,.7)); }
+.mbtn.hero .mi .ic svg { width: 30px; height: 30px; }
+.topbar h2 .ic { color: #ffd36b; } .topbar h2 .ic svg { width: 22px; height: 22px; filter: drop-shadow(0 0 4px rgba(255,200,80,.5)); }
+.sp-btn .ic svg { width: 20px; height: 20px; }
+.sp-btn.danger { color: #ffd7d7; }
+
+/* 화면 전환: 아래에서 살짝 떠오르며 빛이 스치고 나타남 */
+.screen.active { animation: scrIn .34s cubic-bezier(.2,.8,.2,1); }
+@keyframes scrIn { 0% { opacity: 0; transform: translateY(14px) scale(.985); filter: brightness(1.6) blur(2px); } 60% { filter: brightness(1.1) blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
+.screen.active:not(.wide-img)::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 60;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,235,180,.22) 50%, transparent 65%); background-size: 250% 100%;
+  animation: scrSweep .6s ease-out forwards; }
+@keyframes scrSweep { from { background-position: 120% 0; } to { background-position: -40% 0; opacity: 0; } }
+
+/* 꾸미기 화면 정리: 미리보기 위 · 탭 가로 스크롤 · 아래 패널 전체 스크롤 */
+#scr-custom .topbar h2 { white-space: nowrap; font-size: 20px; }
+#scr-custom .topbar .icon-btn.gold { width: 40px; height: 40px; flex: 0 0 auto; }
+#scr-custom .custom-body { gap: 6px; }
+#scr-custom .preview-wrap { flex: 0 0 auto; height: 33vh; min-height: 200px; border: 1px solid rgba(255,211,77,.35); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+#scr-custom .panel { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px; background: linear-gradient(180deg, rgba(36,22,40,.96), rgba(18,10,20,.97)); border-color: rgba(255,211,77,.25); }
+#customTabs { flex: 0 0 auto; position: sticky; top: -8px; z-index: 3; margin: -8px -8px 8px; padding: 8px; overflow-x: auto; flex-wrap: nowrap; gap: 6px;
+  background: linear-gradient(180deg, rgba(36,22,40,1), rgba(36,22,40,.92)); scrollbar-width: none; }
+#customTabs::-webkit-scrollbar { display: none; }
+#customTabs button { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 50px; padding: 7px 4px 6px; font-size: 11.5px;
+  border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); color: #d9c8a6; }
+#customTabs button .ic svg { width: 20px; height: 20px; }
+#customTabs button.on { color: #3a1d00; background: linear-gradient(180deg, #ffe08a, #e0a534); border-color: transparent; box-shadow: 0 0 12px rgba(255,190,70,.45); }
+#customGrid { flex: none; overflow: visible; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); grid-auto-rows: auto; }
+#customGrid .card { padding: 10px 6px 8px; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border: 1.5px solid rgba(255,255,255,.08); }
+#customGrid .card canvas { width: 80px; height: 80px; }
+#customGrid .card.on { border-color: #ffd36b; box-shadow: 0 0 14px rgba(255,200,80,.35), inset 0 0 12px rgba(255,200,80,.12); }
+#customGrid .card small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#customSub { flex: 0 0 auto; flex-direction: column; align-items: stretch; }
+#customSub .seg, #customSub .chips { width: 100%; }
+.asset-hint { display: none; }
+body.dev .asset-hint { display: block; }
+
+/* ---------- 대국 시작 VS 연출 ---------- */
+.vs-intro { position: fixed; inset: 0; z-index: 72; display: flex; flex-direction: column; overflow: hidden; pointer-events: auto; }
+.vs-intro .half { flex: 1; position: relative; display: flex; align-items: center; gap: 14px; padding: 0 22px; overflow: hidden; }
+.vs-intro .half.top { flex-direction: row-reverse; text-align: right; background: linear-gradient(200deg, var(--c2) 0%, rgba(8,4,14,.96) 75%); clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%); animation: vsTop .5s cubic-bezier(.2,1.4,.4,1) both; }
+.vs-intro .half.bot { background: linear-gradient(20deg, var(--c1) 0%, rgba(8,4,14,.96) 75%); clip-path: polygon(0 14%, 100% 0, 100% 100%, 0 100%); margin-top: -12vh; animation: vsBot .5s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes vsTop { from { transform: translateX(110%); } to { transform: none; } }
+@keyframes vsBot { from { transform: translateX(-110%); } to { transform: none; } }
+.vs-intro canvas { width: min(44vw, 210px); height: min(44vw, 210px); flex: 0 0 auto; border-radius: 50%; box-shadow: 0 0 0 4px var(--ring), 0 0 40px var(--ring); background: rgba(0,0,0,.25); }
+.vs-intro .who { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.vs-intro .who small { font-size: 13px; letter-spacing: 3px; color: rgba(255,255,255,.8); }
+.vs-intro .who b { font-family: var(--font-title); font-weight: 400; font-size: clamp(26px, 8vw, 44px); color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.5), 0 0 20px var(--ring); line-height: 1.1; }
+.vs-intro .who q { font-size: 14px; color: #fff3cf; quotes: '“' '”'; opacity: 0; animation: vsQ .4s .7s forwards; }
+@keyframes vsQ { to { opacity: 1; } }
+.vs-intro .vs-big { position: absolute; left: 50%; top: 50%; z-index: 2; transform: translate(-50%, -50%); font-family: var(--font-title); font-size: clamp(70px, 26vw, 140px); line-height: 1;
+  background: linear-gradient(180deg, #fffbe6, #ffd36b 50%, #d88a1c); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 0 #5a2a05) drop-shadow(0 0 24px rgba(255,190,60,.9)); animation: vsSlam .55s .38s cubic-bezier(.2,1.8,.4,1) both; }
+@keyframes vsSlam { from { opacity: 0; transform: translate(-50%, -50%) scale(3.5) rotate(-12deg); } to { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-6deg); } }
+.vs-intro .vs-flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: vsFl .5s .42s ease-out; pointer-events: none; z-index: 3; }
+@keyframes vsFl { 0% { opacity: .8; } 100% { opacity: 0; } }
+.vs-intro.out { animation: vsOut .45s ease-in forwards; }
+@keyframes vsOut { to { opacity: 0; transform: scale(1.08); } }
+.vs-intro .skip { position: absolute; right: 14px; bottom: calc(14px + var(--safe-b)); z-index: 4; font-size: 12px; color: rgba(255,255,255,.6); }

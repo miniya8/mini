@@ -10,6 +10,7 @@ MJ.Renderer = function (canvas, opt) {
   const self = this;
   let W = 0, H = 0, dpr = 1, cell = 40, cx = 40, cy = 40, ox = 0, oy = 0, imgRect = null, gxs = null, gys = null;
   let bgCache = null, bgDirty = true, parts = [], fxList = [], actors = [], scripts = [], clock = 0, trail = [];
+  let cam = null, slow = null, tgtRef = null, tgtT = 0; // 잡기 카메라 · 슬로모션 · 이동칸 등장 시각
   const hiddenIdx = new Set();
   let last = performance.now(), shake = 0, running = true;
 
@@ -110,6 +111,13 @@ MJ.Renderer = function (canvas, opt) {
     parts = opt.particles === false ? [] : MJ.Terrain.makeParticles(effDef(), W, H);
   };
   this.invalidate = () => { bgDirty = true; };
+  /* 잡는 순간 카메라: 살짝 확대 + 슬로모션 */
+  this.camHit = function (x, y, big) {
+    if (MJ.Store.get().settings.camera === false) return;
+    const t = performance.now();
+    cam = { x, y, t0: t, dur: big ? 0.9 : 0.6, z: big ? 0.12 : 0.07 };
+    slow = { t0: t, dur: big ? 0.6 : 0.38, k: 0.3 };
+  };
   MJ.Assets.onLoad(() => { bgDirty = true; });
 
   /* ---------- 배경(지형 + 판) ---------- */
@@ -157,6 +165,7 @@ MJ.Renderer = function (canvas, opt) {
       gr.addColorStop(0, B.colors.bg[0]); gr.addColorStop(1, B.colors.bg[1]);
       b.fillStyle = gr; b.fillRect(0, 0, W, H);
       b.drawImage(im, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
+      decorate(b, imgRect.x, imgRect.y, imgRect.w, imgRect.h, true);
       bgCache = c; bgDirty = false;
       return;
     }
@@ -218,7 +227,45 @@ MJ.Renderer = function (canvas, opt) {
         b.beginPath(); b.moveTo(x + sx * gap, y + sy * (gap + m)); b.lineTo(x + sx * gap, y + sy * gap); b.lineTo(x + sx * (gap + m), y + sy * gap); b.stroke();
       });
     });
+    decorate(b, ox - pad, oy - pad, cell * 8 + pad * 2, cell * 9 + pad * 2, false);
     bgCache = c; bgDirty = false;
+  }
+
+  /* 판 테두리(금장식) + 조명(가운데 밝고 가장자리 어둡게) — 설정에서 끌 수 있음 */
+  function decorate(b, x, y, w, h, isImg) {
+    const st = MJ.Store.get().settings;
+    if (st.boardFrame === false || opt.compact && opt.noFrame) return;
+    // 조명
+    const cx = x + w / 2, cy = y + h / 2, R = Math.hypot(w, h) * 0.62;
+    const lg = b.createRadialGradient(cx, cy, R * 0.25, cx, cy, R);
+    lg.addColorStop(0, 'rgba(255,240,200,0)'); lg.addColorStop(0.7, 'rgba(0,0,0,0.08)'); lg.addColorStop(1, 'rgba(0,0,0,0.42)');
+    b.fillStyle = lg; b.fillRect(0, 0, W, H);
+    b.save(); b.globalCompositeOperation = 'soft-light';
+    const sg = b.createRadialGradient(cx, cy - h * 0.1, 0, cx, cy, R * 0.7);
+    sg.addColorStop(0, 'rgba(255,230,170,0.45)'); sg.addColorStop(1, 'rgba(255,230,170,0)');
+    b.fillStyle = sg; b.fillRect(x, y, w, h); b.restore();
+    // 금장식 테두리
+    const t = Math.max(3, cell * 0.09), gx = x - t * 0.5, gy = y - t * 0.5, gw = w + t, gh = h + t;
+    const gold = b.createLinearGradient(gx, gy, gx + gw, gy + gh);
+    ['#fff3b0', '#d9a53a', '#8a5a10', '#ffe08a', '#a8701c', '#fff3b0'].forEach((c2, i, a) => gold.addColorStop(i / (a.length - 1), c2));
+    b.save();
+    b.shadowColor = 'rgba(0,0,0,.6)'; b.shadowBlur = cell * 0.3;
+    b.strokeStyle = gold; b.lineWidth = t; b.strokeRect(gx, gy, gw, gh);
+    b.shadowBlur = 0;
+    b.strokeStyle = 'rgba(60,30,0,.7)'; b.lineWidth = Math.max(1, t * 0.18);
+    b.strokeRect(gx + t * 0.5, gy + t * 0.5, gw - t, gh - t);
+    b.strokeStyle = 'rgba(255,245,200,.7)'; b.lineWidth = Math.max(1, t * 0.12);
+    b.strokeRect(gx - t * 0.5, gy - t * 0.5, gw + t, gh + t);
+    // 모서리 장식
+    const k = t * 2.2;
+    [[gx, gy], [gx + gw, gy], [gx, gy + gh], [gx + gw, gy + gh]].forEach(([px, py]) => {
+      b.save(); b.translate(px, py); b.rotate(Math.PI / 4);
+      b.fillStyle = gold; b.fillRect(-k / 2, -k / 2, k, k);
+      b.strokeStyle = 'rgba(60,30,0,.8)'; b.lineWidth = Math.max(1, t * 0.2); b.strokeRect(-k / 2, -k / 2, k, k);
+      b.fillStyle = '#c0392b'; b.beginPath(); b.arc(0, 0, k * 0.22, 0, 7); b.fill();
+      b.restore();
+    });
+    b.restore();
   }
 
   function skinFor(p) {
@@ -296,6 +343,8 @@ MJ.Renderer = function (canvas, opt) {
       g.globalAlpha = 0.7 + 0.3 * pulse; g.drawImage(a, x - S2 / 2, y - S2 / 2, S2, S2); g.globalAlpha = 1;
     }
     const S2 = R * 5;
+    // 바닥 그림자 (모든 장기알 공통)
+    g.save(); g.fillStyle = 'rgba(0,0,0,0.32)'; g.beginPath(); g.ellipse(x + R * 0.05, y + R * 1.0, R * 0.9, R * 0.26, 0, 0, 7); g.fill(); g.restore();
     g.drawImage(img, x - S2 / 2, y - S2 / 2, S2, S2);
     return true;
   }
@@ -469,6 +518,7 @@ MJ.Renderer = function (canvas, opt) {
         tween(P, tx, ty, fly, 0);
         yield fly;
         remove(P);
+        self.camHit(tx, ty); fxImpact(tx, ty, piece.s);
         cb.impact && cb.impact();
       } else {
         // 이동 (잡는 수면 상대 앞에서 멈춤)
@@ -485,6 +535,7 @@ MJ.Renderer = function (canvas, opt) {
             const hitAt = (sp.impact / sp.anims.attack.n) * total;
             yield hitAt; rest = total - hitAt;
           }
+          self.camHit(tx, ty); fxImpact(tx, ty, piece.s);
           cb.impact && cb.impact();
         }
       }
@@ -530,6 +581,12 @@ MJ.Renderer = function (canvas, opt) {
     })());
   };
   function remove(a) { const i = actors.indexOf(a); if (i >= 0) actors.splice(i, 1); }
+  /* 타격 순간 섬광 + 파편 */
+  function fxImpact(x, y, side) {
+    const c = (MJ.CONFIG.sides[side] || {}).aura || '#fff';
+    self.fx('shock', { x, y, color: '#ffffff', life: 0.35, max: 1.8 });
+    self.fx('burst', { x, y, n: 26, speed: 6, life: 0.55, colors: ['#ffffff', '#ffe680', c] });
+  }
   /* 발사체 그림이 없는 시트용: 진영색 빛 구슬 */
   function drawOrb(a) {
     const c = (MJ.CONFIG.sides[a.piece.s] || {}).aura || '#fff', R0 = cell * 0.22;
@@ -556,12 +613,13 @@ MJ.Renderer = function (canvas, opt) {
     if (!canvas.offsetParent) { last = now; return; } // 화면에 안 보이면 쉼
     // 성능: 연출이 없을 땐 프레임 수를 낮춰 배터리 절약 (파티클 있으면 30fps, 없으면 20fps)
     const S0 = self.state;
-    const active = scripts.length || fxList.length || trail.length || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
+    const active = scripts.length || fxList.length || trail.length || cam || slow || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
     const parts0 = MJ.Store.get().settings.particles && parts.length;
     const minGap = active ? 0 : (parts0 ? 32 : 48);
     if (now - lastDraw < minGap) return;
     lastDraw = now;
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    let dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (slow) { const u = (now - slow.t0) / 1000; if (u > slow.dur) slow = null; else dt *= slow.k + (1 - slow.k) * Math.pow(u / slow.dur, 2); }
     if (bgDirty || !bgCache) { layout(); buildBg(); MJ.emit && MJ.emit('board-layout', self); }
     const S = self.state;
 
@@ -570,6 +628,11 @@ MJ.Renderer = function (canvas, opt) {
     let sx = 0, sy = 0;
     if (shake > 0) { sx = (Math.random() - 0.5) * shake; sy = (Math.random() - 0.5) * shake; shake = Math.max(0, shake - dt * 40); }
     g.setTransform(dpr, 0, 0, dpr, sx * dpr, sy * dpr);
+    if (cam) {
+      const u = (now - cam.t0) / 1000 / cam.dur;
+      if (u >= 1) cam = null;
+      else { const z = 1 + cam.z * Math.sin(Math.PI * Math.min(1, u * 1.3)) ; g.translate(cam.x, cam.y); g.scale(z, z); g.translate(-cam.x, -cam.y); }
+    }
     g.drawImage(bgCache, 0, 0, W, H);
 
     // 직전 수 경로 표시 (기물이 실제로 지나간 길)
@@ -648,21 +711,46 @@ MJ.Renderer = function (canvas, opt) {
       g.restore();
     }
 
-    // 이동 가능 칸
+    // 고른 기물: 회전하는 금빛 고리
+    if (S.selected >= 0 && S.board[S.selected]) {
+      const [x, y] = toXY(S.selected), rr = radius(S.board[S.selected]) * 1.32, k = 0.5 + 0.5 * Math.sin(now / 180);
+      g.save(); g.translate(x, y);
+      g.shadowColor = '#ffd34d'; g.shadowBlur = 14; g.strokeStyle = `rgba(255,220,90,${0.75 + k * 0.25})`;
+      g.lineWidth = Math.max(2, cell * 0.05); g.setLineDash([cell * 0.2, cell * 0.08]); g.rotate(now / 600);
+      g.beginPath(); g.arc(0, 0, rr, 0, 7); g.stroke(); g.setLineDash([]);
+      g.rotate(-now / 300); g.fillStyle = '#fff3b0';
+      for (let i = 0; i < 3; i++) { g.rotate(Math.PI * 2 / 3); g.beginPath(); g.arc(rr, 0, cell * 0.045, 0, 7); g.fill(); }
+      g.restore();
+    }
+
+    // 이동 가능 칸: 차례로 톡 나타나는 빛 구슬 / 잡을 수 있는 기물은 회전 조준선
     if (S.targets && S.targets.length) {
+      if (tgtRef !== S.targets) { tgtRef = S.targets; tgtT = now; }
+      const side = S.selected >= 0 && S.board[S.selected] ? S.board[S.selected].s : 'cho';
+      const col = (MJ.CONFIG.sides[side] || {}).aura || '#3cffb0';
+      const [sx0, sy0] = S.selected >= 0 ? toXY(S.selected) : [0, 0];
       S.targets.forEach(m => {
         const [x, y] = toXY(m.to);
-        g.save();
+        const d = Math.hypot(x - sx0, y - sy0) / cell, appear = Math.min(1, Math.max(0, (now - tgtT - d * 35) / 160));
+        if (appear <= 0) return;
+        const pop = appear < 1 ? 1 + Math.sin(appear * Math.PI) * 0.35 : 1, k = 0.5 + 0.5 * Math.sin(now / 220 + d);
+        g.save(); g.translate(x, y); g.scale(pop, pop); g.globalAlpha = appear;
         if (m.cap) {
-          g.strokeStyle = 'rgba(255,60,60,0.95)'; g.lineWidth = cell * 0.07;
-          g.beginPath(); g.arc(x, y, cell * 0.46, 0, 7); g.stroke();
+          g.rotate(now / 900);
+          g.strokeStyle = `rgba(255,70,70,${0.8 + k * 0.2})`; g.shadowColor = '#ff3030'; g.shadowBlur = 12; g.lineWidth = Math.max(2, cell * 0.06);
+          const R2 = cell * (0.5 + k * 0.04), L2 = cell * 0.16;
+          for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(R2, -L2); g.lineTo(R2, -R2 * 0.0 - 0); g.stroke(); g.beginPath(); g.arc(0, 0, R2, -0.35, 0.35); g.stroke(); }
+          g.lineWidth = Math.max(1, cell * 0.025); g.beginPath(); g.arc(0, 0, cell * 0.36, 0, 7); g.stroke();
         } else {
-          g.fillStyle = 'rgba(40,255,160,0.85)'; g.shadowColor = '#3cffb0'; g.shadowBlur = 8;
-          g.beginPath(); g.arc(x, y, cell * 0.13, 0, 7); g.fill();
+          const R1 = cell * (0.13 + k * 0.025);
+          const gr = g.createRadialGradient(0, 0, 0, 0, 0, R1 * 2.4);
+          gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(0.35, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R1 * 2.4, 0, 7); g.fill();
+          g.strokeStyle = col; g.globalAlpha *= 0.6; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, cell * (0.3 + k * 0.04), 0, 7); g.stroke();
         }
         g.restore();
       });
-    }
+    } else tgtRef = null;
   }
   requestAnimationFrame(frame);
 };

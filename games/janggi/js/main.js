@@ -39,6 +39,7 @@
   function boot() {
     MJ.Store.load();
     MJ.Style.applyTeamColors();
+    MJ.Icons.mount(document);
     MJ.UI.init();
     MJ.Game.init();
     MJ.Chat.init();

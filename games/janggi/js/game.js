@@ -101,12 +101,52 @@ MJ.Game = (function () {
     if (opts.replay && opts.replay.length) {
       opts.replay.forEach(mv => applySilent(mv));
       MJ.UI.toast('🔄 대국을 이어서 진행합니다');
+    } else if (settings().vsIntro !== false) {
+      const me = st;
+      keepAwake(true);
+      vsIntro(() => {
+        if (st !== me) return;
+        MJ.UI.banner('대국 시작!', `초 ${F.cho}  vs  한 ${F.han}`, '#ffcf5a');
+        setTimeout(() => say('cho', 'select'), 700);
+        startTurn();
+      });
+      return;
     } else {
       MJ.UI.banner('대국 시작!', `초 ${F.cho}  vs  한 ${F.han}`, '#ffcf5a');
       setTimeout(() => say('cho', 'select'), 900);
     }
     keepAwake(true);
     startTurn();
+  }
+
+  /* 대국 시작 VS 연출: 위(상대)·아래(나) 왕이 미끄러져 들어오고 VS 쾅 — 누르면 건너뜀 */
+  function vsIntro(done) {
+    const view = rd.state.view, top = MJ.other(view);
+    const el = document.createElement('div'); el.className = 'vs-intro';
+    const who = side => {
+      if (st.mode === 'online') return st.nicks[side] || MJ.CONFIG.sides[side].name;
+      if (st.mode === 'ai') return side === st.mySide ? '나' : `AI · ${MJ.CONFIG.difficulties[st.diff].name}`;
+      return MJ.CONFIG.sides[side].name;
+    };
+    const half = (side, cls) => {
+      const k = king(side), S = MJ.CONFIG.sides[side];
+      const h = document.createElement('div'); h.className = 'half ' + cls;
+      h.style.setProperty(cls === 'top' ? '--c2' : '--c1', S.color); h.style.setProperty('--ring', S.aura || S.color);
+      const c = document.createElement('canvas'); c.width = 320; c.height = 320;
+      try { MJ.PieceArt.portrait(c.getContext('2d'), 320, 320, k, side); } catch (e) {}
+      const w = document.createElement('div'); w.className = 'who';
+      w.innerHTML = `<small>${S.name} · ${who(side)}</small><b></b><q></q>`;
+      w.querySelector('b').textContent = k.name; w.querySelector('q').textContent = pick(MJ.quotesOf(k, 'select'));
+      h.appendChild(c); h.appendChild(w); return h;
+    };
+    el.appendChild(half(top, 'top')); el.appendChild(half(view, 'bot'));
+    el.insertAdjacentHTML('beforeend', '<div class="vs-big">VS</div><div class="vs-flash"></div><div class="skip">눌러서 건너뛰기</div>');
+    document.body.appendChild(el);
+    setTimeout(() => { MJ.Audio.play('slam'); buzz(60); }, 420);
+    let fin = false;
+    const finish = () => { if (fin) return; fin = true; el.classList.add('out'); setTimeout(() => el.remove(), 450); done(); };
+    el.addEventListener('click', finish);
+    setTimeout(finish, 2300);
   }
 
   /* 애니메이션 없이 수 적용 (동기화용) */

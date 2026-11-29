@@ -17,10 +17,10 @@ def remove_bg_var(c, near_t=30, big=1500):
     R = np.isin(lab, [k + 1 for k in range(n) if sizes[k] >= big])
     R = ndi.binary_dilation(R, iterations=1)
     a = np.ones((h, w), np.float32)
-    a[R] = np.clip((d[R] - 12) / 34.0, 0, 1)
+    a[R] = np.clip((d[R] - 20) / 34.0, 0, 1)
     un = (c - (1 - a[..., None]) * bg) / np.maximum(a, 1e-3)[..., None]
     rgb = np.where(R[..., None], np.clip(un, 0, 255), c)
-    out = np.dstack([rgb, a * 255]).astype(np.uint8); out[out[..., 3] < 8] = 0
+    out = np.dstack([rgb, a * 255]).astype(np.uint8); out[out[..., 3] < 34] = 0
     return out
 
 def _runs(v):
@@ -40,7 +40,7 @@ def kill_lines(rgba, min_run=150):
             if e0 - s0 >= min_run: kill[y, s0:e0] = True
     for x in range(W):
         for s0, e0 in _runs(on[:, x]):
-            if e0 - s0 >= min_run * 0.6: kill[s0:e0, x] = True
+            if e0 - s0 >= min_run * 0.47: kill[s0:e0, x] = True
     kill = ndi.binary_dilation(kill, iterations=1) & low
     out[kill] = 0
     return out

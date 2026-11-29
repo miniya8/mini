@@ -49,9 +49,9 @@
           <span class="pinfo"><b id="menuNick"></b><small id="menuStats"></small></span>
           <span class="pedit">✎</span>
         </button>
-        <button class="icon-btn gold" data-act="dex" aria-label="도감">🗂️</button>
-        <button class="icon-btn gold" data-act="help" aria-label="규칙">📖</button>
-        <button class="icon-btn gold" data-act="settings" aria-label="설정">⚙️</button>
+        <button class="icon-btn gold" data-act="dex" aria-label="도감"><i class="ic" data-ic="cards"></i></button>
+        <button class="icon-btn gold" data-act="help" aria-label="규칙"><i class="ic" data-ic="help"></i></button>
+        <button class="icon-btn gold" data-act="settings" aria-label="설정"><i class="ic" data-ic="gear"></i></button>
       </div>
       <div class="logo" data-slot-logo="assets/images/ui/logo">
         <div class="logo-sub">MINI CUSTOM JANGGI</div>
@@ -66,13 +66,13 @@
       </div>
       <div class="menu-btns">
         <button class="mbtn hero" data-act="multi">
-          <span class="mi">⚔️</span>
+          <span class="mi"><i class="ic" data-ic="swords"></i></span>
           <span class="mt"><b>멀티 대전</b><small>카카오톡으로 친구 초대 · 1:1 실시간</small></span>
           <span class="mgo">›</span>
         </button>
-        <button class="mbtn" data-act="setup-ai"><span class="mi">🤖</span><b>AI 대전</b><small>초보 · 중수 · 고수</small></button>
-        <button class="mbtn" data-act="setup-local"><span class="mi">👥</span><b>2인 대전</b><small>한 기기로 번갈아</small></button>
-        <button class="mbtn" data-act="custom"><span class="mi">🎨</span><b>꾸미기</b><small>판 · 왕 · 기물 · 스킬</small></button>
+        <button class="mbtn" data-act="setup-ai"><span class="mi"><i class="ic" data-ic="bot"></i></span><b>AI 대전</b><small>초보 · 중수 · 고수</small></button>
+        <button class="mbtn" data-act="setup-local"><span class="mi"><i class="ic" data-ic="users"></i></span><b>2인 대전</b><small>한 기기로 번갈아</small></button>
+        <button class="mbtn" data-act="custom"><span class="mi"><i class="ic" data-ic="palette"></i></span><b>꾸미기</b><small>판 · 왕 · 기물 · 스킬</small></button>
       </div>
       <div class="notice" id="menuNotice"></div>
       <div class="menu-foot"><span id="menuNow">🎵 배경음: assets/audio/bgm/ 폴더</span></div>
@@ -83,8 +83,8 @@
   <section id="scr-multi" class="screen" data-slot="assets/images/ui/lobby_bg|assets/images/ui/main_bg">
     <div class="menu-shade lobby"></div>
     <div class="topbar lobby-top">
-      <button class="icon-btn gold" data-act="multi-back">←</button>
-      <h2>⚔️ 멀티 대전</h2>
+      <button class="icon-btn gold" data-act="multi-back"><i class="ic" data-ic="back"></i></button>
+      <h2><i class="ic" data-ic="swords"></i> 멀티 대전</h2>
     </div>
     <div class="setup-body scroll lobby-body" id="multiBody"></div>
   </section>
@@ -92,22 +92,22 @@
   <!-- ================= 꾸미기 ================= -->
   <section id="scr-custom" class="screen">
     <div class="topbar">
-      <button class="icon-btn" data-act="back">←</button>
-      <h2>🎨 꾸미기</h2>
-      <button class="btn small ghost" data-act="dex">📖 도감</button>
-      <button class="btn small ghost" data-act="custom-random">🎲 랜덤</button>
-      <button class="btn small ghost" data-act="custom-reset">초기화</button>
+      <button class="icon-btn" data-act="back"><i class="ic" data-ic="back"></i></button>
+      <h2><i class="ic" data-ic="palette"></i> 꾸미기</h2>
+      <button class="icon-btn gold" data-act="dex" title="도감"><i class="ic" data-ic="cards"></i></button>
+      <button class="icon-btn gold" data-act="custom-random" title="랜덤 뽑기"><i class="ic" data-ic="dice"></i></button>
+      <button class="icon-btn gold" data-act="custom-reset" title="초기화"><i class="ic" data-ic="reset"></i></button>
     </div>
     <div class="custom-body">
       <div class="preview-wrap"><canvas id="previewCanvas"></canvas></div>
       <div class="panel">
         <div class="tabs" id="customTabs">
-          <button data-tab="board" class="on">🗺️ 장기판</button>
-          <button data-tab="king">👑 왕</button>
-          <button data-tab="skin">♟️ 기물</button>
-          <button data-tab="skill">⚡ 스킬</button>
-          <button data-tab="fx">✨ 효과</button>
-          <button data-tab="preset">💾 저장</button>
+          <button data-tab="board" class="on"><i class="ic" data-ic="grid"></i><span>장기판</span></button>
+          <button data-tab="king"><i class="ic" data-ic="crown"></i><span>왕</span></button>
+          <button data-tab="skin"><i class="ic" data-ic="piece"></i><span>기물</span></button>
+          <button data-tab="skill"><i class="ic" data-ic="zap"></i><span>스킬</span></button>
+          <button data-tab="fx"><i class="ic" data-ic="sparkles"></i><span>효과</span></button>
+          <button data-tab="preset"><i class="ic" data-ic="save"></i><span>저장</span></button>
         </div>
         <div class="subbar" id="customSub"></div>
         <div class="grid scroll" id="customGrid"></div>
@@ -119,8 +119,8 @@
   <!-- ================= 스킨 도감 ================= -->
   <section id="scr-dex" class="screen">
     <div class="topbar">
-      <button class="icon-btn" data-act="back">←</button>
-      <h2>📖 스킨 도감</h2>
+      <button class="icon-btn" data-act="back"><i class="ic" data-ic="back"></i></button>
+      <h2><i class="ic" data-ic="cards"></i> 스킨 도감</h2>
     </div>
     <div class="setup-body scroll" id="dexBody"></div>
   </section>
@@ -128,7 +128,7 @@
   <!-- ================= 대국 설정 ================= -->
   <section id="scr-setup" class="screen">
     <div class="topbar">
-      <button class="icon-btn" data-act="back">←</button>
+      <button class="icon-btn" data-act="back"><i class="ic" data-ic="back"></i></button>
       <h2 id="setupTitle">대국 준비</h2>
     </div>
     <div class="setup-body scroll" id="setupBody"></div>
@@ -152,11 +152,11 @@
           <div class="skillcol" id="skillBar"></div>
         </div>
         <div class="sp-sec sp-actions">
-          <button class="sp-btn" data-act="undo"><span>↶</span><small>무르기</small></button>
-          <button class="sp-btn" data-act="pass"><span>⏭</span><small>한수쉼</small></button>
-          <button class="sp-btn danger" data-act="resign"><span>🏳</span><small>기권</small></button>
-          <button class="sp-btn" data-act="game-menu"><span>☰</span><small>메뉴</small></button>
-          <button class="sp-btn chat-btn" data-act="chat" hidden><span>💬</span><small>채팅</small><b class="chat-badge" style="display:none"></b></button>
+          <button class="sp-btn" data-act="undo"><i class="ic" data-ic="undo"></i><small>무르기</small></button>
+          <button class="sp-btn" data-act="pass"><i class="ic" data-ic="skip"></i><small>한수쉼</small></button>
+          <button class="sp-btn danger" data-act="resign"><i class="ic" data-ic="flag"></i><small>기권</small></button>
+          <button class="sp-btn" data-act="game-menu"><i class="ic" data-ic="menu"></i><small>메뉴</small></button>
+          <button class="sp-btn chat-btn" data-act="chat" hidden><i class="ic" data-ic="chat"></i><small>채팅</small><b class="chat-badge" style="display:none"></b></button>
         </div>
       </aside>
     </div>
@@ -165,8 +165,8 @@
   <!-- ================= 설정 ================= -->
   <section id="scr-settings" class="screen">
     <div class="topbar">
-      <button class="icon-btn" data-act="back">←</button>
-      <h2>⚙️ 설정</h2>
+      <button class="icon-btn" data-act="back"><i class="ic" data-ic="back"></i></button>
+      <h2><i class="ic" data-ic="gear"></i> 설정</h2>
     </div>
     <div class="setup-body scroll" id="settingsBody"></div>
   </section>
@@ -196,6 +196,7 @@
 <script src="js/data/skins_pack3.js"></script>
 <script src="js/data/skins_pack4.js"></script>
 <script src="js/data/skins_pack5.js"></script>
+<script src="js/data/skins_pack6.js"></script>
 <script src="js/data/audio.js"></script>
 <script src="js/data/skills.js"></script>
 
@@ -224,6 +225,7 @@
 <script src="js/net/lobby.js"></script>
 <script src="js/net/invite.js"></script>
 <script src="js/net/chat.js"></script>
+<script src="js/ui/icons.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

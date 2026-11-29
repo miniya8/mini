@@ -135,7 +135,8 @@ MJ.PieceArt = (function () {
         if (o.aura !== false) aura(g, r, side, isToken ? 'token' : 'unit', o.glowPulse);
         if (!isToken && !!o.flip !== (sp.face < 0)) g.scale(-1, 1); // 시트가 왼쪽을 보면(face:-1) 반대로, 장기알 상태는 뒤집지 않음
         const T = MJ.CONFIG.team || {}, sc = MJ.CONFIG.sides[side].aura || MJ.CONFIG.sides[side].color;
-        if (!isToken && o.aura !== false && T.unitOutline) {
+        const body = !isToken && !['transform', 'revert', 'death', 'proj'].includes(an); // 몸이 보이는 프레임만
+        if (body && o.aura !== false && T.unitOutline) {
           // 진영색 또렷한 외곽선: 그림자를 4방향으로 겹쳐 그림
           const d = Math.max(1.5, r * 0.07);
           g.shadowColor = sc; g.shadowBlur = 0;
@@ -151,7 +152,7 @@ MJ.PieceArt = (function () {
           g.shadowBlur = r * (isToken ? 0.25 : 0.45);
         }
         g.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh);
-        if (!isToken && o.aura !== false && T.unitBadge && !o.noBadge) {
+        if (body && o.aura !== false && T.unitBadge && !o.noBadge) {
           // 머리 위 진영 표식
           g.shadowBlur = 0;
           if (!!o.flip !== (sp.face < 0)) g.scale(-1, 1);
@@ -193,11 +194,23 @@ MJ.PieceArt = (function () {
     const TT = (MJ.CONFIG.team || {}).teamTokens && !skin.keepColors ? MJ.CONFIG.sides[side].token : null;
     if (TT) skin = Object.assign({}, skin, { face: TT.face, rim: TT.rim, glyphColor: TT.glyph, glow: null, glyphStroke: TT.stroke, innerColor: TT.inner });
 
-    // 그림자
+    // 바닥 그림자 (번진 타원)
     g.save();
-    g.translate(r * 0.06, r * 0.12);
-    g.fillStyle = 'rgba(0,0,0,0.35)';
-    shapePath(g, skin.shape, r); g.fill();
+    g.fillStyle = 'rgba(0,0,0,0.45)'; g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = r * 0.35;
+    g.beginPath(); g.ellipse(r * 0.05, r * 0.98, r * 0.95, r * 0.3, 0, 0, 7); g.fill();
+    g.restore();
+    // 옆면 (장기알 두께) — 입체감
+    g.save();
+    const th = r * 0.16;
+    for (let i = 3; i >= 1; i--) {
+      g.save(); g.translate(0, th * i / 3);
+      g.fillStyle = i === 3 ? 'rgba(0,0,0,0.55)' : col(skin.rim);
+      shapePath(g, skin.shape, r); g.fill(); g.restore();
+    }
+    g.translate(0, th * 0.5);
+    const sg = g.createLinearGradient(-r, 0, r, 0);
+    sg.addColorStop(0, 'rgba(0,0,0,0.35)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.12)'); sg.addColorStop(1, 'rgba(0,0,0,0.45)');
+    g.fillStyle = sg; shapePath(g, skin.shape, r); g.fill();
     g.restore();
 
     // 빛
@@ -234,6 +247,14 @@ MJ.PieceArt = (function () {
     const hl = g.createLinearGradient(0, -r, 0, 0);
     hl.addColorStop(0, 'rgba(255,255,255,0.35)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = hl; g.fillRect(-r, -r, r * 2, r);
+    // 반짝이는 광택 (왼쪽 위)
+    const sp2 = g.createRadialGradient(-r * 0.38, -r * 0.45, 0, -r * 0.38, -r * 0.45, r * 0.55);
+    sp2.addColorStop(0, 'rgba(255,255,255,0.55)'); sp2.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = sp2; g.beginPath(); g.ellipse(-r * 0.38, -r * 0.45, r * 0.55, r * 0.32, -0.5, 0, 7); g.fill();
+    // 아래쪽 어둡게
+    const dk = g.createLinearGradient(0, r * 0.2, 0, r);
+    dk.addColorStop(0, 'rgba(0,0,0,0)'); dk.addColorStop(1, 'rgba(0,0,0,0.25)');
+    g.fillStyle = dk; g.fillRect(-r, 0, r * 2, r);
     g.restore();
 
     // 낙관 / 진영 점
