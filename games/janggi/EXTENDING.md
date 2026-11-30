@@ -349,3 +349,10 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
   `hanlib.to_han(…, extra=[(행, 칸)], core=[…], hue=, shift=, glyph=, gcol=)` — 장기알이 보이는 프레임만 직접 지정.
 - 스트리트파이터 사(士): 시트가 없어서 차(춘리) 시트를 보라색 + 士 장기알로 바꿔 `fighters/cho_A.webp` 생성.
 - 삼국 무장·메카닉 변신 소리 추가.
+
+## v3.0 — 축구대표 스킨
+- `js/data/skins_pack9.js`: 스킨 `soccer`(축구대표), 왕 `soccer-king`(축구 감독, 한나라는 빨강 + 漢).
+- 가공: `tools/sheet_extract/soccer_seg.py` → `build_soccer.py` (army_seg 방식 그대로). IDLE 줄은 `dance`(대기 동작).
+- 차(스트라이커): 근접 줄 6·7번째 칸(공만 있는 칸)을 떼어 원거리 '슛' + 발사체로 사용. 포·상·마는 원거리 줄 6번째 칸이 발사체.
+- `hanlib.to_han(…, skip=[(행, 칸)])`: 글자 없는 빈 장기알 프레임은 건너뜀.
+- 효과음: 호루라기(변신) · 드리블(이동) · 공 차는 소리(명중) · 공 튀기기(대기 동작).

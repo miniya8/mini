@@ -2,7 +2,7 @@ from build import *
 import cv2
 from PIL import ImageDraw, ImageFont
 FONT = '/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc'
-def to_han(path_in, path_out, man, extra=(), core=(), hue=(36, 96), shift=None, glyph='漢', gcol=(150, 18, 28)):
+def to_han(path_in, path_out, man, extra=(), core=(), skip=(), hue=(36, 96), shift=None, glyph='漢', gcol=(150, 18, 28)):
     """초록(hue 범위) → 빨강으로 바꾸고 장기알 글자를 glyph 로. shift 를 주면 그만큼 색상을 돌림(다른 색 변형용)"""
     im = np.array(Image.open(path_in).convert('RGBA'))
     rgb = np.ascontiguousarray(im[..., :3]); hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV).astype(np.float32)
@@ -17,7 +17,7 @@ def to_han(path_in, path_out, man, extra=(), core=(), hue=(36, 96), shift=None, 
     # 장기알 프레임의 楚 → 漢
     A = man['anims']; FW_, FH_ = FW, FH
     base = [('transform', 0)] + [('revert', A['revert']['n'] - k) for k in (3, 2, 1) if A['revert']['n'] - k >= 0]
-    frames = base + [tuple(f) for f in extra if tuple(f) not in base]   # extra: 장기알이 보이는 걸 눈으로 확인한 프레임만
+    frames = [f for f in base + [tuple(f) for f in extra if tuple(f) not in base] if f not in [tuple(k) for k in skip]]   # skip: 글자 없는 빈 장기알 프레임   # extra: 장기알이 보이는 걸 눈으로 확인한 프레임만
     import scipy.ndimage as _nd
     for an, fi in frames:
         row = A[an]['row']; x0, y0 = fi * FW_, row * FH_
