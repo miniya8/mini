@@ -332,9 +332,9 @@ MJ.UI = (function () {
 
     if (C.tab === 'board') {
       MJ.Registry.list('board').forEach(B => {
-        grid.appendChild(card(B.name, B.desc, B.id === L().board, c => thumbBoard(c, B), () => {
+        grid.appendChild(MJ.Admin.mark(card(B.name, B.desc, B.id === L().board, c => thumbBoard(c, B), () => {
           L().board = B.id; prevRd.setBoardDef(B); saveLoadout(); renderCustom();
-        }, MJ.Assets.status(B.image) === 'ok'));
+        }, MJ.Assets.status(B.image) === 'ok'), 'board', B.id));
       });
       const B = MJ.Registry.get('board', L().board);
       hint(`🖼️ 배경 이미지 경로: ${B.image || '(없음)'}`, B.image);
@@ -348,11 +348,11 @@ MJ.UI = (function () {
       function score(k) { return k.side === C.side ? 2 : k.side === 'any' ? 1 : 0; }
       ks.forEach(k => {
         const tag = k.side === C.side ? '추천' : k.side === 'any' ? '공용' : '';
-        grid.appendChild(card(`${k.name}`, k.title, L().kings[C.side] === k.id, c => { portraitInto(c, k, C.side); liveCard(c, fr => portraitInto(c, k, C.side, fr), k.sprite && !k.portrait ? MJ.spriteFor(k.sprite, C.side, 'K') : null); }, () => {
+        grid.appendChild(MJ.Admin.mark(card(`${k.name}`, k.title, L().kings[C.side] === k.id, c => { portraitInto(c, k, C.side); liveCard(c, fr => portraitInto(c, k, C.side, fr), k.sprite && !k.portrait ? MJ.spriteFor(k.sprite, C.side, 'K') : null); }, () => {
           L().kings[C.side] = k.id; saveLoadout(); renderCustom();
           setTimeout(() => prevRd.demo(MJ.Rules.findKing(prevRd.state.board, C.side)), 80);
           toast(`${k.emoji || ''} ${k.name}: "${(MJ.quotesOf(k, 'select') || [''])[0]}"`);
-        }, MJ.Assets.status(k.portrait) === 'ok', tag));
+        }, MJ.Assets.status(k.portrait) === 'ok', tag), 'king', k.id));
       });
       const k = MJ.Registry.get('king', L().kings[C.side]);
       const kp = MJ.Assets.fill(k.portrait, { side: C.side });
@@ -371,7 +371,7 @@ MJ.UI = (function () {
           : L().skins[C.side][t] === s.id;
         const spr = s.sprite ? MJ.spriteFor(s.sprite, C.side, showType) : null;
         const path = spr ? spr.sheet : MJ.Assets.fill(s.image, { side: C.side, type: showType, id: s.id });
-        grid.appendChild(card(s.name, s.desc, on, c => { thumbPiece(c, { s: C.side, t: showType }, s); liveCard(c, fr => thumbPiece(c, { s: C.side, t: showType }, s, null, fr), spr); }, () => {
+        grid.appendChild(MJ.Admin.mark(card(s.name, s.desc, on, c => { thumbPiece(c, { s: C.side, t: showType }, s); liveCard(c, fr => thumbPiece(c, { s: C.side, t: showType }, s, null, fr), spr); }, () => {
           if (t === 'ALL') MJ.CONFIG.skinnableTypes.forEach(x => { L().skins[C.side][x] = s.id; });
           else L().skins[C.side][t] = s.id;
           saveLoadout(); renderCustom();
@@ -379,7 +379,7 @@ MJ.UI = (function () {
           const B = prevRd.state.board;
           const idx = B.findIndex(p => p && p.s === C.side && p.t === showType);
           setTimeout(() => prevRd.demo(idx), 80);
-        }, MJ.Assets.status(path) === 'ok', s.sprite ? '🎬 애니' : ''));
+        }, MJ.Assets.status(path) === 'ok', s.sprite ? '🎬 애니' : ''), 'skin', s.id));
       });
       const curId = L().skins[C.side][t === 'ALL' ? 'R' : t];
       const cur = MJ.Registry.get('skin', curId);
@@ -716,6 +716,8 @@ MJ.UI = (function () {
     const rs = el('button', 'btn danger', '🗑 모든 꾸미기·전적 초기화'); rs.style.width = '100%';
     rs.onclick = () => confirm('초기화', '꾸미기와 전적을 모두 처음 상태로 되돌릴까요?', () => { MJ.Store.reset(); MJ.emit('loadout'); renderSettings(); toast('초기화했어요'); });
     body.appendChild(rs);
+    body.appendChild(el('div', 'label', '관리자'));
+    MJ.Admin.panel(body, renderSettings);
     body.appendChild(el('div', 'label', `${MJ.CONFIG.title} v${MJ.CONFIG.version}`));
   }
 
@@ -728,7 +730,7 @@ MJ.UI = (function () {
     MJ.Assets.onLoad(() => { if (current() === 'custom') renderCustom(); });
   }
 
-  return { init, show, back, current, toast, banner, modal, closeModal, confirm, presetPicker, randomCustom, openDex, renderDex, thumbPiece, thumbBoard, openCustom, openSetup, openSettings, seg, help, editNick,
+  return { renderCustom, init, show, back, current, toast, banner, modal, closeModal, confirm, presetPicker, randomCustom, openDex, renderDex, thumbPiece, thumbBoard, openCustom, openSetup, openSettings, seg, help, editNick,
            refreshMenu, portraitInto, resetCustom: () => {
              const d = MJ.Store.defaults().loadout; Object.assign(L(), d); saveLoadout();
              prevRd.setBoardDef(MJ.Registry.get('board', L().board)); renderCustom(); toast('기본 꾸미기로 되돌렸어요');

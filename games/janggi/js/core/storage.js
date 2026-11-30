@@ -43,7 +43,9 @@ MJ.Store = (function () {
 
   /* 삭제된 콘텐츠 id 가 저장돼 있으면 기본값으로 되돌림 */
   function fixLoadout(L) {
-    const Rg = MJ.Registry, D = defaults().loadout;
+    const R0 = MJ.Registry, D = defaults().loadout;
+    // 관리자 모드로 지운(숨긴) 항목은 내 꾸미기에서 쓰지 않음
+    const Rg = { get: (k, id) => { const x = R0.get(k, id); return x && !x.hidden ? x : null; }, first: k => R0.first(k) };
     L.kings = L.kings || {}; L.skins = L.skins || { cho: {}, han: {} };
     if (!Rg.get('board', L.board)) L.board = Rg.get('board', D.board) ? D.board : (Rg.first('board') || {}).id;
     ['cho', 'han'].forEach(s => {
@@ -62,6 +64,7 @@ MJ.Store = (function () {
     return L;
   }
   function validate(d) {
+    if (MJ.Admin) MJ.Admin.applyHidden((d.settings || {}).hidden);
     fixLoadout(d.loadout);
     if (!Array.isArray(d.presets)) d.presets = [];
     while (d.presets.length < PRESETS) d.presets.push(null);
@@ -79,7 +82,11 @@ MJ.Store = (function () {
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* 저장 불가 환경 */ } }
   function get() { return data || load(); }
-  function reset() { data = validate(defaults()); save(); return data; }
+  function reset() {   // 관리자 PIN과 지운 항목 목록은 남김
+    const keep = data && data.settings ? { adminPin: data.settings.adminPin, hidden: data.settings.hidden } : {};
+    const d = defaults(); Object.assign(d.settings, keep);
+    data = validate(d); save(); return data;
+  }
 
   /* ---------- 꾸미기 프리셋 (최대 5개) ---------- */
   const clone = o => JSON.parse(JSON.stringify(o));
