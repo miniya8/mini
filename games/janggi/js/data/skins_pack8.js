@@ -12,7 +12,7 @@ MJ.SPRITE_JOSEON = { base: 'assets/images/pieces/joseon/', frameW: 240, frameH: 
 
 MJ.register('skin', [
   {
-    id: 'modern', name: '현대군인', desc: '소총수·돌격대·경호대·대전차병·사륜 정찰대 — 총과 로켓으로 싸우는 현대 부대', tags: ['현대', '밀리터리'],
+    id: 'modern', projStyle: { H: 'bullet' }, name: '현대군인', desc: '소총수·돌격대·경호대·대전차병·사륜 정찰대 — 총과 로켓으로 싸우는 현대 부대', tags: ['현대', '밀리터리'],
     shape: 'octagon', face: ['#f6dfae', '#c8955a'], rim: '#6b4220', rimWidth: 0.08, inner: true,
     glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
     sprite: MJ.SPRITE_MODERN,

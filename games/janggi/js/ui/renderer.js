@@ -494,13 +494,13 @@ MJ.Renderer = function (canvas, opt) {
     return [a.anim, f];
   }
   /* ---------- 대기 댄스: 시트에 dance 줄이 있는 기물은 쉬는 동안 5~10초마다 변신해 춤을 춤 ---------- */
-  const dancers = new Map(), nextDance = new Map(); let lastDanceSfx = -99;
+  const dancers = new Map(), nextDance = new Map(); let lastDanceSfx = -99, lastDanceStart = -99;
   function danceTick(S, nowMs) {
     const t = nowMs / 1000;
     if (scripts.length || actors.length || S.over || MJ.Store.get().settings.idleDance === false) { dancers.clear(); return; }
     for (const [i, d] of dancers) {
       const p = S.board[i];
-      if (!p || p.id !== d.id || t >= d.end || i === S.selected) { dancers.delete(i); if (p && p.id === d.id) nextDance.set(p.id, t + 5 + Math.random() * 5); }
+      if (!p || p.id !== d.id || t >= d.end || i === S.selected) { dancers.delete(i); if (p && p.id === d.id) nextDance.set(p.id, t + 20 + Math.random() * 20); }
     }
     for (let i = 0; i < 90; i++) {
       const p = S.board[i];
@@ -508,8 +508,10 @@ MJ.Renderer = function (canvas, opt) {
       const sp = spriteOf(p);
       if (!sp || !sp.anims.dance) continue;
       const nt = nextDance.get(p.id);
-      if (nt == null) { nextDance.set(p.id, t + 2 + Math.random() * 8); continue; } // 처음엔 흩어서 시작
-      if (t < nt || i === S.selected || dancers.size >= 4) continue;
+      if (nt == null) { nextDance.set(p.id, t + 6 + Math.random() * 30); continue; } // 처음엔 넓게 흩어서 시작
+      if (t < nt || i === S.selected || dancers.size >= 3) continue;
+      if (t - lastDanceStart < 3.5) { nextDance.set(p.id, t + 2 + Math.random() * 4); continue; }   // 춤 시작 사이 간격
+      lastDanceStart = t;
       const f = sp.fps * speed(), A = sp.anims;
       const seq = [['transform', A.transform.n / f], ['dance', 2 * A.dance.n / f, true], ['revert', A.revert.n / f]];
       dancers.set(i, { id: p.id, sp, t0: t, seq, end: t + seq.reduce((a, b) => a + b[1], 0) });
@@ -572,7 +574,7 @@ MJ.Renderer = function (canvas, opt) {
         yield tot * 0.7;
         // 투사체 발사
         const P = actor(piece, m.from); P.sp = sp; P.proj = true; P.anim = 'proj'; P.t0 = clock; P.loop = true;
-        if (!sp.anims.proj) { P.orb = true; P.proj = false; }
+        if (!sp.anims.proj) { P.orb = (skinFor(piece).projStyle || {})[piece.t] || true; P.proj = false; }
         P.rot = Math.atan2(dy, dx); P.scale = 1;
         const fly = Math.max(0.18, dist / (cell * 14)) / spd;
         tween(P, tx, ty, fly, 0);
@@ -672,7 +674,48 @@ MJ.Renderer = function (canvas, opt) {
     self.fx('burst', { x, y, n: 26, speed: 6, life: 0.55, colors: ['#ffffff', '#ffe680', c] });
   }
   /* 발사체 그림이 없는 시트용: 진영색 빛 구슬 */
+  /* 시트에 발사체 칸이 없을 때 코드로 그리는 발사체: arrow 화살 · bullet 총알 · heart 하트 · coin 동전 · rocket 로켓 */
+  function drawProjStyle(a, st) {
+    const c = (MJ.CONFIG.sides[a.piece.s] || {}).aura || '#fff', u = cell * 0.24;
+    g.save(); g.translate(a.x, a.y); g.rotate(a.rot || 0);
+    if (st === 'arrow') {
+      g.strokeStyle = 'rgba(255,240,200,.35)'; g.lineWidth = u * 0.5; g.beginPath(); g.moveTo(-u * 4, 0); g.lineTo(-u * 1.2, 0); g.stroke();
+      g.strokeStyle = '#6b4a2a'; g.lineWidth = u * 0.16; g.beginPath(); g.moveTo(-u * 1.6, 0); g.lineTo(u * 1.2, 0); g.stroke();
+      g.fillStyle = '#d9dde3'; g.beginPath(); g.moveTo(u * 1.7, 0); g.lineTo(u * 1.1, -u * 0.32); g.lineTo(u * 1.1, u * 0.32); g.closePath(); g.fill();
+      g.fillStyle = '#e8e2d2'; [-1, 1].forEach(k => { g.beginPath(); g.moveTo(-u * 1.6, 0); g.lineTo(-u * 1.95, k * u * 0.38); g.lineTo(-u * 1.2, k * u * 0.12); g.closePath(); g.fill(); });
+    } else if (st === 'bullet') {
+      g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 3; i++) {
+        const ox = -i * u * 1.4, oy = (i - 1) * u * 0.28;
+        const gr = g.createLinearGradient(ox - u * 2.4, 0, ox + u * 0.5, 0); gr.addColorStop(0, 'rgba(255,200,80,0)'); gr.addColorStop(1, '#fff4c2');
+        g.strokeStyle = gr; g.lineWidth = u * 0.22; g.lineCap = 'round'; g.beginPath(); g.moveTo(ox - u * 2.4, oy); g.lineTo(ox + u * 0.5, oy); g.stroke();
+      }
+      g.fillStyle = '#fff'; g.shadowColor = '#ffb030'; g.shadowBlur = 14; g.beginPath(); g.arc(u * 0.5, 0, u * 0.22, 0, 7); g.fill();
+    } else if (st === 'heart') {
+      g.rotate(-(a.rot || 0)); const k = 1 + 0.12 * Math.sin(clock * 30);
+      g.scale(k, k); g.shadowColor = '#ff6fae'; g.shadowBlur = 18; g.fillStyle = '#ff5f9e';
+      g.beginPath(); g.moveTo(0, u * 0.9); g.bezierCurveTo(-u * 1.5, -u * 0.1, -u * 0.6, -u * 1.2, 0, -u * 0.45); g.bezierCurveTo(u * 0.6, -u * 1.2, u * 1.5, -u * 0.1, 0, u * 0.9); g.fill();
+      g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(-u * 0.45, -u * 0.35, u * 0.22, u * 0.14, -0.6, 0, 7); g.fill();
+    } else if (st === 'coin') {
+      g.rotate(-(a.rot || 0)); const w = Math.abs(Math.cos(clock * 18));
+      g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,210,80,.25)'; g.beginPath(); g.arc(0, 0, u * 1.3, 0, 7); g.fill();
+      g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#b8860b'; g.beginPath(); g.ellipse(0, 0, u * 0.75 * Math.max(0.18, w), u * 0.75, 0, 0, 7); g.fill();
+      g.fillStyle = '#ffd34d'; g.beginPath(); g.ellipse(0, 0, u * 0.6 * Math.max(0.12, w), u * 0.6, 0, 0, 7); g.fill();
+      if (w > 0.5) { g.fillStyle = '#9a6a00'; g.font = `900 ${u * 0.8}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('₩', 0, u * 0.04); }
+    } else if (st === 'rocket') {
+      g.globalCompositeOperation = 'lighter';
+      const fl = g.createLinearGradient(-u * 3, 0, -u * 0.8, 0); fl.addColorStop(0, 'rgba(255,80,20,0)'); fl.addColorStop(1, '#ffd27a');
+      g.fillStyle = fl; g.beginPath(); g.moveTo(-u * 0.8, -u * 0.3); g.lineTo(-u * (2.6 + Math.random() * 0.6), 0); g.lineTo(-u * 0.8, u * 0.3); g.fill();
+      g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#d8dde4'; g.beginPath(); g.moveTo(u * 1.3, 0); g.quadraticCurveTo(u * 0.9, -u * 0.36, u * 0.4, -u * 0.32); g.lineTo(-u * 0.8, -u * 0.32); g.lineTo(-u * 0.8, u * 0.32); g.lineTo(u * 0.4, u * 0.32); g.quadraticCurveTo(u * 0.9, u * 0.36, u * 1.3, 0); g.fill();
+      g.fillStyle = '#e0384e'; g.beginPath(); g.moveTo(u * 1.3, 0); g.quadraticCurveTo(u * 1.0, -u * 0.3, u * 0.75, -u * 0.32); g.lineTo(u * 0.75, u * 0.32); g.quadraticCurveTo(u * 1.0, u * 0.3, u * 1.3, 0); g.fill();
+      g.fillStyle = c; [-1, 1].forEach(k => { g.beginPath(); g.moveTo(-u * 0.4, k * u * 0.3); g.lineTo(-u * 0.95, k * u * 0.7); g.lineTo(-u * 0.8, k * u * 0.3); g.fill(); });
+    }
+    g.restore();
+  }
   function drawOrb(a) {
+    if (typeof a.orb === 'string') return drawProjStyle(a, a.orb);
     const c = (MJ.CONFIG.sides[a.piece.s] || {}).aura || '#fff', R0 = cell * 0.22;
     g.save(); g.globalCompositeOperation = 'lighter';
     const gr = g.createRadialGradient(a.x, a.y, 0, a.x, a.y, R0 * 2.2);

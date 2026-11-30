@@ -11,13 +11,13 @@ MJ.SPRITE_STOCK = { base: 'assets/images/pieces/stock/', frameW: 240, frameH: 20
 
 MJ.register('skin', [
   {
-    id: 'medieval', name: '중세 기사단', desc: '보병·창기병·공성 대포·기마 석궁·전투 코끼리·근위 기사·군주로 변신', tags: ['판타지', '중세'],
+    id: 'medieval', projStyle: { H: 'arrow' }, name: '중세 기사단', desc: '보병·창기병·공성 대포·기마 석궁·전투 코끼리·근위 기사·군주로 변신', tags: ['판타지', '중세'],
     shape: 'octagon', face: ['#f6dfae', '#c8955a'], rim: '#6b4220', rimWidth: 0.08, inner: true,
     glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
     sprite: MJ.SPRITE_MEDIEVAL,
   },
   {
-    id: 'stock', name: '주식 트레이더', desc: '개미·황소 기관·데이트레이더 말·가치투자 코끼리·로켓포 트레이더·리스크 관리자·CEO 펀드매니저', tags: ['코믹', '현대'],
+    id: 'stock', projStyle: { C: 'rocket', E: 'coin', H: 'coin' }, name: '주식 트레이더', desc: '개미·황소 기관·데이트레이더 말·가치투자 코끼리·로켓포 트레이더·리스크 관리자·CEO 펀드매니저', tags: ['코믹', '현대'],
     shape: 'octagon', face: ['#f6dfae', '#c8955a'], rim: '#6b4220', rimWidth: 0.08, inner: true,
     glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
     sprite: MJ.SPRITE_STOCK,

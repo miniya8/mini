@@ -92,6 +92,9 @@ MJ.register('sfx', [
   { id: 'capture_joseon_H', buf: true, src: 'assets/audio/sfx/capture_joseon_H.mp3' },
   { id: 'capture_joseon_E', buf: true, src: 'assets/audio/sfx/capture_joseon_E.mp3' },
   { id: 'move_joseon_H', buf: true, src: 'assets/audio/sfx/move_joseon_H.mp3' },
+  { id: 'transform_warlord', buf: true, src: 'assets/audio/sfx/transform_warlord.mp3' },
+  { id: 'transform_mecha', buf: true, src: 'assets/audio/sfx/transform_mecha.mp3' },
+  { id: 'transform_mecha-desert', buf: true, src: 'assets/audio/sfx/transform_mecha-desert.mp3' },
   { id: 'dance', buf: true, src: 'assets/audio/sfx/dance.mp3' },
   /* ---------- 큰 연출 (tools/make_sfx.py 로 만든 시네마틱 효과음) ---------- */
   { id: 'mate',     preload: true, src: 'assets/audio/sfx/mate.mp3',     synth: { wave: 'gong', freq: 90, dur: 2.0, vol: 0.8 } },

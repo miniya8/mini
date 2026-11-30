@@ -11,7 +11,7 @@ MJ.SPRITE_KOF = { base: 'assets/images/pieces/kof/', frameW: 240, frameH: 200, t
 
 MJ.register('skin', [
   {
-    id: 'idol', name: '케이팝 아이돌', desc: '세일러·리본·사이버·스테이지 아이돌로 변신 — 쉬는 동안 가끔 댄스 공연', tags: ['귀여움', '현대'],
+    id: 'idol', projStyle: { H: 'heart' }, name: '케이팝 아이돌', desc: '세일러·리본·사이버·스테이지 아이돌로 변신 — 쉬는 동안 가끔 댄스 공연', tags: ['귀여움', '현대'],
     shape: 'octagon', face: ['#f6dfae', '#c8955a'], rim: '#6b4220', rimWidth: 0.08, inner: true,
     glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
     sprite: MJ.SPRITE_IDOL,

@@ -338,3 +338,14 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
   - 줄 사이 어두운 틈은 `inner_box`로 잘라내고, 칸 가장자리 구분선·칸 번호 조각 제거.
   - 시트에서 더 크게 그려진 변신 프레임은 `norm_tr`로 평소 키에 맞춤. 발사체만 있는 칸은 `PROJ_AT`로 지정.
 - 효과음: 현대(총·폭발·사륜차 엔진), 조선(전쟁 뿔나팔·행군·칼·화포·화살·말발굽) — `tools/make_skin_sfx.py`.
+
+## v2.9 — 대기 댄스 진정 · 스킨 빈 곳 채우기
+- 대기 댄스: 기물마다 20~40초 간격, 동시에 최대 3개, 춤 시작끼리 3.5초 이상 띄움 (`renderer.js danceTick`).
+- 발사체 칸이 없는 원거리 공격은 코드로 그린 발사체: 스킨에 `projStyle: { H: 'arrow' }` 처럼 지정
+  (arrow 화살 · bullet 총알 · heart 하트 · coin 동전 · rocket 로켓). 지정 안 하면 예전 빛 구슬.
+  - 중세 마=화살, 주식 포=로켓·상·마=동전, 아이돌 마=하트, 현대 마=총알.
+- 한나라 왕 13장 새로 만듦 (빨강 + 漢 장기알): 스트리트파이터·원피스·드래곤볼·판타지·중세·주식 왕, 영웅 왕 7명.
+  `js/data/han_kings.js`가 연결 (스킨 폴더 han_K.webp, kingpack {이름}_han.webp).
+  `hanlib.to_han(…, extra=[(행, 칸)], core=[…], hue=, shift=, glyph=, gcol=)` — 장기알이 보이는 프레임만 직접 지정.
+- 스트리트파이터 사(士): 시트가 없어서 차(춘리) 시트를 보라색 + 士 장기알로 바꿔 `fighters/cho_A.webp` 생성.
+- 삼국 무장·메카닉 변신 소리 추가.

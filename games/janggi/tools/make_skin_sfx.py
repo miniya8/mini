@@ -37,6 +37,8 @@ LIST = {
   # 조선병사
   'transform_joseon': (2785, 1.4, -4), 'move_joseon': (461, 0.8, -5), 'capture_joseon': (2765, 0.9, -2),
   'capture_joseon_C': (2809, 1.3, -2), 'capture_joseon_H': (2771, 0.9, -3), 'capture_joseon_E': (2769, 0.8, -3), 'move_joseon_H': (77, 0.9, -4),
+  # 변신 소리가 없던 스킨
+  'transform_warlord': (2785, 1.3, -4), 'transform_mecha': (2596, 1.1, -3), 'transform_mecha-desert': (2596, 1.1, -3),
   # 대기 댄스 기본
   'dance': (3083, 1.0, -8),
 }
