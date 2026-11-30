@@ -15,7 +15,7 @@ def to_han(path_in, path_out, man):
     res = np.dstack([out, im[..., 3]])
     # 장기알 프레임의 楚 → 漢
     A = man['anims']; FW_, FH_ = FW, FH
-    frames = [('transform', 0), ('revert', A['revert']['n'] - 2), ('revert', A['revert']['n'] - 1)]
+    frames = [('transform', 0)] + [('revert', A['revert']['n'] - k) for k in (3, 2, 1) if A['revert']['n'] - k >= 0]   # 장기알 모양이 보이는 프레임만 바뀜
     for an, fi in frames:
         row = A[an]['row']; x0, y0 = fi * FW_, row * FH_
         cell = res[y0:y0 + FH_, x0:x0 + FW_].copy()

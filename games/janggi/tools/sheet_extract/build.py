@@ -71,7 +71,7 @@ def tidy(f, dewhite=False):
     if not len(ys): return f
     return dict(f,img=a[ys.min():ys.max()+1,xs.min():xs.max()+1].copy())
 
-def build(name, phases, tok_tr=1, plain_token=None, proj=None, out_dir='x', file='x', tok_mult=1.0, dewhite=False):
+def build(name, phases, tok_tr=1, plain_token=None, proj=None, out_dir='x', file='x', tok_mult=1.0, dewhite=False, norm_tr=False):
     ph={k:[tidy(f,dewhite) for f in v if f] for k,v in phases.items() if v}
     def rh(f):
         m=(f['img'][...,3]>160).sum(1)>=3
@@ -98,7 +98,10 @@ def build(name, phases, tok_tr=1, plain_token=None, proj=None, out_dir='x', file
                 place(cv,im,'center',k)
             elif (p=='transform' and j<tok_tr) or p=='revert':
                 place(cv,pil(f),'center',st if (p=='revert' or j<tok_tr) else sc,fit=True)
-            else: place(cv,pil(f),'bottom',sc,fit=p in ('transform','death'))
+            else:
+                k=sc
+                if norm_tr and p=='transform': k=min(sc, CHAR_H*1.12/max(1,rh(f)))   # 시트에서 더 크게 그려진 변신 프레임은 평소 키로
+                place(cv,pil(f),'bottom',k,fit=p in ('transform','death'))
             cells.append(feather(cv))
         anims[p]={'row':len(rows),'n':len(cells)}
         rows.append(cells)
