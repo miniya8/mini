@@ -107,27 +107,35 @@ MJ.Game = (function () {
       keepAwake(true);
       vsIntro(() => {
         if (st !== me) return;
-        specialEntrance(() => {
+        boardEntrance(() => specialEntrance(() => {
           if (st !== me) return;
           MJ.UI.banner('대국 시작!', `초 ${F.cho}  vs  한 ${F.han}`, '#ffcf5a');
           setTimeout(() => say('cho', 'select'), 700);
           startTurn();
-        });
+        }));
       });
       return;
     } else {
       const me = st;
       keepAwake(true);
-      specialEntrance(() => {
+      boardEntrance(() => specialEntrance(() => {
         if (st !== me) return;
         MJ.UI.banner('대국 시작!', `초 ${F.cho}  vs  한 ${F.han}`, '#ffcf5a');
         setTimeout(() => say('cho', 'select'), 900);
         startTurn();
-      });
+      }));
       return;
     }
     keepAwake(true);
     startTurn();
+  }
+
+  /* 장기판 등장 연출 (크레인·오빗·휙 팬·돌리 줌·낙하·틸트 중 무작위) */
+  function boardEntrance(done) {
+    if (settings().boardIntro === false || !rd.boardIntro) return done();
+    const me = st;
+    if (st.mode === 'online') { rd.boardIntro(null, null); done(); return; }   // 멀티: 상대와 시간이 어긋나지 않게 기다리지 않음
+    rd.boardIntro(null, () => { if (st === me) done(); });
   }
 
   /* 스페셜 왕(미니·홍구)이 있으면 전용 등장 컷인 → 끝나면 대국 시작 */
@@ -136,7 +144,10 @@ MJ.Game = (function () {
     const L = st.loadout || {}, K = s => MJ.Registry.get('king', (L.kings || {})[s]);
     const view = rd.state.view, other = MJ.other(view);
     const list = [{ king: K(other), side: other }, { king: K(view), side: view }];
-    if (st.mode === 'online') { MJ.Special.entrance(list, null); done(); return; }   // 멀티: 상대와 시간이 어긋나지 않게 기다리지 않음
+    if (st.mode === 'online') {   // 멀티: 상대와 시간이 어긋나지 않게 기다리지 않음 — 장기판 연출이 끝난 뒤에 컷인이 나오게만 미룸
+      const wait = () => (rd.introActive && rd.introActive() ? setTimeout(wait, 150) : MJ.Special.entrance(list, null));
+      wait(); done(); return;
+    }
     MJ.Special.entrance(list, done);
   }
 

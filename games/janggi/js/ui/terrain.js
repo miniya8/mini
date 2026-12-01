@@ -123,12 +123,10 @@ MJ.Terrain = (function () {
             draw(g, p, c) { particles.petal.draw(g, p, c); } },
     ember: { spawn(p, w, h, r) { p.x = r() * w; p.y = r() * h; p.vy = -(20 + r() * 40); p.vx = (r() - 0.5) * 15; p.s = 1 + r() * 2; p.life = r(); },
              update(p, dt, w, h) { p.y += p.vy * dt; p.x += p.vx * dt; p.life += dt * 0.4; if (p.y < -5 || p.life > 1.5) { p.y = h + 5; p.x = Math.random() * w; p.life = 0; } },
-             draw(g, p, c) { g.fillStyle = c; g.globalAlpha = Math.max(0, 1 - p.life / 1.5); g.shadowColor = c; g.shadowBlur = 8;
-                             g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); g.shadowBlur = 0; } },
+             draw(g, p, c) { g.globalAlpha = Math.max(0, 1 - p.life / 1.5); const S = p.s * 7; g.drawImage(MJ.glowSprite(c), p.x - S / 2, p.y - S / 2, S, S); } },
     firefly: { spawn(p, w, h, r) { p.x = r() * w; p.y = r() * h; p.t = r() * 10; p.s = 1.5 + r() * 1.5; },
                update(p, dt) { p.t += dt; p.x += Math.cos(p.t * 0.7) * 0.4; p.y += Math.sin(p.t * 0.9) * 0.4; },
-               draw(g, p, c) { g.fillStyle = c; g.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(p.t * 2)); g.shadowColor = c; g.shadowBlur = 10;
-                               g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); g.shadowBlur = 0; } },
+               draw(g, p, c) { g.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(p.t * 2)); const S = p.s * 8; g.drawImage(MJ.glowSprite(c), p.x - S / 2, p.y - S / 2, S, S); } },
     bubble: { spawn(p, w, h, r) { p.x = r() * w; p.y = r() * h; p.vy = -(10 + r() * 25); p.s = 2 + r() * 5; },
               update(p, dt, w, h) { p.y += p.vy * dt; p.x += Math.sin(p.y * 0.05) * 0.3; if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; } },
               draw(g, p, c) { g.strokeStyle = c; g.globalAlpha = 0.6; g.lineWidth = 1; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.stroke(); } },
@@ -140,10 +138,11 @@ MJ.Terrain = (function () {
             draw(g, p, c) { g.strokeStyle = c; g.globalAlpha = 0.5; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.l * 0.18, p.y - p.l); g.stroke(); } },
     twinkle: { spawn(p, w, h, r) { p.x = r() * w; p.y = r() * h; p.t = r() * 10; p.s = 1.5 + r() * 2.5; p.vy = -(3 + r() * 6); },
                update(p, dt, w, h) { p.t += dt; p.y += p.vy * dt; if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w; } },
-               draw(g, p, c) { const a = Math.abs(Math.sin(p.t * 1.6)); g.fillStyle = c; g.globalAlpha = 0.2 + 0.8 * a; g.shadowColor = c; g.shadowBlur = 6;
+               draw(g, p, c) { const a = Math.abs(Math.sin(p.t * 1.6)); g.fillStyle = c; g.globalAlpha = 0.2 + 0.8 * a;
+                               { const S = p.s * 4; g.drawImage(MJ.glowSprite(c), p.x - S / 2, p.y - S / 2, S, S); }
                                const s = p.s * (0.6 + a * 0.6); g.beginPath();
                                for (let j = 0; j < 8; j++) { const an = j * Math.PI / 4, rr = j % 2 ? s * 0.3 : s; g.lineTo(p.x + Math.cos(an) * rr, p.y + Math.sin(an) * rr); }
-                               g.closePath(); g.fill(); g.shadowBlur = 0; } },
+                               g.closePath(); g.fill(); } },
     maple: { spawn(p, w, h, r) { particles.petal.spawn(p, w, h, r); p.s = 4 + r() * 3; p.vx = -10 + r() * 30; },
              update(...a) { particles.petal.update(...a); },
              draw(g, p, c) { g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = c; g.globalAlpha = 0.85; g.beginPath();
@@ -164,6 +163,24 @@ MJ.Terrain = (function () {
     for (let i = 0; i < n; i++) { const p = {}; type.spawn(p, w, h, r); arr.push(p); }
     return arr;
   }
+  /* 빛나는 점: 매 프레임 그림자 흐림(shadowBlur) 대신 미리 그린 빛 그림 한 장을 찍음 (성능) */
+  const glowCache = new Map();
+  function glow(c) {
+    let im = glowCache.get(c);
+    if (!im) {
+      im = document.createElement('canvas'); im.width = im.height = 32;
+      const x = im.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+      gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.2, 'rgba(0,0,0,.95)'); gr.addColorStop(0.45, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
+      x.globalCompositeOperation = 'source-in'; x.fillStyle = c; x.fillRect(0, 0, 32, 32);   // 어떤 색 표기든 그대로 칠함
+      x.globalCompositeOperation = 'source-over';
+      const w = x.createRadialGradient(16, 16, 0, 16, 16, 5); w.addColorStop(0, 'rgba(255,255,255,.9)'); w.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = w; x.fillRect(0, 0, 32, 32);
+      glowCache.set(c, im); if (glowCache.size > 64) glowCache.delete(glowCache.keys().next().value);
+    }
+    return im;
+  }
+  MJ.glowSprite = c => glow(c || '#ffd36b');
   function updateDraw(g, board, arr, dt, w, h) {
     const P = board.particles || {}; const type = particles[P.type];
     if (!type || !arr.length) return;

@@ -29,8 +29,9 @@ MJ.Effects = (function () {
       update(e, dt) { e.ps.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.93; p.vy = p.vy * 0.93 + 60 * dt; }); },
       draw(g, e) {
         g.save(); g.translate(e.x, e.y); g.globalAlpha = 1 - e.t / e.life;
-        g.fillStyle = e.color || '#ffd36b'; g.shadowColor = e.color || '#ffd36b'; g.shadowBlur = 8;
-        e.ps.forEach(p => { g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); });
+        const im = MJ.glowSprite ? MJ.glowSprite(e.color || '#ffd36b') : null;   // 그림자 흐림 대신 빛 그림
+        if (im) e.ps.forEach(p => { const S = p.s * 6; g.drawImage(im, p.x - S / 2, p.y - S / 2, S, S); });
+        else { g.fillStyle = e.color || '#ffd36b'; e.ps.forEach(p => { g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); }); }
         g.restore();
       },
     },

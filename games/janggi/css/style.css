@@ -1049,3 +1049,14 @@ body.dev .asset-hint { display: block; }
 .spc-name i:empty { display: none; }
 .spc.normal .spc-name em { font-size: clamp(24px, 8vw, 40px); }
 .spc.normal .spc-char { width: min(86vw, 420px); }
+
+/* ============ v3.5 장기판 등장 연출 ============ */
+.cine-bars { position: absolute; inset: 0; pointer-events: auto; z-index: 5; }
+.cine-bars i { position: absolute; left: 0; right: 0; height: 9%; background: #000; animation: cineIn .35s ease-out both; }
+.cine-bars i:first-child { top: 0; } .cine-bars i:nth-child(2) { bottom: 0; animation-name: cineIn2; }
+.cine-bars span { position: absolute; right: 10px; bottom: 2.5%; color: #ffe7a8; font-size: 12px; font-weight: 800; letter-spacing: 1px; opacity: .9; animation: cineTxt .5s .15s both; }
+.cine-bars.out i:first-child { animation: cineOut .35s ease-in forwards; } .cine-bars.out i:nth-child(2) { animation: cineOut2 .35s ease-in forwards; }
+.cine-bars.out span { opacity: 0; transition: opacity .2s; }
+@keyframes cineIn { from { transform: translateY(-100%); } } @keyframes cineIn2 { from { transform: translateY(100%); } }
+@keyframes cineOut { to { transform: translateY(-100%); } } @keyframes cineOut2 { to { transform: translateY(100%); } }
+@keyframes cineTxt { from { opacity: 0; transform: translateX(10px); } }

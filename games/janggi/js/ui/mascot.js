@@ -47,7 +47,8 @@ MJ.Mascot = (function () {
     function frame(now) {
       if (!M.alive) return;
       if (!wrap.isConnected) { M.alive = false; return; }
-      if (M.type !== 'none' && wrap.offsetParent) {
+      if (M.type !== 'none' && wrap.offsetParent && now - (M.lastDraw || 0) > 32) {   // 마스코트는 30fps면 충분
+        M.lastDraw = now;
         if (now > M.until && M.mood !== 'idle') M.mood = 'idle';
         draw(g, M, (now - M.t0) / 1000, now / 1000);
       }

@@ -707,6 +707,7 @@ MJ.UI = (function () {
     row('💬 왕 대사 말풍선', toggle(S.quotes, v => { S.quotes = v; MJ.Store.save(); }));
     row('⚔️ 대국 시작 VS 연출', toggle(S.vsIntro !== false, v => { S.vsIntro = v; MJ.Store.save(); }));
     row('⚡ 장군·외통 컷인', toggle(S.cutin !== false, v => { S.cutin = v; MJ.Store.save(); }));
+    row('🎬 장기판 등장 연출', toggle(S.boardIntro !== false, v => { S.boardIntro = v; MJ.Store.save(); }));
     row('🖼️ 판 금테두리·조명', toggle(S.boardFrame !== false, v => { S.boardFrame = v; MJ.Store.save(); MJ.emit('resize'); }));
     row('🎥 잡을 때 카메라 연출', toggle(S.camera !== false, v => { S.camera = v; MJ.Store.save(); }));
     body.appendChild(el('div', 'label', '기물 이동 속도'));

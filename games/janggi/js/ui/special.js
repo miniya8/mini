@@ -43,7 +43,12 @@ MJ.Special = (function () {
     'joseon-king':     { main: '#ff4a4a', sub: '#ffd34d', deep: '#1a0303', glow: '#ffe0d0', bg: ['#3d0a0a', '#0d0202'], particle: 'petal', bgFx: 'ink', label: '용검의 대장군', text: { check: '돌격하라!', mate: '조선의 승리다!' } },
   };
   // 스페셜(👑) 여부 — 미니·홍구 전용 연출(등장 컷인·고리·금테·추가 동작)
-  const of = k => (k && k.special && THEMES[k.special.theme]) ? Object.assign({}, THEMES[k.special.theme], k.special) : null;
+  const ofMemo = new WeakMap();
+  const of = k => {
+    if (!(k && k.special && THEMES[k.special.theme])) return null;
+    let v = ofMemo.get(k); if (!v) { v = Object.assign({}, THEMES[k.special.theme], k.special); ofMemo.set(k, v); }
+    return v;
+  };
   // 컷인 스타일 — 모든 왕 (테마가 없으면 진영색으로)
   function styleOf(k, side) {
     if (!k) return null;
@@ -85,13 +90,13 @@ MJ.Special = (function () {
     el.appendChild(div('spc-flash'));
     document.body.appendChild(el);
 
-    const W = fx.width = Math.round(innerWidth * Math.min(2, devicePixelRatio || 1));
-    const H = fx.height = Math.round(innerHeight * Math.min(2, devicePixelRatio || 1));
+    const W = fx.width = Math.round(innerWidth * Math.min(1.25, devicePixelRatio || 1));
+    const H = fx.height = Math.round(innerHeight * Math.min(1.25, devicePixelRatio || 1));
     const g = fx.getContext('2d'), cg = ch.getContext('2d');
     const parts = Array.from({ length: 46 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.4 + Math.random(), s: 0.5 + Math.random(), a: Math.random() * 6.3 }));
     // 캐릭터 동작 순서: 변신 → 공격 → (외통이면 원거리) → 공격 마지막 동작에서 멈춤
     const seq = sp ? [['transform', sp.anims.transform.n], ['attack', sp.anims.attack.n]].concat(o.mate && sp.anims.ranged ? [['ranged', sp.anims.ranged.n]] : []) : [];
-    const t0 = performance.now(); let alive = true;
+    const t0 = performance.now(); let alive = true, lastKey = '';
     try { MJ.Audio.play('slam', { vol: 0.8, rate: 0.75 }); } catch (e) {}
     if (o.entrance) setTimeout(() => { try { alive && MJ.Audio.play('firework', { vol: 0.45 }); } catch (e) {} }, 380);
     function frame(nowMs) {
@@ -115,18 +120,19 @@ MJ.Special = (function () {
         g.save(); g.globalAlpha = Math.max(0, 1 - (t - 0.55) / 0.85); g.lineCap = 'round';
         [[-1, 0.1], [1, -0.05]].forEach(([dir, off], j) => {
           const grd = g.createLinearGradient(0, 0, W, H); T.slash.forEach((c2, q) => grd.addColorStop(q / 2, c2));
-          g.strokeStyle = grd; g.lineWidth = W * (0.03 - j * 0.01); g.shadowColor = T.main; g.shadowBlur = 30;
+          g.strokeStyle = grd; g.lineWidth = W * (0.03 - j * 0.01);
           g.beginPath(); const y1 = H * (0.25 + off), y2 = H * (0.65 + off);
           g.moveTo(dir < 0 ? 0 : W, y1); g.lineTo(dir < 0 ? W * sl : W - W * sl, y1 + (y2 - y1) * sl); g.stroke();
         });
         g.restore();
       }
       // 캐릭터
-      cg.clearRect(0, 0, 520, 520);
       if (sp && MJ.Assets.img(sp.sheet)) {
         const sheet = MJ.Assets.img(sp.sheet), fps = 9;
         let e = Math.floor(t * fps), an = 'transform', f = sp.anims.transform.n - 1;   // 끝나면 왕관 포즈로 멈춤
         for (const [a, n] of seq) { if (e < n) { an = a; f = e; break; } e -= n; }
+        if (an + f === lastKey) { requestAnimationFrame(frame); return; }   // 같은 그림이면 다시 그리지 않음
+        lastKey = an + f; cg.clearRect(0, 0, 520, 520);
         const A = sp.anims[an];
         const kk = 520 / sp.tokenDiam * 0.36, dw = sp.frameW * kk, dh = sp.frameH * kk;
         cg.save(); cg.imageSmoothingQuality = 'high';
@@ -137,8 +143,8 @@ MJ.Special = (function () {
         cg.shadowColor = T.glow; cg.shadowBlur = 8;
         cg.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh);
         cg.restore();
-      } else {
-        try { MJ.PieceArt.portrait(cg, 520, 520, k, o.side); } catch (e) {}
+      } else if (lastKey !== 'p') {
+        lastKey = 'p'; try { MJ.PieceArt.portrait(cg, 520, 520, k, o.side); } catch (e) {}
       }
       requestAnimationFrame(frame);
     }
@@ -299,13 +305,16 @@ MJ.Special = (function () {
     const t = performance.now() / 1000;
     g.save();
     g.rotate(t * 0.8);
-    g.lineWidth = Math.max(1.5, r * 0.09);
-    g.setLineDash([r * 0.32, r * 0.18]);
-    g.strokeStyle = T.main; g.shadowColor = T.main; g.shadowBlur = r * 0.5;
-    g.globalAlpha = 0.75 + 0.25 * Math.sin(t * 3);
+    g.globalAlpha = 0.28; g.strokeStyle = T.main; g.lineWidth = Math.max(3, r * 0.26);      // 번짐 대신 굵은 반투명 테
     g.beginPath(); g.arc(0, 0, r * 1.12, 0, Math.PI * 2); g.stroke();
-    g.setLineDash([]); g.rotate(-t * 1.6); g.fillStyle = T.glow;
-    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; star(g, Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12, r * 0.16, t, T.sub); }
+    g.globalAlpha = 0.8 + 0.2 * Math.sin(t * 3);
+    g.lineWidth = Math.max(1.5, r * 0.09); g.setLineDash([r * 0.32, r * 0.18]);
+    g.beginPath(); g.arc(0, 0, r * 1.12, 0, Math.PI * 2); g.stroke();
+    g.setLineDash([]); g.rotate(-t * 1.6); g.fillStyle = T.sub;
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2, x = Math.cos(a) * r * 1.12, y = Math.sin(a) * r * 1.12, rr = r * 0.16;
+      g.beginPath(); for (let j = 0; j < 8; j++) { const b = j * Math.PI / 4 + t, q = j % 2 ? rr * 0.38 : rr; g.lineTo(x + Math.cos(b) * q, y + Math.sin(b) * q); } g.fill();
+    }
     g.restore();
   }
 
