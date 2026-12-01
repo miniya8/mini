@@ -647,7 +647,7 @@ MJ.Renderer = function (canvas, opt) {
         A.scale = 1; A.ghost = false;
         // 착지: 눌림 + 먼지 (높이 뛴 기물은 판이 살짝 흔들림)
         squash(A, 'land', 0.22 / spd);
-        self.fx('dust', { x: A.x, y: A.y + radius(piece) * 0.9, n: jumpy ? 12 : 7 });
+        if (!(MJ.FxPack && MJ.FxPack.land(self, myFx('land'), A.x, A.y + radius(piece) * 0.6, piece.s, cell))) self.fx('dust', { x: A.x, y: A.y + radius(piece) * 0.9, n: jumpy ? 12 : 7 });
         if (jumpy && hopH > cell * 0.5) shake = Math.max(shake, 5);
         if (Math.abs(tx - A.x) > 1) A.flip = tx < A.x;
         if (V) {
@@ -715,7 +715,9 @@ MJ.Renderer = function (canvas, opt) {
   };
   function remove(a) { const i = actors.indexOf(a); if (i >= 0) actors.splice(i, 1); }
   /* 타격 순간 섬광 + 파편 */
+  const myFx = k => { const L0 = MJ.Store.get().loadout || {}; return L0[k]; };   // 효과 꾸미기는 내 화면 설정
   function fxImpact(x, y, side) {
+    if (MJ.FxPack && MJ.FxPack.impact(self, myFx('capture'), x, y, side, cell)) { self.fx('shock', { x, y, color: '#ffffff', life: 0.25, max: 1.2 }); return; }
     const c = (MJ.CONFIG.sides[side] || {}).aura || '#fff';
     self.fx('shock', { x, y, color: '#ffffff', life: 0.35, max: 1.8 });
     self.fx('burst', { x, y, n: 26, speed: 6, life: 0.55, colors: ['#ffffff', '#ffe680', c] });
@@ -842,6 +844,13 @@ MJ.Renderer = function (canvas, opt) {
     return I.name;
   };
   this.introActive = () => !!intro;
+  /* 효과 꾸미기 미리보기 */
+  this.previewImpact = function (idx) { const [x, y] = toXY(idx), p = self.state.board[idx]; fxImpact(x, y, p ? MJ.other(p.s) : 'cho'); shake = Math.max(shake, 6); };
+  this.previewSelect = function (idx, ms) {
+    const p = self.state.board[idx]; if (!p) return;
+    self.state.selected = idx; self.state.targets = R.legalFrom(self.state.board, p.s, idx);
+    clearTimeout(self._selT); self._selT = setTimeout(() => { self.state.selected = -1; self.state.targets = []; }, ms || 2600);
+  };
 
   /* ---------- 프레임 ---------- */
   let lastDraw = 0;
@@ -1006,7 +1015,8 @@ MJ.Renderer = function (canvas, opt) {
     }
 
     // 고른 기물: 회전하는 금빛 고리
-    if (S.selected >= 0 && S.board[S.selected]) {
+    if (S.selected >= 0 && S.board[S.selected] && MJ.FxPack && MJ.FxPack.drawSelect(g, myFx('select'), ...toXY(S.selected), radius(S.board[S.selected]) * 1.32, cell, now, (MJ.CONFIG.sides[S.board[S.selected].s] || {}).aura)) { /* 꾸민 선택 효과 */ }
+    else if (S.selected >= 0 && S.board[S.selected]) {
       const [x, y] = toXY(S.selected), rr = radius(S.board[S.selected]) * 1.32, k = 0.5 + 0.5 * Math.sin(now / 180);
       g.save(); g.translate(x, y);
       g.shadowColor = '#ffd34d'; g.shadowBlur = 14; g.strokeStyle = `rgba(255,220,90,${0.75 + k * 0.25})`;
@@ -1035,6 +1045,7 @@ MJ.Renderer = function (canvas, opt) {
           const R2 = cell * (0.5 + k * 0.04), L2 = cell * 0.16;
           for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(R2, -L2); g.lineTo(R2, -R2 * 0.0 - 0); g.stroke(); g.beginPath(); g.arc(0, 0, R2, -0.35, 0.35); g.stroke(); }
           g.lineWidth = Math.max(1, cell * 0.025); g.beginPath(); g.arc(0, 0, cell * 0.36, 0, 7); g.stroke();
+        } else if (MJ.FxPack && MJ.FxPack.drawMark(g, myFx('mark'), cell, now, d, col)) { /* 꾸민 이동 칸 표시 */
         } else {
           const R1 = cell * (0.13 + k * 0.025);
           const gr = g.createRadialGradient(0, 0, 0, 0, 0, R1 * 2.4);

@@ -151,7 +151,7 @@ MJ.UI = (function () {
     return q.map(([an, k]) => [an, A[an].n * k / sp.fps, A[an].n]);
   }
   function liveCard(c, draw, sp) {
-    if (!sp || store().settings.livePreview === false) return;
+    if (!sp || store().settings.livePreview === false || c._on === false) return;
     c._live = { draw, sp, seq: liveSeq(sp), t0: performance.now() / 1000 - Math.random() * 3, last: '' };
     c._vis = !liveIO; if (liveIO) liveIO.observe(c);
     live.add(c);
@@ -347,7 +347,7 @@ MJ.UI = (function () {
       const ks = MJ.Registry.list('king').sort((a, b) => score(b) - score(a));
       function score(k) { return (k.special ? 5 : 0) + (k.side === C.side ? 2 : k.side === 'any' ? 1 : 0); }
       ks.forEach(k => {
-        const tag = k.special ? '👑 스페셜' : k.side === C.side ? '추천' : k.side === 'any' ? '공용' : '';
+        const tag = k.side === C.side ? '추천' : k.side === 'any' ? '공용' : '';
         grid.appendChild(MJ.Admin.mark(card(`${k.name}`, k.title, L().kings[C.side] === k.id, c => { portraitInto(c, k, C.side); liveCard(c, fr => portraitInto(c, k, C.side, fr), k.sprite && !k.portrait ? MJ.spriteFor(k.sprite, C.side, 'K') : null); }, () => {
           L().kings[C.side] = k.id; saveLoadout(); renderCustom();
           setTimeout(() => prevRd.demo(MJ.Rules.findKing(prevRd.state.board, C.side)), 80);
@@ -415,6 +415,16 @@ MJ.UI = (function () {
       if (from >= 0) prevRd.animateMove({ from, to: from - 18 }, B[from], {});
     };
     sec('✨ 이동 궤적', '기물이 지나간 자리 효과').appendChild(chips(ST.TRAILS, Lo.trail, v => { Lo.trail = v; saveLoadout(); demoMove(); }));
+    // 선택 · 이동 칸 · 잡기 · 착지 효과 (v3.6)
+    const FX = MJ.FxPack, B0 = () => prevRd.state.board;
+    const pickIdx = t => B0().findIndex(p => p && p.s === 'cho' && p.t === t);
+    sec('🎯 선택 효과', '기물을 골랐을 때 둘레 효과 · 누르면 미리보기').appendChild(chips(FX.SELECT, Lo.select || 'gold', v => { Lo.select = v; saveLoadout(); prevRd.previewSelect(pickIdx('C') >= 0 ? pickIdx('C') : pickIdx('R')); }));
+    sec('📍 이동 칸 표시', '갈 수 있는 칸에 나타나는 표시').appendChild(chips(FX.MARK, Lo.mark || 'orb', v => { Lo.mark = v; saveLoadout(); prevRd.previewSelect(pickIdx('H') >= 0 ? pickIdx('H') : pickIdx('R')); }));
+    sec('💥 잡기 효과', '상대 기물을 잡는 순간 터지는 효과').appendChild(chips(FX.CAPTURE, Lo.capture || 'basic', v => {
+      Lo.capture = v; saveLoadout();
+      const t = B0().findIndex(p => p && p.s === 'han' && p.t === 'P'); prevRd.previewImpact(t >= 0 ? t : 40);
+    }));
+    sec('👣 착지 효과', '기물이 움직여 내려앉을 때').appendChild(chips(FX.LAND, Lo.land || 'dust', v => { Lo.land = v; saveLoadout(); demoMove(); }));
     // 승리 연출
     const vs = sec('🏆 승리 연출', '이겼을 때 화면 전체 연출');
     vs.appendChild(chips(ST.VICTORY, Lo.victory, v => { Lo.victory = v; saveLoadout(); MJ.Spectacle.previewVictory(v); }));
@@ -638,6 +648,7 @@ MJ.UI = (function () {
   function card(name, desc, on, draw, onClick, hasImg, tag) {
     const d = el('button', 'card' + (on ? ' on' : ''));
     const c = el('canvas'); c.width = 128; c.height = 128;
+    c._on = !!on;   // 움직이는 미리보기는 고른 카드만 (전부 움직이면 랙)
     draw(c);
     d.appendChild(c);
     d.appendChild(el('b', null, name));

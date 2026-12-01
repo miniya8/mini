@@ -110,6 +110,7 @@ MJ.Style = (function () {
       case 'lightning': if (px != null) list.push({ k: 'bolt', x, y, px, py, t: 0, life: 0.25, c: '#9fe8ff' }); push({ k: 'star', c: '#d8f6ff', life: 0.3, s: r * 0.1, vx: rnd(-60, 60), vy: rnd(-60, 60) }); break;
       case 'water': push({ k: 'drop', c: '#8fd6ff', life: rnd(0.4, 0.7), vx: rnd(-40, 40), vy: rnd(-50, -10), s: r * rnd(0.07, 0.13) }); if (Math.random() < 0.3) push({ k: 'ring', c: '#bfeaff', life: 0.5, s: r * 0.2 }); break;
       case 'rainbow': push({ k: 'glow', c: `hsl(${(performance.now() / 4) % 360},100%,65%)`, life: 0.6, s: r * 0.26 }); break;
+      default: if (MJ.FxPack) MJ.FxPack.trail(push, type, r, side);
     }
   }
   function trailStep(list, g, dt) {
@@ -126,9 +127,10 @@ MJ.Style = (function () {
         case 'star': { const s = p.s * (0.6 + k * 0.6); g.beginPath(); for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, rr = j % 2 ? s * 0.35 : s; g.lineTo(p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr); } g.closePath(); g.fill(); break; }
         case 'fire': { const s = p.s * (0.4 + k * 0.6); const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, s); gr.addColorStop(0, '#fff3b0'); gr.addColorStop(0.4, p.c); gr.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, s, 0, 7); g.fill(); break; }
         case 'petal': { g.globalCompositeOperation = 'source-over'; g.save(); g.translate(p.x, p.y); g.rotate(p.a + p.t * 4); g.beginPath(); g.ellipse(0, 0, p.s, p.s * 0.55, 0, 0, 7); g.fill(); g.restore(); g.globalCompositeOperation = 'lighter'; break; }
-        case 'bolt': { g.lineWidth = 2; g.shadowColor = p.c; g.shadowBlur = 10; g.beginPath(); g.moveTo(p.px, p.py); const mx = (p.x + p.px) / 2 + (Math.random() - 0.5) * 14, my = (p.y + p.py) / 2 + (Math.random() - 0.5) * 14; g.lineTo(mx, my); g.lineTo(p.x, p.y); g.stroke(); g.shadowBlur = 0; break; }
+        case 'bolt': { g.lineWidth = 2.5; g.beginPath(); g.moveTo(p.px, p.py); const mx = (p.x + p.px) / 2 + (Math.random() - 0.5) * 14, my = (p.y + p.py) / 2 + (Math.random() - 0.5) * 14; g.lineTo(mx, my); g.lineTo(p.x, p.y); g.stroke(); break; }
         case 'drop': g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); break;
         case 'ring': g.lineWidth = 1.5; g.beginPath(); g.arc(p.x, p.y, p.s * (2 - k), 0, 7); g.stroke(); break;
+        case 'spr': MJ.FxPack.trailDraw(g, p, k); break;
       }
     }
     g.restore();
@@ -152,6 +154,7 @@ MJ.Style = (function () {
     const mixAll = Math.random() < 0.35;
     ['cho', 'han'].forEach(s => { const one = pick(skins).id; MJ.CONFIG.skinnableTypes.forEach(t => { Lo.skins[s][t] = mixAll ? pick(skins).id : one; }); });
     Lo.weather = pick(WEATHER).id; Lo.trail = pick(TRAILS.slice(1)).id; Lo.victory = pick(VICTORY).id;
+    if (MJ.FxPack) { const F = MJ.FxPack; Lo.select = pick(F.SELECT).id; Lo.capture = pick(F.CAPTURE).id; Lo.land = pick(F.LAND.filter(x => x.id !== 'none')).id; Lo.mark = pick(F.MARK).id; }
     return Lo;
   }
 

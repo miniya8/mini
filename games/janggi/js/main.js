@@ -45,6 +45,7 @@
     MJ.Game.init();
     MJ.Chat.init();
     MJ.Spectacle.init();
+    if (MJ.Ambient) MJ.Ambient.init();
     MJ.Audio.preload();
 
     document.addEventListener('click', e => {

@@ -399,3 +399,11 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
   - 스페셜 왕 고리: 그림자 흐림 제거, 쉬는 장기알 빠른 길(drawIdle)에서도 그려짐
   - 컷인: 배경 캔버스 해상도 낮춤, 캐릭터는 그림이 바뀔 때만 다시 그림, 칼빛 흐림 제거
   - 마스코트 30fps 제한, MJ.Special.of 결과 기억
+
+## v3.6 — 효과 꾸미기 대량 추가 · 메인 배경 · 꾸미기 랙
+- `js/ui/fxpack.js` (MJ.FxPack): 선택 효과 12 · 이동 칸 표시 10 · 잡기 효과 14 · 착지 효과 11 · 판 분위기 +8 · 이동 궤적 +8
+  - 스프라이트(색·모양별 32px 그림)를 한 번만 그려 찍는 방식, 그림자 흐림 없음, 입자 수 상한
+  - 새 효과: 목록에 { id, name, icon } + switch 에 그리기 한 줄. 저장 키: loadout.select / mark / capture / land
+- 꾸미기 화면: 움직이는 미리보기는 고른 카드 하나만 (c._on). 스페셜 카드는 금테 대신 보라·무지개 리본
+- 메인·첫 화면 배경: main_bg.webp 를 끊김 없는 5.4초 반복으로 다시 만듦(원본: tools/main_bg_original.webp)
+  + 천천히 다가가는 카메라(CSS) + 반딧불·벚꽃잎·별똥별 입자(js/ui/ambient.js, 30fps)

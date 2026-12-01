@@ -1040,11 +1040,12 @@ body.dev .asset-hint { display: block; }
   background: linear-gradient(90deg, var(--g), var(--m), var(--g)); background-size: 200% 100%; animation: spcShine 2s linear infinite; box-shadow: 0 0 16px var(--m); }
 @keyframes spcShine { to { background-position: -200% 0; } }
 
-/* 꾸미기 카드 금테 */
-.card.special { border-color: #ffd34d !important; box-shadow: 0 0 0 2px #ffd34d, 0 0 18px rgba(255,211,77,.55); position: relative; overflow: hidden; }
-.card.special::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.45) 45%, transparent 60%); background-size: 250% 100%; animation: spcShine 2.6s linear infinite; }
-.card.special .badge { background: linear-gradient(90deg, #ffe58a, #ffb52e) !important; color: #3a1d00 !important; font-weight: 900; }
+/* 스페셜 카드: 고른 카드(금테)와 헷갈리지 않게 보라·무지개 리본만 */
+.card.special { position: relative; overflow: hidden; }
+.card.special:not(.on) { border-color: rgba(190,140,255,.55) !important; }
+.card.special::before { content: '👑 스페셜'; position: absolute; left: -26px; top: 10px; transform: rotate(-38deg); width: 100px; text-align: center;
+  font-size: 9px; font-weight: 900; color: #fff; padding: 2px 0; background: linear-gradient(90deg, #ff5ac8, #8a6bff, #4fd8ff); box-shadow: 0 2px 6px rgba(0,0,0,.4); z-index: 2; }
+.card.special .badge { background: linear-gradient(90deg, #ff9ad8, #b49bff) !important; color: #24083a !important; font-weight: 900; }
 .spc-name i { font-style: normal; font-size: 14px; font-weight: 900; color: var(--d); background: var(--m); padding: 1px 10px; border-radius: 6px; animation: spcPop .3s .6s both; }
 .spc-name i:empty { display: none; }
 .spc.normal .spc-name em { font-size: clamp(24px, 8vw, 40px); }
@@ -1060,3 +1061,10 @@ body.dev .asset-hint { display: block; }
 @keyframes cineIn { from { transform: translateY(-100%); } } @keyframes cineIn2 { from { transform: translateY(100%); } }
 @keyframes cineOut { to { transform: translateY(-100%); } } @keyframes cineOut2 { to { transform: translateY(100%); } }
 @keyframes cineTxt { from { opacity: 0; transform: translateX(10px); } }
+
+/* ============ v3.6 메인 배경: 천천히 다가가는 카메라 + 분위기 입자 ============ */
+.amb-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.screen.wide-img::after { animation: kenBurns 40s ease-in-out infinite alternate; will-change: transform; }
+.screen.wide-img::before { animation: kenBlur 40s ease-in-out infinite alternate; }
+@keyframes kenBurns { 0% { transform: translateY(-50%) scale(1) translateX(0); } 50% { transform: translateY(-51%) scale(1.08) translateX(-2%); } 100% { transform: translateY(-50%) scale(1.15) translateX(2%); } }
+@keyframes kenBlur { to { transform: scale(1.12); } }
