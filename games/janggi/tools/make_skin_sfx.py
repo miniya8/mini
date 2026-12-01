@@ -29,7 +29,7 @@ LIST = {
   # 판타지 기사단
   'transform_fantasy': (873, 1.2, -4), 'move_fantasy': (1463, 0.7, -5), 'capture_fantasy': (2793, 0.9, -2), 'capture_fantasy_C': (1338, 1.3, -2),
   # 메카닉 · 삼국 무장 (합성음 대신)
-  'move_mecha': (2650, 0.7, -4), 'capture_mecha': (1681, 0.9, -3), 'move_mecha-desert': (2650, 0.7, -4), 'capture_mecha-desert': (1681, 0.9, -3),
+  'move_mecha': (2650, 0.7, -4), 'capture_mecha': (1681, 0.9, -3),
   'move_warlord': (1476, 0.6, -4), 'capture_warlord': (2762, 0.9, -2),
   # 현대군인
   'transform_modern': (2780, 1.3, -3), 'move_modern': (1668, 0.6, -5), 'capture_modern': (1662, 0.8, -1),
@@ -38,11 +38,14 @@ LIST = {
   'transform_joseon': (2785, 1.4, -4), 'move_joseon': (461, 0.8, -5), 'capture_joseon': (2765, 0.9, -2),
   'capture_joseon_C': (2809, 1.3, -2), 'capture_joseon_H': (2771, 0.9, -3), 'capture_joseon_E': (2769, 0.8, -3), 'move_joseon_H': (77, 0.9, -4),
   # 변신 소리가 없던 스킨
-  'transform_warlord': (2785, 1.3, -4), 'transform_mecha': (2596, 1.1, -3), 'transform_mecha-desert': (2596, 1.1, -3),
+  'transform_warlord': (2785, 1.3, -4), 'transform_mecha': (2596, 1.1, -3),
   # 축구대표
   'transform_soccer': (615, 0.9, -5), 'move_soccer': (2083, 0.6, -4), 'capture_soccer': (2099, 0.8, -1),
   'capture_soccer_R': (2108, 0.8, -1), 'capture_soccer_C': (2108, 0.8, -1), 'capture_soccer_E': (2108, 0.8, -1), 'capture_soccer_H': (2108, 0.8, -1),
   'dance_soccer': (2089, 1.2, -8),
+  # 마법사
+  'transform_wizard': (873, 1.3, -3), 'move_wizard': (1463, 0.7, -5), 'capture_wizard': (2793, 0.9, -2),
+  'capture_wizard_C': (1338, 1.3, -2), 'capture_wizard_H': (1287, 1.1, -3), 'capture_wizard_E': (2589, 1.1, -3), 'dance_wizard': (2633, 1.2, -9),
   # 대기 댄스 기본
   'dance': (3083, 1.0, -8),
 }

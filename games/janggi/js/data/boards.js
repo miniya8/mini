@@ -32,12 +32,6 @@ MJ.register('board', [
     particles: { type: 'sand', count: 30, color: '#ffd9a8' },
   },
   {
-    id: 'dark-fortress', name: '흑성 요새', desc: '어둠 속 횃불만이 빛나는 요새',
-    image: 'assets/images/boards/dark-fortress.webp', grid: MJ.BOARD_GRID_928, texture: 'stone',
-    colors: { bg: ['#2a2a2e', '#111114'], plate: 'rgba(0,0,0,0)', line: '#c9b89a', palace: '#c9b89a', mark: '#c9b89a' },
-    particles: { type: 'ember', count: 24, color: '#ff8a2a' },
-  },
-  {
     id: 'snow-fortress', name: '설원 성채', desc: '눈 덮인 침엽수와 얼음 성벽',
     image: 'assets/images/boards/snow-fortress.webp', grid: MJ.BOARD_GRID_928, texture: 'snow',
     colors: { bg: ['#eaf3fb', '#b9d3e8'], plate: 'rgba(0,0,0,0)', line: '#2b4660', palace: '#2b4660', mark: '#2b4660' },
@@ -55,34 +49,6 @@ MJ.register('board', [
     colors: { bg: ['#e7c48a', '#c99a5a'], plate: 'rgba(255,240,210,0.10)', line: '#3b2412', palace: '#3b2412', mark: '#3b2412' },
     deco: [], particles: { type: 'none' },
     image: 'assets/images/boards/wood.png',
-  },
-  {
-    id: 'grass', name: '푸른 초원', desc: '바람이 부는 넓은 들판',
-    texture: 'grass',
-    colors: { bg: ['#7ccf6a', '#3f9a45'], plate: 'rgba(235,255,220,0.18)', line: '#1d3d14', palace: '#7a2b0f', mark: '#1d3d14' },
-    deco: ['🌳', '🌼', '🌿', '🍀', '🌲'], particles: { type: 'leaf', count: 18, color: '#9be07c' },
-    image: 'assets/images/boards/grass.png',
-  },
-  {
-    id: 'snow', name: '설원 요새', desc: '눈이 소복이 쌓인 북방 진지',
-    texture: 'snow',
-    colors: { bg: ['#f4fbff', '#bcd8ec'], plate: 'rgba(255,255,255,0.25)', line: '#2b4660', palace: '#1c6fa8', mark: '#2b4660' },
-    deco: ['⛄', '🌲', '❄️', '🏔️'], particles: { type: 'snow', count: 70, color: '#ffffff' },
-    image: 'assets/images/boards/snow.png',
-  },
-  {
-    id: 'desert', name: '황금 사막', desc: '모래바람 속 오아시스 결전',
-    texture: 'sand',
-    colors: { bg: ['#f6d98f', '#d6a353'], plate: 'rgba(255,245,210,0.15)', line: '#5c3a12', palace: '#8b2d0f', mark: '#5c3a12' },
-    deco: ['🌵', '🐪', '🏜️', '🦂'], particles: { type: 'sand', count: 45, color: '#fff0c0' },
-    image: 'assets/images/boards/desert.png',
-  },
-  {
-    id: 'volcano', name: '화산 분화구', desc: '용암이 흐르는 위험한 전장',
-    texture: 'lava',
-    colors: { bg: ['#3a1510', '#120605'], plate: 'rgba(0,0,0,0.25)', line: '#ffb066', palace: '#ff5a1f', mark: '#ffb066' },
-    deco: ['🌋', '🔥', '🪨'], particles: { type: 'ember', count: 55, color: '#ff8a2a' },
-    image: 'assets/images/boards/volcano.png', bgm: null,
   },
   {
     id: 'ocean', name: '푸른 바다', desc: '물 위에 떠 있는 수상 장기판',
@@ -104,19 +70,5 @@ MJ.register('board', [
     colors: { bg: ['#ffe3ec', '#f5b3c8'], plate: 'rgba(255,255,255,0.25)', line: '#6b2a43', palace: '#b8325f', mark: '#6b2a43' },
     deco: ['🌸', '🌷', '🦋', '🍡'], particles: { type: 'petal', count: 40, color: '#ffb7cd' },
     image: 'assets/images/boards/sakura.png',
-  },
-  {
-    id: 'ink', name: '수묵 산수화', desc: '한 폭의 동양화 위에서',
-    texture: 'ink',
-    colors: { bg: ['#f7f2e6', '#e3d8bf'], plate: 'rgba(255,255,255,0.0)', line: '#1a1a1a', palace: '#b3261e', mark: '#1a1a1a' },
-    deco: ['🏯', '🎋', '⛰️', '🪷'], particles: { type: 'none' },
-    image: 'assets/images/boards/ink.png',
-  },
-  {
-    id: 'castle', name: '고성 석판', desc: '오래된 성곽 바닥의 돌판',
-    texture: 'stone',
-    colors: { bg: ['#9a9a9e', '#5c5d63'], plate: 'rgba(255,255,255,0.06)', line: '#18191c', palace: '#e0c060', mark: '#18191c' },
-    deco: ['🏰', '🛡️', '⚔️', '🕯️'], particles: { type: 'firefly', count: 16, color: '#ffe48a' },
-    image: 'assets/images/boards/castle.png',
   },
 ]);

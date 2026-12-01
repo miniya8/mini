@@ -39,6 +39,7 @@ MJ.Special = (function () {
     'king-chibi3':     { main: '#ffd34d', sub: '#4d7bff', deep: '#060f24', glow: '#fff4c8', bg: ['#14284e', '#03070f'], particle: 'coin', bgFx: 'grid', label: '정장 입은 꼬마 왕', text: { check: '결재 장군!', mate: '계약 성사!' } },
     'king-chibi4':     { main: '#ff9a3d', sub: '#2be0c8', deep: '#261003', glow: '#ffe8cc', bg: ['#55280a', '#140802'], particle: 'star', bgFx: 'speed', label: '모자 쓴 꼬마 왕', text: { check: '모자 돌려~ 장군!', mate: '홈런이다!' } },
     'modern-king':     { main: '#c8e05a', sub: '#ff5a3a', deep: '#101405', glow: '#f1ffd0', bg: ['#2d3a12', '#080b03'], particle: 'spark', bgFx: 'grid', label: '작전 지휘관', text: { check: '사격 개시!', mate: '작전 성공!' } },
+    'wizard-king':     { main: '#c79bff', sub: '#ffd34d', deep: '#120726', glow: '#f3e8ff', bg: ['#2e1258', '#07020f'], particle: 'star', bgFx: 'clock', label: '시간과 별의 대마법사', text: { check: '별이 떨어진다!', mate: '시간 정지!' } },
     'joseon-king':     { main: '#ff4a4a', sub: '#ffd34d', deep: '#1a0303', glow: '#ffe0d0', bg: ['#3d0a0a', '#0d0202'], particle: 'petal', bgFx: 'ink', label: '용검의 대장군', text: { check: '돌격하라!', mate: '조선의 승리다!' } },
   };
   // 스페셜(👑) 여부 — 미니·홍구 전용 연출(등장 컷인·고리·금테·추가 동작)
@@ -174,6 +175,16 @@ MJ.Special = (function () {
         const gr = g.createLinearGradient(0, 0, 0, H * 1.1); gr.addColorStop(0, (i % 2 ? T.main : T.sub) + '70'); gr.addColorStop(1, '#0000');
         g.fillStyle = gr; g.beginPath(); g.moveTo(-W * 0.03, 0); g.lineTo(W * 0.03, 0); g.lineTo(W * 0.16, H * 1.1); g.lineTo(-W * 0.16, H * 1.1); g.fill(); g.restore();
       }
+    } else if (T.bgFx === 'clock') {   // 시간 마법: 겹겹이 도는 시계 고리와 눈금
+      g.translate(cx, cy); g.strokeStyle = T.sub + '70'; g.fillStyle = T.sub + '90';
+      [[0.44, 0.35, 12], [0.32, -0.6, 24], [0.2, 1.1, 60]].forEach(([rr, sp, n]) => {
+        g.save(); g.rotate(t * sp); g.lineWidth = W * 0.006;
+        g.beginPath(); g.arc(0, 0, W * rr, 0, 7); g.stroke();
+        for (let i = 0; i < n; i++) { g.rotate(Math.PI * 2 / n); g.fillRect(W * rr - W * 0.012, -W * 0.003, W * (i % (n / 12 | 1) ? 0.012 : 0.03), W * 0.006); }
+        g.restore();
+      });
+      g.save(); g.rotate(t * 3); g.strokeStyle = T.main; g.lineWidth = W * 0.01; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -W * 0.38); g.stroke(); g.restore();
+      g.save(); g.rotate(t * 0.5); g.lineWidth = W * 0.014; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -W * 0.26); g.stroke(); g.restore();
     } else if (T.bgFx === 'ink') {     // 먹물 붓질 (한 번 번지며 퍼짐)
       const u = Math.max(0.01, Math.min(1, t / 0.6));
       g.fillStyle = T.main + '26';

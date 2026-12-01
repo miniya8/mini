@@ -75,15 +75,8 @@ MJ.register('skin', [
     tags: ['애니메이션'],
   },
   {
-    id: 'mecha-desert', name: '메카닉 (사막 원본색)', desc: '원본 사막 도장 로봇 · 장기알은 진영색',
-    shape: 'octagon', face: ['#f0d6a8', '#b98a52'], rim: 'side', rimWidth: 0.08, inner: true,
-    glyphSet: 'hanja', glyphColor: '#4a2a10', font: '"Noto Serif KR", serif',
-    codeToken: true,
-    sprite: MJ.spriteDef('assets/images/pieces/mecha-desert/{side}_{type}.webp', { sideGlow: true }),
-    tags: ['애니메이션'],
-  },
-  {
     id: 'classic', name: '클래식 원목', desc: '전통 장기알의 따뜻한 나뭇결',
+    hidden: true,   // 목록에서 삭제됨 — 그림 기본값(다른 스킨의 바탕)으로만 남김
     shape: 'octagon', face: ['#f8e6bd', '#d6ae72'], rim: '#7a4e24', rimWidth: 0.07, inner: true,
     glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", "Nanum Myeongjo", serif',
     image: 'assets/images/pieces/classic/{side}_{type}.png',
