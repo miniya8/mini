@@ -345,14 +345,16 @@ MJ.UI = (function () {
       qb.onclick = () => editQuotes(MJ.Registry.get('king', L().kings[C.side]));
       sub.appendChild(qb);
       const ks = MJ.Registry.list('king').sort((a, b) => score(b) - score(a));
-      function score(k) { return k.side === C.side ? 2 : k.side === 'any' ? 1 : 0; }
+      function score(k) { return (k.special ? 5 : 0) + (k.side === C.side ? 2 : k.side === 'any' ? 1 : 0); }
       ks.forEach(k => {
-        const tag = k.side === C.side ? '추천' : k.side === 'any' ? '공용' : '';
+        const tag = k.special ? '👑 스페셜' : k.side === C.side ? '추천' : k.side === 'any' ? '공용' : '';
         grid.appendChild(MJ.Admin.mark(card(`${k.name}`, k.title, L().kings[C.side] === k.id, c => { portraitInto(c, k, C.side); liveCard(c, fr => portraitInto(c, k, C.side, fr), k.sprite && !k.portrait ? MJ.spriteFor(k.sprite, C.side, 'K') : null); }, () => {
           L().kings[C.side] = k.id; saveLoadout(); renderCustom();
           setTimeout(() => prevRd.demo(MJ.Rules.findKing(prevRd.state.board, C.side)), 80);
+          if (k.special && MJ.Special) MJ.Special.cutin({ king: k, side: C.side, text: '등장!', quote: (MJ.quotesOf(k, 'select') || [''])[0], entrance: true });
           toast(`${k.emoji || ''} ${k.name}: "${(MJ.quotesOf(k, 'select') || [''])[0]}"`);
         }, MJ.Assets.status(k.portrait) === 'ok', tag), 'king', k.id));
+        if (k.special) grid.lastChild.classList.add('special');
       });
       const k = MJ.Registry.get('king', L().kings[C.side]);
       const kp = MJ.Assets.fill(k.portrait, { side: C.side });

@@ -92,6 +92,30 @@ MJ.PieceArt = (function () {
     return set[piece.s][piece.t];
   }
 
+  /* 스프라이트 프레임 + 진영색 외곽선 + 빛을 한 번만 그려 두고 재사용 (시트 원본 크기 기준) */
+  const baked = new Map();
+  function bakedFrame(sheet, sp, row, f, color, dS, bS) {
+    dS = Math.round(dS * 2) / 2; bS = Math.round(bS);
+    const key = sp.sheet + '|' + row + '|' + f + '|' + color + '|' + dS + '|' + bS;
+    let e = baked.get(key);
+    if (e) { baked.delete(key); baked.set(key, e); return e; }   // 최근 사용으로 갱신
+    const pad = Math.ceil(dS + bS * 1.6) + 2, W = sp.frameW + pad * 2, H = sp.frameH + pad * 2;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    const one = () => x.drawImage(sheet, f * sp.frameW, row * sp.frameH, sp.frameW, sp.frameH, pad, pad, sp.frameW, sp.frameH);
+    if (dS > 0) {
+      x.shadowColor = color; x.shadowBlur = 0;
+      for (const [ox, oy] of [[dS, 0], [-dS, 0], [0, dS], [0, -dS]]) { x.shadowOffsetX = ox; x.shadowOffsetY = oy; one(); }
+      x.shadowOffsetX = 0; x.shadowOffsetY = 0;
+    }
+    if (bS > 0) { x.shadowColor = color; x.shadowBlur = bS; }
+    one();
+    e = { c, pad };
+    baked.set(key, e);
+    if (baked.size > 260) baked.delete(baked.keys().next().value);
+    return e;
+  }
+
   function draw(g, x, y, r, piece, o) {
     o = o || {};
     if (!(r > 1)) return;
@@ -116,6 +140,7 @@ MJ.PieceArt = (function () {
 
     g.save();
     g.translate(x, y);
+    if (king && king.special && o.aura !== false && MJ.Special) MJ.Special.ring(g, r, king);
     if (o.alpha != null) g.globalAlpha = o.alpha;
     if (o.rotate) g.rotate(o.rotate);
     if (o.scale) g.scale(o.scale, o.scale);
@@ -137,8 +162,21 @@ MJ.PieceArt = (function () {
         if (!isToken && !!o.flip !== (sp.face < 0)) g.scale(-1, 1); // 시트가 왼쪽을 보면(face:-1) 반대로, 장기알 상태는 뒤집지 않음
         const T = MJ.CONFIG.team || {}, sc = MJ.CONFIG.sides[side].aura || MJ.CONFIG.sides[side].color;
         const body = !isToken && !['transform', 'revert', 'death', 'proj'].includes(an); // 몸이 보이는 프레임만
+        // 빠른 길: 외곽선·빛을 미리 구운 프레임 한 장만 그림 (그림자 그리기를 매 프레임 5번씩 하던 것이 랙의 원인)
+        if (!o.selected && !(o.flash > 0)) {
+          const dS = body && o.aura !== false && T.unitOutline ? Math.max(1.5, r * 0.07) / k : 0;
+          const bS = o.aura !== false && MJ.CONFIG.aura.outline ? r * (isToken ? 0.25 : 0.45) / k : 0;
+          const fc = bakedFrame(sheet, sp, A.row, f, sc, dS, bS);
+          const P = fc.pad * k;
+          g.drawImage(fc.c, -dw / 2 - P, -dh / 2 - P, dw + P * 2, dh + P * 2);
+          if (body && o.aura !== false && T.unitBadge && !o.noBadge) {
+            if (!!o.flip !== (sp.face < 0)) g.scale(-1, 1);
+            badge(g, 0, -r * 1.55, Math.max(7, r * 0.55), side);
+          }
+          g.restore();
+          return;
+        }
         if (body && o.aura !== false && T.unitOutline) {
-          // 진영색 또렷한 외곽선: 그림자를 4방향으로 겹쳐 그림
           const d = Math.max(1.5, r * 0.07);
           g.shadowColor = sc; g.shadowBlur = 0;
           for (const [ox, oy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {

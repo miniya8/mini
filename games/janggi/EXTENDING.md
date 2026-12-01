@@ -365,3 +365,10 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
   - 설정 > 관리자 > PIN 만들고 열기 → 꾸미기 카드에 🗑 버튼
   - 지운 항목은 `settings.hidden`에 저장되고 목록에서만 빠짐(파일은 그대로) → 설정의 휴지통에서 되돌리기
   - 기본 장기알(classic)과 종류별 마지막 하나는 지울 수 없음. 전체 초기화해도 PIN·휴지통은 유지
+
+## v3.2 — 스페셜 왕 (미니 · 홍구) · 랙 다듬기
+- 스페셜 왕: `js/ui/special.js` (`MJ.Special`). 왕 데이터에 `special: { theme: 'hero' | 'jade' }`를 넣으면 스페셜이 됨
+  - 전용 필살 컷인(등장·장군·외통·꾸미기에서 고를 때), 승리 세리머니 빛줄기, 판 위 금빛 왕관 고리, 카드 금테
+  - 새 테마는 special.js의 THEMES에 색과 입자(star/flame)를 추가
+- 랙 개선: `js/ui/pieceart.js`의 bakedFrame — 스프라이트 프레임에 외곽선·빛을 미리 구워 재사용 (이전엔 매 프레임 그림자 그리기 5번)
+  - `js/core/assets.js`: 큰 시트를 미리 디코딩해서 첫 변신·댄스 때 멈칫하지 않음

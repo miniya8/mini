@@ -20,7 +20,9 @@ MJ.Assets = (function () {
       const im = new Image();
       e = { state: 'loading', img: im };
       cache.set(path, e);
-      im.onload = () => { e.state = 'ok'; listeners.forEach(fn => fn(path)); };
+      // 큰 시트는 미리 디코딩해 두어 처음 그릴 때 화면이 멈칫하지 않게
+      const ok = () => { e.state = 'ok'; listeners.forEach(fn => fn(path)); };
+      im.onload = () => { if (im.decode) im.decode().then(ok, ok); else ok(); };
       im.onerror = () => { e.state = 'missing'; };
       im.src = path;
     }

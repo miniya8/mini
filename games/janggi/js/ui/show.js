@@ -146,6 +146,7 @@ MJ.Show = (function () {
   function cutin(o) {
     if (MJ.Store.get().settings.cutin === false) return;
     if (performance.now() < cutBusy) return;
+    if (MJ.Special && MJ.Special.of(o.king)) { const d = MJ.Special.cutin(o); if (d) cutBusy = performance.now() + d; return; }
     const big = !!o.mate, dur = big ? 1500 : 1150;
     cutBusy = performance.now() + dur;
     const S = MJ.CONFIG.sides[o.side], col = S.aura || S.color;
@@ -189,6 +190,7 @@ MJ.Show = (function () {
     el.appendChild(stage);
     if (style === 'ink') el.appendChild(div('ink-seal big', '승리'));
     el.addEventListener('click', stopCeremony);
+    if (MJ.Special) MJ.Special.decorateCeremony(el, k);
     document.body.appendChild(el);
     // 캐릭터: 시트가 있으면 변신 → (댄스 또는 공격·이동) 반복, 없으면 초상이 통통
     const g = c.getContext('2d'), sp = kingSprite(k, o.side), t0 = performance.now();

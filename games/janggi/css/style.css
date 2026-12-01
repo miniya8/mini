@@ -999,3 +999,49 @@ body.dev .asset-hint { display: block; }
 .adm-trash { display: flex; flex-direction: column; gap: 6px; }
 .adm-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(0,0,0,.25); }
 .adm-item small { color: #ffe3a3; margin-right: 4px; }
+
+/* ============ v3.2 스페셜 왕 (미니 · 홍구) ============ */
+.spc { position: fixed; inset: 0; z-index: 9500; overflow: hidden; cursor: pointer;
+  background: radial-gradient(ellipse at 50% 42%, var(--b1) 0%, var(--b2) 70%); animation: spcIn .28s ease-out; }
+.spc.out { animation: spcOut .32s ease-in forwards; }
+@keyframes spcIn { from { opacity: 0; transform: scale(1.12); } }
+@keyframes spcOut { to { opacity: 0; transform: scale(.96); filter: brightness(2); } }
+.spc-fx { position: absolute; inset: 0; width: 100%; height: 100%; }
+.spc-band { position: absolute; left: -10%; right: -10%; top: 58%; height: 26%; transform: rotate(-7deg);
+  background: linear-gradient(90deg, transparent, var(--d) 12%, var(--d) 88%, transparent);
+  border-top: 4px solid var(--m); border-bottom: 4px solid var(--s); box-shadow: 0 0 40px var(--m); animation: spcBand .45s cubic-bezier(.2,1.4,.4,1) .1s both; }
+@keyframes spcBand { from { transform: rotate(-7deg) translateX(-110%); } }
+.spc-char { position: absolute; left: 50%; top: 40%; width: min(94vw, 470px); height: auto; aspect-ratio: 1; transform: translate(-50%, -50%);
+  animation: spcChar .6s cubic-bezier(.2,1.5,.35,1) both, spcShake .35s .55s 2; filter: drop-shadow(0 0 18px var(--m)); }
+@keyframes spcChar { from { transform: translate(-50%, -50%) scale(2.2) rotate(-8deg); opacity: 0; } }
+@keyframes spcShake { 25% { margin-left: -5px; } 75% { margin-left: 5px; } }
+.spc-name { position: absolute; left: 0; right: 0; top: 60%; text-align: center; transform: rotate(-7deg); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.spc-name small { font-size: 13px; font-weight: 800; color: var(--g); letter-spacing: 1px; padding: 3px 12px; border-radius: 99px;
+  background: rgba(0,0,0,.45); border: 1px solid var(--m); animation: spcPop .3s .35s both; }
+.spc-name b { font-size: clamp(58px, 21vw, 110px); line-height: 1; font-weight: 900; letter-spacing: 6px;
+  background: linear-gradient(180deg, #fff 0%, var(--g) 30%, var(--m) 60%, var(--s) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 2px rgba(0,0,0,.55); filter: drop-shadow(0 4px 0 var(--d)) drop-shadow(0 0 16px var(--m));
+  animation: spcStamp .45s cubic-bezier(.2,1.8,.4,1) .3s both; }
+.spc-name em { font-style: normal; font-size: clamp(26px, 9vw, 44px); font-weight: 900; color: #fff;
+  text-shadow: 0 0 10px var(--s), 3px 3px 0 var(--d); animation: spcStamp .4s cubic-bezier(.2,1.8,.4,1) .55s both; }
+.spc-name q { font-size: 15px; font-weight: 700; color: var(--g); text-shadow: 0 2px 4px #000; quotes: none; animation: spcPop .35s .75s both; }
+@keyframes spcStamp { from { transform: scale(3); opacity: 0; } }
+@keyframes spcPop { from { transform: translateY(12px); opacity: 0; } }
+.spc-flash { position: absolute; inset: 0; background: #fff; pointer-events: none; animation: spcFlash .45s ease-out .28s both; }
+@keyframes spcFlash { 0% { opacity: 0; } 15% { opacity: .9; } 100% { opacity: 0; } }
+.spc.mate .spc-name em { color: var(--m); font-size: clamp(34px, 12vw, 60px); }
+
+/* 승리 세리머니 */
+.spc-cere .spc-rays { position: absolute; inset: -50%; pointer-events: none; opacity: .55;
+  background: repeating-conic-gradient(from 0deg, var(--m) 0deg 6deg, transparent 6deg 18deg); animation: spcSpin 14s linear infinite;
+  -webkit-mask: radial-gradient(circle, #000 0%, transparent 60%); mask: radial-gradient(circle, #000 0%, transparent 60%); }
+@keyframes spcSpin { to { transform: rotate(360deg); } }
+.spc-badge { align-self: center; margin-bottom: 6px; padding: 4px 14px; border-radius: 99px; font-weight: 900; font-size: 13px; color: #2a1600;
+  background: linear-gradient(90deg, var(--g), var(--m), var(--g)); background-size: 200% 100%; animation: spcShine 2s linear infinite; box-shadow: 0 0 16px var(--m); }
+@keyframes spcShine { to { background-position: -200% 0; } }
+
+/* 꾸미기 카드 금테 */
+.card.special { border-color: #ffd34d !important; box-shadow: 0 0 0 2px #ffd34d, 0 0 18px rgba(255,211,77,.55); position: relative; overflow: hidden; }
+.card.special::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.45) 45%, transparent 60%); background-size: 250% 100%; animation: spcShine 2.6s linear infinite; }
+.card.special .badge { background: linear-gradient(90deg, #ffe58a, #ffb52e) !important; color: #3a1d00 !important; font-weight: 900; }
