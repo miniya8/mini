@@ -500,21 +500,23 @@ MJ.Renderer = function (canvas, opt) {
     if (scripts.length || actors.length || S.over || MJ.Store.get().settings.idleDance === false) { dancers.clear(); return; }
     for (const [i, d] of dancers) {
       const p = S.board[i];
-      if (!p || p.id !== d.id || t >= d.end || i === S.selected) { dancers.delete(i); if (p && p.id === d.id) nextDance.set(p.id, t + 20 + Math.random() * 20); }
+      if (!p || p.id !== d.id || t >= d.end || i === S.selected) { dancers.delete(i); if (p && p.id === d.id) nextDance.set(p.id, t + (d.spk ? 12 + Math.random() * 10 : 20 + Math.random() * 20)); }
     }
     for (let i = 0; i < 90; i++) {
       const p = S.board[i];
       if (!p || dancers.has(i) || hiddenIdx.has(i)) continue;
       const sp = spriteOf(p);
-      if (!sp || !sp.anims.dance) continue;
+      const spk = specialK(p);
+      if (!sp || (!sp.anims.dance && !spk)) continue;
       const nt = nextDance.get(p.id);
-      if (nt == null) { nextDance.set(p.id, t + 6 + Math.random() * 30); continue; } // 처음엔 넓게 흩어서 시작
+      if (nt == null) { nextDance.set(p.id, t + (spk ? 5 + Math.random() * 10 : 6 + Math.random() * 30)); continue; } // 처음엔 넓게 흩어서 시작
       if (t < nt || i === S.selected || dancers.size >= 3) continue;
       if (t - lastDanceStart < 3.5) { nextDance.set(p.id, t + 2 + Math.random() * 4); continue; }   // 춤 시작 사이 간격
       lastDanceStart = t;
       const f = sp.fps * speed(), A = sp.anims;
-      const seq = [['transform', A.transform.n / f], ['dance', 2 * A.dance.n / f, true], ['revert', A.revert.n / f]];
-      dancers.set(i, { id: p.id, sp, t0: t, seq, end: t + seq.reduce((a, b) => a + b[1], 0) });
+      const seq = spk && (!A.dance || Math.random() < 0.8) ? MJ.Special.routine(sp, f)
+        : [{ an: 'transform', dur: A.transform.n / f }, { an: 'dance', dur: 2 * A.dance.n / f, loop: true }, { an: 'revert', dur: A.revert.n / f }];
+      dancers.set(i, { id: p.id, sp, t0: t, seq, spk, end: t + seq.reduce((a, b) => a + b.dur, 0) });
       if (t - lastDanceSfx > 6 && canvas.id === 'gameCanvas' && canvas.offsetParent) {
         lastDanceSfx = t;
         const sid = p.t === 'K' ? ((kingFor(p.s) || {}).id || '').replace(/-king$/, '') : skinFor(p).id;
@@ -523,13 +525,38 @@ MJ.Renderer = function (canvas, opt) {
     }
   }
   this.danceCount = () => dancers.size;
+  // 반환: { anim:[이름, 프레임], mo: 몸짓, u: 이 구간 진행(0~1), k: 구간 시작 여부 }
   function danceFrame(d, nowMs) {
     let el = nowMs / 1000 - d.t0;
-    for (const [an, dur, loop] of d.seq) {
-      if (el < dur) { const n = d.sp.anims[an].n; let f = Math.floor(el * d.sp.fps * speed()); f = loop ? f % n : Math.min(n - 1, f); return [an, f]; }
-      el -= dur;
+    for (let j = 0; j < d.seq.length; j++) {
+      const q = d.seq[j];
+      if (el < q.dur) {
+        const n = d.sp.anims[q.an].n;
+        let f;
+        if (q.hold != null) f = q.hold;
+        else { f = Math.floor(el * d.sp.fps * speed()) + (q.from || 0); f = q.loop ? f % n : Math.min(n - 1, f); }
+        if (q.fx && d.fxDone !== j) { d.fxDone = j; d.fxNow = q.fx; } else d.fxNow = null;
+        return { anim: [q.an, Math.max(0, Math.min(n - 1, f))], mo: q.mo, u: el / q.dur, el };
+      }
+      el -= q.dur;
     }
     return null;
+  }
+  const specialK = p => p && p.t === 'K' && MJ.Special && MJ.Special.of(kingFor(p.s));
+  /* 몸짓: 제자리 춤·포즈에 붙는 뛰기·회전·흔들기 (프레임 그림은 그대로, 위치·크기만 바뀜) */
+  function motion(mo, u, el, r) {
+    const o = { ox: 0, oy: 0, sx: 1, sy: 1, rot: 0, flipX: false, scale: 1 };
+    if (!mo) return o;
+    if (mo.includes('hop')) o.oy -= Math.abs(Math.sin(u * Math.PI * 2)) * r * 0.32;
+    if (mo.includes('high')) o.oy -= Math.sin(u * Math.PI) * r * 0.7;
+    if (mo.includes('bounce')) { const b = Math.abs(Math.sin(u * Math.PI * 3)); o.oy -= b * r * 0.28; if (b < 0.25) { o.sx = 1.08; o.sy = 0.9; } }
+    if (mo.includes('spin')) { const c = Math.cos(u * Math.PI * 4); o.sx = (c < 0 ? -1 : 1) * Math.max(0.12, Math.abs(c)); }
+    if (mo.includes('flip')) { o.rot = u * Math.PI * 2; o.oy -= Math.sin(u * Math.PI) * r * 1.0; }
+    if (mo.includes('shake')) { o.ox = Math.sin(el * 70) * r * 0.06 * u; o.scale = 1 + 0.14 * u; }
+    if (mo.includes('look')) o.flipX = Math.floor(u * 4) % 2 === 1;
+    if (mo.includes('swing')) o.flipX = true;
+    if (mo.includes('breath')) { o.sy = 1 + Math.sin(u * Math.PI * 2) * 0.05; o.sx = 1 - Math.sin(u * Math.PI * 2) * 0.03; }
+    return o;
   }
   const speed = () => (MJ.Store.get().settings.animSpeed || 1) * 0.82; // 기물 속도 약간 느리게
   function defaultFlip(piece) { return piece.s !== self.state.view; } // 위쪽 진영은 왼쪽을 봄
@@ -590,13 +617,21 @@ MJ.Renderer = function (canvas, opt) {
         const L = pathLen(pts);
         const t = piece.t;
         const jumpy = t === 'H' || t === 'E' || t === 'C';
-        const hopH = t === 'C' ? cell * 1.05 : (t === 'H' || t === 'E') ? cell * 0.55 : (sp ? cell * 0.07 : cell * 0.22);
+        let hopH = t === 'C' ? cell * 1.05 : (t === 'H' || t === 'E') ? cell * 0.55 : (sp ? cell * 0.07 : cell * 0.22);
         A.ghost = L >= cell * 2.4 || t === 'R';
+        // 스페셜 왕(미니·홍구): 걸음마다 다른 몸짓 — 망토 점프 / 질풍 대시 / 총총 걸음
+        const SPK = sp && specialK(piece) ? ['jump', 'dash', 'step'][Math.floor(Math.random() * 3)] : null;
+        if (SPK === 'jump') { hopH = cell * 0.5; }
+        if (SPK === 'dash') { A.ghost = true; }
+        if (SPK === 'step') { hopH = cell * 0.16; }
         // 출발 전 웅크림
         squash(A, 'crouch', 0.14 / spd); yield 0.11 / spd;
-        const travel = Math.max(0.24, L / (cell * (sp ? (jumpy ? 4.6 : 5.8) : 9))) / spd;
+        let travel = Math.max(0.24, L / (cell * (sp ? (jumpy ? 4.6 : 5.8) : 9))) / spd;
+        if (SPK === 'jump') travel *= 1.6;
+        if (SPK === 'dash') travel *= 0.8;
         if (sp) play(A, 'move', true); else A.scale = 1.08;
         tweenPath(A, pts, travel, hopH);
+        if (SPK === 'jump') { A.twirl = { t0: clock, dur: travel }; self.fx('ring', { x: A.x, y: A.y, color: (MJ.Special.of(kingFor(piece.s)) || {}).main }); }
         // 꺾이는 길에서 방향 바꾸기
         if (pts.length > 2 && sp) {
           const segs = [];
@@ -642,6 +677,16 @@ MJ.Renderer = function (canvas, opt) {
         remove(V);
       } else {
         cb.arrive && cb.arrive();
+      }
+      // 스페셜 왕: 도착(또는 잡은 뒤) 왕관 포즈로 통통 → 장기알로
+      if (sp && specialK(piece)) {
+        const n = sp.anims.transform.n;
+        A.anim = 'transform'; A.loop = false; A.t0 = clock - (n - 1) / (sp.fps * spd);
+        A.flip = defaultFlip(piece);
+        self.fx('sparks', { x: A.x, y: A.y - radius(piece) * 0.4, color: (MJ.Special.of(kingFor(piece.s)) || {}).main, n: V ? 24 : 12 });
+        const pose = (V ? 0.55 : 0.38) / spd;
+        tween(A, A.x, A.y, pose, cell * (V ? 0.3 : 0.18)); yield pose;
+        squash(A, 'land', 0.16 / spd); yield 0.1 / spd;
       }
       if (sp) yield play(A, 'revert');
       remove(A);
@@ -841,6 +886,7 @@ MJ.Renderer = function (canvas, opt) {
         g.beginPath(); g.ellipse(a.x + ox, a.y + oy + R0 * 0.98, R0 * 0.95 * hk, R0 * 0.28 * hk, 0, 0, 7); g.fill(); g.restore();
         // 잔상
         if (a.hist && a.hist.length > 2) a.hist.forEach((h, i) => { if (i % 2) return; drawPiece(a.piece, h[0], h[1], { anim: frameOf(a), flip: a.flip, alpha: alpha * 0.07 * (i + 1), aura: false, noBadge: true }); });
+        if (a.twirl) { const u = (clock - a.twirl.t0) / a.twirl.dur; if (u >= 1) a.twirl = null; else { const c = Math.cos(u * Math.PI * 2); sx *= (c < 0 ? -1 : 1) * Math.max(0.15, Math.abs(c)); } }
         drawPiece(a.piece, a.x + ox, a.y - hop + oy, { anim: frameOf(a), flip: a.flip, alpha, scale: a.scale, sx, sy, flash: fl });
       }
     });
@@ -853,9 +899,16 @@ MJ.Renderer = function (canvas, opt) {
       const [x, y] = toXY(i);
       const dn = dancers.get(i), df = dn && danceFrame(dn, now);
       if (df) {
-        const R0 = radius(p);
-        g.save(); g.globalAlpha = 0.34; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y + R0 * 0.98, R0 * 0.9, R0 * 0.26, 0, 0, 7); g.fill(); g.restore();
-        drawPiece(p, x, y, { anim: df, flip: defaultFlip(p) });
+        const R0 = radius(p), M = motion(df.mo, df.u, df.el, R0);
+        const hk = Math.max(0.45, 1 + M.oy / (R0 * 2));
+        g.save(); g.globalAlpha = 0.34 * hk; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + M.ox, y + R0 * 0.98, R0 * 0.9 * hk, R0 * 0.26 * hk, 0, 0, 7); g.fill(); g.restore();
+        if (dn.fxNow) {
+          const col = (MJ.Special.of(kingFor(p.s)) || {}).main || '#ffd36b';
+          if (dn.fxNow === 'sparks') self.fx('sparks', { x, y: y - R0 * 0.4, color: col, n: 16 });
+          if (dn.fxNow === 'ring') self.fx('ring', { x, y, color: col });
+          if (dn.fxNow === 'dust') self.fx('dust', { x, y: y + R0 * 0.9, n: 8 });
+        }
+        drawPiece(p, x + M.ox, y + M.oy, { anim: df.anim, flip: defaultFlip(p) !== M.flipX, sx: M.sx, sy: M.sy, rotate: M.rot || undefined, scale: M.scale !== 1 ? M.scale : undefined });
       } else drawPiece(p, x, y, { selected: i === S.selected });
       if (S.marks && S.marks.has(p.id)) drawMarks(S.marks.get(p.id), x, y, radius(p), now);
     }

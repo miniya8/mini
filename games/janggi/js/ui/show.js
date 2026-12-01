@@ -146,7 +146,7 @@ MJ.Show = (function () {
   function cutin(o) {
     if (MJ.Store.get().settings.cutin === false) return;
     if (performance.now() < cutBusy) return;
-    if (MJ.Special && MJ.Special.of(o.king)) { const d = MJ.Special.cutin(o); if (d) cutBusy = performance.now() + d; return; }
+    if (MJ.Special && MJ.Special.styleOf(o.king, o.side)) { const d = MJ.Special.cutin(o); if (d) cutBusy = performance.now() + d; return; }
     const big = !!o.mate, dur = big ? 1500 : 1150;
     cutBusy = performance.now() + dur;
     const S = MJ.CONFIG.sides[o.side], col = S.aura || S.color;

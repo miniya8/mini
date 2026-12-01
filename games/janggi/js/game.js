@@ -958,5 +958,5 @@ MJ.Game = (function () {
   }
 
   return { emotePanel, init, start, undo, resume, showChat, pressSkill, useSkill, canUseSkill, pass: () => passTurn(false), resign, menu, remote, moveList, setNetLost,
-           state: () => st, stopTimer };
+           state: () => st, stopTimer, rd: () => rd };
 })();

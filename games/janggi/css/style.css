@@ -1045,3 +1045,7 @@ body.dev .asset-hint { display: block; }
 .card.special::after { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.45) 45%, transparent 60%); background-size: 250% 100%; animation: spcShine 2.6s linear infinite; }
 .card.special .badge { background: linear-gradient(90deg, #ffe58a, #ffb52e) !important; color: #3a1d00 !important; font-weight: 900; }
+.spc-name i { font-style: normal; font-size: 14px; font-weight: 900; color: var(--d); background: var(--m); padding: 1px 10px; border-radius: 6px; animation: spcPop .3s .6s both; }
+.spc-name i:empty { display: none; }
+.spc.normal .spc-name em { font-size: clamp(24px, 8vw, 40px); }
+.spc.normal .spc-char { width: min(86vw, 420px); }

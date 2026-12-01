@@ -372,3 +372,10 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
   - 새 테마는 special.js의 THEMES에 색과 입자(star/flame)를 추가
 - 랙 개선: `js/ui/pieceart.js`의 bakedFrame — 스프라이트 프레임에 외곽선·빛을 미리 구워 재사용 (이전엔 매 프레임 그림자 그리기 5번)
   - `js/core/assets.js`: 큰 시트를 미리 디코딩해서 첫 변신·댄스 때 멈칫하지 않음
+
+## v3.3 — 왕마다 개성 컷인 · 미니/홍구 추가 동작
+- `js/ui/special.js`의 KING_THEME: 왕 id별 색·배경(rays/speed/grid/spot/ink)·입자·한 줄 소개·장군/외통 외침
+  - 새 왕을 추가할 때 여기에 한 줄 넣으면 전용 컷인이 생김 (없으면 진영색 기본 컷인)
+- 스페셜 왕 제자리 동작 ROUTINES: 황금 검무, 망토 회전, 승리 포즈, 기합 모으기, 두리번두리번, 공중제비, 총총 산책
+  - 시트 프레임은 그대로 쓰고 뛰기·회전·흔들기 몸짓(renderer.js의 motion)만 더함
+- 스페셜 왕 이동: 망토 점프 / 질풍 대시 / 총총 걸음 중 무작위, 도착·잡은 뒤 왕관 포즈
