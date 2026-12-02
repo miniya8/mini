@@ -5,7 +5,7 @@
 /* 간단한 이벤트 버스 */
 (function () {
   const h = {};
-  MJ.on = (ev, fn) => { (h[ev] = h[ev] || []).push(fn); };
+  MJ.on = (ev, fn) => { (h[ev] = h[ev] || []).push(fn); return () => { h[ev] = (h[ev] || []).filter(f => f !== fn); }; };
   MJ.emit = (ev, ...a) => { (h[ev] || []).forEach(fn => fn(...a)); };
 })();
 
