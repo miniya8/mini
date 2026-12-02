@@ -25,6 +25,8 @@ SHEETS = [
  ('joseon', 'A', '265e2cde', 210, B6, {}),
 ]
 
+HOLE_MAXD = None   # 아이돌·무협 팩에서 9 로 설정
+
 def matte(cell):
     """칸 하나 → RGBA. 배경색 = 칸 가장자리 중앙값, 가장자리와 이어진 비슷한 색만 배경으로"""
     c = cell.astype(np.float32); h, w = c.shape[:2]
@@ -43,6 +45,9 @@ def matte(cell):
     if hn:
         area = nd.sum(np.ones_like(holes), holes, range(1, hn + 1))
         big = [i + 1 for i in range(hn) if area[i] > 260]
+        if HOLE_MAXD is not None:   # 검은 머리카락처럼 배경과 비슷하지만 다른 색은 구멍으로 보지 않음
+            md = nd.mean(d, holes, range(1, hn + 1))
+            big = [i for i in big if md[i - 1] < HOLE_MAXD]
         inside[np.isin(holes, big)] = False
     a = np.where(inside & ~cand, 1.0, soft)
     a = np.where(inside & cand, 1.0, a)

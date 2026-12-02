@@ -443,3 +443,11 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
   - 칸 번호 조각 지우기(clean), 넓은 풍경은 캐릭터 기준으로 자르기(narrow)
   - 시트의 공격 줄은 캐릭터가 작아 크기가 튀어서, 같은 크기의 지팡이 휘두르기·빛 모으기 동작으로 공격을 구성
   - 바위 문·갈라진 장기알·파도만 있는 칸, 궁극기 줄은 쓰지 않음
+
+## v3.10 — 케이팝 스타즈 · 무협 전설 스킨
+- `js/data/skins_pack12.js`: 스킨 idolstar(케이팝 스타즈)·wuxia(무협 전설) + 왕 센터 퀸·무림맹주
+  - 그림: assets/images/pieces/idolstar/, wuxia/ — 가공 tools/sheet_extract/idolwx_seg.py → build_idolwx.py
+  - 스포트라이트 상자가 낀 시작 장기알은 되돌아가기 줄의 깨끗한 장기알로 대신(REV), 깨진 칸·빈 장기알·구석 표식은 SEL 표에서 뺌
+  - 센터 퀸의 이동 줄은 무대 길이 함께 그려져 크기가 튀어서 대기 동작으로 대신
+  - army_seg.HOLE_MAXD: 검은 머리처럼 배경과 다른 어두운 색을 구멍으로 지우지 않게
+- 효과음: make_skin_sfx.py 의 *_idolstar, *_wuxia / 컷인: special.js KING_THEME 의 idolstar-king(무대 조명), wuxia-king(먹물·붓글씨)

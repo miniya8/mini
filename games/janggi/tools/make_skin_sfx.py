@@ -43,6 +43,12 @@ LIST = {
   'transform_soccer': (615, 0.9, -5), 'move_soccer': (2083, 0.6, -4), 'capture_soccer': (2099, 0.8, -1),
   'capture_soccer_R': (2108, 0.8, -1), 'capture_soccer_C': (2108, 0.8, -1), 'capture_soccer_E': (2108, 0.8, -1), 'capture_soccer_H': (2108, 0.8, -1),
   'dance_soccer': (2089, 1.2, -8),
+  # 아이돌 스타
+  'transform_idolstar': (2633, 1.3, -3), 'move_idolstar': (3083, 0.7, -6), 'capture_idolstar': (2353, 1.0, -3), 'dance_idolstar': (2986, 2.2, -9),
+  'capture_idolstar_C': (2986, 1.2, -4), 'capture_idolstar_E': (2353, 1.0, -3), 'capture_idolstar_H': (2633, 1.0, -4),
+  # 무협 전설
+  'transform_wuxia': (2785, 1.4, -4), 'move_wuxia': (2142, 0.5, -5), 'capture_wuxia': (2155, 0.8, -1),
+  'capture_wuxia_C': (2765, 0.9, -2), 'capture_wuxia_E': (1704, 1.2, -2), 'capture_wuxia_H': (2589, 1.1, -3), 'dance_wuxia': (461, 0.9, -10),
   # 건담
   'transform_gundam': (2596, 1.2, -2), 'move_gundam': (2650, 0.7, -4), 'capture_gundam': (1681, 0.9, -2),
   'capture_gundam_C': (1338, 1.2, -2), 'capture_gundam_E': (1338, 1.1, -3), 'capture_gundam_H': (1287, 1.0, -3), 'dance_gundam': (2650, 0.8, -10),
