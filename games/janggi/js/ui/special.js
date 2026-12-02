@@ -39,6 +39,7 @@ MJ.Special = (function () {
     'king-chibi3':     { main: '#ffd34d', sub: '#4d7bff', deep: '#060f24', glow: '#fff4c8', bg: ['#14284e', '#03070f'], particle: 'coin', bgFx: 'grid', label: '정장 입은 꼬마 왕', text: { check: '결재 장군!', mate: '계약 성사!' } },
     'king-chibi4':     { main: '#ff9a3d', sub: '#2be0c8', deep: '#261003', glow: '#ffe8cc', bg: ['#55280a', '#140802'], particle: 'star', bgFx: 'speed', label: '모자 쓴 꼬마 왕', text: { check: '모자 돌려~ 장군!', mate: '홈런이다!' } },
     'modern-king':     { main: '#c8e05a', sub: '#ff5a3a', deep: '#101405', glow: '#f1ffd0', bg: ['#2d3a12', '#080b03'], particle: 'spark', bgFx: 'grid', label: '작전 지휘관', text: { check: '사격 개시!', mate: '작전 성공!' } },
+    'gundam-king':     { main: '#ffcf3a', sub: '#ff3b3b', deep: '#1a0a02', glow: '#fff3c4', bg: ['#3a1206', '#0a0301'], particle: 'spark', bgFx: 'grid', label: '메카 군단 총지휘관', text: { check: '전 화력 집중!', mate: '작전 완료!' } },
     'wizard-king':     { main: '#c79bff', sub: '#ffd34d', deep: '#120726', glow: '#f3e8ff', bg: ['#2e1258', '#07020f'], particle: 'star', bgFx: 'clock', label: '시간과 별의 대마법사', text: { check: '별이 떨어진다!', mate: '시간 정지!' } },
     'joseon-king':     { main: '#ff4a4a', sub: '#ffd34d', deep: '#1a0303', glow: '#ffe0d0', bg: ['#3d0a0a', '#0d0202'], particle: 'petal', bgFx: 'ink', label: '용검의 대장군', text: { check: '돌격하라!', mate: '조선의 승리다!' } },
   };

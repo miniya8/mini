@@ -14,6 +14,17 @@
 <meta property="og:description" content="친구와 장기 한 판! 링크를 누르면 바로 참가해요">
 <meta property="og:image" content="assets/images/ui/share.jpg">
 <title>미니의 커스텀 장기</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/images/ui/icon192.png">
+<script>
+/* 카카오톡 안 브라우저로 열리면(초대 링크) 화면이 잘리므로 휴대폰 기본 브라우저로 바로 다시 열기 */
+(function () {
+  var ua = navigator.userAgent || '';
+  if (!/KAKAOTALK/i.test(ua) || !/^https?:/.test(location.protocol)) return;
+  if (sessionStorage.getItem('mj-kakao-stay')) return;
+  window.MJ_IN_KAKAO = true;   // 실제 이동은 화면이 뜬 뒤 main.js 의 kakaoGate() 에서 (이동이 막혀도 안내 화면이 남도록)
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@700;900&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -203,6 +214,7 @@
 <script src="js/data/skins_pack8.js"></script>
 <script src="js/data/skins_pack9.js"></script>
 <script src="js/data/skins_pack10.js"></script>
+<script src="js/data/skins_pack11.js"></script>
 <script src="js/data/han_kings.js"></script>
 <script src="js/data/audio.js"></script>
 <script src="js/data/skills.js"></script>

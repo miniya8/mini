@@ -75,7 +75,8 @@
     document.addEventListener('gesturestart', e => e.preventDefault());
     // (더블탭 확대는 CSS touch-action: manipulation 으로 막음)
     // 링크로 들어오면 바로 멀티 참가 (?room=CODE)
-    MJ.Invite && MJ.Invite.checkLink();
+    if (window.MJ_IN_KAKAO) kakaoGate();   // 카카오톡 안: 기본 브라우저로 넘겼으니 여기서는 방에 들어가지 않음(중복 접속 방지)
+    else MJ.Invite && MJ.Invite.checkLink();
     // 안드로이드 뒤로가기 대신 화면 내 뒤로
     document.addEventListener('visibilitychange', () => { if (document.hidden) MJ.Audio.pauseBgm(); else if (MJ.Audio.isUnlocked()) MJ.Audio.resumeBgm(); });
 
@@ -88,3 +89,20 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+/* 카카오톡 안 브라우저 안내: 자동으로 기본 브라우저가 안 열렸을 때 */
+function kakaoGate() {
+  const url = location.href;
+  const el = document.createElement('div'); el.className = 'kakao-gate';
+  el.innerHTML = `<div class="kg-box"><div class="kg-ico">📱</div><b>기본 브라우저에서 열어 주세요</b>
+    <p>카카오톡 안에서는 화면 아래가 잘려요.<br>크롬·사파리 같은 기본 브라우저(또는 홈 화면에 추가한 장기 앱)에서 열면 화면에 꼭 맞게 나와요.</p>
+    <button class="btn primary kg-open">🌐 기본 브라우저로 열기</button>
+    <button class="btn kg-stay">그냥 여기서 하기</button></div>`;
+  document.body.appendChild(el);
+  setTimeout(() => { try { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); } catch (e) {} }, 400);   // 자동으로 한 번 시도
+  el.querySelector('.kg-open').onclick = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); };
+  el.querySelector('.kg-stay').onclick = () => {
+    try { sessionStorage.setItem('mj-kakao-stay', '1'); } catch (e) {}
+    el.remove(); window.MJ_IN_KAKAO = false; MJ.Invite && MJ.Invite.checkLink();
+  };
+}

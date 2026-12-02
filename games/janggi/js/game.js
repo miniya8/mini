@@ -49,6 +49,9 @@ MJ.Game = (function () {
       rd.state.loadout = lo(); hud(); fitGame(); rd.resize();
     });
     MJ.on('resize', () => { fitGame(); rd.resize(); });
+    // 글꼴이 늦게 불러와지거나 화면이 바뀐 뒤에도 다시 맞춤
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitGame(); rd.resize(); });
+    MJ.on('screen', n => { if (n === 'game') setTimeout(() => { fitGame(); rd.resize(); }, 60); });
     // 이미지 장기판은 이미지 비율에 맞춰 판 영역 크기 조정
     MJ.on('board-layout', r => {
       if (r !== rd) return;
@@ -218,6 +221,7 @@ MJ.Game = (function () {
   /* ================= 스킬 ================= */
   const SK = () => MJ.CONFIG.skills;
   function skillSet(side, mySide, setup) {
+    if (setup.mode === 'online') return [];   // 멀티 대전은 스킬 없이 순수 장기로
     const mine = (myLoadout().skills || []).slice();
     if (setup.mode === 'local') return mine;
     if (setup.mode === 'ai') return side === mySide ? mine : SK().aiDefault.slice();
@@ -698,7 +702,8 @@ MJ.Game = (function () {
   }
   function remote(msg) {
     if (!st || st.mode !== 'online') return;
-    if (msg.t === 'move' || msg.t === 'pass' || msg.t === 'skill') { if (!st.over) { inbox.push(msg); pumpInbox(); } return; }
+    if (msg.t === 'skill') return;   // 멀티 대전은 스킬 없음
+    if (msg.t === 'move' || msg.t === 'pass') { if (!st.over) { inbox.push(msg); pumpInbox(); } return; }
     switch (msg.t) {
       case 'resign': if (!st.over) end(st.mySide, `${st.nicks[MJ.other(st.mySide)]} 기권`); break;
       case 'undo-req':
@@ -789,8 +794,9 @@ MJ.Game = (function () {
           { label: '🏠 로비로', fn: () => MJ.UI.show('menu') },
         ];
       let node = MJ.UI.presetPicker(() => { if (st.mode === 'online') MJ.Lobby.resendHello(); });
+      if (!node) node = document.createElement('div');
+      node.appendChild(randomBtn());
       if (st.mode === 'online') {
-        if (!node) node = document.createElement('div');
         buttons[0].keep = true;   // 신청해도 창을 닫지 않고 상대 상태를 계속 보여 줌
         node.insertBefore(rematchBox(), node.firstChild);
       }
@@ -802,6 +808,33 @@ MJ.Game = (function () {
         buttons,
       });
     }, (mate ? 3600 : 2800) + (cereOn ? 2200 : 0));
+  }
+
+  /* 결과 창: 다음 판을 기물·왕·장기판·효과 모두 랜덤으로 */
+  function randomBtn() {
+    const wrap = document.createElement('div'); wrap.className = 'rand-next';
+    const b = document.createElement('button'); b.className = 'btn rand-btn'; b.textContent = '🎲 다음 판 모두 랜덤 꾸미기';
+    const info = document.createElement('small');
+    b.onclick = () => {
+      let n = 0;
+      const roll = () => {
+        MJ.Style.randomLoadout();
+        const L0 = MJ.Store.get().loadout, R0 = MJ.Registry;
+        const sk = R0.get('skin', L0.skins[st.mySide || 'cho'].R), kg = R0.get('king', L0.kings[st.mySide || 'cho']), bd = R0.get('board', L0.board);
+        info.textContent = `${bd ? bd.name : ''} · ${kg ? kg.name : ''} · ${sk ? sk.name : ''}`;
+        try { MJ.Audio.sfx('select'); } catch (e) {}
+        if (++n < 8) setTimeout(roll, 60 + n * 20);
+        else {
+          MJ.Store.save();
+          if (st.mode === 'online') MJ.Lobby.resendHello();   // 상대에게도 바뀐 꾸미기 전달
+          info.textContent = '✨ ' + info.textContent + ' — 다음 판에 적용돼요';
+          b.classList.add('done');
+        }
+      };
+      b.classList.remove('done'); roll();
+    };
+    wrap.appendChild(b); wrap.appendChild(info);
+    return wrap;
   }
 
   /* 멀티 결과 창: 상대가 재대결을 원하는지 / 나갔는지 / 연결이 끊겼는지 실시간 표시 */
@@ -867,6 +900,18 @@ MJ.Game = (function () {
     const card = $('#cardTop'), b = card.querySelector('.bubble'); if (!b) return;
     b.textContent = '💬 ' + text; b.classList.add('show');
     clearTimeout(bubbleT.chat); bubbleT.chat = setTimeout(() => b.classList.remove('show'), 3500);
+    // 내 진영 쪽(판 아래쪽 가운데)에 크게 잠깐 보여 줌 — 판을 가리지 않게 반투명, 누르면 바로 사라짐
+    const scr = $('#scr-game'), bw = scr && scr.querySelector('.board-wrap'); if (!bw) return;
+    scr.querySelectorAll('.chat-pop').forEach(e => e.remove());
+    const pop = document.createElement('div'); pop.className = 'chat-pop';
+    const who = document.createElement('small'); who.textContent = (st.nicks[MJ.other(st.mySide)] || '상대') + ' 💬';
+    const msg = document.createElement('b'); msg.textContent = text;
+    pop.appendChild(who); pop.appendChild(msg);
+    const r = bw.getBoundingClientRect(), sr = scr.getBoundingClientRect();
+    pop.style.top = (r.top - sr.top + r.height * 0.74) + 'px';
+    pop.addEventListener('pointerdown', () => pop.remove());
+    scr.appendChild(pop);
+    setTimeout(() => pop.classList.add('out'), 3600); setTimeout(() => pop.remove(), 4000);
   }
 
   function hud() {
@@ -980,6 +1025,8 @@ MJ.Game = (function () {
   function renderSkillBar() {
     const bar = $('#skillBar');
     if (!bar || !st) return;
+    const scr0 = $('#scr-game'); if (scr0 && scr0.classList.contains('noskill') !== (st.mode === 'online')) { scr0.classList.toggle('noskill', st.mode === 'online'); setTimeout(() => { fitGame(); rd.resize(); }, 0); }
+    if (st.mode === 'online') return;
     const side = st.mode === 'local' ? st.turn : st.mySide;
     const S = st.skills[side];
     const ch = SK().mode === 'charge' ? charges(side) : null;

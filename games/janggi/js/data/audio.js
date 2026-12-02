@@ -100,6 +100,14 @@ MJ.register('sfx', [
   { id: 'capture_soccer_E', buf: true, src: 'assets/audio/sfx/capture_soccer_E.mp3' },
   { id: 'capture_soccer_H', buf: true, src: 'assets/audio/sfx/capture_soccer_H.mp3' },
   { id: 'dance_soccer', buf: true, src: 'assets/audio/sfx/dance_soccer.mp3' },
+  // 건담
+  { id: 'transform_gundam', buf: true, src: 'assets/audio/sfx/transform_gundam.mp3' },
+  { id: 'move_gundam', buf: true, src: 'assets/audio/sfx/move_gundam.mp3' },
+  { id: 'capture_gundam', buf: true, src: 'assets/audio/sfx/capture_gundam.mp3' },
+  { id: 'capture_gundam_C', buf: true, src: 'assets/audio/sfx/capture_gundam_C.mp3' },
+  { id: 'capture_gundam_E', buf: true, src: 'assets/audio/sfx/capture_gundam_E.mp3' },
+  { id: 'capture_gundam_H', buf: true, src: 'assets/audio/sfx/capture_gundam_H.mp3' },
+  { id: 'dance_gundam', buf: true, src: 'assets/audio/sfx/dance_gundam.mp3' },
   // 마법사
   { id: 'transform_wizard', buf: true, src: 'assets/audio/sfx/transform_wizard.mp3' },
   { id: 'move_wizard', buf: true, src: 'assets/audio/sfx/move_wizard.mp3' },

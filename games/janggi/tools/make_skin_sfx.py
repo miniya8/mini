@@ -43,6 +43,9 @@ LIST = {
   'transform_soccer': (615, 0.9, -5), 'move_soccer': (2083, 0.6, -4), 'capture_soccer': (2099, 0.8, -1),
   'capture_soccer_R': (2108, 0.8, -1), 'capture_soccer_C': (2108, 0.8, -1), 'capture_soccer_E': (2108, 0.8, -1), 'capture_soccer_H': (2108, 0.8, -1),
   'dance_soccer': (2089, 1.2, -8),
+  # 건담
+  'transform_gundam': (2596, 1.2, -2), 'move_gundam': (2650, 0.7, -4), 'capture_gundam': (1681, 0.9, -2),
+  'capture_gundam_C': (1338, 1.2, -2), 'capture_gundam_E': (1338, 1.1, -3), 'capture_gundam_H': (1287, 1.0, -3), 'dance_gundam': (2650, 0.8, -10),
   # 마법사
   'transform_wizard': (873, 1.3, -3), 'move_wizard': (1463, 0.7, -5), 'capture_wizard': (2793, 0.9, -2),
   'capture_wizard_C': (1338, 1.3, -2), 'capture_wizard_H': (1287, 1.1, -3), 'capture_wizard_E': (2589, 1.1, -3), 'dance_wizard': (2633, 1.2, -9),
