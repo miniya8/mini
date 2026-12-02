@@ -8,7 +8,10 @@ MJ.Lobby = (function () {
   let view = 'home';          // home | connecting | host | guest
   let opp = null;             // {nick, loadout, form}
   let roomInfo = null;        // 게스트가 받은 방 설정
-  let lastHostSide = null, rematch = { me: false, opp: false }, rejoinT = null, inGame = false;
+  let lastHostSide = null, rematch = { me: false, opp: false }, rejoinT = null, inGame = false, oppLeft = false, oppLost = false;
+  const rmEmit = () => MJ.emit && MJ.emit('rematch-state', rematchState());
+  function rematchState() { return { me: rematch.me, opp: rematch.opp, left: oppLeft, lost: oppLost, nick: opp ? opp.nick : (lastOppNick || '상대') }; }
+  let lastOppNick = '';
 
   function myHello() {
     return { t: 'hello', nick: store().profile.nick, loadout: store().loadout, form: store().room.form, ver: MJ.CONFIG.version };
@@ -19,6 +22,7 @@ MJ.Lobby = (function () {
   MJ.Net.on('error', msg => { if (view === 'connecting') { view = 'home'; render(); } MJ.UI.toast(msg, 3500); });
   MJ.Net.on('lost', () => {
     if (MJ.FirstMove.active()) { MJ.FirstMove.close(); MJ.UI.toast('⚠️ 상대 연결이 끊겨 선공 정하기를 멈췄어요', 3500); }
+    oppLost = true; rmEmit();
     if (inGame) {
       MJ.Game.setNetLost(true);
       MJ.UI.toast('⚠️ 상대 연결이 끊겼어요. 재접속을 기다립니다…', 4000);
@@ -28,6 +32,7 @@ MJ.Lobby = (function () {
   });
   MJ.Net.on('alive', () => {
     clearTimeout(rejoinT);
+    oppLost = false; rmEmit();
     if (inGame) { MJ.Game.setNetLost(false); MJ.UI.toast('✅ 상대와 다시 연결됐어요'); }
     render();
   });
@@ -40,28 +45,33 @@ MJ.Lobby = (function () {
           try { MJ.Audio.sfx('chat'); } catch (e) {}
           if (store().settings.vibrate && navigator.vibrate) try { navigator.vibrate([40, 40, 80]); } catch (e) {}
         }
-        opp = { nick: String(d.nick || '상대').slice(0, 12), loadout: d.loadout, form: d.form };
+        opp = { nick: String(d.nick || '상대').slice(0, 12), loadout: d.loadout, form: d.form }; lastOppNick = opp.nick; oppLeft = false;
         if (MJ.Net.role() === 'host' && inGame) sendSync();
         render();
         break;
       case 'loadout': if (opp) opp.loadout = d.loadout; break;
       case 'guest-form': if (opp) { opp.form = d.form; render(); } break;
       case 'room': roomInfo = d; render(); break;
-      case 'start': rematch = { me: false, opp: false }; startGame(d.setup); break;
-      case 'sync': rematch = { me: false, opp: false }; startGame(d.setup, d.moves); break;
+      case 'start': rematch = { me: false, opp: false }; oppLeft = false; startGame(d.setup); break;
+      case 'sync': rematch = { me: false, opp: false }; oppLeft = false; startGame(d.setup, d.moves); break;
       case 'chat': MJ.Chat.receive(d); break;
       case 'fs': MJ.FirstMove.msg(d); break;
       case 'sync-req': if (MJ.Net.role() === 'host') sendSync(); break;
       case 'rematch':
-        rematch.opp = true;
-        MJ.UI.toast(`${opp ? opp.nick : '상대'}님이 재대결을 원해요!`, 3000);
+        rematch.opp = true; rmEmit();
+        MJ.UI.toast(`🔄 ${opp ? opp.nick : '상대'}님이 재대결을 원해요!`, 3000);
+        try { MJ.Audio.sfx('chat'); } catch (e) {}
         tryRematch();
         break;
-      case 'bye':
-        MJ.UI.toast(`${opp ? opp.nick : '상대'}님이 방을 나갔어요`, 3000);
+      case 'bye': {
+        const st0 = MJ.Game.state(), resultOpen = inGame && st0 && st0.over;
+        oppLeft = true; rematch.opp = false; rmEmit();
+        MJ.UI.toast(`🚪 ${opp ? opp.nick : '상대'}님이 방을 나갔어요`, 3000);
+        if (resultOpen) { opp = null; break; }   // 결과 창에서 '나갔어요'를 보여 주고, 로비로는 직접 누르게
         if (MJ.Net.role() === 'guest') { leave(); MJ.UI.show('menu'); }
         else { opp = null; inGame = false; render(); }
         break;
+      }
       default: MJ.Game.remote(d);
     }
   });
@@ -119,9 +129,10 @@ MJ.Lobby = (function () {
   }
 
   function requestRematch() {
-    rematch.me = true;
+    if (oppLeft) { MJ.UI.toast('상대가 나가서 재대결할 수 없어요'); return; }
+    rematch.me = true; rmEmit();
     MJ.Net.send({ t: 'rematch' });
-    MJ.UI.toast('재대결을 신청했어요. 상대를 기다리는 중…', 3000);
+    if (!rematch.opp) MJ.UI.toast('재대결을 신청했어요. 상대를 기다리는 중…', 3000);
     tryRematch();
   }
   function tryRematch() {
@@ -133,7 +144,7 @@ MJ.Lobby = (function () {
     clearTimeout(rejoinT);
     MJ.Net.send({ t: 'bye' });
     setTimeout(() => MJ.Net.leave(), 150);
-    opp = null; roomInfo = null; inGame = false; view = 'home';
+    opp = null; roomInfo = null; inGame = false; view = 'home'; oppLeft = false; oppLost = false; rematch = { me: false, opp: false };
     MJ.Chat.reset();
   }
   function leaveToMenu() { MJ.Game.stopTimer(); leave(); MJ.UI.show('menu'); }
@@ -356,5 +367,5 @@ MJ.Lobby = (function () {
     return { me: { nick: store().profile.nick || '나', king: kg(store().loadout) }, opp: { nick: (opp && opp.nick) || '상대', king: kg(opp && opp.loadout) } };
   }
   function resendHello() { if (MJ.Net.connected()) MJ.Net.send({ t: 'loadout', loadout: store().loadout }); }
-  return { open, render, autoJoin, resendHello, requestRematch, leaveToMenu, desync, peerInfo, back: () => { if (MJ.Net.role()) leave(); MJ.UI.back(); } };
+  return { open, render, autoJoin, resendHello, requestRematch, rematchState, leaveToMenu, desync, peerInfo, back: () => { if (MJ.Net.role()) leave(); MJ.UI.back(); } };
 })();
