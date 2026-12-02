@@ -1145,3 +1145,101 @@ body.dev .asset-hint { display: block; }
 .kakao-gate .kg-box { max-width: 340px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; padding: 22px 18px; border-radius: 20px; background: #1d1828; border: 2px solid #ffd34d; }
 .kakao-gate .kg-ico { font-size: 44px; } .kakao-gate b { font-size: 18px; color: #ffe39a; } .kakao-gate p { font-size: 13px; line-height: 1.5; opacity: .9; margin: 0; }
 .kakao-gate .btn { width: 100%; }
+
+/* ============ v3.9 왕마다 다른 컷인 ============ */
+/* ── 등장 방식 (화면 전체 컷인의 캐릭터) ── */
+.spc.enter-drop .spc-char { animation: eDrop .55s cubic-bezier(.5,0,.75,.2) both, spcShake .3s .55s 2; }
+@keyframes eDrop { from { transform: translate(-50%, -190%) scale(1.1); } 80% { transform: translate(-50%, -46%) scale(1.05, .9); } to { transform: translate(-50%, -50%); } }
+.spc.enter-holo .spc-char { animation: eHolo .7s steps(8) both; }
+@keyframes eHolo { 0% { opacity: 0; filter: hue-rotate(90deg) brightness(3); transform: translate(-56%, -50%) skewX(20deg); } 30% { opacity: .6; transform: translate(-44%, -50%) skewX(-12deg); } 60% { opacity: .3; } 100% { opacity: 1; filter: none; transform: translate(-50%, -50%); } }
+.spc.enter-holo::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 2px, transparent 2px 5px); animation: scanMove 1s linear infinite; }
+@keyframes scanMove { to { background-position: 0 40px; } }
+.spc.enter-vs .spc-char { animation: eVs .35s cubic-bezier(.2,1.3,.4,1) both; } .spc.enter-vs .spc-name { animation: eVsR .35s .15s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes eVs { from { transform: translate(-190%, -50%) skewX(-20deg); } } @keyframes eVsR { from { transform: translateX(120%) rotate(-7deg); } }
+.spc.enter-wave .spc-char { animation: eWave .8s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes eWave { from { transform: translate(-50%, 60%) rotate(-12deg); } 50% { transform: translate(-50%, -56%) rotate(6deg); } }
+.spc.enter-power .spc-char { animation: ePower .9s ease-out both; }
+@keyframes ePower { 0% { transform: translate(-50%, -50%) scale(.3); filter: brightness(4); } 40% { transform: translate(-52%, -50%) scale(1.25); } 50% { transform: translate(-48%, -50%) scale(1.2); } 60% { transform: translate(-52%, -50%) scale(1.15); } 100% { transform: translate(-50%, -50%) scale(1); filter: none; } }
+.spc.enter-zoom .spc-char { animation: spcChar .6s cubic-bezier(.2,1.5,.35,1) both; }
+.spc.enter-pop .spc-char { animation: ePop .55s cubic-bezier(.2,2,.4,1) both; }
+@keyframes ePop { from { transform: translate(-50%, -50%) scale(0); } }
+.spc.enter-spin .spc-char { animation: eSpin .7s ease-out both; }
+@keyframes eSpin { from { transform: translate(-50%, -50%) rotateY(720deg) scale(.4); } }
+.spc.enter-brush .spc-char, .spc.enter-wuxia .spc-char { animation: eBrush .8s ease-out both; }
+@keyframes eBrush { from { clip-path: inset(0 100% 0 0); filter: blur(10px) grayscale(1); } 60% { filter: blur(2px) grayscale(.3); } to { clip-path: inset(0 0 0 0); filter: none; } }
+.spc.enter-spot .spc-char { animation: eSpot 1s ease-out both; }
+@keyframes eSpot { from { filter: brightness(0); } 40% { filter: brightness(.3); } 55% { filter: brightness(2.2); } to { filter: none; } }
+.spc.enter-portal .spc-char { animation: ePortal .9s cubic-bezier(.2,1.2,.4,1) both; }
+@keyframes ePortal { from { transform: translate(-50%, -50%) rotate(-540deg) scale(0); filter: hue-rotate(120deg); } }
+.spc.enter-hero .spc-char { animation: eHero .55s cubic-bezier(.2,1.3,.4,1) both, spcShake .3s .55s 2; }
+@keyframes eHero { from { transform: translate(-150%, 40%) rotate(-25deg) scale(.6); } 70% { transform: translate(-46%, -54%) rotate(4deg) scale(1.08); } }
+
+/* ── 글자 (이름·외침) ── */
+.spc.font-led .spc-name b, .spb.font-led b { font-family: 'Courier New', monospace; background: none; -webkit-text-stroke: 0; color: var(--m); letter-spacing: 8px; filter: none; text-shadow: 0 0 6px var(--m), 0 0 18px var(--m); }
+.spc.font-led .spc-name em, .spb.font-led em { font-family: 'Courier New', monospace; color: #fff; background: rgba(0,0,0,.6); padding: 0 10px; border: 2px solid var(--m); text-shadow: 0 0 8px var(--m); }
+.spc.font-fight .spc-name b, .spb.font-fight b { font-family: 'Black Han Sans', sans-serif; font-style: italic; transform: skewX(-12deg); background: linear-gradient(180deg, #fff 0%, #ffe14a 40%, #ff7a1a 70%, #c41e00 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 3px #1a0500; }
+.spc.font-fight .spc-name em, .spb.font-fight em { font-family: 'Black Han Sans', sans-serif; font-style: italic; transform: skewX(-12deg); color: #ffe14a; text-shadow: 4px 4px 0 #c41e00, -2px -2px 0 #000; }
+.spc.font-wanted .spc-name b, .spb.font-wanted b { font-family: 'Noto Serif KR', serif; background: none; color: #3a1d08; -webkit-text-stroke: 0; filter: none; padding: 0 16px; background-color: #f2d9a0; border: 4px double #6b3a12; box-shadow: 0 6px 20px rgba(0,0,0,.6); }
+.spc.font-wanted .spc-name em, .spb.font-wanted em { font-family: 'Noto Serif KR', serif; color: #ffe39a; text-shadow: 3px 3px 0 #3a1d08; }
+.spc.font-serif .spc-name b, .spb.font-serif b { font-family: 'Noto Serif KR', serif; background: linear-gradient(180deg, #ffffff, var(--g) 45%, var(--m)); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 1px rgba(0,0,0,.4); filter: drop-shadow(0 0 14px var(--m)); letter-spacing: 10px; }
+.spc.font-serif .spc-name em, .spb.font-serif em { font-family: 'Noto Serif KR', serif; color: var(--g); text-shadow: 0 0 14px var(--m); letter-spacing: 4px; }
+.spc.font-cute .spc-name b, .spb.font-cute b { font-family: 'Jua', sans-serif; background: none; color: var(--m); -webkit-text-stroke: 3px #fff; filter: drop-shadow(0 4px 0 var(--s)); }
+.spc.font-cute .spc-name b { animation: spcStamp .45s cubic-bezier(.2,1.8,.4,1) .3s both, cuteBob .6s 1s ease-in-out infinite alternate; }
+@keyframes cuteBob { to { transform: translateY(-6px) rotate(2deg); } }
+.spc.font-cute .spc-name em, .spb.font-cute em { font-family: 'Jua', sans-serif; color: #fff; text-shadow: 0 0 10px var(--m), 2px 2px 0 var(--s); }
+.spc.font-comic .spc-name b, .spb.font-comic b { font-family: 'Black Han Sans', sans-serif; background: none; color: #ffd34d; -webkit-text-stroke: 4px #0d0a1a; filter: drop-shadow(6px 6px 0 #ff3b55); transform: rotate(-5deg); }
+.spc.font-comic .spc-name em, .spb.font-comic em { font-family: 'Black Han Sans', sans-serif; color: #fff; -webkit-text-stroke: 2px #0d0a1a; text-shadow: 4px 4px 0 #ff3b55; }
+.spc.font-brush .spc-name b, .spb.font-brush b { font-family: 'Nanum Brush Script', 'Noto Serif KR', serif; font-weight: 400; background: none; color: #0f0c08; -webkit-text-stroke: 0; filter: drop-shadow(0 0 2px rgba(255,255,255,.4)); letter-spacing: 2px; font-size: 1.3em; }
+.spc.font-brush .spc-name em, .spb.font-brush em { font-family: 'Nanum Brush Script', 'Noto Serif KR', serif; font-weight: 400; color: #c41e2a; text-shadow: none; }
+.spc.font-brush .spc-name em { font-size: clamp(38px, 13vw, 64px); line-height: 1; }
+.spc.bg-ink.font-brush .spc-name b, .spb.bg-ink.font-brush b { color: #fff; }
+/* 말풍선 모양 */
+.spc.font-comic .spc-name q { background: #fff; color: #0d0a1a; padding: 6px 14px; border: 3px solid #0d0a1a; border-radius: 50% / 40%; text-shadow: none; font-weight: 900; }
+.spc.font-brush .spc-name q { color: #2a2015; text-shadow: none; font-family: 'Noto Serif KR', serif; background: rgba(255,250,235,.75); padding: 4px 12px; border-top: 2px solid #2a2015; border-bottom: 2px solid #2a2015; }
+.spc.font-led .spc-name q { font-family: 'Courier New', monospace; color: var(--m); background: rgba(0,0,0,.65); padding: 3px 10px; border-left: 3px solid var(--m); }
+
+/* ── 미니: 만화 효과음 글자 ── */
+.spc-ono { position: absolute; font-family: 'Black Han Sans', sans-serif; color: #ffd34d; -webkit-text-stroke: 3px #0d0a1a; text-shadow: 5px 5px 0 #ff3b55; pointer-events: none; z-index: 3;
+  animation: onoPop .45s cubic-bezier(.2,2,.4,1) both; font-size: clamp(34px, 11vw, 60px); }
+.spc-ono.o0 { left: 6%; top: 12%; transform: rotate(-14deg); animation-delay: .15s; }
+.spc-ono.o1 { right: 6%; top: 24%; transform: rotate(10deg); animation-delay: .45s; color: #fff; }
+.spc-ono.o2 { left: 10%; top: 44%; transform: rotate(-6deg); animation-delay: .75s; font-size: clamp(44px, 15vw, 84px); color: #ff3b55; text-shadow: 5px 5px 0 #ffd34d; }
+@keyframes onoPop { from { opacity: 0; scale: 3; } }
+/* ── 홍구: 붉은 낙관 도장 ── */
+.spc-seal { position: absolute; right: 9%; top: 15%; width: 22vw; max-width: 110px; aspect-ratio: 1; display: grid; place-items: center; z-index: 3; pointer-events: none;
+  font-family: 'Nanum Brush Script', 'Noto Serif KR', serif; font-size: clamp(28px, 10vw, 52px); color: #fff3e0; background: #c41e2a; border: 4px solid #fff3e0; outline: 3px solid #c41e2a;
+  transform: rotate(8deg); box-shadow: 0 4px 14px rgba(0,0,0,.35); animation: sealStamp .35s cubic-bezier(.5,0,.75,.2) .9s both; }
+@keyframes sealStamp { from { opacity: 0; transform: rotate(8deg) scale(3.5); } 80% { transform: rotate(8deg) scale(.92); } }
+.spc.bg-paper .spc-band { background: linear-gradient(90deg, transparent, rgba(250,243,226,.95) 10%, rgba(250,243,226,.95) 90%, transparent); border-top: 4px solid #0f0c08; border-bottom: 4px solid #0f0c08; box-shadow: 0 0 0 2px #1fbf7a; }
+.spc.bg-paper .spc-name b { filter: drop-shadow(2px 2px 0 rgba(31,191,122,.5)); }
+.spc.bg-paper .spc-name small { color: #fff3e0; background: rgba(15,12,8,.8); border-color: #1fbf7a; }
+.spc.bg-paper .spc-flash { background: #0f0c08; }
+.spc.bg-comic .spc-band { background: #fff; border-top: 5px solid #0d0a1a; border-bottom: 5px solid #0d0a1a; box-shadow: 8px 8px 0 #ff3b55; }
+.spc.bg-comic .spc-name small { background: #0d0a1a; color: #ffd34d; border-color: #ffd34d; }
+
+/* ── 장군: 위쪽 띠 배너 ── */
+.spb { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 2px); height: 66px; z-index: 45; pointer-events: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 4px; overflow: visible;
+  background: linear-gradient(100deg, var(--b2) 0%, var(--b1) 45%, var(--d) 100%); border-top: 2px solid var(--m); border-bottom: 2px solid var(--s); box-shadow: 0 6px 18px rgba(0,0,0,.5);
+  animation: spbIn .32s cubic-bezier(.2,1.3,.4,1) both; }
+.spb.out { animation: spbOut .32s ease-in forwards; }
+@keyframes spbIn { from { transform: translateX(105%) skewX(-12deg); } } @keyframes spbOut { to { transform: translateX(-105%) skewX(12deg); opacity: .4; } }
+.spb.enter-drop, .spb.enter-power, .spb.enter-pop { animation-name: spbDrop; } @keyframes spbDrop { from { transform: translateY(-120%); } 70% { transform: translateY(8%); } }
+.spb.enter-vs, .spb.enter-hero { animation-name: spbL; } @keyframes spbL { from { transform: translateX(-105%) skewX(12deg); } }
+.spb.enter-holo { animation: spbHolo .4s steps(5) both; } @keyframes spbHolo { from { opacity: 0; filter: brightness(3) hue-rotate(90deg); } 50% { opacity: .5; } }
+.spb.enter-brush, .spb.enter-wuxia { animation: spbBrush .45s ease-out both; } @keyframes spbBrush { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.spb.enter-spot, .spb.enter-portal, .spb.enter-zoom, .spb.enter-spin, .spb.enter-wave { animation: spbZoom .4s cubic-bezier(.2,1.5,.4,1) both; } @keyframes spbZoom { from { transform: scale(.3); opacity: 0; } }
+.spb-char { width: 76px; height: 76px; margin-top: -14px; flex: none; filter: drop-shadow(0 0 6px var(--m)); }
+.spb-txt { display: flex; flex-direction: column; line-height: 1.05; min-width: 0; }
+.spb-txt small { font-size: 10px; font-weight: 800; color: var(--g); opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spb-txt b { font-size: 19px; color: #fff; font-weight: 900; white-space: nowrap; }
+.spb-txt em { font-style: normal; font-size: 22px; font-weight: 900; color: var(--m); text-shadow: 2px 2px 0 rgba(0,0,0,.6); white-space: nowrap; }
+.spb.font-led .spb-txt b, .spb.font-led .spb-txt em { letter-spacing: 2px; font-size: 18px; }
+.spb.font-brush .spb-txt b { font-size: 26px; } .spb.font-brush .spb-txt em { font-size: 28px; }
+.spb.bg-paper { background: linear-gradient(100deg, #efe2c4, #d8c69c); border-color: #1fbf7a; border-bottom-color: #c41e2a; }
+.spb.bg-paper .spb-txt small { color: #2a2015; } .spb.bg-paper .spb-char { filter: drop-shadow(0 0 4px rgba(0,0,0,.5)); }
+.spb.bg-comic { background: repeating-conic-gradient(from 0deg at 18% 50%, #ffd34d 0 12deg, #3a6bff 12deg 24deg); border: 3px solid #0d0a1a; box-shadow: 5px 5px 0 #ff3b55; }
+.spb.bg-comic .spb-txt small { color: #0d0a1a; background: #fff; padding: 0 4px; align-self: flex-start; }
+.spb.bg-comic .spb-txt b { color: #fff; -webkit-text-stroke: 1px #0d0a1a; }
+.spb-ono { margin-left: auto; font-family: 'Black Han Sans', sans-serif; font-size: 34px; color: #ff3b55; -webkit-text-stroke: 2px #0d0a1a; text-shadow: 3px 3px 0 #ffd34d; transform: rotate(-10deg); animation: onoPop .35s cubic-bezier(.2,2,.4,1) .25s both; }
+.spb-seal { margin-left: auto; width: 50px; height: 50px; display: grid; place-items: center; font-family: 'Nanum Brush Script', serif; font-size: 24px; color: #fff3e0; background: #c41e2a; border: 2px solid #fff3e0; outline: 2px solid #c41e2a; transform: rotate(8deg); animation: sealStamp .3s cubic-bezier(.5,0,.75,.2) .5s both; }
+body > .spb { position: fixed; }

@@ -146,6 +146,8 @@ MJ.Show = (function () {
   function cutin(o) {
     if (MJ.Store.get().settings.cutin === false) return;
     if (performance.now() < cutBusy) return;
+    // 장군은 위쪽 띠 배너(판을 가리지 않음), 외통(승리)만 화면 전체 컷인
+    if (MJ.Special && !o.mate && !o.full) { MJ.Special.banner(o); return; }
     if (MJ.Special && MJ.Special.styleOf(o.king, o.side)) { const d = MJ.Special.cutin(o); if (d) cutBusy = performance.now() + d; return; }
     const big = !!o.mate, dur = big ? 1500 : 1150;
     cutBusy = performance.now() + dur;
@@ -229,7 +231,10 @@ MJ.Show = (function () {
   /* 꾸미기 미리보기 */
   function preview(kind, style) {
     const L = MJ.Store.get().loadout, side = 'cho', k = MJ.Registry.get('king', L.kings[side]) || MJ.Registry.first('king');
-    if (kind === 'cutin') cutin({ side, king: k, text: '장군!', quote: (MJ.quotesOf(k, 'check') || [''])[0] });
+    if (kind === 'cutin') {   // 장군 띠 배너 → 이어서 외통 전체 컷인
+      cutin({ side, king: k, text: '장군!', quote: (MJ.quotesOf(k, 'check') || [''])[0] });
+      setTimeout(() => cutin({ side, king: k, text: '외통!', mate: true, quote: (MJ.quotesOf(k, 'win') || [''])[0] }), 1700);
+    }
     else if (kind === 'ceremony') { if (ceremony({ side, king: k, style, quote: (MJ.quotesOf(k, 'win') || [''])[0] })) setTimeout(stopCeremony, 3800); }
     else if (kind === 'intro') {
       const el = div('vs-intro preview');

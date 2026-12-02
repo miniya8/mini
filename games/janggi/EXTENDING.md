@@ -427,3 +427,12 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
 - 결과 창 '🎲 다음 판 모두 랜덤 꾸미기' (멀티면 상대에게도 바로 전달)
 - 상대 채팅: 내 진영 쪽(판 아래쪽 가운데)에 크게 4초 표시, 누르면 사라짐
 - 화면 맞춤: 글꼴을 다 불러온 뒤·화면 전환 뒤에도 다시 맞춤
+
+## v3.9 — 장군 띠 배너 · 왕마다 다른 컷인 · 미니(히어로)/홍구(무협)
+- 장군: 화면 전체 대신 위쪽 띠 배너(상대 정보 줄 자리, 1.5초) — MJ.Special.banner. 외통(승리)·등장만 화면 전체 컷인
+- 왕마다 다른 컷인: special.js KING_THEME 각 줄의 enter(등장) · font(글자) · sfx(소리) · motion(캐릭터 동작)
+  - enter: drop holo vs wave power zoom pop spin brush spot portal hero wuxia
+  - font: metal led fight wanted serif cute comic brush
+- 미니 = 만화 히어로: 만화책 배경(폭발 광선·망점), 만화 효과음 글자 '슈웅! 번쩍! 쾅!', 말풍선
+- 홍구 = 무협 장수: 한지 위 먼 산·붉은 해·먹물 붓질, 붓글씨(나눔 붓글씨), 비취 잎, 붉은 낙관 도장 '쿵'
+- 효과 탭 컷인 미리보기: 장군 배너 → 외통 컷인 순서로 보여 줌

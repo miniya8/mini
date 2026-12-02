@@ -11,37 +11,41 @@ MJ.Special = (function () {
   // particle: star · flame · bolt · coin · note · heart · ball · gear · feather · leaf · petal · bubble · ink · spark
   const THEMES = {
     // ── 스페셜 왕 ──
-    hero: { main: '#ffd34d', sub: '#ff3b55', deep: '#3a0614', glow: '#fff2b0', bg: ['#5b0c22', '#16020a'], particle: 'star', bgFx: 'rays',
-      label: '전설의 망토 대왕', slash: ['#fff6c8', '#ffcf3a', '#ff3b55'] },
-    jade: { main: '#5dffb0', sub: '#ffd34d', deep: '#04261a', glow: '#d9ffe9', bg: ['#0b4a32', '#02140d'], particle: 'flame', bgFx: 'rays',
-      label: '비취 투구 대장군', slash: ['#eafff4', '#5dffb0', '#ffd34d'] },
+    // 미니: 만화 속 히어로 — 망토·별·무지개, 만화 효과음 글자, 말풍선
+    hero: { main: '#ffd34d', sub: '#ff3b55', deep: '#1b0a3a', glow: '#fff6c8', bg: ['#2d5bff', '#12064a'], particle: 'star', bgFx: 'comic',
+      label: '전설의 망토 히어로', slash: ['#ffffff', '#ffd34d', '#ff3b55'], enter: 'hero', font: 'comic', sfx: ['slam', 'firework'],
+      motion: ['transform', 'move', 'attack'], fps: 10, words: ['슈웅!', '번쩍!', '쾅!'], text: { check: '히어로 장군!', mate: '정의의 승리!' } },
+    // 홍구: 무협 장수 — 한지 위 먹물 붓질, 비취 검기, 붉은 낙관 도장
+    jade: { main: '#1fbf7a', sub: '#c41e2a', deep: '#0d0a06', glow: '#e9fff4', bg: ['#efe2c4', '#c9b48a'], particle: 'leaf', bgFx: 'paper',
+      label: '비취 검의 무협 대장군', slash: ['#0f0c08', '#1fbf7a', '#9fffd2'], enter: 'wuxia', font: 'brush', sfx: ['transform_joseon', 'slam'],
+      motion: ['transform', 'attack'], fps: 7, seal: true, text: { check: '비취검 장군!', mate: '천하제일검!' } },
   };
   // 다른 왕들: 특색·개성에 맞춘 전용 컷인
   const KING_THEME = {
-    'warlord-king':    { main: '#ffcc4d', sub: '#e0182d', deep: '#2a0306', glow: '#ffe7a8', bg: ['#4a0a0c', '#120203'], particle: 'flame', bgFx: 'rays', label: '천하를 호령하는 군주', text: { check: '호령!', mate: '천하통일!' } },
-    'mecha-commander': { main: '#40e8ff', sub: '#ff8a1f', deep: '#03161f', glow: '#d4fbff', bg: ['#0b2e3e', '#01080c'], particle: 'gear', bgFx: 'grid', label: '강철 군단 총사령관', text: { check: '목표 포착!', mate: '작전 완료!' } },
-    'fighter-king':    { main: '#7fd6ff', sub: '#ff7a2a', deep: '#071a33', glow: '#e9f7ff', bg: ['#123d6b', '#040c18'], particle: 'spark', bgFx: 'speed', label: '파동의 격투왕', text: { check: '파동권!', mate: 'K.O.!' } },
-    'pirate-king':     { main: '#ffd34d', sub: '#ff4b3a', deep: '#06182e', glow: '#fff4c4', bg: ['#0f3a63', '#030b16'], particle: 'bubble', bgFx: 'speed', label: '바다를 지배하는 선장', text: { check: '돌격이다!', mate: '보물은 내 거다!' } },
-    'saiyan-king':     { main: '#ffe14a', sub: '#ff8c1a', deep: '#2b1600', glow: '#fffbd0', bg: ['#5a3200', '#140a00'], particle: 'bolt', bgFx: 'rays', label: '전설의 초전사', text: { check: '기공파!', mate: '전력 해방!' } },
-    'medieval-king':   { main: '#ffd76a', sub: '#3b7bff', deep: '#081333', glow: '#fff2c4', bg: ['#16306e', '#040918'], particle: 'star', bgFx: 'rays', label: '황금검의 왕', text: { check: '왕의 칼날!', mate: '왕국의 승리!' } },
-    'ceo-king':        { main: '#3dff8c', sub: '#ffd34d', deep: '#02180d', glow: '#d8ffe8', bg: ['#0a3a22', '#010a05'], particle: 'coin', bgFx: 'grid', label: '시장의 지배자', text: { check: '상한가!', mate: '인수 합병 완료!' } },
-    'hero-goku':       { main: '#ffe14a', sub: '#3aa0ff', deep: '#2b1600', glow: '#fffbd0', bg: ['#5a3a00', '#140a00'], particle: 'bolt', bgFx: 'rays', label: '초사이어인 전사', text: { check: '에네르기파!', mate: '한계 돌파!' } },
-    'hero-luffy':      { main: '#ffcf3a', sub: '#ff3030', deep: '#2a0404', glow: '#fff1b8', bg: ['#5e0f0f', '#160303'], particle: 'bubble', bgFx: 'speed', label: '해적왕이 될 남자', text: { check: '고무고무 총!', mate: '해적왕은 나다!' } },
-    'hero-ryu':        { main: '#ffffff', sub: '#e0242e', deep: '#1a0507', glow: '#ffffff', bg: ['#3a0d10', '#0c0203'], particle: 'spark', bgFx: 'speed', label: '방랑하는 격투가', text: { check: '승룡권!', mate: '진정한 격투가!' } },
-    'hero-saber':      { main: '#ffe28a', sub: '#4d8dff', deep: '#081633', glow: '#ffffff', bg: ['#16336e', '#040a1a'], particle: 'star', bgFx: 'rays', label: '기사왕', text: { check: '약속된 승리의 검!', mate: '기사왕의 승리!' } },
-    'hero-naruto':     { main: '#ff9a1f', sub: '#3a8dff', deep: '#2a1100', glow: '#ffe2b0', bg: ['#5e2a00', '#160900'], particle: 'leaf', bgFx: 'speed', label: '불꽃의 닌자', text: { check: '나선환!', mate: '포기하지 않아!' } },
-    'hero-mario':      { main: '#ff3b3b', sub: '#3a6bff', deep: '#1a0610', glow: '#ffe1e1', bg: ['#5a0f18', '#14030a'], particle: 'coin', bgFx: 'rays', label: '버섯 왕국의 영웅', text: { check: '야후!', mate: '렛츠 고!' } },
-    'hero-sephiroth':  { main: '#d8e6ff', sub: '#7a3dff', deep: '#05030c', glow: '#ffffff', bg: ['#1c1030', '#020104'], particle: 'feather', bgFx: 'ink', label: '검은 날개의 검사', text: { check: '절망을 주마', mate: '추억 속에 잠들어라' } },
-    'idol-king':       { main: '#ff6bd5', sub: '#8a6bff', deep: '#24052a', glow: '#ffe1f7', bg: ['#4c0d55', '#12021a'], particle: 'note', bgFx: 'spot', label: '무대의 여왕', text: { check: '센터는 나야!', mate: '앙코르!' } },
-    'kof-king':        { main: '#ff5a3a', sub: '#ffd34d', deep: '#1f0402', glow: '#ffe1c8', bg: ['#4a0f08', '#100201'], particle: 'flame', bgFx: 'ink', label: '용의 기공 대사부', text: { check: '용권!', mate: '대사부의 일격!' } },
-    'soccer-king':     { main: '#ffffff', sub: '#2bd96b', deep: '#032412', glow: '#ffffff', bg: ['#0d5a2c', '#021408'], particle: 'ball', bgFx: 'spot', label: '대표팀 사령탑', text: { check: '슈팅!', mate: '골~~~!' } },
-    'king-chibi2':     { main: '#c56bff', sub: '#3dfff0', deep: '#14052a', glow: '#f2e1ff', bg: ['#2e0d55', '#08021a'], particle: 'star', bgFx: 'spot', label: '선글라스 꼬마 왕', text: { check: '쿨하게 장군~', mate: '역시 내가 짱!' } },
-    'king-chibi3':     { main: '#ffd34d', sub: '#4d7bff', deep: '#060f24', glow: '#fff4c8', bg: ['#14284e', '#03070f'], particle: 'coin', bgFx: 'grid', label: '정장 입은 꼬마 왕', text: { check: '결재 장군!', mate: '계약 성사!' } },
-    'king-chibi4':     { main: '#ff9a3d', sub: '#2be0c8', deep: '#261003', glow: '#ffe8cc', bg: ['#55280a', '#140802'], particle: 'star', bgFx: 'speed', label: '모자 쓴 꼬마 왕', text: { check: '모자 돌려~ 장군!', mate: '홈런이다!' } },
-    'modern-king':     { main: '#c8e05a', sub: '#ff5a3a', deep: '#101405', glow: '#f1ffd0', bg: ['#2d3a12', '#080b03'], particle: 'spark', bgFx: 'grid', label: '작전 지휘관', text: { check: '사격 개시!', mate: '작전 성공!' } },
-    'gundam-king':     { main: '#ffcf3a', sub: '#ff3b3b', deep: '#1a0a02', glow: '#fff3c4', bg: ['#3a1206', '#0a0301'], particle: 'spark', bgFx: 'grid', label: '메카 군단 총지휘관', text: { check: '전 화력 집중!', mate: '작전 완료!' } },
-    'wizard-king':     { main: '#c79bff', sub: '#ffd34d', deep: '#120726', glow: '#f3e8ff', bg: ['#2e1258', '#07020f'], particle: 'star', bgFx: 'clock', label: '시간과 별의 대마법사', text: { check: '별이 떨어진다!', mate: '시간 정지!' } },
-    'joseon-king':     { main: '#ff4a4a', sub: '#ffd34d', deep: '#1a0303', glow: '#ffe0d0', bg: ['#3d0a0a', '#0d0202'], particle: 'petal', bgFx: 'ink', label: '용검의 대장군', text: { check: '돌격하라!', mate: '조선의 승리다!' } },
+    'warlord-king':    { main: '#ffcc4d', sub: '#e0182d', deep: '#2a0306', glow: '#ffe7a8', bg: ['#4a0a0c', '#120203'], particle: 'flame', bgFx: 'rays', label: '천하를 호령하는 군주', text: { check: '호령!', mate: '천하통일!' }, enter: 'drop', font: 'metal', sfx: ['transform_warlord'] },
+    'mecha-commander': { main: '#40e8ff', sub: '#ff8a1f', deep: '#03161f', glow: '#d4fbff', bg: ['#0b2e3e', '#01080c'], particle: 'gear', bgFx: 'grid', label: '강철 군단 총사령관', text: { check: '목표 포착!', mate: '작전 완료!' }, enter: 'holo', font: 'led', sfx: ['transform_mecha'], motion: ['transform', 'attack'] },
+    'fighter-king':    { main: '#7fd6ff', sub: '#ff7a2a', deep: '#071a33', glow: '#e9f7ff', bg: ['#123d6b', '#040c18'], particle: 'spark', bgFx: 'speed', label: '파동의 격투왕', text: { check: '파동권!', mate: 'K.O.!' }, enter: 'vs', font: 'fight', sfx: ['capture_fighters'] },
+    'pirate-king':     { main: '#ffd34d', sub: '#ff4b3a', deep: '#06182e', glow: '#fff4c4', bg: ['#0f3a63', '#030b16'], particle: 'bubble', bgFx: 'speed', label: '바다를 지배하는 선장', text: { check: '돌격이다!', mate: '보물은 내 거다!' }, enter: 'wave', font: 'wanted', sfx: ['capture_pirates'] },
+    'saiyan-king':     { main: '#ffe14a', sub: '#ff8c1a', deep: '#2b1600', glow: '#fffbd0', bg: ['#5a3200', '#140a00'], particle: 'bolt', bgFx: 'rays', label: '전설의 초전사', text: { check: '기공파!', mate: '전력 해방!' }, enter: 'power', font: 'metal', sfx: ['transform_saiyans'], motion: ['transform', 'ranged'] },
+    'medieval-king':   { main: '#ffd76a', sub: '#3b7bff', deep: '#081333', glow: '#fff2c4', bg: ['#16306e', '#040918'], particle: 'star', bgFx: 'rays', label: '황금검의 왕', text: { check: '왕의 칼날!', mate: '왕국의 승리!' }, enter: 'zoom', font: 'serif', sfx: ['transform_medieval'] },
+    'ceo-king':        { main: '#3dff8c', sub: '#ffd34d', deep: '#02180d', glow: '#d8ffe8', bg: ['#0a3a22', '#010a05'], particle: 'coin', bgFx: 'grid', label: '시장의 지배자', text: { check: '상한가!', mate: '인수 합병 완료!' }, enter: 'holo', font: 'led', sfx: ['capture_stock'] },
+    'hero-goku':       { main: '#ffe14a', sub: '#3aa0ff', deep: '#2b1600', glow: '#fffbd0', bg: ['#5a3a00', '#140a00'], particle: 'bolt', bgFx: 'rays', label: '초사이어인 전사', text: { check: '에네르기파!', mate: '한계 돌파!' }, enter: 'power', font: 'metal', sfx: ['transform_saiyans'] },
+    'hero-luffy':      { main: '#ffcf3a', sub: '#ff3030', deep: '#2a0404', glow: '#fff1b8', bg: ['#5e0f0f', '#160303'], particle: 'bubble', bgFx: 'speed', label: '해적왕이 될 남자', text: { check: '고무고무 총!', mate: '해적왕은 나다!' }, enter: 'wave', font: 'wanted', sfx: ['capture_pirates'] },
+    'hero-ryu':        { main: '#ffffff', sub: '#e0242e', deep: '#1a0507', glow: '#ffffff', bg: ['#3a0d10', '#0c0203'], particle: 'spark', bgFx: 'speed', label: '방랑하는 격투가', text: { check: '승룡권!', mate: '진정한 격투가!' }, enter: 'vs', font: 'fight', sfx: ['capture_fighters'] },
+    'hero-saber':      { main: '#ffe28a', sub: '#4d8dff', deep: '#081633', glow: '#ffffff', bg: ['#16336e', '#040a1a'], particle: 'star', bgFx: 'rays', label: '기사왕', text: { check: '약속된 승리의 검!', mate: '기사왕의 승리!' }, enter: 'zoom', font: 'serif', sfx: ['transform_medieval'] },
+    'hero-naruto':     { main: '#ff9a1f', sub: '#3a8dff', deep: '#2a1100', glow: '#ffe2b0', bg: ['#5e2a00', '#160900'], particle: 'leaf', bgFx: 'speed', label: '불꽃의 닌자', text: { check: '나선환!', mate: '포기하지 않아!' }, enter: 'spin', font: 'fight', sfx: ['capture_kof'] },
+    'hero-mario':      { main: '#ff3b3b', sub: '#3a6bff', deep: '#1a0610', glow: '#ffe1e1', bg: ['#5a0f18', '#14030a'], particle: 'coin', bgFx: 'rays', label: '버섯 왕국의 영웅', text: { check: '야후!', mate: '렛츠 고!' }, enter: 'pop', font: 'cute', sfx: ['capture_soccer'] },
+    'hero-sephiroth':  { main: '#d8e6ff', sub: '#7a3dff', deep: '#05030c', glow: '#ffffff', bg: ['#1c1030', '#020104'], particle: 'feather', bgFx: 'ink', label: '검은 날개의 검사', text: { check: '절망을 주마', mate: '추억 속에 잠들어라' }, enter: 'brush', font: 'serif', sfx: ['transform_fantasy'] },
+    'idol-king':       { main: '#ff6bd5', sub: '#8a6bff', deep: '#24052a', glow: '#ffe1f7', bg: ['#4c0d55', '#12021a'], particle: 'note', bgFx: 'spot', label: '무대의 여왕', text: { check: '센터는 나야!', mate: '앙코르!' }, enter: 'spot', font: 'cute', sfx: ['transform_idol'], motion: ['transform', 'dance'] },
+    'kof-king':        { main: '#ff5a3a', sub: '#ffd34d', deep: '#1f0402', glow: '#ffe1c8', bg: ['#4a0f08', '#100201'], particle: 'flame', bgFx: 'ink', label: '용의 기공 대사부', text: { check: '용권!', mate: '대사부의 일격!' }, enter: 'brush', font: 'brush', sfx: ['capture_kof'] },
+    'soccer-king':     { main: '#ffffff', sub: '#2bd96b', deep: '#032412', glow: '#ffffff', bg: ['#0d5a2c', '#021408'], particle: 'ball', bgFx: 'spot', label: '대표팀 사령탑', text: { check: '슈팅!', mate: '골~~~!' }, enter: 'vs', font: 'led', sfx: ['capture_soccer'], motion: ['transform', 'dance'] },
+    'king-chibi2':     { main: '#c56bff', sub: '#3dfff0', deep: '#14052a', glow: '#f2e1ff', bg: ['#2e0d55', '#08021a'], particle: 'star', bgFx: 'spot', label: '선글라스 꼬마 왕', text: { check: '쿨하게 장군~', mate: '역시 내가 짱!' }, enter: 'spot', font: 'cute', sfx: ['dance_idol'] },
+    'king-chibi3':     { main: '#ffd34d', sub: '#4d7bff', deep: '#060f24', glow: '#fff4c8', bg: ['#14284e', '#03070f'], particle: 'coin', bgFx: 'grid', label: '정장 입은 꼬마 왕', text: { check: '결재 장군!', mate: '계약 성사!' }, enter: 'holo', font: 'led', sfx: ['capture_stock'] },
+    'king-chibi4':     { main: '#ff9a3d', sub: '#2be0c8', deep: '#261003', glow: '#ffe8cc', bg: ['#55280a', '#140802'], particle: 'star', bgFx: 'speed', label: '모자 쓴 꼬마 왕', text: { check: '모자 돌려~ 장군!', mate: '홈런이다!' }, enter: 'pop', font: 'fight', sfx: ['move_soccer'] },
+    'modern-king':     { main: '#c8e05a', sub: '#ff5a3a', deep: '#101405', glow: '#f1ffd0', bg: ['#2d3a12', '#080b03'], particle: 'spark', bgFx: 'grid', label: '작전 지휘관', text: { check: '사격 개시!', mate: '작전 성공!' }, enter: 'holo', font: 'led', sfx: ['capture_modern'], motion: ['transform', 'ranged'] },
+    'gundam-king':     { main: '#ffcf3a', sub: '#ff3b3b', deep: '#1a0a02', glow: '#fff3c4', bg: ['#3a1206', '#0a0301'], particle: 'spark', bgFx: 'grid', label: '메카 군단 총지휘관', text: { check: '전 화력 집중!', mate: '작전 완료!' }, enter: 'drop', font: 'metal', sfx: ['transform_gundam'] },
+    'wizard-king':     { main: '#c79bff', sub: '#ffd34d', deep: '#120726', glow: '#f3e8ff', bg: ['#2e1258', '#07020f'], particle: 'star', bgFx: 'clock', label: '시간과 별의 대마법사', text: { check: '별이 떨어진다!', mate: '시간 정지!' }, enter: 'portal', font: 'serif', sfx: ['transform_wizard'] },
+    'joseon-king':     { main: '#ff4a4a', sub: '#ffd34d', deep: '#1a0303', glow: '#ffe0d0', bg: ['#3d0a0a', '#0d0202'], particle: 'petal', bgFx: 'ink', label: '용검의 대장군', text: { check: '돌격하라!', mate: '조선의 승리다!' }, enter: 'brush', font: 'brush', sfx: ['transform_joseon'] },
   };
   // 스페셜(👑) 여부 — 미니·홍구 전용 연출(등장 컷인·고리·금테·추가 동작)
   const ofMemo = new WeakMap();
@@ -68,13 +72,13 @@ MJ.Special = (function () {
   function cutin(o) {
     const SP = of(o.king), T = styleOf(o.king, o.side); if (!T) return 0;
     const now = performance.now(); if (now < busyUntil) return 0;
-    const dur = SP ? (o.mate ? 2600 : o.entrance ? 2300 : 1900) : (o.mate ? 2200 : 1600);
+    const dur = SP ? (o.mate ? 2700 : o.entrance ? 2400 : 1900) : (o.mate ? 2300 : o.entrance ? 2000 : 1600);
     const tx = T.text || {};
-    if (!SP && o.text === '장군!' && tx.check) o = Object.assign({}, o, { text: tx.check, sub: '장군!' });
-    if (!SP && o.text === '외통!' && tx.mate) o = Object.assign({}, o, { text: tx.mate, sub: '외통!' });
+    if (o.text === '장군!' && tx.check) o = Object.assign({}, o, { text: tx.check, sub: '장군!' });
+    if (o.text === '외통!' && tx.mate) o = Object.assign({}, o, { text: tx.mate, sub: '외통!' });
     busyUntil = now + dur;
     const k = o.king, sp = kingSprite(k, o.side);
-    const el = div('spc bg-' + T.bgFx + (SP ? ' th-' + k.special.theme : ' normal') + (o.mate ? ' mate' : ''));
+    const el = div('spc bg-' + T.bgFx + ' enter-' + (T.enter || 'zoom') + ' font-' + (T.font || 'metal') + (SP ? ' th-' + k.special.theme : ' normal') + (o.mate ? ' mate' : ''));
     el.style.setProperty('--m', T.main); el.style.setProperty('--s', T.sub); el.style.setProperty('--d', T.deep);
     el.style.setProperty('--g', T.glow); el.style.setProperty('--b1', T.bg[0]); el.style.setProperty('--b2', T.bg[1]);
     const fx = document.createElement('canvas'); fx.className = 'spc-fx'; el.appendChild(fx);
@@ -88,6 +92,9 @@ MJ.Special = (function () {
     name.querySelector('em').textContent = o.text || '등장!';
     name.querySelector('q').textContent = o.quote ? `"${o.quote}"` : '';
     el.appendChild(name);
+    // 미니: 만화 효과음 글자 / 홍구: 붉은 낙관 도장
+    (T.words || []).forEach((w, i) => { const d = div('spc-ono o' + i); d.textContent = w; el.appendChild(d); });
+    if (T.seal) { const d = div('spc-seal'); d.textContent = k.name; el.appendChild(d); }
     el.appendChild(div('spc-flash'));
     document.body.appendChild(el);
 
@@ -96,10 +103,17 @@ MJ.Special = (function () {
     const g = fx.getContext('2d'), cg = ch.getContext('2d');
     const parts = Array.from({ length: 46 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.4 + Math.random(), s: 0.5 + Math.random(), a: Math.random() * 6.3 }));
     // 캐릭터 동작 순서: 변신 → 공격 → (외통이면 원거리) → 공격 마지막 동작에서 멈춤
-    const seq = sp ? [['transform', sp.anims.transform.n], ['attack', sp.anims.attack.n]].concat(o.mate && sp.anims.ranged ? [['ranged', sp.anims.ranged.n]] : []) : [];
+    // 캐릭터 동작: 왕마다 다른 순서 (외통이면 원거리 추가)
+    const mot = (T.motion || ['transform', 'attack']).concat(o.mate && !(T.motion || []).includes('ranged') ? ['ranged'] : []);
+    const seq = sp ? mot.filter(a => sp.anims[a]).map(a => [a, a === 'dance' ? Math.min(12, sp.anims[a].n * 2) : sp.anims[a].n]) : [];
     const t0 = performance.now(); let alive = true, lastKey = '';
-    try { MJ.Audio.play('slam', { vol: 0.8, rate: 0.75 }); } catch (e) {}
-    if (o.entrance) setTimeout(() => { try { alive && MJ.Audio.play('firework', { vol: 0.45 }); } catch (e) {} }, 380);
+    // 소리: 왕마다 다른 효과음
+    const S0 = T.sfx || ['slam'];
+    const play = (id, o2) => { try { MJ.Audio.play(id, o2); } catch (e) {} };
+    play(S0[0], { vol: 0.85 });
+    if (T.seal) setTimeout(() => alive && play('slam', { vol: 0.9, rate: 0.55 }), 950);          // 낙관 '쿵'
+    else if (S0[1]) setTimeout(() => alive && play(S0[1], { vol: 0.5 }), 380);
+    if (o.mate || o.entrance) setTimeout(() => alive && !T.seal && play('slam', { vol: 0.6, rate: 0.8 }), 300);
     function frame(nowMs) {
       if (!alive || !el.isConnected) return;
       const t = Math.max(0, (nowMs - t0) / 1000);
@@ -129,9 +143,9 @@ MJ.Special = (function () {
       }
       // 캐릭터
       if (sp && MJ.Assets.img(sp.sheet)) {
-        const sheet = MJ.Assets.img(sp.sheet), fps = 9;
-        let e = Math.floor(t * fps), an = 'transform', f = sp.anims.transform.n - 1;   // 끝나면 왕관 포즈로 멈춤
-        for (const [a, n] of seq) { if (e < n) { an = a; f = e; break; } e -= n; }
+        const sheet = MJ.Assets.img(sp.sheet), fps = T.fps || 9;
+        let e = Math.floor(t * fps), an = 'transform', f = sp.anims.transform.n - 1;   // 끝나면 포즈로 멈춤
+        for (const [a, n] of seq) { if (e < n) { an = a; f = e % sp.anims[a].n; break; } e -= n; }
         if (an + f === lastKey) { requestAnimationFrame(frame); return; }   // 같은 그림이면 다시 그리지 않음
         lastKey = an + f; cg.clearRect(0, 0, 520, 520);
         const A = sp.anims[an];
@@ -139,7 +153,7 @@ MJ.Special = (function () {
         cg.save(); cg.imageSmoothingQuality = 'high';
         cg.translate(260, 280);
         if (sp.face < 0) cg.scale(-1, 1);
-        cg.shadowColor = T.main; cg.shadowBlur = 34;
+        cg.shadowColor = T.bgFx === 'paper' ? 'rgba(10,8,4,.55)' : T.main; cg.shadowBlur = T.bgFx === 'paper' ? 18 : 34;
         cg.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh);
         cg.shadowColor = T.glow; cg.shadowBlur = 8;
         cg.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh);
@@ -182,7 +196,25 @@ MJ.Special = (function () {
         const gr = g.createLinearGradient(0, 0, 0, H * 1.1); gr.addColorStop(0, (i % 2 ? T.main : T.sub) + '70'); gr.addColorStop(1, '#0000');
         g.fillStyle = gr; g.beginPath(); g.moveTo(-W * 0.03, 0); g.lineTo(W * 0.03, 0); g.lineTo(W * 0.16, H * 1.1); g.lineTo(-W * 0.16, H * 1.1); g.fill(); g.restore();
       }
-    } else if (T.bgFx === 'clock') {   // 시간 마법: 겹겹이 도는 시계 고리와 눈금
+    } else if (T.bgFx === 'comic') {   // 만화책: 노랑·파랑 폭발 광선 + 망점 + 칸 테두리
+      g.translate(cx, cy); g.rotate(t * 0.15);
+      for (let i = 0; i < 28; i++) { g.fillStyle = i % 2 ? '#ffd34d' : '#3a6bff'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, D, i / 28 * Math.PI * 2, (i + 1) / 28 * Math.PI * 2); g.fill(); }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.drawImage(halftone(W, H), 0, 0);
+      g.strokeStyle = '#0d0a1a'; g.lineWidth = W * 0.018;
+      g.beginPath(); g.moveTo(0, H * 0.16); g.lineTo(W, H * 0.08); g.moveTo(0, H * 0.9); g.lineTo(W, H * 0.82); g.stroke();
+    } else if (T.bgFx === 'paper') {   // 한지 위 수묵: 먼 산 + 붓이 한 번 지나감
+      g.drawImage(inkHills(W, H), 0, 0);
+      const u = Math.min(1, t / 0.55);
+      if (u > 0) {
+        g.save(); g.globalAlpha = 0.85; g.fillStyle = '#0f0c08';
+        for (let i = 0; i < 40 * u; i++) {
+          const q = i / 40, x = W * (-0.05 + q * 1.1), y = H * (0.62 - q * 0.3) + Math.sin(q * 9) * H * 0.012, r = W * (0.07 - q * 0.03) * (0.8 + 0.2 * Math.sin(i * 3.7));
+          g.beginPath(); g.ellipse(x, y, r * 1.4, r * 0.5, -0.45, 0, 7); g.fill();
+        }
+        g.restore();
+      }
+   // 시간 마법: 겹겹이 도는 시계 고리와 눈금
       g.translate(cx, cy); g.strokeStyle = T.sub + '70'; g.fillStyle = T.sub + '90';
       [[0.44, 0.35, 12], [0.32, -0.6, 24], [0.2, 1.1, 60]].forEach(([rr, sp, n]) => {
         g.save(); g.rotate(t * sp); g.lineWidth = W * 0.006;
@@ -209,6 +241,28 @@ MJ.Special = (function () {
       }
     }
     g.restore();
+  }
+  const bgCache = {};
+  function halftone(W, H) {
+    const key = 'h' + W + 'x' + H; if (bgCache[key]) return bgCache[key];
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    x.fillStyle = 'rgba(13,10,26,.35)'; const st = Math.max(10, W / 34);
+    for (let yy = 0; yy < H; yy += st) for (let xx = (yy / st) % 2 ? st / 2 : 0; xx < W; xx += st) {
+      const d = Math.hypot(xx - W / 2, yy - H * 0.44) / Math.hypot(W, H) * 2, r = st * 0.42 * Math.min(1, d * 1.3);
+      if (r > 0.6) { x.beginPath(); x.arc(xx, yy, r, 0, 7); x.fill(); }
+    }
+    return (bgCache[key] = c);
+  }
+  function inkHills(W, H) {
+    const key = 'i' + W + 'x' + H; if (bgCache[key]) return bgCache[key];
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    [[0.5, 0.18, 'rgba(40,34,26,.16)'], [0.62, 0.14, 'rgba(30,26,20,.24)'], [0.76, 0.12, 'rgba(20,16,12,.32)']].forEach(([base, amp, col], j) => {
+      x.fillStyle = col; x.beginPath(); x.moveTo(0, H);
+      for (let i = 0; i <= 60; i++) { const q = i / 60; x.lineTo(W * q, H * (base - amp * Math.abs(Math.sin(q * (3 + j) + j)) * (0.6 + 0.4 * Math.sin(q * 13 + j)))); }
+      x.lineTo(W, H); x.fill();
+    });
+    x.fillStyle = 'rgba(196,30,42,.85)'; x.beginPath(); x.arc(W * 0.8, H * 0.14, W * 0.07, 0, 7); x.fill();   // 붉은 해
+    return (bgCache[key] = c);
   }
   function particle(g, type, x, y, r, rot, c, T) {
     g.save(); g.translate(x, y);
@@ -247,6 +301,53 @@ MJ.Special = (function () {
   function flame(g, x, y, r, c) {
     g.save(); g.translate(x, y); g.fillStyle = c; g.shadowColor = c; g.shadowBlur = r * 1.5;
     g.beginPath(); g.moveTo(0, -r * 1.6); g.quadraticCurveTo(r, -r * 0.2, 0, r); g.quadraticCurveTo(-r, -r * 0.2, 0, -r * 1.6); g.fill(); g.restore();
+  }
+
+  /* ---------- 장군: 위쪽 띠 배너 (판·기물을 가리지 않음, 1.5초) ----------
+   * 상대 정보 줄 자리에 왕 그림·이름·외침이 왕의 개성대로 지나감 */
+  let bannerBusy = 0;
+  function banner(o) {
+    const T = styleOf(o.king, o.side); if (!T) return 0;
+    const now = performance.now(); if (now < bannerBusy) return 0;
+    bannerBusy = now + 1500;
+    const SP = of(o.king), k = o.king, sp = kingSprite(k, o.side), tx = T.text || {};
+    const shout = o.mate ? (tx.mate || o.text) : (tx.check || o.text || '장군!');
+    const host = document.querySelector('#scr-game.active') || document.body;
+    host.querySelectorAll('.spb').forEach(e => e.remove());
+    const el = div('spb bg-' + T.bgFx + ' enter-' + (T.enter || 'zoom') + ' font-' + (T.font || 'metal') + (SP ? ' sp th-' + k.special.theme : ''));
+    el.style.setProperty('--m', T.main); el.style.setProperty('--s', T.sub); el.style.setProperty('--d', T.deep);
+    el.style.setProperty('--g', T.glow); el.style.setProperty('--b1', T.bg[0]); el.style.setProperty('--b2', T.bg[1]);
+    const c = document.createElement('canvas'); c.className = 'spb-char'; c.width = c.height = 160; el.appendChild(c);
+    const tx2 = div('spb-txt'); tx2.innerHTML = '<small></small><b></b><em></em>';
+    tx2.querySelector('small').textContent = (SP ? '👑 ' : '') + T.label;
+    tx2.querySelector('b').textContent = k.name; tx2.querySelector('em').textContent = shout;
+    el.appendChild(tx2);
+    if (T.words) { const d = div('spb-ono'); d.textContent = T.words[2] || '쾅!'; el.appendChild(d); }
+    if (T.seal) { const d = div('spb-seal'); d.textContent = k.name; el.appendChild(d); }
+    host.appendChild(el);
+    const S0 = T.sfx || ['slam'];
+    try { MJ.Audio.play(S0[0], { vol: 0.55 }); } catch (e) {}
+    if (T.seal) setTimeout(() => { try { MJ.Audio.play('slam', { vol: 0.6, rate: 0.55 }); } catch (e) {} }, 520);
+    // 작은 캐릭터: 공격 동작 한 번
+    const g = c.getContext('2d'), t0 = performance.now(); let last = '';
+    const anim = sp && (sp.anims.attack ? 'attack' : 'transform');
+    (function tick(n) {
+      if (!el.isConnected) return;
+      if (sp && MJ.Assets.img(sp.sheet)) {
+        const A = sp.anims[anim], f = Math.min(A.n - 1, Math.floor((n - t0) / 1000 * (T.fps || 10)));
+        if (last !== f) {
+          last = f; g.clearRect(0, 0, 160, 160);
+          const kk = 160 / sp.tokenDiam * 0.4, dw = sp.frameW * kk, dh = sp.frameH * kk;
+          g.save(); g.translate(80, 90); if (sp.face < 0) g.scale(-1, 1);
+          g.drawImage(MJ.Assets.img(sp.sheet), f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh); g.restore();
+        }
+      } else if (last !== 'p') { last = 'p'; try { MJ.PieceArt.portrait(g, 160, 160, k, o.side); } catch (e) {} }
+      requestAnimationFrame(tick);
+    })(t0);
+    setTimeout(() => el.classList.add('out'), 1200);
+    setTimeout(() => el.remove(), 1550);
+    try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
+    return 1500;
   }
 
   /* ---------- 대국 시작 등장 컷인 (양쪽 중 스페셜 왕이 있으면) ---------- */
@@ -319,5 +420,5 @@ MJ.Special = (function () {
     g.restore();
   }
 
-  return { of, styleOf, routine, ROUTINES, cutin, entrance, decorateCeremony, ring, isBusy: () => performance.now() < busyUntil };
+  return { of, styleOf, routine, ROUTINES, cutin, banner, entrance, decorateCeremony, ring, isBusy: () => performance.now() < busyUntil };
 })();
