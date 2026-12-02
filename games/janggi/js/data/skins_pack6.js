@@ -13,7 +13,8 @@ MJ.register('king', [
     id: 'king-chibi1', side: 'any', name: '홍구', title: '👑 비취 투구 대장군', glyph: { cho: '楚', han: '漢' }, emoji: '🪖',
     special: { theme: 'jade' },
     colors: { face: ['#f6dfae', '#c8955a'], rim: '#6b4220', glyph: '#3a2410', aura: '#7dff8a' },
-    sprite: CHIBI('chibi1', {"file":"chibi1_cho","anims":{"transform":{"row":0,"n":5},"move":{"row":1,"n":5},"attack":{"row":2,"n":6},"hit":{"row":3,"n":5},"death":{"row":4,"n":4},"revert":{"row":5,"n":4},"ranged":{"row":6,"n":5},"proj":{"row":7,"n":1}},"tokenFrames":{"transform":[0],"revert":[3]}}),
+    // 새 시트: 열대 휴가 왕 (tools/sheet_extract/hongu_seg.py → build_hongu.py)
+    sprite: Object.assign(CHIBI('hongu', {"file":"hongu_cho","anims":{"transform":{"row":0,"n":3},"move":{"row":1,"n":4},"attack":{"row":2,"n":5},"hit":{"row":3,"n":2},"death":{"row":4,"n":3},"revert":{"row":5,"n":4},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[3]}}), { fps: 9 }),
     quotes: {
       select: ['비취 투구 홍구, 출전이다!', '내 창끝을 막을 자 누구냐!', '대장군 홍구 납시오!'],
       check: ['장군이다! 비취의 일격!', '꼼짝 마라, 홍구가 왔다!', '도망칠 곳은 없다!'],

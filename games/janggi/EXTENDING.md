@@ -436,3 +436,10 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
 - 미니 = 만화 히어로: 만화책 배경(폭발 광선·망점), 만화 효과음 글자 '슈웅! 번쩍! 쾅!', 말풍선
 - 홍구 = 무협 장수: 한지 위 먼 산·붉은 해·먹물 붓질, 붓글씨(나눔 붓글씨), 비취 잎, 붉은 낙관 도장 '쿵'
 - 효과 탭 컷인 미리보기: 장군 배너 → 외통 컷인 순서로 보여 줌
+
+## v3.9.1 — 홍구 그림 교체 (열대 휴가 왕)
+- 홍구 그림만 새 시트로: assets/images/pieces/chibi/hongu_cho.webp(楚) · hongu_han.webp(漢), skins_pack6.js 의 king-chibi1 sprite
+  - 가공: tools/sheet_extract/hongu_seg.py → build_hongu.py
+  - 칸 번호 조각 지우기(clean), 넓은 풍경은 캐릭터 기준으로 자르기(narrow)
+  - 시트의 공격 줄은 캐릭터가 작아 크기가 튀어서, 같은 크기의 지팡이 휘두르기·빛 모으기 동작으로 공격을 구성
+  - 바위 문·갈라진 장기알·파도만 있는 칸, 궁극기 줄은 쓰지 않음
