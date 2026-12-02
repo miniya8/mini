@@ -46,9 +46,9 @@ MJ.Game = (function () {
       if (n !== 'game') return;
       rd.setBoardDef(MJ.Registry.get('board', myLoadout().board));
       if (st && st.mode !== 'online') st.loadout = myLoadout();
-      rd.state.loadout = lo(); rd.resize(); hud();
+      rd.state.loadout = lo(); hud(); fitGame(); rd.resize();
     });
-    MJ.on('resize', () => rd.resize());
+    MJ.on('resize', () => { fitGame(); rd.resize(); });
     // 이미지 장기판은 이미지 비율에 맞춰 판 영역 크기 조정
     MJ.on('board-layout', r => {
       if (r !== rd) return;
@@ -520,28 +520,72 @@ MJ.Game = (function () {
     if (!st || st.over) return;
     saveResume();
     if (st.mode === 'online' && st.turn === st.mySide && st.ply > 0) buzz(18);
-    st.timeLeft = st.setup.time;
-    if (st.setup.time > 0 && (st.mode === 'local' || st.turn === st.mySide)) {
+    st.timeLeft = st.setup.time; st.overtime = 0; timeAlarm(false);
+    // 시간은 사람 차례마다 셈 (멀티: 상대 차례도 화면 표시용으로 셈 — 시간이 다 돼도 차례를 넘기지 않음)
+    const human = st.mode !== 'ai' || st.turn !== st.aiSide;
+    if (st.setup.time > 0 && human) {
+      let lastSec = Math.ceil(st.timeLeft);
       timerId = setInterval(() => {
-        if (rd.busy() || st.waitingUndo) return;
-        st.timeLeft = Math.max(0, st.timeLeft - 0.25);
+        if (rd.busy() || st.waitingUndo || st.over) return;
+        if (st.timeLeft > 0) {
+          st.timeLeft = Math.max(0, st.timeLeft - 0.25);
+          const sec = Math.ceil(st.timeLeft);
+          if (sec !== lastSec) { lastSec = sec; if (sec <= 5 && sec > 0 && isMyTurn()) { try { MJ.Audio.sfx('select'); } catch (e) {} } }
+          if (st.timeLeft <= 0) timeout();
+        } else st.overtime += 0.25;
         hudTimer();
-        if (st.timeLeft <= 0) timeout();
+        if (st.overtime > 0 && isMyTurn() && Math.abs(st.overtime % 3) < 0.01) alarmPing();
       }, 250);
     }
+    turnPop();
     if (st.mode === 'ai' && st.turn === st.aiSide) aiMove();
     if (st.mode === 'online') setTimeout(pumpInbox, 0);
   }
-  function stopTimer() { clearInterval(timerId); timerId = null; }
+  function stopTimer() { clearInterval(timerId); timerId = null; timeAlarm(false); }
+  const isMyTurn = () => st && !st.over && (st.mode === 'local' || st.turn === st.mySide);
 
+  /* 시간 초과: 차례를 넘기지 않고 강한 경고만 (수를 둘 때까지 계속) */
   function timeout() {
-    stopTimer();
-    if (st.targeting) cancelTargeting();
-    MJ.UI.banner('시간초과!', '', '#ff9a3c');
-    if (R.inCheck(st.board, st.turn)) {
-      const legal = R.legalMoves(st.board, st.turn);
-      doMove(legal[Math.floor(Math.random() * legal.length)]);
-    } else passTurn(true);
+    st.overtime = 0.001;
+    timeAlarm(true);
+    if (isMyTurn()) {
+      MJ.UI.banner('⏰ 시간 초과!', '어서 수를 두세요!', '#ff3b3b', 'mate');
+      alarmPing();
+    } else MJ.UI.toast(`⏰ ${st.mode === 'online' ? '상대' : sideName(st.turn)} 시간 초과 — 기다리는 중`, 2500);
+  }
+  function alarmPing() {
+    try { MJ.Audio.sfx('check'); } catch (e) {}
+    buzz([120, 80, 120]);
+  }
+  function timeAlarm(on) {
+    const scr = $('#scr-game'); if (!scr) return;
+    let el = scr.querySelector('.time-alarm');
+    if (!on) { if (el) el.remove(); scr.classList.remove('overtime'); return; }
+    const mine = isMyTurn();
+    if (!el) { el = document.createElement('div'); el.className = 'time-alarm'; scr.appendChild(el); }
+    el.classList.toggle('opp', !mine);
+    el.innerHTML = mine
+      ? '<div class="ta-msg"><b>⏰ 시간 초과!</b><span>어서 수를 두세요 · <i class="ta-ot"></i></span></div>'
+      : `<div class="ta-msg"><b>⏳ ${st.mode === 'online' ? '상대' : sideName(st.turn)} 시간 초과</b><span>상대가 두기를 기다리는 중 · <i class="ta-ot"></i></span></div>`;
+    scr.classList.toggle('overtime', mine);
+  }
+  /* 차례가 바뀌면 '내 차례' / '상대 차례' 알림 */
+  let lastTurnPop = '';
+  function turnPop() {
+    if (!st || st.over) return;
+    const key = st.ply + st.turn; if (key === lastTurnPop) return; lastTurnPop = key;
+    const scr = $('#scr-game'); if (!scr) return;
+    scr.querySelectorAll('.turn-pop').forEach(e => e.remove());
+    const mine = isMyTurn();
+    if (st.mode === 'local') { scr.dataset.turn = 'mine'; }
+    else scr.dataset.turn = mine ? 'mine' : 'opp';
+    if (st.mode === 'local' && st.ply === 0) return;
+    const el = document.createElement('div');
+    el.className = 'turn-pop ' + (mine ? 'mine' : 'opp');
+    el.style.setProperty('--sc', (MJ.CONFIG.sides[st.turn] || {}).aura || '#ffd34d');
+    el.textContent = st.mode === 'local' ? `${MJ.CONFIG.sides[st.turn].name} 차례` : mine ? '▶ 내 차례!' : '상대 차례';
+    scr.appendChild(el);
+    setTimeout(() => el.remove(), 1500);
   }
 
   function aiName() {
@@ -744,7 +788,12 @@ MJ.Game = (function () {
           { label: '🎨 꾸미고 다시', fn: () => { MJ.UI.show('menu'); MJ.UI.openCustom(); } },
           { label: '🏠 로비로', fn: () => MJ.UI.show('menu') },
         ];
-      const node = MJ.UI.presetPicker(() => { if (st.mode === 'online') MJ.Lobby.resendHello(); });
+      let node = MJ.UI.presetPicker(() => { if (st.mode === 'online') MJ.Lobby.resendHello(); });
+      if (st.mode === 'online') {
+        if (!node) node = document.createElement('div');
+        buttons[0].keep = true;   // 신청해도 창을 닫지 않고 상대 상태를 계속 보여 줌
+        node.insertBefore(rematchBox(), node.firstChild);
+      }
       MJ.UI.modal({
         king: wk, side: winner, node,
         title: mate ? (st.mode === 'local' ? `🏆 ${sideName(winner)} 외통승리!` : iWon ? '🏆 외통승리!' : '외통패배')
@@ -753,6 +802,32 @@ MJ.Game = (function () {
         buttons,
       });
     }, (mate ? 3600 : 2800) + (cereOn ? 2200 : 0));
+  }
+
+  /* 멀티 결과 창: 상대가 재대결을 원하는지 / 나갔는지 / 연결이 끊겼는지 실시간 표시 */
+  function rematchBox() {
+    const box = document.createElement('div'); box.className = 'rm-box';
+    const draw = (S) => {
+      S = S || MJ.Lobby.rematchState();
+      const opp = S.left ? ['left', '🚪', `${S.nick}님이 방을 나갔어요`, '재대결할 수 없어요 · 로비로 돌아가세요']
+        : S.lost ? ['lost', '⚠️', `${S.nick}님 연결이 끊겼어요`, '다시 연결되기를 기다리는 중…']
+        : S.opp ? ['want', '🔄', `${S.nick}님이 재대결을 원해요!`, S.me ? '곧 다음 판이 시작돼요' : '아래 버튼을 누르면 바로 시작해요']
+        : ['wait', '⏳', `${S.nick}님은 아직 고민 중`, '재대결 신청이나 나가기를 기다리는 중'];
+      const me = S.me ? '✅ 나는 재대결 신청함' : '';
+      box.className = 'rm-box ' + opp[0];
+      box.innerHTML = `<div class="rm-ico">${opp[1]}</div><div class="rm-txt"><b>${opp[2]}</b><small>${opp[3]}</small>${me ? `<em>${me}</em>` : ''}</div>`;
+      const pb = document.querySelector('#modal .btn.primary');
+      if (pb) {
+        pb.disabled = !!S.left;
+        pb.textContent = S.left ? '🚫 재대결 불가' : S.me ? (S.opp ? '⏳ 시작하는 중…' : '⏳ 신청함 · 기다리는 중') : S.opp ? '✅ 재대결 수락' : '🔄 재대결 신청';
+        pb.classList.toggle('pulse', !!S.opp && !S.me);
+      }
+    };
+    const off = MJ.on('rematch-state', draw);
+    setTimeout(() => draw(), 0);
+    // 창이 닫히면 구독 해제
+    const iv = setInterval(() => { if (!box.isConnected) { clearInterval(iv); typeof off === 'function' && off(); } }, 1000);
+    return box;
   }
 
   /* ---------- HUD ---------- */
@@ -874,7 +949,7 @@ MJ.Game = (function () {
     if (el.dataset.key !== side) {
       el.dataset.key = side; el.dataset.ncap = '0';
       el.innerHTML = `<span class="sbadge"></span><div class="tray"></div><span class="skmini"></span>
-        <span class="who"></span><b class="pts"></b><span class="timer"></span><div class="bubble"></div>`;
+        <span class="who"></span><b class="pts"></b><span class="tlabel"></span><span class="timer"></span><div class="bubble"></div><i class="tbar"></i>`;
     }
     const sb = el.querySelector('.sbadge');
     sb.textContent = S.short; sb.style.setProperty('--sc', S.aura || S.color);
@@ -893,6 +968,7 @@ MJ.Game = (function () {
     el.querySelector('.who').textContent = st.thinking && side === st.aiSide ? '생각 중…' : '';
     if (el.id === 'cardBottom' && !el.querySelector('.mascot')) MJ.Mascot.mountGame(side, king(side));
     el.classList.toggle('turn', st.turn === side && !st.over);
+    el.classList.toggle('idle', st.turn !== side && !st.over);
     el.style.setProperty('--sc', S.aura || S.color);
     hudTimer();
   }
@@ -928,14 +1004,24 @@ MJ.Game = (function () {
 
   function hudTimer() {
     if (!st) return;
+    const T = st.setup.time;
     document.querySelectorAll('.pcard').forEach(el => {
       const t = el.querySelector('.timer'); if (!t) return;
       const side = el.id === 'cardBottom' ? rd.state.view : MJ.other(rd.state.view);
-      if (st.setup.time > 0 && st.turn === side && !st.over && timerId) {
-        t.textContent = ' ⏱' + Math.ceil(st.timeLeft);
-        t.classList.toggle('low', st.timeLeft <= st.setup.time * 0.3);
-      } else t.textContent = '';
+      const tb = el.querySelector('.tbar');
+      const mine = st.mode === 'local' ? true : side === st.mySide;
+      const lbl = el.querySelector('.tlabel');
+      if (lbl) lbl.textContent = st.over ? '' : st.turn === side ? (st.mode === 'local' ? '차례' : mine ? '내 차례' : '상대 차례') : '';
+      if (T > 0 && st.turn === side && !st.over && timerId) {
+        const ot = st.overtime > 0;
+        t.textContent = ot ? `+${Math.floor(st.overtime)}초` : `${Math.ceil(st.timeLeft)}초`;
+        t.classList.toggle('low', !ot && st.timeLeft <= Math.max(5, T * 0.3));
+        t.classList.toggle('over', ot);
+        if (tb) { tb.style.width = (ot ? 100 : st.timeLeft / T * 100) + '%'; tb.classList.toggle('low', !ot && st.timeLeft <= Math.max(5, T * 0.3)); tb.classList.toggle('over', ot); }
+      } else { t.textContent = ''; t.classList.remove('low', 'over'); if (tb) tb.style.width = '0%'; }
     });
+    const ot = document.querySelector('#scr-game .ta-ot');
+    if (ot) ot.textContent = `${Math.floor(st.overtime)}초 지남`;
   }
 
   function menu() {
@@ -960,6 +1046,14 @@ MJ.Game = (function () {
     }
     if (st && st.mode === 'online') MJ.Lobby.leaveToMenu(); else MJ.UI.show('menu');
   }
+  /* 화면이 작거나 앱 안 브라우저라 아래가 잘리면 단계적으로 줄임 (판이 너무 작아지지 않게) */
+  function fitGame() {
+    const scr = $('#scr-game'); if (!scr || !scr.classList.contains('active')) return;
+    scr.classList.remove('fit1', 'fit2', 'fit3');
+    const lay = scr.querySelector('.game-layout'), bw = scr.querySelector('.board-wrap');
+    const bad = () => lay.scrollHeight > lay.clientHeight + 1 || scr.scrollHeight > scr.clientHeight + 1 || (scr.clientWidth < 640 && bw.clientHeight < bw.clientWidth * 0.95);
+    for (const c of ['fit1', 'fit2', 'fit3']) { if (!bad()) break; scr.classList.add(c); }
+  }
   function setNetLost(v) { if (st) { st.netLost = v; document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; }); hud(); } }
 
   function resume() {
@@ -968,6 +1062,6 @@ MJ.Game = (function () {
     start(R0.setup, { replay: R0.moves });
   }
 
-  return { emotePanel, init, start, undo, resume, showChat, pressSkill, useSkill, canUseSkill, pass: () => passTurn(false), resign, menu, remote, moveList, setNetLost,
+  return { fitGame, emotePanel, init, start, undo, resume, showChat, pressSkill, useSkill, canUseSkill, pass: () => passTurn(false), resign, menu, remote, moveList, setNetLost,
            state: () => st, stopTimer, rd: () => rd };
 })();

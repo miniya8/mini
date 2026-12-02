@@ -59,7 +59,14 @@
     window.addEventListener('pointerdown', unlock);
 
     let rt = null;
-    const onResize = () => { clearTimeout(rt); rt = setTimeout(() => MJ.emit('resize'), 120); };
+    // 실제 보이는 높이를 CSS 에 알려 줌 (카카오톡·네이버 등 앱 안 브라우저는 100vh/100dvh 가 화면보다 커서 아래가 잘림)
+    const setH = () => {
+      const h = Math.round(window.innerHeight || document.documentElement.clientHeight);
+      if (h > 200) document.documentElement.style.setProperty('--app-h', h + 'px');
+    };
+    setH(); [300, 1000, 2500].forEach(t => setTimeout(() => { setH(); MJ.emit('resize'); }, t));
+    window.addEventListener('orientationchange', () => setTimeout(setH, 250));
+    const onResize = () => { setH(); clearTimeout(rt); rt = setTimeout(() => MJ.emit('resize'), 120); };
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', onResize);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
