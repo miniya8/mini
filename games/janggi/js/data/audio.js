@@ -127,6 +127,22 @@ MJ.register('sfx', [
   { id: 'capture_kiwarriors_C', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 4.6, dur: 1.071 },
   { id: 'capture_kiwarriors_E', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 5.873, dur: 1.149 },
   { id: 'capture_kiwarriors_H', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 7.223, dur: 1.045 },
+  // 에스파 (아이돌 스타 효과음 재사용)
+  { id: 'transform_aespa', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },
+  { id: 'move_aespa', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
+  { id: 'capture_aespa', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
+  { id: 'dance_aespa', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 3.75, dur: 2.247 },
+  { id: 'capture_aespa_C', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 6.2, dur: 1.228 },
+  { id: 'capture_aespa_E', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 7.65, dur: 1.045 },
+  { id: 'capture_aespa_H', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 8.9, dur: 1.045 },
+  // 트랜스포머 (건담 효과음 재사용)
+  { id: 'transform_transformers', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 0.0, dur: 1.228 },
+  { id: 'move_transformers', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 1.45, dur: 0.731 },
+  { id: 'capture_transformers', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 2.4, dur: 0.94 },
+  { id: 'capture_transformers_C', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 3.55, dur: 1.228 },
+  { id: 'capture_transformers_E', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 5.0, dur: 1.149 },
+  { id: 'capture_transformers_H', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 6.35, dur: 1.045 },
+  { id: 'dance_transformers', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 7.6, dur: 0.836 },
   // 건담
   { id: 'transform_gundam', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 0.0, dur: 1.228 },
   { id: 'move_gundam', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 1.45, dur: 0.731 },

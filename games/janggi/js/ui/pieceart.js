@@ -154,10 +154,11 @@ MJ.PieceArt = (function () {
         const [an, fi] = o.anim || sp.idle;
         const A = sp.anims[an] || sp.anims.transform;
         const f = Math.max(0, Math.min(A.n - 1, fi | 0));
-        const k = (r * 2 * (o.tokenFit || 1.04)) / sp.tokenDiam;
-        const dw = sp.frameW * k, dh = sp.frameH * k;
         const TF = sp.tokenFrames || { transform: [0], revert: [2, 3, 4, 5] };
         const isToken = !!(TF[an] && TF[an].includes(f));
+        // 변신한 캐릭터는 unitScale 만큼 크게 (장기알 프레임은 원래 크기 → 대기 장기알과 자연스럽게 이어짐)
+        const k = (r * 2 * (o.tokenFit || 1.04)) / sp.tokenDiam * (isToken ? 1 : (MJ.CONFIG.unitScale || 1));
+        const dw = sp.frameW * k, dh = sp.frameH * k;
         if (o.aura !== false) aura(g, r, side, isToken ? 'token' : 'unit', o.glowPulse);
         if (!isToken && !!o.flip !== (sp.face < 0)) g.scale(-1, 1); // 시트가 왼쪽을 보면(face:-1) 반대로, 장기알 상태는 뒤집지 않음
         const T = MJ.CONFIG.team || {}, sc = MJ.CONFIG.sides[side].aura || MJ.CONFIG.sides[side].color;

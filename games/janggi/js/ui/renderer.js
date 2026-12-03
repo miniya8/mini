@@ -72,7 +72,7 @@ MJ.Renderer = function (canvas, opt) {
     if (im) {
       const G = gridOf(B), k = im.width / (G.w || im.width);
       // 격자 + 여백(칸의 0.6배)이 화면에 꽉 차게 — 바깥 성벽 장식은 일부 잘릴 수 있음
-      const m = B.fitMargin != null ? B.fitMargin : 0.6;
+      const m = B.fitMargin != null ? Math.min(B.fitMargin, opt.fitMargin != null ? opt.fitMargin : 9) : (opt.fitMargin != null ? opt.fitMargin : 0.6);
       const gw = (G.x1 - G.x0) * k, gh = (G.y1 - G.y0) * k;
       const s = Math.min(W / (gw + gw / 8 * m * 2), H / (gh + gh / 9 * m * 2));
       cx = gw / 8 * s; cy = gh / 9 * s;
@@ -99,7 +99,7 @@ MJ.Renderer = function (canvas, opt) {
   this.aspect = function () {
     const B = self.state.boardDef, im = boardImage();
     if (B && B.grid) {
-      const G = gridOf(B), m = B.fitMargin != null ? B.fitMargin : 0.6;
+      const G = gridOf(B), m = B.fitMargin != null ? Math.min(B.fitMargin, opt.fitMargin != null ? opt.fitMargin : 9) : (opt.fitMargin != null ? opt.fitMargin : 0.6);
       const gw = G.x1 - G.x0, gh = G.y1 - G.y0;
       return (gw + gw / 8 * m * 2) / (gh + gh / 9 * m * 2);
     }

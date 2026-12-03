@@ -35,7 +35,7 @@ MJ.Game = (function () {
   }
 
   function init() {
-    rd = new MJ.Renderer($('#gameCanvas'), { particles: true, pad: 0.56 });
+    rd = new MJ.Renderer($('#gameCanvas'), { particles: true, pad: 0.44, fitMargin: 0.42 }); // 판 여백을 줄여 판·기물을 더 크게
     MJ.__gameRd = rd; // 디버그·확장용
     const cv = $('#gameCanvas');
     cv.addEventListener('pointerdown', e => {

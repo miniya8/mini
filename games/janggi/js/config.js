@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.0.0',
+  version: '4.1.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -33,6 +33,8 @@ MJ.CONFIG = {
 
   /* 기물 크기 비율 (칸 크기 대비) */
   pieceScale: { K: 0.88, R: 0.77, C: 0.77, H: 0.77, E: 0.77, A: 0.65, P: 0.65 },
+  /* 변신한 캐릭터(움직임·공격 연출)만 더 크게 보이게 하는 배율 — 장기알 상태 크기는 그대로 */
+  unitScale: 1.22,
 
   /* 글자 세트 — 스킨의 glyphSet 으로 선택. 새 세트도 자유롭게 추가 */
   glyphSets: {
