@@ -152,6 +152,53 @@ MJ.Renderer = function (canvas, opt) {
     linesCache = c;
   }
 
+
+  /* 화려한 판: 장기알이 놓이는 칸 영역만 살짝 차분하게(어둡게·흐리게) — 그림이 복잡할수록 더 */
+  const busyMemo = new Map(); let calm = 0;
+  function busyOf(B, im, rx, ry, rw, rh, dx, dy, dw, dh) {
+    const key = B.id + '|' + (im ? im.src : B.texture);
+    if (busyMemo.has(key)) return busyMemo.get(key);
+    let v = 0, avg = [0, 0, 0];
+    try {
+      const w = 48, h = 54, c = document.createElement('canvas'); c.width = w; c.height = h;
+      const t = c.getContext('2d', { willReadFrequently: true });
+      if (im) {   // 판 영역에 해당하는 그림 부분만 작게 줄여서
+        const sx = (rx - dx) / dw * im.width, sy = (ry - dy) / dh * im.height;
+        t.drawImage(im, sx, sy, rw / dw * im.width, rh / dh * im.height, 0, 0, w, h);
+      } else t.drawImage(bgSrc, rx * dpr, ry * dpr, rw * dpr, rh * dpr, 0, 0, w, h);
+      const d = t.getImageData(0, 0, w, h).data, L = new Float32Array(w * h);
+      for (let i = 0; i < w * h; i++) { const r = d[i * 4], g2 = d[i * 4 + 1], b2 = d[i * 4 + 2]; L[i] = (0.3 * r + 0.59 * g2 + 0.11 * b2) / 255; avg[0] += r; avg[1] += g2; avg[2] += b2; }
+      let e = 0, sat = 0;
+      for (let y = 0; y < h - 1; y++) for (let x = 0; x < w - 1; x++) { const i = y * w + x; e += Math.abs(L[i] - L[i + 1]) + Math.abs(L[i] - L[i + w]); }
+      for (let i = 0; i < w * h; i++) { const r = d[i * 4], g2 = d[i * 4 + 1], b2 = d[i * 4 + 2]; sat += (Math.max(r, g2, b2) - Math.min(r, g2, b2)) / 255; }
+      v = e / (w * h) + 0.25 * Math.max(0, sat / (w * h) - 0.35);
+      avg = avg.map(x => Math.round(x / (w * h)));
+    } catch (err) { v = 0; }
+    const r = { v, avg }; busyMemo.set(key, r); return r;
+  }
+  let bgSrc = null;
+  function veil(b, B, im, rx, ry, rw, rh, dx, dy, dw, dh) {
+    const mode = MJ.Store.get().settings.boardCalm || 'auto';
+    calm = 0;
+    if (mode === 'off') return;
+    bgSrc = b.canvas;
+    const { v, avg } = busyOf(B, im, rx, ry, rw, rh, dx, dy, dw, dh);
+    let a = Math.max(0, Math.min(0.36, (v - 0.05) * 2.8));
+    if (mode === 'strong') a = Math.min(0.5, a + 0.18);
+    calm = a;
+    if (a < 0.02) return;
+    const dark = avg.map(x => Math.round(x * 0.45));
+    b.save();
+    const off = 20000, soft = cell * 0.45;
+    b.shadowOffsetX = off; b.shadowBlur = soft;
+    // 1) 색 빼기(덜 알록달록하게)  2) 판 평균색의 어두운 톤으로 살짝 덮기
+    b.globalCompositeOperation = 'saturation'; b.shadowColor = `rgba(128,128,128,${Math.min(0.75, a * 1.9)})`;
+    b.fillRect(rx - off, ry, rw, rh);
+    b.globalCompositeOperation = 'source-over'; b.shadowColor = `rgba(${dark[0]},${dark[1]},${dark[2]},${a})`;
+    b.fillRect(rx - off, ry, rw, rh);
+    b.restore();
+  }
+
   function buildBg() {
     buildLines();
     const B = self.state.boardDef;
@@ -166,14 +213,20 @@ MJ.Renderer = function (canvas, opt) {
       gr.addColorStop(0, B.colors.bg[0]); gr.addColorStop(1, B.colors.bg[1]);
       b.fillStyle = gr; b.fillRect(0, 0, W, H);
       b.drawImage(im, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
+      if (gxs && gys) { const p2 = cell * 0.5, x0 = Math.min(...gxs) - p2, y0 = Math.min(...gys) - p2; veil(b, B, im, x0, y0, Math.max(...gxs) + p2 - x0, Math.max(...gys) + p2 - y0, imgRect.x, imgRect.y, imgRect.w, imgRect.h); }
+      else veil(b, B, im, imgRect.x, imgRect.y, imgRect.w, imgRect.h, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
       decorate(b, imgRect.x, imgRect.y, imgRect.w, imgRect.h, true);
       bgCache = c; bgDirty = false;
       return;
     }
     if (im) {
-      const s = Math.max(W / im.width, H / im.height);
-      b.drawImage(im, (W - im.width * s) / 2, (H - im.height * s) / 2, im.width * s, im.height * s);
+      const s = Math.max(W / im.width, H / im.height), p2 = cell * 0.5;
+      const dx = (W - im.width * s) / 2, dy = (H - im.height * s) / 2;
+      b.drawImage(im, dx, dy, im.width * s, im.height * s);
+      if (!(B.colors && B.colors.plate && !/rgba\([^)]*,\s*0(\.0+)?\)/.test(B.colors.plate))) veil(b, B, im, ox - p2, oy - p2, cell * 8 + p2 * 2, cell * 9 + p2 * 2, dx, dy, im.width * s, im.height * s);
+      else calm = 0;
     } else {
+      calm = 0;
       const fn = MJ.Terrain.textures[B.texture] || MJ.Terrain.textures.wood;
       fn(b, W, H, MJ.Terrain.seeded(B.id.length * 9973 + 7), B);
     }
@@ -336,6 +389,17 @@ MJ.Renderer = function (canvas, opt) {
     }
     return c;
   }
+  let backC = null, backR = 0;
+  function backImg(R) {
+    if (backC && backR === Math.round(R * dpr)) return backC;
+    backR = Math.round(R * dpr); const S2 = R * 3; backC = document.createElement('canvas');
+    backC.width = backC.height = Math.ceil(S2 * dpr);
+    const t = backC.getContext('2d'); t.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const gr = t.createRadialGradient(S2 / 2, S2 / 2, R * 0.6, S2 / 2, S2 / 2, R * 1.5);
+    gr.addColorStop(0, 'rgba(10,8,16,0.9)'); gr.addColorStop(0.55, 'rgba(10,8,16,0.5)'); gr.addColorStop(1, 'rgba(10,8,16,0)');
+    t.fillStyle = gr; t.fillRect(0, 0, S2, S2);
+    return backC;
+  }
   function drawIdle(p, x, y, pulse) {
     const R = radius(p), img = idleImg(p, R);
     if (!img) return false;
@@ -345,6 +409,12 @@ MJ.Renderer = function (canvas, opt) {
     }
     const S2 = R * 5;
     if (p.t === 'K' && MJ.Special) { const kg = kingFor(p.s); if (kg && kg.special) { g.save(); g.translate(x, y); MJ.Special.ring(g, R, kg); g.restore(); } }
+    // 화려한 판에서는 알 뒤에 은은한 어두운 받침 (글자·진영이 또렷하게)
+    if (calm > 0.04 || MJ.Store.get().settings.pieceBack) {
+      const k2 = Math.max(calm * 1.4, MJ.Store.get().settings.pieceBack ? 0.35 : 0);
+      const bg2 = backImg(R);
+      g.globalAlpha = Math.min(0.7, k2); g.drawImage(bg2, x - R * 1.5, y - R * 1.5, R * 3, R * 3); g.globalAlpha = 1;
+    }
     // 바닥 그림자 (모든 장기알 공통)
     g.save(); g.fillStyle = 'rgba(0,0,0,0.32)'; g.beginPath(); g.ellipse(x + R * 0.05, y + R * 1.0, R * 0.9, R * 0.26, 0, 0, 7); g.fill(); g.restore();
     g.drawImage(img, x - S2 / 2, y - S2 / 2, S2, S2);

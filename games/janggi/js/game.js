@@ -193,7 +193,7 @@ MJ.Game = (function () {
     else {
       const m = R.legalFrom(st.board, st.turn, mv.f).find(x => x.to === mv.t);
       if (!m) return;
-      st.history.push({ m, side: st.turn, prevLast: rd.state.lastMove, prevCheck: rd.state.checkIdx });
+      st.history.push({ m, side: st.turn, t: (st.board[m.from] || {}).t, prevLast: rd.state.lastMove, prevCheck: rd.state.checkIdx });
       R.make(st.board, m); rd.state.lastMove = m;
       advanceTurn(mover);
     }
@@ -453,7 +453,7 @@ MJ.Game = (function () {
     const skinId = piece.t === 'K' ? null : ((lo().skins[side] || {})[piece.t] || null);
     if (rd.spriteOf(piece)) MJ.Audio.sfx('transform', side, null, skinId, piece.t);
     if (st.mode === 'online' && !remote) MJ.Net.send({ t: 'move', f: m.from, to: m.to, ply: st.ply });
-    st.history.push({ m, side, prevLast: rd.state.lastMove, prevCheck: rd.state.checkIdx });
+    st.history.push({ m, side, t: piece.t, prevLast: rd.state.lastMove, prevCheck: rd.state.checkIdx });
     R.make(st.board, m);
     clearSel();
     rd.state.lastMove = m;
@@ -666,6 +666,10 @@ MJ.Game = (function () {
       st.waitingUndo = true;
       MJ.Net.send({ t: 'undo-req', ply: st.ply });
       MJ.UI.toast('상대에게 무르기를 요청했어요…', 3000);
+      return;
+    }
+    if (!st.undoOk && settings().undoConfirm !== false) {
+      MJ.UI.confirm('무르기', '방금 둔 수를 무를까요?', () => { st.undoOk = true; undo(); st.undoOk = false; });
       return;
     }
     let n = 1;
@@ -1077,12 +1081,29 @@ MJ.Game = (function () {
       title: '☰ 메뉴', text: st ? `${st.ply}수째 · 초 ${st.forms.cho} / 한 ${st.forms.han}` : '',
       buttons: [
         { label: '▶ 계속하기', cls: 'primary' },
+        { label: '📜 수순 기록', fn: () => setTimeout(moveLog, 50) },
         { label: '⏭ 다음 곡', keep: true, fn: () => { MJ.Audio.unlock(); MJ.Audio.next(); MJ.UI.toast('다음 곡'); } },
         { label: S.sfxOn ? '🔇 효과음 끄기' : '🔊 효과음 켜기', fn: () => { S.sfxOn = !S.sfxOn; MJ.Store.save(); } },
         { label: '⚙️ 설정', fn: () => MJ.UI.openSettings() },
         { label: '🏠 로비로 (대국 종료)', cls: 'danger', fn: () => quitToMenu() },
       ],
     });
+  }
+  /* 수순 기록: 지금까지 둔 수를 순서대로 (행·열은 위에서부터 1~10, 왼쪽부터 1~9) */
+  function moveLog() {
+    if (!st) return;
+    const N = (s2, t) => MJ.pieceName ? MJ.pieceName(s2, t) : (MJ.CONFIG.pieceNames[t] || t);
+    const pos = i => { const [r, c] = R.rc(i); return `${r + 1}·${c + 1}`; };
+    const rows = st.history.map((h, k) => {
+      const who = h.side === 'cho' ? '<b class="ml-cho">초</b>' : '<b class="ml-han">한</b>';
+      if (h.pass) return `<li>${who} 한수쉼</li>`;
+      if (h.skill) return `<li>${who} ✨ 스킬 사용</li>`;
+      const m = h.m; if (!m) return '';
+      const cap = m.cap ? ` <span class="ml-cap">⚔ ${N(m.cap.s, m.cap.t)} 잡음</span>` : '';
+      return `<li>${who} ${h.t ? N(h.side, h.t) : '기물'} ${pos(m.from)} → ${pos(m.to)}${cap}</li>`;
+    }).join('');
+    MJ.UI.modal({ title: '📜 수순 기록', text: `${st.history.length}수 · 위에서부터 줄, 왼쪽부터 칸`, html: rows ? `<ol class="movelog">${rows}</ol>` : '<p>아직 둔 수가 없어요.</p>', buttons: [{ label: '닫기', cls: 'primary' }] });
+    setTimeout(() => { const ol = document.querySelector('.movelog'); if (ol) ol.scrollTop = ol.scrollHeight; }, 30);
   }
   function quitToMenu() {
     stopTimer(); keepAwake(false);
@@ -1098,8 +1119,13 @@ MJ.Game = (function () {
     const scr = $('#scr-game'); if (!scr || !scr.classList.contains('active')) return;
     scr.classList.remove('fit1', 'fit2', 'fit3');
     const lay = scr.querySelector('.game-layout'), bw = scr.querySelector('.board-wrap');
-    const bad = () => lay.scrollHeight > lay.clientHeight + 1 || scr.scrollHeight > scr.clientHeight + 1 || (scr.clientWidth < 640 && bw.clientHeight < bw.clientWidth * 0.95);
+    const wide = document.documentElement.classList.contains('wide');
+    const bad = () => lay.scrollHeight > lay.clientHeight + 1 || scr.scrollHeight > scr.clientHeight + 1 || (!wide && scr.clientWidth < 640 && bw.clientHeight < bw.clientWidth * 0.95);
     for (const c of ['fit1', 'fit2', 'fit3']) { if (!bad()) break; scr.classList.add(c); }
+    // 그래도 넘치면(아주 낮은 화면) 메뉴 줄을 살짝 줄여서라도 화면 안에 넣음
+    const dock = scr.querySelector('.dock');
+    if (dock) { dock.style.zoom = ''; const over = Math.max(lay.scrollHeight - lay.clientHeight, scr.scrollHeight - scr.clientHeight);
+      if (over > 1 && dock.offsetHeight > 40) dock.style.zoom = Math.max(0.6, (dock.offsetHeight - over) / dock.offsetHeight).toFixed(3); }
   }
   function setNetLost(v) { if (st) { st.netLost = v; document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; }); hud(); } }
 

@@ -303,6 +303,39 @@ MJ.UI = (function () {
   }
   function saveLoadout() { MJ.Store.save(); MJ.emit('loadout'); }
 
+
+  /* 꾸미기 목록 묶음·검색·즐겨찾기 (스킨·왕·장기판 탭) */
+  function favs(kind) { const S = store().settings; S.favs = S.favs || {}; S.favs[kind] = S.favs[kind] || []; return S.favs[kind]; }
+  function starOn(cardEl, kind, id) {
+    const F = favs(kind), b = el('span', 'fav-star' + (F.includes(id) ? ' on' : ''), F.includes(id) ? '★' : '☆');
+    b.onclick = e => {
+      e.stopPropagation(); const k = F.indexOf(id);
+      if (k >= 0) F.splice(k, 1); else F.push(id);
+      MJ.Store.save(); MJ.Audio.sfx('button');
+      b.classList.toggle('on', F.includes(id)); b.textContent = F.includes(id) ? '★' : '☆';
+    };
+    cardEl.appendChild(b); return cardEl;
+  }
+  function filterBar(sub, kind, items, groups) {
+    C.grp = C.grp || {}; C.q = C.q || {};
+    const cur = C.grp[kind] || 'all', bar = el('div', 'cfilter');
+    const chips = el('div', 'chips');
+    [['all', '전체'], ['fav', '⭐ 즐겨찾기']].concat(groups).forEach(([v, n]) => {
+      const b = el('button', v === cur ? 'on' : '', n);
+      b.onclick = () => { C.grp[kind] = v; MJ.Audio.sfx('button'); renderCustom(); };
+      chips.appendChild(b);
+    });
+    const q = el('input', 'csearch'); q.type = 'search'; q.placeholder = '🔍 이름으로 찾기'; q.value = C.q[kind] || '';
+    let qt = null;
+    q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { C.q[kind] = q.value.trim(); renderCustom(); const n = document.querySelector('.csearch'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); };
+    bar.appendChild(q); bar.appendChild(chips); sub.appendChild(bar);
+    const F = favs(kind), word = (C.q[kind] || '').toLowerCase();
+    const g = groups.find(x => x[0] === cur);
+    return items.filter(x => (cur === 'all' || (cur === 'fav' ? F.includes(x.id) : g && g[2](x)))
+      && (!word || (x.name + ' ' + (x.desc || x.title || '')).toLowerCase().includes(word)))
+      .sort((a, b) => (F.includes(b.id) ? 1 : 0) - (F.includes(a.id) ? 1 : 0));
+  }
+
   function renderCustom() {
     const sub = $('#customSub'), grid = $('#customGrid');
     sub.innerHTML = ''; grid.innerHTML = '';
@@ -331,11 +364,13 @@ MJ.UI = (function () {
     if (C.tab === 'preset') { grid.style.display = 'block'; renderPresetTab(sub, grid); return; }
 
     if (C.tab === 'board') {
-      MJ.Registry.list('board').forEach(B => {
-        grid.appendChild(MJ.Admin.mark(card(B.name, B.desc, B.id === L().board, c => thumbBoard(c, B), () => {
+      const boards = filterBar(sub, 'board', MJ.Registry.list('board'), [['img', '🖼️ 그림 판', B => !!B.image], ['plain', '🪵 기본 판', B => !B.image]]);
+      boards.forEach(B => {
+        grid.appendChild(starOn(MJ.Admin.mark(card(B.name, B.desc, B.id === L().board, c => thumbBoard(c, B), () => {
           L().board = B.id; prevRd.setBoardDef(B); saveLoadout(); renderCustom();
-        }, MJ.Assets.status(B.image) === 'ok'), 'board', B.id));
+        }, MJ.Assets.status(B.image) === 'ok'), 'board', B.id), 'board', B.id));
       });
+      if (!boards.length) grid.appendChild(el('div', 'hint-line', '조건에 맞는 장기판이 없어요'));
       const B = MJ.Registry.get('board', L().board);
       hint(`🖼️ 배경 이미지 경로: ${B.image || '(없음)'}`, B.image);
     }
@@ -353,7 +388,8 @@ MJ.UI = (function () {
       const qb = el('button', 'btn small gold-btn', '✍️ 이 왕의 대사 직접 쓰기');
       qb.onclick = () => editQuotes(MJ.Registry.get('king', L().kings[C.side]));
       sub.appendChild(qb);
-      const ks = MJ.Registry.list('king').sort((a, b) => score(b) - score(a));
+      const ks = filterBar(sub, 'king', MJ.Registry.list('king').sort((a, b) => score(b) - score(a)),
+        [['special', '🌟 스페셜', k => !!k.special], ['set', '🎴 세트 왕', k => !!setName(k)], ['solo', '👑 단독 왕', k => !setName(k)]]);
       function score(k) { return (k.special ? 5 : 0) + (k.side === C.side ? 2 : k.side === 'any' ? 1 : 0); }
       ks.forEach(k => {
         const tag = setName(k) || (k.side === C.side ? '추천' : '');
@@ -363,6 +399,7 @@ MJ.UI = (function () {
           if (k.special && MJ.Special) MJ.Special.cutin({ king: k, side: C.side, text: '등장!', quote: (MJ.quotesOf(k, 'select') || [''])[0], entrance: true });
           toast(`${k.emoji || ''} ${k.name}: "${(MJ.quotesOf(k, 'select') || [''])[0]}"`);
         }, MJ.Assets.status(k.portrait) === 'ok', tag), 'king', k.id));
+        starOn(grid.lastChild, 'king', k.id);
         if (k.special) grid.lastChild.classList.add('special');
       });
       const k = MJ.Registry.get('king', L().kings[C.side]);
@@ -374,7 +411,9 @@ MJ.UI = (function () {
 
     if (C.tab === 'skin') {
       const t = C.type;
-      const list = MJ.Registry.list('skin', s => (t === 'ALL' ? !s.types : (!s.types || s.types.includes(t))));
+      const all = MJ.Registry.list('skin', s => (t === 'ALL' ? !s.types : (!s.types || s.types.includes(t))));
+      const tagSet = [...new Set(all.flatMap(s => s.tags || []))];
+      const list = filterBar(sub, 'skin', all, [['anim', '🎬 애니 스킨', s => !!s.sprite]].concat(tagSet.map(tg => [tg, tg, s => (s.tags || []).includes(tg)])));
       const showType = t === 'ALL' ? 'H' : t;
       list.forEach(s => {
         const on = t === 'ALL'
@@ -391,6 +430,7 @@ MJ.UI = (function () {
           const idx = B.findIndex(p => p && p.s === C.side && p.t === showType);
           setTimeout(() => prevRd.demo(idx), 80);
         }, MJ.Assets.status(path) === 'ok', s.sprite ? '🎬 애니' : ''), 'skin', s.id));
+        starOn(grid.lastChild, 'skin', s.id);
       });
       const curId = L().skins[C.side][t === 'ALL' ? 'R' : t];
       const cur = MJ.Registry.get('skin', curId);
@@ -731,7 +771,11 @@ MJ.UI = (function () {
     row('⚔️ 대국 시작 VS 연출', toggle(S.vsIntro !== false, v => { S.vsIntro = v; MJ.Store.save(); }));
     row('⚡ 장군·외통 컷인', toggle(S.cutin !== false, v => { S.cutin = v; MJ.Store.save(); }));
     row('🎬 장기판 등장 연출', toggle(S.boardIntro !== false, v => { S.boardIntro = v; MJ.Store.save(); }));
+    body.appendChild(el('div', 'label', '🧹 화려한 판 차분하게 (장기알이 잘 보이게)'));
+    body.appendChild(seg([{ v: 'off', label: '끄기' }, { v: 'auto', label: '자동' }, { v: 'strong', label: '강하게' }], S.boardCalm || 'auto', v => { S.boardCalm = v; MJ.Store.save(); MJ.emit('resize'); }));
+    row('🎯 장기알 뒤 어두운 받침 항상', toggle(!!S.pieceBack, v => { S.pieceBack = v; MJ.Store.save(); }));
     row('🖼️ 판 금테두리·조명', toggle(S.boardFrame !== false, v => { S.boardFrame = v; MJ.Store.save(); MJ.emit('resize'); }));
+    row('↶ 무르기 전에 한 번 더 묻기', toggle(S.undoConfirm !== false, v => { S.undoConfirm = v; MJ.Store.save(); }));
     row('🎥 잡을 때 카메라 연출', toggle(S.camera !== false, v => { S.camera = v; MJ.Store.save(); }));
     body.appendChild(el('div', 'label', '기물 이동 속도'));
     body.appendChild(seg([{ v: 0.8, label: '느리게' }, { v: 1.2, label: '보통' }, { v: 2, label: '빠르게' }], S.animSpeed, v => { S.animSpeed = v; MJ.Store.save(); }));

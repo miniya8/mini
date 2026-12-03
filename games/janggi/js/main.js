@@ -61,21 +61,33 @@
     let rt = null;
     // 실제 보이는 높이를 CSS 에 알려 줌 (카카오톡·네이버 등 앱 안 브라우저는 100vh/100dvh 가 화면보다 커서 아래가 잘림)
     // 아래 여백: 설정값(자동이면 카카오톡 안에서만 도구 막대 높이만큼) — 카카오톡은 보이는 높이를 실제보다 크게 알려 줄 때가 있음
+    // 화면에 실제로 보이는 높이: 고정 위치 막대(위0~아래0)의 높이가 가장 정확 (화면을 돌린 직후 innerHeight 가 늦게 바뀌는 앱 안 브라우저 대비)
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:0;top:0;bottom:0;width:1px;pointer-events:none;visibility:hidden;z-index:-1';
+    document.body.appendChild(probe);
     const setH = () => {
       const vv = window.visualViewport, ih = window.innerHeight || document.documentElement.clientHeight;
+      const typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
       let h = ih;
-      if (vv && vv.height > 200 && vv.height < h && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) h = vv.height;   // 글자 입력 중(키보드)엔 줄이지 않음
+      if (probe.offsetHeight > 200) h = Math.min(h, probe.offsetHeight);
+      if (vv && vv.height > 200 && vv.height < h && !typing) h = vv.height;   // 글자 입력 중(키보드)엔 줄이지 않음
+      const w = (vv && vv.width) || window.innerWidth;
+      const land = w > h * 1.05;
+      document.documentElement.classList.toggle('wide', land);                 // 가로(폴드 펼친 화면 가로 포함): 판 왼쪽 · 메뉴 오른쪽
+      document.documentElement.classList.toggle('short', land && h < 520);      // 가로로 눕혀 높이가 낮은 화면: 더 촘촘하게
       const bi = (MJ.Store.get().settings || {}).bottomInset;
-      const kb = (bi === undefined || bi === 'auto') ? (window.MJ_IN_KAKAO ? 56 : 0) : (+bi || 0);
+      const kb = (bi === undefined || bi === 'auto') ? (window.MJ_IN_KAKAO ? (land ? 40 : 56) : 0) : (+bi || 0);
       h = Math.round(h - kb);
-      if (h > 200) document.documentElement.style.setProperty('--app-h', h + 'px');
+      if (h > 160) document.documentElement.style.setProperty('--app-h', h + 'px');
     };
     MJ.fitHeight = () => { setH(); MJ.emit('resize'); };
     setH(); [300, 1000, 2500].forEach(t => setTimeout(() => { setH(); MJ.emit('resize'); }, t));
-    window.addEventListener('orientationchange', () => setTimeout(setH, 250));
     const onResize = () => { setH(); clearTimeout(rt); rt = setTimeout(() => MJ.emit('resize'), 120); };
+    // 화면 회전: 앱 안 브라우저는 크기가 몇 번에 걸쳐 바뀌므로 여러 번 다시 잼
+    const onRotate = () => [80, 250, 500, 900, 1500, 2500].forEach(t => setTimeout(() => { setH(); MJ.emit('resize'); }, t));
     window.addEventListener('resize', onResize);
-    window.addEventListener('orientationchange', onResize);
+    window.addEventListener('orientationchange', onRotate);
+    if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', onRotate);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
     // 휴대폰: 길게 누르기 메뉴 / 핀치 확대 막기
     document.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
