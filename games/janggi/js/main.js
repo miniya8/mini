@@ -95,7 +95,8 @@
     // (더블탭 확대는 CSS touch-action: manipulation 으로 막음)
     // 링크로 들어오면 바로 멀티 참가 (?room=CODE)
     // 카카오톡 안에서도 그대로 방에 들어감 (기본 브라우저로 넘기면 게임 주소가 열리지 않아서 넘기지 않음)
-    MJ.Invite && MJ.Invite.checkLink();
+    const linked = MJ.Invite && MJ.Invite.checkLink();
+    if (!linked && MJ.Lobby) setTimeout(() => MJ.Lobby.offerRejoin(), 900);   // 꺼졌던 멀티 대국 이어하기
     if (window.MJ_IN_KAKAO) kakaoTip();
     // 안드로이드 뒤로가기 대신 화면 내 뒤로
     document.addEventListener('visibilitychange', () => { if (document.hidden) MJ.Audio.pauseBgm(); else if (MJ.Audio.isUnlocked()) MJ.Audio.resumeBgm(); });

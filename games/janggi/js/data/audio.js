@@ -37,9 +37,6 @@ MJ.register('sfx', [
    *   원본: tools/make_skin_sfx.py (Mixkit 무료 효과음) · buf:true = 미리 디코딩해서 바로 재생
    *   예) assets/audio/sfx/capture_fighters_C.mp3 → 격투가 포(켄)의 공격음 */
   { id: 'transform', src: 'assets/audio/sfx/transform.mp3', synth: { wave: 'chime', freq: 880, dur: 0.4, vol: 0.25 } },
-  { id: 'transform_idol', buf: true, src: 'assets/audio/sfx/transform_idol.mp3' },
-  { id: 'move_idol', buf: true, src: 'assets/audio/sfx/move_idol.mp3' },
-  { id: 'capture_idol', buf: true, src: 'assets/audio/sfx/capture_idol.mp3' },
   { id: 'dance_idol', buf: true, src: 'assets/audio/sfx/dance_idol.mp3' },
   { id: 'transform_kof', buf: true, src: 'assets/audio/sfx/transform_kof.mp3' },
   { id: 'move_kof', buf: true, src: 'assets/audio/sfx/move_kof.mp3' },
@@ -54,11 +51,6 @@ MJ.register('sfx', [
   { id: 'transform_saiyans', buf: true, src: 'assets/audio/sfx/transform_saiyans.mp3', synth: { wave: 'zap', freq: 300, dur: 0.5, vol: 0.35 } },
   { id: 'move_saiyans', buf: true, src: 'assets/audio/sfx/move_saiyans.mp3', synth: { wave: 'whoosh', dur: 0.3, vol: 0.45 } },
   { id: 'capture_saiyans', buf: true, src: 'assets/audio/sfx/capture_saiyans.mp3', synth: { wave: 'zap', freq: 1400, dur: 0.45, vol: 0.55 } },
-  { id: 'transform_pirates', buf: true, src: 'assets/audio/sfx/transform_pirates.mp3' },
-  { id: 'move_pirates', buf: true, src: 'assets/audio/sfx/move_pirates.mp3', synth: { wave: 'creak', dur: 0.3, vol: 0.4 } },
-  { id: 'capture_pirates', buf: true, src: 'assets/audio/sfx/capture_pirates.mp3', synth: { wave: 'punch', freq: 140, vol: 0.7 } },
-  { id: 'capture_pirates_C', buf: true, src: 'assets/audio/sfx/capture_pirates_C.mp3', synth: { wave: 'boom', dur: 0.5, vol: 0.6 } },
-  { id: 'capture_pirates_R', buf: true, src: 'assets/audio/sfx/capture_pirates_R.mp3', synth: { wave: 'metal', dur: 0.35, vol: 0.45 } },
   { id: 'transform_medieval', buf: true, src: 'assets/audio/sfx/transform_medieval.mp3' },
   { id: 'move_medieval', buf: true, src: 'assets/audio/sfx/move_medieval.mp3' },
   { id: 'capture_medieval', buf: true, src: 'assets/audio/sfx/capture_medieval.mp3' },

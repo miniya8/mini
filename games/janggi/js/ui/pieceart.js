@@ -102,7 +102,7 @@ MJ.PieceArt = (function () {
     const pad = Math.ceil(dS + bS * 1.6) + 2, W = sp.frameW + pad * 2, H = sp.frameH + pad * 2;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d');
-    const one = () => x.drawImage(sheet, f * sp.frameW, row * sp.frameH, sp.frameW, sp.frameH, pad, pad, sp.frameW, sp.frameH);
+    const one = () => x.drawImage(sheet, f * sp.fw, row * sp.fh, sp.fw, sp.fh, pad, pad, sp.frameW, sp.frameH);
     if (dS > 0) {
       x.shadowColor = color; x.shadowBlur = 0;
       for (const [ox, oy] of [[dS, 0], [-dS, 0], [0, dS], [0, -dS]]) { x.shadowOffsetX = ox; x.shadowOffsetY = oy; one(); }
@@ -181,7 +181,7 @@ MJ.PieceArt = (function () {
           g.shadowColor = sc; g.shadowBlur = 0;
           for (const [ox, oy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {
             g.shadowOffsetX = ox; g.shadowOffsetY = oy;
-            g.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh);
+            g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
           }
           g.shadowOffsetX = 0; g.shadowOffsetY = 0;
         }
@@ -190,11 +190,11 @@ MJ.PieceArt = (function () {
           g.shadowColor = sc;
           g.shadowBlur = r * (isToken ? 0.25 : 0.45);
         }
-        g.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh);
+        g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
         if (o.flash > 0) { // 맞는 순간 하얗게 번쩍
           g.save(); g.shadowBlur = 0; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, o.flash);
-          g.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh);
-          g.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh);
+          g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
+          g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
           g.restore();
         }
         if (body && o.aura !== false && T.unitBadge && !o.noBadge) {
@@ -203,7 +203,7 @@ MJ.PieceArt = (function () {
           if (!!o.flip !== (sp.face < 0)) g.scale(-1, 1);
           badge(g, 0, -r * 1.55, Math.max(7, r * 0.55), side);
         }
-        if (o.selected) { g.shadowBlur = r * 0.4; g.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh); }
+        if (o.selected) { g.shadowBlur = r * 0.4; g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh); }
         g.restore();
         return;
       }
@@ -342,7 +342,7 @@ MJ.PieceArt = (function () {
       const A = sp.anims[an];
       const k = (w * 1.05) / (sp.frameW === 240 ? 150 : sp.frameH); // 240x200 시트도 예전(200x150)과 같은 크기로
       const dw = sp.frameW * k, dh = sp.frameH * k;
-      g.drawImage(sheet, fi * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, (w - dw) / 2, (h - dh) / 2 + h * 0.04, dw, dh);
+      g.drawImage(sheet, fi * sp.fw, A.row * sp.fh, sp.fw, sp.fh, (w - dw) / 2, (h - dh) / 2 + h * 0.04, dw, dh);
       return;
     }
     const gr = g.createLinearGradient(0, 0, w, h);

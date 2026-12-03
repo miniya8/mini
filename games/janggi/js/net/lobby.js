@@ -65,7 +65,7 @@ MJ.Lobby = (function () {
         break;
       case 'bye': {
         const st0 = MJ.Game.state(), resultOpen = inGame && st0 && st0.over;
-        oppLeft = true; rematch.opp = false; rmEmit();
+        oppLeft = true; rematch.opp = false; rmEmit(); clearSession();
         MJ.UI.toast(`🚪 ${opp ? opp.nick : '상대'}님이 방을 나갔어요`, 3000);
         if (resultOpen) { opp = null; break; }   // 결과 창에서 '나갔어요'를 보여 주고, 로비로는 직접 누르게
         if (MJ.Net.role() === 'guest') { leave(); MJ.UI.show('menu'); }
@@ -75,6 +75,46 @@ MJ.Lobby = (function () {
       default: MJ.Game.remote(d);
     }
   });
+
+  /* ---------- 재접속 이어하기: 앱이 꺼지거나 새로고침돼도 같은 방에서 판을 이어감 ---------- */
+  const SKEY = 'mj-online-session', SESSION_MS = 30 * 60 * 1000;
+  function saveSession() {
+    const st = MJ.Game.state();
+    if (!st || st.mode !== 'online' || !MJ.Net.code()) return;
+    if (st.over) { clearSession(); return; }
+    try { localStorage.setItem(SKEY, JSON.stringify({ code: MJ.Net.code(), role: MJ.Net.role(), setup: st.setup, moves: MJ.Game.moveList(), opp, at: Date.now() })); } catch (e) {}
+  }
+  function clearSession() { try { localStorage.removeItem(SKEY); } catch (e) {} }
+  function loadSession() {
+    try { const s = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (s && Date.now() - s.at < SESSION_MS && s.code && s.setup) return s; } catch (e) {}
+    clearSession(); return null;
+  }
+  /* 게임을 켰을 때 이어갈 멀티 대국이 있으면 물어봄 */
+  function offerRejoin() {
+    const s = loadSession(); if (!s) return false;
+    const mins = Math.max(1, Math.round((Date.now() - s.at) / 60000));
+    MJ.UI.modal({
+      title: '🔌 진행 중이던 멀티 대국',
+      text: `방 ${s.code} · ${(s.opp && s.opp.nick) || '상대'}님과 ${s.moves.length}수째 (${mins}분 전). 이어서 둘까요?`,
+      buttons: [
+        { label: '▶ 이어서 두기', cls: 'primary', fn: () => rejoin(s) },
+        { label: '그만두기', fn: () => clearSession() },
+      ],
+    });
+    return true;
+  }
+  async function rejoin(s) {
+    opp = s.opp || { nick: '상대' }; lastOppNick = opp.nick; inGame = true; view = s.role === 'host' ? 'host' : 'guest';
+    startGame(s.setup, s.moves);       // 내 기기에 저장된 판으로 먼저 보여 주고
+    MJ.Game.setNetLost(true);
+    MJ.UI.toast(s.role === 'host' ? `🔌 방 ${s.code}를 다시 열고 상대를 기다려요…` : `🔌 방 ${s.code}에 다시 들어가는 중…`, 4000);
+    try {
+      if (s.role === 'host') await MJ.Net.host(s.code);   // 상대가 들어오면 'hello' → 방장이 판을 맞춰 보냄
+      else await MJ.Net.join(s.code);                     // 들어가면 방장이 판을 맞춰 보냄(sync)
+    } catch (e) {
+      if (s.role !== 'host') scheduleRejoin(); else MJ.UI.toast('방을 다시 열지 못했어요. 잠시 후 다시 시도해 주세요.', 4000);
+    }
+  }
 
   function scheduleRejoin() {
     clearTimeout(rejoinT);
@@ -126,6 +166,7 @@ MJ.Lobby = (function () {
     MJ.FirstMove.close();
     MJ.UI.closeModal();
     MJ.Game.start(setup, { replay: moves });
+    setTimeout(saveSession, 0);
   }
 
   function requestRematch() {
@@ -141,7 +182,7 @@ MJ.Lobby = (function () {
   function desync() { if (MJ.Net.role() === 'host') sendSync(); else MJ.Net.send({ t: 'sync-req' }); }
 
   function leave() {
-    clearTimeout(rejoinT);
+    clearTimeout(rejoinT); clearSession();
     MJ.Net.send({ t: 'bye' });
     setTimeout(() => MJ.Net.leave(), 150);
     opp = null; roomInfo = null; inGame = false; view = 'home'; oppLeft = false; oppLost = false; rematch = { me: false, opp: false };
@@ -367,5 +408,5 @@ MJ.Lobby = (function () {
     return { me: { nick: store().profile.nick || '나', king: kg(store().loadout) }, opp: { nick: (opp && opp.nick) || '상대', king: kg(opp && opp.loadout) } };
   }
   function resendHello() { if (MJ.Net.connected()) MJ.Net.send({ t: 'loadout', loadout: store().loadout }); }
-  return { open, render, autoJoin, resendHello, requestRematch, rematchState, leaveToMenu, desync, peerInfo, back: () => { if (MJ.Net.role()) leave(); MJ.UI.back(); } };
+  return { saveSession, clearSession, offerRejoin, open, render, autoJoin, resendHello, requestRematch, rematchState, leaveToMenu, desync, peerInfo, back: () => { if (MJ.Net.role()) leave(); MJ.UI.back(); } };
 })();

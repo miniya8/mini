@@ -151,9 +151,9 @@ MJ.Special = (function () {
         cg.translate(260, 280);
         if (sp.face < 0) cg.scale(-1, 1);
         cg.shadowColor = T.bgFx === 'paper' ? 'rgba(10,8,4,.55)' : T.main; cg.shadowBlur = T.bgFx === 'paper' ? 18 : 34;
-        cg.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh);
+        cg.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
         cg.shadowColor = T.glow; cg.shadowBlur = 8;
-        cg.drawImage(sheet, f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh);
+        cg.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
         cg.restore();
       } else if (lastKey !== 'p') {
         lastKey = 'p'; try { MJ.PieceArt.portrait(cg, 520, 520, k, o.side); } catch (e) {}
@@ -336,7 +336,7 @@ MJ.Special = (function () {
           last = f; g.clearRect(0, 0, 160, 160);
           const kk = 160 / sp.tokenDiam * 0.4, dw = sp.frameW * kk, dh = sp.frameH * kk;
           g.save(); g.translate(80, 90); if (sp.face < 0) g.scale(-1, 1);
-          g.drawImage(MJ.Assets.img(sp.sheet), f * sp.frameW, A.row * sp.frameH, sp.frameW, sp.frameH, -dw / 2, -dh / 2, dw, dh); g.restore();
+          g.drawImage(MJ.Assets.img(sp.sheet), f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh); g.restore();
         }
       } else if (last !== 'p') { last = 'p'; try { MJ.PieceArt.portrait(g, 160, 160, k, o.side); } catch (e) {} }
       requestAnimationFrame(tick);

@@ -27,7 +27,8 @@ MJ.Game = (function () {
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && st && !st.over && MJ.UI.current() === 'game') keepAwake(true); });
   function saveResume() {
-    if (!st || st.mode === 'online') return;
+    if (st && st.mode === 'online') { MJ.Lobby && MJ.Lobby.saveSession(); return; }
+    if (!st) return;
     const S = MJ.Store.get();
     S.resume = st.over ? null : { setup: Object.assign({}, st.setup, { forms: st.forms }), moves: moveList(), ply: st.ply, at: Date.now() };
     MJ.Store.save();

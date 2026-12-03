@@ -83,18 +83,20 @@ MJ.Net = (function () {
   }
 
   /* 방 만들기 */
-  async function host() {
+  /* fixed: 재접속 이어하기 때 예전 방 코드를 그대로 다시 엶 (예전 연결이 서버에서 풀릴 때까지 몇 번 다시 시도) */
+  async function host(fixed) {
     await loadLib();
     leave(true);
     role = 'host';
     return new Promise((res, rej) => {
       let tries = 0;
       const tryOpen = () => {
-        code = newCode();
+        code = fixed || newCode();
         peer = makePeer(C.prefix + code);
         peer.on('open', () => res(code));
         peer.on('connection', c => { attach(c); });
         peer.on('error', e => {
+          if (e.type === 'unavailable-id' && fixed && tries++ < 20) { peer.destroy(); setTimeout(tryOpen, 3000); return; }
           if (e.type === 'unavailable-id' && tries++ < 5) { peer.destroy(); tryOpen(); return; }
           fire('error', errText(e)); rej(new Error(errText(e)));
         });

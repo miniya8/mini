@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '3.17.0',
+  version: '3.18.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -63,6 +63,7 @@ MJ.CONFIG = {
   },
 
   difficulties: {
+    practice: { name: '연습', depth: 1, timeMs: 150, blunder: 0.85, jitter: 4.0, gift: 0.6, desc: '처음 배우는 분용 · AI가 일부러 많이 봐줘요' },
     novice: { name: '입문', depth: 1, timeMs: 200,  blunder: 0.65, jitter: 3.0 },
     easy:   { name: '초보', depth: 1, timeMs: 300,  blunder: 0.40, jitter: 2.0 },
     normal: { name: '중수', depth: 3, timeMs: 900,  blunder: 0.10, jitter: 0.6 },
@@ -74,6 +75,10 @@ MJ.CONFIG = {
     balanced:   { name: '균형형', icon: '⚖️', attack: 0,    guard: 0,    skill: 0.6, desc: '공격과 수비를 고르게' },
     aggressive: { name: '공격형', icon: '🔥', attack: 0.06, guard: -0.02, skill: 0.95, desc: '적 왕을 향해 거침없이 돌진' },
     defensive:  { name: '수비형', icon: '🛡️', attack: -0.01, guard: 0.18, skill: 0.35, desc: '궁을 단단히 지키며 실수를 기다림' },
+    checker:    { name: '장군광', icon: '📣', attack: 0.03, guard: 0, check: 0.9, skill: 0.7, desc: '틈만 나면 장군을 부름' },
+    hunter:     { name: '사냥꾼', icon: '🏹', attack: 0.02, guard: 0, hunt: 0.12, skill: 0.6, desc: '잡을 수 있는 기물은 놓치지 않음' },
+    trickster:  { name: '기교형', icon: '🐎', attack: 0.01, guard: 0.03, trick: 0.12, skill: 0.5, desc: '마·포를 앞세운 변칙 운영' },
+    pawnstorm:  { name: '졸 돌격', icon: '🐜', attack: 0.02, guard: 0, pawn: 0.18, skill: 0.5, desc: '졸(병)을 줄지어 밀고 올라옴' },
   },
 
   /* 이 수(양쪽 합)를 넘으면 점수로 승패 판정 */
@@ -112,9 +117,21 @@ MJ.other = s => (s === 'cho' ? 'han' : 'cho');
  *  - 일반: sprite.sheet 패턴('{side}_{type}') 사용
  *  - manifest 방식: sprite.manifest['cho_R'] = { file, anims, tokenFrames } (기물마다 프레임 수가 다른 시트)
  *    없는 조합은 null → 코드 그림으로 표시 */
+/* 휴대폰은 가로세로 절반 크기 시트(X_s.webp)를 씀 → 메모리 1/4. 설정 '기물 그림 품질'(auto/high/light) */
+MJ.smallSheets = function () {
+  const q = (MJ.Store && MJ.Store.get && (MJ.Store.get().settings || {}).sheetQuality) || 'auto';
+  if (q === 'high') return false;
+  if (q === 'light') return true;
+  const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  const big = Math.max(screen.width || 0, screen.height || 0);
+  return (coarse && big < 1100) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+};
 MJ.spriteFor = (function () {
-  const cache = new WeakMap();
+  let cache = new WeakMap(), small = null;
   return function (sp, side, type) {
+    if (!sp) return null;
+    if (small === null) small = MJ.smallSheets();
+    if (sp === 'reset') { cache = new WeakMap(); small = null; return null; }
     if (!sp) return null;
     let m = cache.get(sp);
     if (!m) { m = new Map(); cache.set(sp, m); }
@@ -131,6 +148,10 @@ MJ.spriteFor = (function () {
       }
     } else {
       r = Object.assign({}, sp, { sheet: MJ.Assets ? MJ.Assets.fill(sp.sheet, { side, type }) : sp.sheet.replace('{side}', side).replace('{type}', type) });
+    }
+    if (r) {   // 시트에서 잘라 올 칸 크기 (작은 시트면 절반) — 화면에 그리는 크기는 frameW/H 그대로
+      if (small && MJ.SMALL_SHEETS && MJ.SMALL_SHEETS.has(r.sheet)) { r.sheet = r.sheet.replace(/\.(webp|png)$/i, '_s.webp'); r.fw = r.frameW / 2; r.fh = r.frameH / 2; }
+      else { r.fw = r.frameW; r.fh = r.frameH; }
     }
     m.set(key, r);
     return r;

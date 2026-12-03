@@ -494,3 +494,9 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
 - game.js hudTimer: 0.25초마다 바뀐 글자·막대만 고침
 - sidepanel.js: 같은 장면이면 다시 안 그림 · CSS: 터치 기기에서 backdrop-filter 끔, 안 보이는 화면 content-visibility
 - pieceart.js: 굽힌 프레임 캐시 260 → 180
+
+## v3.18 — 휴대폰 가벼운 그림 · AI 성격 · 멀티 재접속
+- tools/make_small_sheets.py: 모든 기물 시트의 절반 크기본 X_s.webp (메모리 1/4). 새 시트를 넣으면 이 스크립트를 한 번 돌리세요
+- config.js MJ.smallSheets(): 휴대폰(터치 + 화면 1100px 미만) 또는 메모리 4GB 이하면 작은 시트. 설정 '기물 그림 품질'(자동/고화질/가볍게) · 시트 원본 칸 크기 sp.fw/sp.fh
+- AI: 난이도 '연습'(일부러 많이 봐줌) · 성격 장군광/사냥꾼/기교형/졸 돌격 추가
+- 멀티 재접속 이어하기: 둔 수마다 localStorage 'mj-online-session' 저장(30분). 다시 켜면 이어서 두기 → 방장은 같은 방 코드를 다시 열고, 참가자는 그 방에 다시 들어감 → 방장이 판을 맞춰 보냄

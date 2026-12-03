@@ -33,6 +33,11 @@ MJ.AI = (function () {
       const d = Math.abs(r - Math.floor(ek / 9)) + Math.abs(c - ek % 9);
       v += PER.attack * Math.max(0, 10 - d);
     }
+    if (PER.trick && 'HC'.includes(p.t)) {   // 기교형: 마·포가 중앙·적진 앞쪽에 있을수록
+      const adv = p.s === 'cho' ? 9 - r : r;
+      v += PER.trick * ((adv >= 3 && adv <= 7 ? 2 : 0) + (4 - Math.abs(c - 4)) * 0.5);
+    }
+    if (PER.pawn && p.t === 'P') { const adv = p.s === 'cho' ? 9 - r : r; v += PER.pawn * Math.max(0, adv - 3); }
     if (PER.guard && mk >= 0 && 'AEHC'.includes(p.t)) {
       const d = Math.max(Math.abs(r - Math.floor(mk / 9)), Math.abs(c - mk % 9));
       if (d <= 2) v += PER.guard * (3 - d);
@@ -98,7 +103,7 @@ MJ.AI = (function () {
   /* 메인: 최선수 반환 (없으면 null = 한수쉼) */
   function think(board, side, diffKey, persona) {
     PER = MJ.CONFIG.personas[persona] || null;
-    if (PER && !PER.attack && !PER.guard) PER = null;
+    if (PER && !PER.attack && !PER.guard && !PER.check && !PER.hunt && !PER.trick && !PER.pawn) PER = null;
     try { return think0(board, side, diffKey); } finally { PER = null; }
   }
   function think0(board, side, diffKey) {
@@ -128,13 +133,24 @@ MJ.AI = (function () {
         break;
       }
     }
+    // 성격: 장군광은 장군 거는 수, 사냥꾼은 잡는 수에 가산 (지는 수까지 고르지는 않게 작은 값)
+    if (PER && (PER.check || PER.hunt)) scored.forEach(it => {
+      if (it.s < -KING_CAP / 2) return;
+      if (PER.hunt && it.m.cap) it.s += PER.hunt * V[it.m.cap.t];
+      if (PER.check) { R.make(b, it.m); if (R.inCheck(b, MJ.other(side))) it.s += PER.check; R.unmake(b, it.m); }
+    });
+    // 연습: 내 기물을 잡을 수 있어도 자주 봐줌
+    if (D.gift && Math.random() < D.gift) {
+      const soft = scored.filter(it => !it.m.cap && it.s > -KING_CAP / 2);
+      if (soft.length) scored = soft;
+    }
     // 동점 다양화 + 난이도별 흔들기
     scored.forEach(it => { it.s += (Math.random() - 0.5) * D.jitter; });
     scored.sort((x, y) => y.s - x.s);
 
     if (D.blunder > 0 && Math.random() < D.blunder && scored.length > 1) {
       // 실수: 상위 몇 개 중 하나 (단, 왕을 바로 내주는 수는 피함)
-      const pool = scored.slice(1, Math.min(scored.length, (diffKey === 'easy' || diffKey === 'novice') ? 8 : 3))
+      const pool = scored.slice(1, Math.min(scored.length, (diffKey === 'easy' || diffKey === 'novice' || diffKey === 'practice') ? 8 : 3))
         .filter(it => it.s > -KING_CAP / 2);
       if (pool.length) return pool[Math.floor(Math.random() * pool.length)].m;
     }

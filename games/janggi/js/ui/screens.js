@@ -740,9 +740,12 @@ MJ.UI = (function () {
     add('대전 방식', seg([{ v: 'ai', label: '🤖 AI 대전' }, { v: 'local', label: '👥 한 기기 2인' }], S.mode, v => { S.mode = v; renderSetup(); }));
     if (S.mode === 'ai') {
       add('내 진영 (초나라가 먼저 둡니다)', seg([{ v: 'cho', label: `초나라 · ${kn('cho')}`, cls: 'cho' }, { v: 'han', label: `한나라 · ${kn('han')}`, cls: 'han' }], S.mySide, v => { S.mySide = v; }));
-      add('AI 난이도', seg(Object.entries(MJ.CONFIG.difficulties).map(([k, d]) => ({ v: k, label: d.name })), S.diff, v => { S.diff = v; }));
+      const ddesc = el('div', 'label persona-desc', (MJ.CONFIG.difficulties[S.diff] || {}).desc || '');
+      const dseg = seg(Object.entries(MJ.CONFIG.difficulties).map(([k, d]) => ({ v: k, label: (k === 'practice' ? '🌱 ' : '') + d.name })), S.diff, v => { S.diff = v; ddesc.textContent = MJ.CONFIG.difficulties[v].desc || ''; });
+      dseg.classList.add('wrap'); add('AI 난이도', dseg); body.appendChild(ddesc);
       const P = MJ.CONFIG.personas, pdesc = el('div', 'label persona-desc', (P[S.persona || 'balanced'] || P.balanced).desc);
-      add('AI 성격', seg(Object.entries(P).map(([k, d]) => ({ v: k, label: d.icon + ' ' + d.name })), S.persona || 'balanced', v => { S.persona = v; pdesc.textContent = P[v].desc; }));
+      const pseg = seg(Object.entries(P).map(([k, d]) => ({ v: k, label: d.icon + ' ' + d.name })), S.persona || 'balanced', v => { S.persona = v; pdesc.textContent = P[v].desc; });
+      pseg.classList.add('wrap'); add('AI 성격', pseg);
       body.appendChild(pdesc);
       add('내 차림', seg(forms, S.myForm, v => { S.myForm = v; }));
       add('AI 차림', seg([{ v: 'random', label: '🎲 랜덤' }].concat(forms), S.oppForm, v => { S.oppForm = v; }));
@@ -783,6 +786,8 @@ MJ.UI = (function () {
     row('⚔️ 대국 시작 VS 연출', toggle(S.vsIntro !== false, v => { S.vsIntro = v; MJ.Store.save(); }));
     row('⚡ 장군·외통 컷인', toggle(S.cutin !== false, v => { S.cutin = v; MJ.Store.save(); }));
     row('🎬 장기판 등장 연출', toggle(S.boardIntro !== false, v => { S.boardIntro = v; MJ.Store.save(); }));
+    body.appendChild(el('div', 'label', `🖼️ 기물 그림 품질 (지금: ${MJ.smallSheets() ? '가볍게' : '고화질'})`));
+    body.appendChild(seg([{ v: 'auto', label: '자동' }, { v: 'high', label: '고화질' }, { v: 'light', label: '가볍게' }], S.sheetQuality || 'auto', v => { S.sheetQuality = v; MJ.Store.save(); toast('다음에 게임을 켤 때 적용돼요 (가볍게 = 메모리 1/4, 휴대폰 자동)', 3200); }));
     body.appendChild(el('div', 'label', '🧹 화려한 판 차분하게 (장기알이 잘 보이게)'));
     body.appendChild(seg([{ v: 'off', label: '끄기' }, { v: 'auto', label: '자동' }, { v: 'strong', label: '강하게' }], S.boardCalm || 'auto', v => { S.boardCalm = v; MJ.Store.save(); MJ.emit('resize'); }));
     row('🎯 장기알 뒤 어두운 받침 항상', toggle(!!S.pieceBack, v => { S.pieceBack = v; MJ.Store.save(); }));

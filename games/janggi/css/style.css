@@ -1442,3 +1442,6 @@ html.wide .v2 .gside { grid-column: 2; grid-row: 3; }
 }
 /* 화면에 안 보이는 화면은 그리기 계산에서 빼기 */
 .screen:not(.active) { content-visibility: hidden; }
+
+/* 고를 게 많은 줄은 여러 줄로 */
+.seg.wrap { flex-wrap: wrap; } .seg.wrap button { flex: 1 0 28%; }
