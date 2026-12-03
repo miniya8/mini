@@ -76,7 +76,7 @@ MJ.Game = (function () {
    * opts : { replay: [moves] }  (재접속 동기화) */
   function start(setup, opts) {
     opts = opts || {};
-    MJ.Spectacle.stop();
+    MJ.Spectacle.stop(); MJ.SidePanel && MJ.SidePanel.reset();
     const forms = Object.keys(MJ.CONFIG.formations);
     const mySide = setup.mode === 'local' ? 'cho' : setup.mySide;
     let F = setup.forms;
@@ -875,6 +875,7 @@ MJ.Game = (function () {
     const card = side === rd.state.view ? $('#cardBottom') : $('#cardTop');
     const b = card.querySelector('.bubble'); if (!b) return;
     b.textContent = txt; b.classList.add('show');
+    MJ.SidePanel && MJ.SidePanel.say(side, txt);
     clearTimeout(bubbleT[side]); bubbleT[side] = setTimeout(() => b.classList.remove('show'), 2300);
   }
 
@@ -921,6 +922,7 @@ MJ.Game = (function () {
   function hud() {
     if (!st) return;
     renderEval();
+    if (MJ.SidePanel) try { MJ.SidePanel.update(); } catch (e) { console.warn(e); }
     const cb = document.querySelector('[data-act="chat"]'); if (cb) cb.hidden = st.mode !== 'online';
     const eb = document.querySelector('[data-act="emote"]'); if (eb) eb.hidden = st.mode !== 'online';
     const view = rd.state.view;
@@ -1120,12 +1122,18 @@ MJ.Game = (function () {
     scr.classList.remove('fit1', 'fit2', 'fit3');
     const lay = scr.querySelector('.game-layout'), bw = scr.querySelector('.board-wrap');
     const wide = document.documentElement.classList.contains('wide');
+    // 세로지만 폭이 남는 화면(폴드 펼침 세로 등): 판 옆에 칸을 하나 더 둠
+    scr.classList.remove('roomy');
+    if (!wide && lay.clientWidth - bw.clientHeight * 0.92 >= 180) scr.classList.add('roomy');
     const bad = () => lay.scrollHeight > lay.clientHeight + 1 || scr.scrollHeight > scr.clientHeight + 1 || (!wide && scr.clientWidth < 640 && bw.clientHeight < bw.clientWidth * 0.95);
     for (const c of ['fit1', 'fit2', 'fit3']) { if (!bad()) break; scr.classList.add(c); }
     // 그래도 넘치면(아주 낮은 화면) 메뉴 줄을 살짝 줄여서라도 화면 안에 넣음
     const dock = scr.querySelector('.dock');
     if (dock) { dock.style.zoom = ''; const over = Math.max(lay.scrollHeight - lay.clientHeight, scr.scrollHeight - scr.clientHeight);
       if (over > 1 && dock.offsetHeight > 40) dock.style.zoom = Math.max(0.6, (dock.offsetHeight - over) / dock.offsetHeight).toFixed(3); }
+    // 옆 칸 높이에 따라 보일 칸 고르기
+    const gs = scr.querySelector('.gside');
+    if (gs) { const h = gs.clientHeight; gs.classList.toggle('h1', h > 0 && h < 210); gs.classList.toggle('h2', h >= 210 && h < 420); if (MJ.SidePanel) setTimeout(() => MJ.SidePanel.update(), 0); }
   }
   function setNetLost(v) { if (st) { st.netLost = v; document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; }); hud(); } }
 

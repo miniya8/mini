@@ -212,6 +212,17 @@ MJ.Renderer = function (canvas, opt) {
       const gr = b.createLinearGradient(0, 0, 0, H);
       gr.addColorStop(0, B.colors.bg[0]); gr.addColorStop(1, B.colors.bg[1]);
       b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      // 판 바깥 여백: 같은 그림을 흐리게 번져서 채움 (작게 줄였다 키우면 흐려짐 — 모든 브라우저에서 가벼움)
+      if (imgRect.w < W - 8 || imgRect.h < H - 8) {
+        try {
+          const t = document.createElement('canvas'); t.width = 24; t.height = Math.max(8, Math.round(24 * im.height / im.width));
+          t.getContext('2d').drawImage(im, 0, 0, t.width, t.height);
+          const s = Math.max(W / t.width, H / t.height);
+          b.save(); b.imageSmoothingEnabled = true; b.globalAlpha = 0.55;
+          b.drawImage(t, (W - t.width * s) / 2, (H - t.height * s) / 2, t.width * s, t.height * s);
+          b.globalAlpha = 0.45; b.fillStyle = '#05040a'; b.fillRect(0, 0, W, H); b.restore();
+        } catch (e) {}
+      }
       b.drawImage(im, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
       if (gxs && gys) { const p2 = cell * 0.5, x0 = Math.min(...gxs) - p2, y0 = Math.min(...gys) - p2; veil(b, B, im, x0, y0, Math.max(...gxs) + p2 - x0, Math.max(...gys) + p2 - y0, imgRect.x, imgRect.y, imgRect.w, imgRect.h); }
       else veil(b, B, im, imgRect.x, imgRect.y, imgRect.w, imgRect.h, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
