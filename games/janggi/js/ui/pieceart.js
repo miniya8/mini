@@ -112,7 +112,7 @@ MJ.PieceArt = (function () {
     one();
     e = { c, pad };
     baked.set(key, e);
-    if (baked.size > 260) baked.delete(baked.keys().next().value);
+    if (baked.size > 180) baked.delete(baked.keys().next().value);   // 휴대폰 메모리 (한 장 ≈ 0.25MB)
     return e;
   }
 

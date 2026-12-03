@@ -1055,26 +1055,30 @@ MJ.Game = (function () {
     bar.querySelectorAll('[data-skill]').forEach(b => { b.onclick = () => pressSkill(b.dataset.skill); });
   }
 
+  /* 0.25초마다 불림 → 바뀐 것만 고쳐서 화면 다시 계산을 줄임 */
+  const setT = (n, v) => { if (n && n.textContent !== v) n.textContent = v; };
+  const setW = (n, v) => { if (n && n.style.width !== v) n.style.width = v; };
+  const tog = (n, c, on) => { if (n && n.classList.contains(c) !== !!on) n.classList.toggle(c, !!on); };
+  let timerEls = null;
   function hudTimer() {
     if (!st) return;
     const T = st.setup.time;
-    document.querySelectorAll('.pcard').forEach(el => {
+    if (!timerEls || !timerEls[0].isConnected) timerEls = [...document.querySelectorAll('#scr-game .pcard')];
+    timerEls.forEach(el => {
       const t = el.querySelector('.timer'); if (!t) return;
       const side = el.id === 'cardBottom' ? rd.state.view : MJ.other(rd.state.view);
       const tb = el.querySelector('.tbar');
       const mine = st.mode === 'local' ? true : side === st.mySide;
-      const lbl = el.querySelector('.tlabel');
-      if (lbl) lbl.textContent = st.over ? '' : st.turn === side ? (st.mode === 'local' ? '차례' : mine ? '내 차례' : '상대 차례') : '';
+      setT(el.querySelector('.tlabel'), st.over ? '' : st.turn === side ? (st.mode === 'local' ? '차례' : mine ? '내 차례' : '상대 차례') : '');
       if (T > 0 && st.turn === side && !st.over && timerId) {
-        const ot = st.overtime > 0;
-        t.textContent = ot ? `+${Math.floor(st.overtime)}초` : `${Math.ceil(st.timeLeft)}초`;
-        t.classList.toggle('low', !ot && st.timeLeft <= Math.max(5, T * 0.3));
-        t.classList.toggle('over', ot);
-        if (tb) { tb.style.width = (ot ? 100 : st.timeLeft / T * 100) + '%'; tb.classList.toggle('low', !ot && st.timeLeft <= Math.max(5, T * 0.3)); tb.classList.toggle('over', ot); }
-      } else { t.textContent = ''; t.classList.remove('low', 'over'); if (tb) tb.style.width = '0%'; }
+        const ot = st.overtime > 0, low = !ot && st.timeLeft <= Math.max(5, T * 0.3);
+        setT(t, ot ? `+${Math.floor(st.overtime)}초` : `${Math.ceil(st.timeLeft)}초`);
+        tog(t, 'low', low); tog(t, 'over', ot);
+        if (tb) { setW(tb, (ot ? 100 : st.timeLeft / T * 100).toFixed(1) + '%'); tog(tb, 'low', low); tog(tb, 'over', ot); }
+      } else { setT(t, ''); tog(t, 'low', false); tog(t, 'over', false); setW(tb, '0%'); }
     });
     const ot = document.querySelector('#scr-game .ta-ot');
-    if (ot) ot.textContent = `${Math.floor(st.overtime)}초 지남`;
+    setT(ot, `${Math.floor(st.overtime)}초 지남`);
   }
 
   function menu() {

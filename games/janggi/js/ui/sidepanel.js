@@ -77,7 +77,7 @@ MJ.SidePanel = (function () {
     let sp = null;
     if (p.t === 'K' && king && king.sprite) sp = MJ.spriteFor(king.sprite, p.s, 'K');
     else if (skin.sprite) sp = MJ.spriteFor(skin.sprite, p.s, p.t);
-    last.p = p; last.skin = skin; last.king = king; last.sp = sp; last.t0 = performance.now() / 1000;
+    last.fk = ''; last.p = p; last.skin = skin; last.king = king; last.sp = sp; last.t0 = performance.now() / 1000;
     const A = sp && sp.anims;
     last.seq = A ? [[lm.cap ? 'attack' : 'move', 1]].concat(A.dance ? [['dance', 99]] : [['move', 99]]).filter(x => A[x[0]]).map(([a, k]) => [a, A[a].n * k / sp.fps, A[a].n]) : null;
     const cap = lm.cap ? ` · ${MJ.pieceName(lm.cap.s, lm.cap.t)} 잡음!` : '';
@@ -143,12 +143,14 @@ MJ.SidePanel = (function () {
       if (last.seq && last.sp) {
         let e = t - last.t0, fr = null;
         for (const [an, d, n] of last.seq) { if (e < d) { fr = [an, Math.floor(e * last.sp.fps) % n]; break; } e -= d; }
-        drawClose(fr || ['move', 0]);
+        const f2 = fr || ['move', 0], k2 = f2.join(':');
+        if (k2 !== last.fk) { last.fk = k2; drawClose(f2); }   // 같은 장면이면 다시 안 그림
       }
       root.querySelectorAll('.gs-king').forEach(box => {
         const k = box._king; if (!k || !k.sprite || k.portrait) return;
         const sp = MJ.spriteFor(k.sprite, box.dataset.side, 'K'); if (!sp || !sp.anims.dance) return;
-        drawKing(box, ['dance', Math.floor(t * sp.fps * 0.8) % sp.anims.dance.n]);
+        const f = Math.floor(t * sp.fps * 0.8) % sp.anims.dance.n;
+        if (box._f !== f) { box._f = f; drawKing(box, ['dance', f]); }
       });
     }
     raf = requestAnimationFrame(tick);

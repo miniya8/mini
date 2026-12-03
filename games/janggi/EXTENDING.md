@@ -486,3 +486,11 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
 - js/ui/sidepanel.js: 👑 양쪽 왕 초상(애니 왕은 대기 동작)+대사 말풍선 · 🎬 방금 움직인 기물 클로즈업 · ⚔️ 잡은 기물 진열대(점수 합계)
 - 가로(html.wide)는 오른쪽 칸 가운데, 세로인데 폭이 남으면(#scr-game.roomy) 판 오른쪽에 칸 추가. 높이가 모자라면 h2/h1 로 왕 카드·클로즈업부터 숨김
 - #scr-game .gbg: 고른 장기판 그림을 흐리게 번진 배경. 그림 판의 판 바깥 여백도 같은 그림을 흐리게 채움(renderer)
+
+## v3.17 — 휴대폰 성능
+- assets.js: 기물 애니 시트 메모리 한도(휴대폰 260MB, 그 밖 700MB). 지금 꾸미기 시트는 고정, 나머지는 오래 안 쓴 것부터 놓음(3초마다 정리). MJ.Assets.debugInfo()
+- screens.js thumbPiece: 카드 썸네일 보관(시트를 놓아도 다시 안 불러옴)
+- renderer.js: 직전 수 경로의 매 프레임 shadowBlur 제거, 기물 캐시는 이 판에 쓰는 그림이 로드될 때만 비움, 크기 바뀌면 캐시 비움
+- game.js hudTimer: 0.25초마다 바뀐 글자·막대만 고침
+- sidepanel.js: 같은 장면이면 다시 안 그림 · CSS: 터치 기기에서 backdrop-filter 끔, 안 보이는 화면 content-visibility
+- pieceart.js: 굽힌 프레임 캐시 260 → 180

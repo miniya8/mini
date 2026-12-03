@@ -127,16 +127,28 @@ MJ.UI = (function () {
       g.beginPath(); g.moveTo(cs * 0.6 + i * cs, cs * 0.6); g.lineTo(cs * 0.6 + i * cs, h - cs * 0.6); g.stroke(); }
     if (B.deco && B.deco[0]) { g.font = `${w * 0.3}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(B.deco[0], w * 0.75, h * 0.75); }
   }
+  /* 카드 썸네일은 한 번 그린 걸 작게 보관 → 시트를 메모리에서 놓아도 다시 안 불러옴 (꾸미기 화면 버벅임·메모리 폭증 방지) */
+  const thumbMemo = new Map();
   function thumbPiece(c, piece, skin, king, anim) {
-    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+    const g = c.getContext('2d');
     const sp = skin && skin.sprite ? MJ.spriteFor(skin.sprite, piece.s, piece.t) : null;
+    const tk = !anim && skin ? [skin.id, piece.s, piece.t, king ? king.id : '', c.width, c.height, MJ.Style ? MJ.Style.ver() : 0].join('|') : null;
+    if (tk && thumbMemo.has(tk)) { g.clearRect(0, 0, c.width, c.height); g.drawImage(thumbMemo.get(tk), 0, 0); return; }
+    g.clearRect(0, 0, c.width, c.height);
+    const done = () => {
+      if (!tk) return;
+      const m = document.createElement('canvas'); m.width = c.width; m.height = c.height; m.getContext('2d').drawImage(c, 0, 0);
+      thumbMemo.set(tk, m); if (thumbMemo.size > 220) thumbMemo.delete(thumbMemo.keys().next().value);
+    };
+    if (sp && !MJ.Assets.img(sp.sheet)) { MJ.PieceArt.draw(g, c.width / 2, c.height / 2, c.width * 0.38, piece, { skin, king, aura: false }); return; }   // 시트 오는 중: 임시 그림(보관 안 함)
     if (sp && MJ.Assets.img(sp.sheet)) {
       // 변신한 모습으로 크게 (칸 크기와 상관없이 캐릭터 키 기준)
       const r = c.width * 0.21;
       MJ.PieceArt.draw(g, c.width / 2, c.height / 2 + c.height * 0.03, r, piece, { skin, anim: anim || sp.thumb, noBadge: true });
-      return;
+      done(); return;
     }
     MJ.PieceArt.draw(g, c.width / 2, c.height / 2, c.width * 0.38, piece, { skin, king, aura: false });
+    if (!skin || !skin.image || MJ.Assets.status(MJ.Assets.fill(skin.image, { side: piece.s, type: piece.t, id: skin.id })) !== 'loading') done();
   }
   function portraitInto(c, king, side, anim) { MJ.PieceArt.portrait(c.getContext('2d'), c.width, c.height, king, side, anim); }
 

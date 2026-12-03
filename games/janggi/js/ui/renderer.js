@@ -55,7 +55,7 @@ MJ.Renderer = function (canvas, opt) {
     W = rect.width; H = rect.height;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     layout();
-    bgDirty = true;
+    bgDirty = true; self._clearCaches && self._clearCaches();
     if (opt.particles !== false) parts = MJ.Terrain.makeParticles(effDef(), W, H);
   };
   /* 판 분위기(날씨) 설정을 반영한 보드 정의 */
@@ -358,7 +358,19 @@ MJ.Renderer = function (canvas, opt) {
   this.mainSkin = mainSkin;
   /* ---------- 성능: 대기 상태 장기알·오라를 미리 그려 둔 그림으로 재사용 ---------- */
   const pcache = new Map(), acache = new Map();
-  MJ.Assets.onLoad(() => { pcache.clear(); });
+  self._clearCaches = () => { pcache.clear(); acache.clear(); };
+  // 새로 불러온 그림이 이 판에 쓰이는 것일 때만 기물 캐시를 비움 (다른 화면 그림 로드 때마다 전부 다시 그리던 끊김 방지)
+  MJ.Assets.onLoad(path => {
+    if (!path || !/pieces\/|kings?\/|portrait/.test(path)) { if (!path) pcache.clear(); return; }
+    const L = self.state.loadout; if (!L) { pcache.clear(); return; }
+    const used = ['cho', 'han'].some(s => MJ.CONFIG.skinnableTypes.concat('K').some(t => {
+      const sk = t === 'K' ? MJ.Registry.get('king', L.kings[s]) : MJ.Registry.get('skin', (L.skins[s] || {})[t]);
+      if (!sk) return false;
+      const sp = sk.sprite && MJ.spriteFor(sk.sprite, s, t);
+      return (sp && sp.sheet === path) || (sk.portrait && MJ.Assets.fill(sk.portrait, { side: s }) === path) || (sk.image && path.indexOf(sk.image.split('{')[0]) === 0);
+    }));
+    if (used) pcache.clear();
+  });
   let msMemo = null, msKey = '';
   function mainSkinFast(side) {
     const L = self.state.loadout, key = L ? JSON.stringify(L.skins) : '';
@@ -468,7 +480,9 @@ MJ.Renderer = function (canvas, opt) {
     g.save();
     g.lineCap = 'round'; g.lineJoin = 'round';
     // 바깥 빛
-    g.strokeStyle = col; g.globalAlpha = 0.35; g.lineWidth = cell * 0.22; g.shadowColor = col; g.shadowBlur = cell * 0.3;
+    g.strokeStyle = col; g.globalAlpha = 0.22; g.lineWidth = cell * 0.34;   // 번짐(shadowBlur)은 휴대폰에서 매 프레임 비싸서 굵은 반투명 선으로 대신
+    g.beginPath(); line.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+    g.globalAlpha = 0.4; g.lineWidth = cell * 0.2;
     g.beginPath(); line.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
     // 흐르는 점선
     g.globalAlpha = 0.95; g.shadowBlur = 0; g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, cell * 0.07);
@@ -484,14 +498,14 @@ MJ.Renderer = function (canvas, opt) {
     g.beginPath(); g.arc(fx, fy, cell * 0.34, 0, 7); g.stroke(); g.setLineDash([]);
     g.globalAlpha = 0.25; g.fillStyle = col; g.beginPath(); g.arc(fx, fy, cell * 0.34, 0, 7); g.fill();
     // 화살촉
-    g.globalAlpha = 1; g.fillStyle = '#fff'; g.shadowColor = col; g.shadowBlur = 8;
+    g.globalAlpha = 1; g.fillStyle = '#fff'; g.strokeStyle = col; g.lineWidth = Math.max(1.5, cell * 0.04);
     const ah = cell * 0.22;
     g.beginPath(); g.moveTo(tip[0], tip[1]);
     g.lineTo(tip[0] - Math.cos(ang - 0.5) * ah, tip[1] - Math.sin(ang - 0.5) * ah);
     g.lineTo(tip[0] - Math.cos(ang + 0.5) * ah, tip[1] - Math.sin(ang + 0.5) * ah);
-    g.closePath(); g.fill();
+    g.closePath(); g.fill(); g.stroke();
     // 도착 자리 바닥 빛
-    g.globalAlpha = 0.3; g.fillStyle = col; g.shadowBlur = 0;
+    g.globalAlpha = 0.3; g.fillStyle = col;
     g.beginPath(); g.arc(end[0], end[1], cell * 0.55, 0, 7); g.fill();
     g.restore();
   }
