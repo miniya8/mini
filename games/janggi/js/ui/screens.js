@@ -341,13 +341,22 @@ MJ.UI = (function () {
     }
 
     if (C.tab === 'king') {
+      /* 기물 스킨과 세트인 왕은 세트 이름 표시 (같은 그림 폴더 · 같은 이름 · king.set) */
+      const skinsAll = MJ.Registry.list('skin');
+      const baseOf = x => x && x.sprite && x.sprite.base;
+      const setName = k => {
+        if (k.set) { const s = MJ.Registry.get('skin', k.set); return s ? s.name : k.set; }
+        const kb = baseOf(k), stem = k.id.replace(/-king$/, '');
+        const s = skinsAll.find(s => !s.hidden && ((kb && baseOf(s) === kb) || s.id === stem || s.id === stem + 's'));
+        return s ? s.name : '';
+      };
       const qb = el('button', 'btn small gold-btn', '✍️ 이 왕의 대사 직접 쓰기');
       qb.onclick = () => editQuotes(MJ.Registry.get('king', L().kings[C.side]));
       sub.appendChild(qb);
       const ks = MJ.Registry.list('king').sort((a, b) => score(b) - score(a));
       function score(k) { return (k.special ? 5 : 0) + (k.side === C.side ? 2 : k.side === 'any' ? 1 : 0); }
       ks.forEach(k => {
-        const tag = k.side === C.side ? '추천' : k.side === 'any' ? '공용' : '';
+        const tag = setName(k) || (k.side === C.side ? '추천' : '');
         grid.appendChild(MJ.Admin.mark(card(`${k.name}`, k.title, L().kings[C.side] === k.id, c => { portraitInto(c, k, C.side); liveCard(c, fr => portraitInto(c, k, C.side, fr), k.sprite && !k.portrait ? MJ.spriteFor(k.sprite, C.side, 'K') : null); }, () => {
           L().kings[C.side] = k.id; saveLoadout(); renderCustom();
           setTimeout(() => prevRd.demo(MJ.Rules.findKing(prevRd.state.board, C.side)), 80);

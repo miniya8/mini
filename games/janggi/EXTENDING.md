@@ -463,3 +463,8 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
 - js/data/skins_pack14.js: 기물 스킨 `kiwarriors` + 궁 `kiwarriors-king`(우주 무신)
 - 가공: tools/sheet_extract/dbz_seg.py → build_kiwarriors.py (빛이 큰 차·포·마·상·사 시트는 NO_BOX, 사 시트는 9칸)
 - 쓰러짐 마지막 칸(시트 워터마크)은 뺌
+
+## v3.13 — 스킨 정리 · 왕 세트 이름
+- 삭제: 기물 스킨 원피스(pirates)·케이팝 아이돌(idol)과 그 세트 왕, 왕 기물 루피·류·세이버·나루토·마리오·세피로스
+- 꾸미기 → 왕 카드: '공용' 대신 세트 기물 스킨 이름 표시 (같은 그림 폴더, `<스킨id>-king`, 또는 king.set 으로 연결)
+- v3.13.1: 케이팝 스타즈(idolstar)와 센터 퀸 다시 살림

@@ -30,7 +30,7 @@ MJ.register('king', [
   },
   /* ---------- 메카닉 (애니메이션 왕) ---------- */
   {
-    id: 'mecha-commander', side: 'any', name: '메카 사령관', title: '강철 군단 총사령관',
+    id: 'mecha-commander', set: 'mecha', side: 'any', name: '메카 사령관', title: '강철 군단 총사령관',
     glyph: { cho: '楚', han: '漢' }, emoji: '🤖',
     colors: { face: ['#d6f0d0', '#3c7a3a'], rim: '#c9a24a', glyph: '#1d3a1b', aura: '#7dffb0' },
     sprite: MJ.spriteDef('assets/images/kings/mecha/{side}_K.webp'),
