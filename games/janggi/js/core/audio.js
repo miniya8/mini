@@ -27,11 +27,28 @@ MJ.Audio = (function () {
   }
 
   /* ---------------- 효과음 ---------------- */
+  const sprites = new Map();   // 묶음 파일 → 디코딩된 소리 (한 번만 받음)
+  function spriteBuf(src) {
+    if (!sprites.has(src)) sprites.set(src, fetch(src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no))));
+    return sprites.get(src);
+  }
   function probeSfx(def) {
     let e = sfxCache.get(def.id);
     if (e) return e;
-    e = { state: def.src ? 'loading' : 'missing', el: null, buf: null };
+    e = { state: def.src || def.sprite ? 'loading' : 'missing', el: null, buf: null };
     sfxCache.set(def.id, e);
+    // 묶음 효과음(스킨마다 한 파일): 묶음을 한 번 불러와 필요한 구간만 잘라 씀 (tools/pack_sfx.py)
+    if (def.sprite && location.protocol !== 'file:' && ac()) {
+      e.state = 'loading';
+      spriteBuf(def.sprite).then(all => {
+        const sr = all.sampleRate, a = Math.floor(def.start * sr), n = Math.max(1, Math.min(all.length - a, Math.ceil(def.dur * sr)));
+        const b = ctx.createBuffer(all.numberOfChannels, n, sr);
+        for (let ch = 0; ch < all.numberOfChannels; ch++) b.copyToChannel(all.getChannelData(ch).subarray(a, a + n), ch);
+        e.buf = b; e.state = 'ok';
+      }).catch(() => { e.state = 'missing'; });
+      return e;
+    }
     // 웹 서버에서 실행 중이면 미리 디코딩(WebAudio) → 지연 없이 겹쳐 재생
     if (def.src && (def.preload || def.buf) && location.protocol !== 'file:' && ac()) {
       fetch(def.src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })

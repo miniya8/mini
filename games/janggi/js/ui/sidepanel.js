@@ -38,7 +38,7 @@ MJ.SidePanel = (function () {
     if (bg.dataset.key === key) return;
     bg.dataset.key = key;
     const c = B.colors || {}, bgc = c.bg || ['#2a1c10', '#0d0905'];
-    bg.style.setProperty('--gimg', B.image ? `url("${B.image}")` : `linear-gradient(${bgc[0]}, ${bgc[1]})`);
+    bg.style.setProperty('--gimg', B.image ? `url("${new URL(B.image, location.href).href}")` :   /* 변수 속 상대 경로는 css 폴더 기준으로 풀려서 절대 주소로 */ `linear-gradient(${bgc[0]}, ${bgc[1]})`);
     bg.style.setProperty('--gtint', (c.line || '#ffd38a'));
   }
 

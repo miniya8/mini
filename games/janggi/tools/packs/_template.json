@@ -1,0 +1,30 @@
+{
+  "_설명": "새 기물 스킨 팩 설정 예시. 복사해서 <팩id>.json 으로 저장 → python3 tools/sheet_extract/pack_build.py tools/packs/<팩id>.json",
+  "id": "mypack",
+  "name": "내 스킨 이름",
+  "desc": "꾸미기 화면에 나오는 한 줄 설명",
+  "tags": ["멋짐", "애니"],
+  "fps": 11,
+  "sheets": {
+    "_설명": "기물마다 시트 1장: upload=파일 경로 또는 tools/sheets/ 안 파일 이름 앞부분, x=칸 시작 x(왼쪽 이름표 오른쪽 끝), rows=[줄 이름, 칸 수] 위에서부터, opts.cellw=칸 간격(자동이 틀릴 때), nobox=그림이 칸에 꽉 차면 true",
+    "K": { "upload": "K.png", "x": 158, "rows": [["transform", 6], ["dance", 10], ["move", 10], ["attack", 10], ["ult", 10], ["hit", 6], ["death", 6], ["revert", 6]], "opts": {} },
+    "R": { "upload": "R.png", "x": 152, "rows": [["transform", 6], ["dance", 10], ["move", 10], ["attack", 10], ["hit", 6], ["death", 6], ["revert", 6]], "opts": {} },
+    "C": { "upload": "C.png", "x": 168, "rows": [["transform", 6], ["dance", 10], ["move", 10], ["attack", 10], ["ranged", 10], ["hit", 6], ["death", 6], ["revert", 6]], "opts": {}, "nobox": false }
+  },
+  "sel": {
+    "_설명": "줄별로 쓸 칸 고르기: [0,2,3]=그 칸만 · [\"drop\",[1,2]]=빼기 · [\"from\",\"death\",[0,1,2,3,4]]=다른 줄에서 · 칸 자리에 [\"REV\",3]=되돌아가기 줄 칸",
+    "C": { "transform": [0, 2, 3, 5], "revert": [0, 1, 2, 3] }
+  },
+  "proj": { "_설명": "원거리 줄에서 날아가는 투사체로 쓸 칸 번호", "C": 5 },
+  "restamp": { "K": true, "P": true },
+  "king": {
+    "id": "mypack-king", "name": "세트 왕 이름", "title": "왕 한 줄 소개", "emoji": "👑", "aura": "#ffd34d",
+    "quotes": { "select": ["등장 대사"], "check": ["장군 대사"], "capture": ["잡을 때"], "checked": ["장군 받을 때"], "win": ["이겼을 때"], "lose": ["졌을 때"] },
+    "theme": { "main": "#ffd34d", "sub": "#3fb6ff", "deep": "#0a0612", "glow": "#ffffff", "bg": ["#2a1458", "#05020f"], "particle": "spark", "bgFx": "rays",
+               "label": "컷인 위 작은 글", "text": { "check": "장군!", "mate": "외통!" }, "enter": "power", "font": "fight", "sfx": ["transform_mypack"], "motion": ["transform", "attack"] }
+  },
+  "sfx": {
+    "_설명": "효과음: [tools/sfx_sources/번호.mp3, 길이(초), 크기(dB)] · capture/C 처럼 기물별도 가능",
+    "transform": [2596, 1.3, -3], "move": [2142, 0.5, -5], "capture": [2155, 0.8, -1], "capture/C": [2765, 1.0, -2], "dance": [461, 0.9, -10]
+  }
+}

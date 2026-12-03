@@ -55,7 +55,7 @@ MJ.Special = (function () {
   function styleOf(k, side) {
     if (!k) return null;
     const sp = of(k); if (sp) return sp;
-    const t = KING_THEME[k.id] || KING_THEME[(k.id || '').replace(/-han$|-cho$/, '')];
+    const t = KING_THEME[k.id] || KING_THEME[(k.id || '').replace(/-han$|-cho$/, '')] || k.theme;   // 팩 파일에서 king.theme 으로 직접 넣어도 됨
     if (t) return Object.assign({ slash: [t.glow, t.main, t.sub] }, t);
     const S = MJ.CONFIG.sides[side] || {}, c = S.aura || S.color || '#ffd34d';
     return { main: c, sub: '#ffd34d', deep: '#05050a', glow: '#ffffff', bg: [S.dark || '#202030', '#05050a'], particle: 'star', bgFx: 'rays', label: k.title || '', slash: ['#ffffff', c, '#ffd34d'] };

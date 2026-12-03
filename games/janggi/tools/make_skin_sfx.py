@@ -1,16 +1,15 @@
 """스킨별 효과음 (Mixkit 무료 효과음, https://mixkit.co/free-sound-effects/)
 원본: tools/sfx_sources/<번호>.mp3 → 앞쪽 무음 자르고, 길이 맞추고, 끝을 부드럽게, 크기 맞춰 저장
-결과: assets/audio/sfx/{종류}_{스킨}[_{기물}].mp3   (종류: transform 변신 · move 이동 · capture 명중 · dance 대기 댄스)
+결과: tools/sfx_singles/{종류}_{스킨}[_{기물}].mp3 → pack_sfx.py 로 assets/audio/sfx/pack_{스킨}.mp3   (종류: transform 변신 · move 이동 · capture 명중 · dance 대기 댄스)
 python3 tools/make_skin_sfx.py
 """
 import numpy as np, subprocess, os
 SR = 44100
 D = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(D, 'sfx_sources'); OUT = os.path.join(D, '..', 'assets', 'audio', 'sfx')
+SRC = os.path.join(D, 'sfx_sources'); OUT = os.path.join(D, 'sfx_singles'); os.makedirs(OUT, exist_ok=True)   # 낱개는 여기 → tools/pack_sfx.py 가 스킨마다 한 파일로 묶어 assets 에 넣음
 # 이름: (Mixkit 번호, 최대 길이 초, 크기 dB)
 LIST = {
   # 케이팝 아이돌
-  'transform_idol': (2633, 1.3, -3), 'move_idol': (3083, 0.7, -6), 'capture_idol': (2353, 1.0, -3), 'dance_idol': (2986, 2.2, -8),
   # KOF
   'transform_kof': (2596, 1.1, -3), 'move_kof': (2142, 0.5, -4), 'capture_kof': (2155, 0.8, -1),
   'capture_kof_C': (1704, 1.2, -2), 'capture_kof_H': (2589, 1.1, -3), 'capture_kof_E': (2589, 1.1, -3),
@@ -19,8 +18,8 @@ LIST = {
   # 드래곤볼
   'transform_saiyans': (2343, 1.3, -3), 'move_saiyans': (1492, 0.7, -4), 'capture_saiyans': (1287, 1.2, -2),
   # 원피스
-  'transform_pirates': (2066, 1.0, -5), 'move_pirates': (2894, 0.6, -5), 'capture_pirates': (2198, 0.9, -1),
-  'capture_pirates_C': (1694, 1.1, -2), 'capture_pirates_R': (2789, 1.0, -2),
+  'move_pirates': (2894, 0.6, -5), 'capture_pirates': (2198, 0.9, -1),
+  'capture_pirates_R': (2789, 1.0, -2),
   # 중세 기사단
   'transform_medieval': (226, 1.4, -4), 'move_medieval': (1506, 0.6, -4), 'capture_medieval': (2765, 0.9, -2),
   'capture_medieval_C': (2809, 1.3, -2), 'capture_medieval_H': (1491, 0.8, -3),

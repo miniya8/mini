@@ -3,7 +3,12 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as ndi
 F=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc',12)
 def load(i):
-    f=glob.glob('/mnt/user-data/uploads/'+i+'*')[0]
+    # 파일 경로를 그대로 주거나, 이름 앞부분으로 찾음: /mnt/user-data/uploads/ 또는 tools/sheets/
+    import os
+    here=os.path.dirname(os.path.abspath(__file__))
+    c=[i] if os.path.exists(i) else glob.glob('/mnt/user-data/uploads/'+i+'*')+glob.glob(os.path.join(here,'..','sheets',i+'*'))
+    if not c: raise FileNotFoundError('시트를 찾을 수 없어요: '+i+' (tools/sheets/ 에 넣거나 파일 경로를 적으세요)')
+    f=c[0]
     return np.array(Image.open(f).convert('RGB')).astype(np.float32)
 def remove_bg(c, tol=20):
     h,w=c.shape[:2]
