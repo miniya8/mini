@@ -129,6 +129,13 @@ MJ.register('sfx', [
   { id: 'capture_yokai_C', buf: true, src: 'assets/audio/sfx/capture_yokai_C.mp3' },
   { id: 'capture_yokai_E', buf: true, src: 'assets/audio/sfx/capture_yokai_E.mp3' },
   { id: 'capture_yokai_H', buf: true, src: 'assets/audio/sfx/capture_yokai_H.mp3' },
+  { id: 'transform_kiwarriors', buf: true, src: 'assets/audio/sfx/transform_kiwarriors.mp3' },
+  { id: 'move_kiwarriors', buf: true, src: 'assets/audio/sfx/move_kiwarriors.mp3' },
+  { id: 'capture_kiwarriors', buf: true, src: 'assets/audio/sfx/capture_kiwarriors.mp3' },
+  { id: 'dance_kiwarriors', buf: true, src: 'assets/audio/sfx/dance_kiwarriors.mp3' },
+  { id: 'capture_kiwarriors_C', buf: true, src: 'assets/audio/sfx/capture_kiwarriors_C.mp3' },
+  { id: 'capture_kiwarriors_E', buf: true, src: 'assets/audio/sfx/capture_kiwarriors_E.mp3' },
+  { id: 'capture_kiwarriors_H', buf: true, src: 'assets/audio/sfx/capture_kiwarriors_H.mp3' },
   // 건담
   { id: 'transform_gundam', buf: true, src: 'assets/audio/sfx/transform_gundam.mp3' },
   { id: 'move_gundam', buf: true, src: 'assets/audio/sfx/move_gundam.mp3' },

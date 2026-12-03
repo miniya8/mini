@@ -458,3 +458,8 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
 - 피격 줄이 없는 요괴 기물은 쓰러짐 첫 두 장면을 피격으로 씀
 - 카카오톡: 기본 브라우저로 넘기기 없앰(게임 주소가 안 열림). 카카오톡 안에서 바로 방 참가, 아래 도구 막대만큼 자동으로 화면을 올림
 - 설정 → 📏 화면 아래 여백(자동/0/24/48/72/96) — settings.bottomInset
+
+## v3.12 — 기 워리어즈 Z 스킨
+- js/data/skins_pack14.js: 기물 스킨 `kiwarriors` + 궁 `kiwarriors-king`(우주 무신)
+- 가공: tools/sheet_extract/dbz_seg.py → build_kiwarriors.py (빛이 큰 차·포·마·상·사 시트는 NO_BOX, 사 시트는 9칸)
+- 쓰러짐 마지막 칸(시트 워터마크)은 뺌

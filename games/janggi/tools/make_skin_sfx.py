@@ -61,6 +61,9 @@ LIST = {
   # 한국 요괴
   'transform_yokai': (873, 1.4, -3), 'move_yokai': (1463, 0.7, -5), 'capture_yokai': (2793, 0.9, -2),
   'capture_yokai_C': (1338, 1.2, -3), 'capture_yokai_E': (2589, 1.1, -3), 'capture_yokai_H': (1287, 1.0, -3), 'dance_yokai': (2633, 1.2, -10),
+  # 기 워리어즈 Z
+  'transform_kiwarriors': (2596, 1.4, -2), 'move_kiwarriors': (2142, 0.5, -5), 'capture_kiwarriors': (2099, 0.8, -1),
+  'capture_kiwarriors_C': (2765, 1.2, -2), 'capture_kiwarriors_E': (1338, 1.1, -3), 'capture_kiwarriors_H': (1287, 1.0, -3), 'dance_kiwarriors': (2650, 0.9, -10),
   # 대기 댄스 기본
   'dance': (3083, 1.0, -8),
 }
