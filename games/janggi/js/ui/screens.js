@@ -711,6 +711,9 @@ MJ.UI = (function () {
     body.appendChild(el('div', 'label', '화면'));
     row('🔴🟢 진영 오라 (한/초 구분 빛)', toggle(S.aura !== false, v => { S.aura = v; MJ.Store.save(); }));
     row('📳 진동', toggle(S.vibrate, v => { S.vibrate = v; MJ.Store.save(); if (v && navigator.vibrate) navigator.vibrate(30); }));
+    body.appendChild(el('div', 'label', '📏 화면 아래 여백 (아래가 잘릴 때 늘리기)'));
+    body.appendChild(seg([{ v: 'auto', label: '자동' }, { v: 0, label: '0' }, { v: 24, label: '24' }, { v: 48, label: '48' }, { v: 72, label: '72' }, { v: 96, label: '96' }],
+      S.bottomInset === undefined ? 'auto' : S.bottomInset, v => { S.bottomInset = v; MJ.Store.save(); MJ.fitHeight && MJ.fitHeight(); }));
     row('📱 전체화면으로 실행', toggle(S.fullscreen, v => { S.fullscreen = v; MJ.Store.save(); v ? MJ.fullscreen(true) : MJ.fullscreen(false); }));
     row('🔆 대국 중 화면 꺼짐 방지', toggle(S.wakeLock, v => { S.wakeLock = v; MJ.Store.save(); }));
     row('✨ 지형 파티클(눈·꽃잎 등)', toggle(S.particles, v => { S.particles = v; MJ.Store.save(); }));

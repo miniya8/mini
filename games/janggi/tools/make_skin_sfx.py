@@ -55,6 +55,12 @@ LIST = {
   # 마법사
   'transform_wizard': (873, 1.3, -3), 'move_wizard': (1463, 0.7, -5), 'capture_wizard': (2793, 0.9, -2),
   'capture_wizard_C': (1338, 1.3, -2), 'capture_wizard_H': (1287, 1.1, -3), 'capture_wizard_E': (2589, 1.1, -3), 'dance_wizard': (2633, 1.2, -9),
+  # 블리치
+  'transform_bleach': (2785, 1.3, -3), 'move_bleach': (2142, 0.5, -5), 'capture_bleach': (2155, 0.8, -1),
+  'capture_bleach_C': (2765, 1.0, -2), 'capture_bleach_E': (1704, 1.1, -3), 'capture_bleach_H': (2589, 1.0, -3), 'dance_bleach': (461, 0.9, -10),
+  # 한국 요괴
+  'transform_yokai': (873, 1.4, -3), 'move_yokai': (1463, 0.7, -5), 'capture_yokai': (2793, 0.9, -2),
+  'capture_yokai_C': (1338, 1.2, -3), 'capture_yokai_E': (2589, 1.1, -3), 'capture_yokai_H': (1287, 1.0, -3), 'dance_yokai': (2633, 1.2, -10),
   # 대기 댄스 기본
   'dance': (3083, 1.0, -8),
 }

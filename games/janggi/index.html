@@ -17,12 +17,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/images/ui/icon192.png">
 <script>
-/* 카카오톡 안 브라우저로 열리면(초대 링크) 화면이 잘리므로 휴대폰 기본 브라우저로 바로 다시 열기 */
+/* 카카오톡 안 브라우저 표시: 아래 도구 막대만큼 화면을 올려 잘리지 않게 (main.js 의 setH 가 사용) */
 (function () {
   var ua = navigator.userAgent || '';
-  if (!/KAKAOTALK/i.test(ua) || !/^https?:/.test(location.protocol)) return;
-  if (sessionStorage.getItem('mj-kakao-stay')) return;
-  window.MJ_IN_KAKAO = true;   // 실제 이동은 화면이 뜬 뒤 main.js 의 kakaoGate() 에서 (이동이 막혀도 안내 화면이 남도록)
+  if (/KAKAOTALK/i.test(ua)) { window.MJ_IN_KAKAO = true; document.documentElement.className += ' in-kakao'; }
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -215,7 +213,7 @@
 <script src="js/data/skins_pack9.js"></script>
 <script src="js/data/skins_pack10.js"></script>
 <script src="js/data/skins_pack11.js"></script>
-<script src="js/data/skins_pack12.js"></script>
+<script src="js/data/skins_pack12.js"></script><script src="js/data/skins_pack13.js"></script>
 <script src="js/data/han_kings.js"></script>
 <script src="js/data/audio.js"></script>
 <script src="js/data/skills.js"></script>

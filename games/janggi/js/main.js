@@ -60,10 +60,17 @@
 
     let rt = null;
     // 실제 보이는 높이를 CSS 에 알려 줌 (카카오톡·네이버 등 앱 안 브라우저는 100vh/100dvh 가 화면보다 커서 아래가 잘림)
+    // 아래 여백: 설정값(자동이면 카카오톡 안에서만 도구 막대 높이만큼) — 카카오톡은 보이는 높이를 실제보다 크게 알려 줄 때가 있음
     const setH = () => {
-      const h = Math.round(window.innerHeight || document.documentElement.clientHeight);
+      const vv = window.visualViewport, ih = window.innerHeight || document.documentElement.clientHeight;
+      let h = ih;
+      if (vv && vv.height > 200 && vv.height < h && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) h = vv.height;   // 글자 입력 중(키보드)엔 줄이지 않음
+      const bi = (MJ.Store.get().settings || {}).bottomInset;
+      const kb = (bi === undefined || bi === 'auto') ? (window.MJ_IN_KAKAO ? 56 : 0) : (+bi || 0);
+      h = Math.round(h - kb);
       if (h > 200) document.documentElement.style.setProperty('--app-h', h + 'px');
     };
+    MJ.fitHeight = () => { setH(); MJ.emit('resize'); };
     setH(); [300, 1000, 2500].forEach(t => setTimeout(() => { setH(); MJ.emit('resize'); }, t));
     window.addEventListener('orientationchange', () => setTimeout(setH, 250));
     const onResize = () => { setH(); clearTimeout(rt); rt = setTimeout(() => MJ.emit('resize'), 120); };
@@ -75,8 +82,9 @@
     document.addEventListener('gesturestart', e => e.preventDefault());
     // (더블탭 확대는 CSS touch-action: manipulation 으로 막음)
     // 링크로 들어오면 바로 멀티 참가 (?room=CODE)
-    if (window.MJ_IN_KAKAO) kakaoGate();   // 카카오톡 안: 기본 브라우저로 넘겼으니 여기서는 방에 들어가지 않음(중복 접속 방지)
-    else MJ.Invite && MJ.Invite.checkLink();
+    // 카카오톡 안에서도 그대로 방에 들어감 (기본 브라우저로 넘기면 게임 주소가 열리지 않아서 넘기지 않음)
+    MJ.Invite && MJ.Invite.checkLink();
+    if (window.MJ_IN_KAKAO) kakaoTip();
     // 안드로이드 뒤로가기 대신 화면 내 뒤로
     document.addEventListener('visibilitychange', () => { if (document.hidden) MJ.Audio.pauseBgm(); else if (MJ.Audio.isUnlocked()) MJ.Audio.resumeBgm(); });
 
@@ -90,19 +98,8 @@
   else boot();
 })();
 
-/* 카카오톡 안 브라우저 안내: 자동으로 기본 브라우저가 안 열렸을 때 */
-function kakaoGate() {
-  const url = location.href;
-  const el = document.createElement('div'); el.className = 'kakao-gate';
-  el.innerHTML = `<div class="kg-box"><div class="kg-ico">📱</div><b>기본 브라우저에서 열어 주세요</b>
-    <p>카카오톡 안에서는 화면 아래가 잘려요.<br>크롬·사파리 같은 기본 브라우저(또는 홈 화면에 추가한 장기 앱)에서 열면 화면에 꼭 맞게 나와요.</p>
-    <button class="btn primary kg-open">🌐 기본 브라우저로 열기</button>
-    <button class="btn kg-stay">그냥 여기서 하기</button></div>`;
-  document.body.appendChild(el);
-  setTimeout(() => { try { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); } catch (e) {} }, 400);   // 자동으로 한 번 시도
-  el.querySelector('.kg-open').onclick = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); };
-  el.querySelector('.kg-stay').onclick = () => {
-    try { sessionStorage.setItem('mj-kakao-stay', '1'); } catch (e) {}
-    el.remove(); window.MJ_IN_KAKAO = false; MJ.Invite && MJ.Invite.checkLink();
-  };
+/* 카카오톡 안 첫 실행 때 한 번만: 화면이 그래도 잘리면 설정에서 아래 여백을 늘리라고 알려 줌 */
+function kakaoTip() {
+  try { if (localStorage.getItem('mj-kakao-tip')) return; localStorage.setItem('mj-kakao-tip', '1'); } catch (e) { return; }
+  setTimeout(() => MJ.UI && MJ.UI.toast && MJ.UI.toast('카카오톡 화면에 맞췄어요 · 아래가 잘리면 설정 → 📏 화면 아래 여백'), 2500);
 }

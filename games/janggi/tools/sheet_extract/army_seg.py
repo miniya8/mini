@@ -67,8 +67,11 @@ def matte(cell):
         if small: out[np.isin(lab, small)] = 0
     return out
 
+NO_BOX = False   # 캐릭터가 칸 가장자리까지 꽉 찬 시트(한국 요괴 등)는 잘라내기 끔
+
 def inner_box(cell):
     """줄 사이 어두운 틈이 섞여 있으면 밝은 칸 바탕 영역만 남기도록 잘라 줌"""
+    if NO_BOX: return 0, cell.shape[0], 0, cell.shape[1]
     c = cell.astype(np.float32)
     edge = np.concatenate([c[:4].reshape(-1, 3), c[-4:].reshape(-1, 3), c[:, :4].reshape(-1, 3), c[:, -4:].reshape(-1, 3)])
     br = edge.mean(1)

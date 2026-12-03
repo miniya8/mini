@@ -451,3 +451,10 @@ MJ.register('board', { id: 'volcano', $patch: true, hidden: true });
   - 센터 퀸의 이동 줄은 무대 길이 함께 그려져 크기가 튀어서 대기 동작으로 대신
   - army_seg.HOLE_MAXD: 검은 머리처럼 배경과 다른 어두운 색을 구멍으로 지우지 않게
 - 효과음: make_skin_sfx.py 의 *_idolstar, *_wuxia / 컷인: special.js KING_THEME 의 idolstar-king(무대 조명), wuxia-king(먹물·붓글씨)
+
+## v3.11 — 블리치 · 한국 요괴 스킨 · 카카오톡 화면 수정
+- js/data/skins_pack13.js: 기물 스킨 `bleach`(블리치), `yokai`(한국 요괴) + 궁 `bleach-king`(총대장 사신), `yokai-king`(동해 용왕)
+- 가공: tools/sheet_extract/bleachyokai_seg.py → build_bleachyokai.py (army_seg.NO_BOX: 칸에 꽉 찬 그림은 안쪽 자르기 끔)
+- 피격 줄이 없는 요괴 기물은 쓰러짐 첫 두 장면을 피격으로 씀
+- 카카오톡: 기본 브라우저로 넘기기 없앰(게임 주소가 안 열림). 카카오톡 안에서 바로 방 참가, 아래 도구 막대만큼 자동으로 화면을 올림
+- 설정 → 📏 화면 아래 여백(자동/0/24/48/72/96) — settings.bottomInset
