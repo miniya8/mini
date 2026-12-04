@@ -1445,3 +1445,94 @@ html.wide .v2 .gside { grid-column: 2; grid-row: 3; }
 
 /* 고를 게 많은 줄은 여러 줄로 */
 .seg.wrap { flex-wrap: wrap; } .seg.wrap button { flex: 1 0 28%; }
+
+/* v4.2 옆 칸: 전체 동작 이름표 */
+.gs-cv { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+.gs-cv canvas { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
+.gs-mo { position: absolute; left: 6px; top: 4px; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; color: #fff;
+  background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.18); pointer-events: none; }
+.gs-mo:empty { display: none; }
+.gs-mo.pop { animation: gsmo .35s cubic-bezier(.2,1.6,.4,1); }
+@keyframes gsmo { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* v4.2 결과 창: 기물 스킨 가로 스크롤 고르기 */
+.skp { margin: 8px 0 4px; }
+.skp-btn { width: 100%; background: linear-gradient(135deg, #7a3cff, #ff4d9a); color: #fff; font-weight: 800; }
+.skp-btn.on { filter: brightness(1.15); box-shadow: 0 0 0 2px rgba(255,255,255,.5) inset; }
+.skp-panel { margin-top: 8px; padding: 8px; border-radius: 14px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.12); }
+.skp-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.skp-tab { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06); color: #ddd; font-weight: 700; }
+.skp-tab.on { background: var(--sc); color: #fff; border-color: transparent; }
+.skp-row { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 8px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.skp-card { position: relative; flex: 0 0 96px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px;
+  border-radius: 12px; border: 2px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: #fff; }
+.skp-card canvas { width: 84px; height: 84px; }
+.skp-card b { font-size: 11px; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 88px; }
+.skp-card i { position: absolute; top: 3px; right: 5px; font-style: normal; font-size: 12px; }
+.skp-card.on { border-color: #ffd34d; box-shadow: 0 0 12px rgba(255,211,77,.6); background: rgba(255,211,77,.14); }
+.skp-info { display: block; text-align: center; color: #ccc; font-size: 12px; margin-top: 2px; }
+
+/* ===== v4.2 이모트: 크게(3~4배) + 조롱 이펙트 ===== */
+.emote-panel.v2 { display: flex; flex-direction: column; gap: 8px; width: min(94vw, 460px); max-height: min(62vh, 440px); grid-template-columns: none; bottom: 120px; padding: 10px;
+  background: rgba(20,14,30,.94); border: 1px solid rgba(255,255,255,.16); border-radius: 18px; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+.emo-tabs { display: flex; gap: 4px; overflow-x: auto; flex: 0 0 auto; }
+.emo-tabs button { flex: 1 0 auto; padding: 7px 10px; border: 0; border-radius: 10px; background: rgba(255,255,255,.07); color: #ddd; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.emo-tabs button.on { background: linear-gradient(135deg, #ff4d9a, #ffb43a); color: #fff; }
+.emo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; overflow-y: auto; min-height: 0; padding: 2px; }
+.emo-grid.text { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.emo-b { height: 54px; font-size: 32px; border: 0; border-radius: 14px; background: rgba(255,255,255,.08); color: #fff; }
+.emo-grid.text .emo-b { height: auto; min-height: 44px; font-size: 14px; font-weight: 800; padding: 6px 8px; text-align: left; line-height: 1.25; }
+.emo-b:active { transform: scale(.88); }
+.emo-b.wait { animation: emowait .3s; }
+@keyframes emowait { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+.emo-layer { position: fixed; inset: 0; z-index: 62; pointer-events: none; overflow: hidden; }
+.emo-layer > span { position: absolute; transform-origin: center; line-height: 1; translate: -50% -50%; will-change: transform, opacity; }
+.emo-big { filter: drop-shadow(0 8px 14px rgba(0,0,0,.6)); animation: emoin 2.6s cubic-bezier(.2,1.5,.4,1) forwards; }
+@keyframes emoin { 0% { transform: scale(.1) rotate(-30deg); opacity: 0; } 12% { transform: scale(1.25) rotate(8deg); opacity: 1; } 22% { transform: scale(.95); }
+  30% { transform: scale(1.05); } 82% { transform: scale(1); opacity: 1; } 100% { transform: scale(.6) translateY(-40px); opacity: 0; } }
+.emo-big.fx-laugh { animation: emoin 2.6s forwards, emobounce .28s 6 alternate .3s; }
+@keyframes emobounce { to { translate: -50% -62%; } }
+.emo-big.fx-wiggle, .emo-big.fx-point { animation: emoin 2.6s forwards, emowig .16s 10 alternate .3s; }
+@keyframes emowig { from { rotate: -14deg; } to { rotate: 14deg; } }
+.emo-big.fx-spin, .emo-big.fx-circus { animation: emoin 2.6s forwards, emospin .7s 3 linear .25s; }
+@keyframes emospin { to { rotate: 360deg; } }
+.emo-big.fx-melt { animation: emomelt 2.6s forwards; }
+@keyframes emomelt { 0% { transform: scale(.2); opacity: 0; } 15% { transform: scale(1.1); opacity: 1; } 70% { transform: scaleY(.45) scaleX(1.4) translateY(40%); opacity: 1; } 100% { transform: scaleY(.1) scaleX(1.7) translateY(80%); opacity: 0; } }
+.emo-big.fx-shrink { animation: emoshrink 2.6s forwards; }
+@keyframes emoshrink { 0% { transform: scale(1.6); opacity: 0; } 15% { transform: scale(1.2); opacity: 1; } 75% { transform: scale(.25); opacity: 1; } 100% { transform: scale(.05); opacity: 0; } }
+.emo-big.fx-slow { animation: emoin 2.6s forwards, emoslow 2.2s ease-in-out .2s; }
+@keyframes emoslow { from { translate: -90% -50%; } to { translate: -10% -50%; } }
+.emo-big.fx-bye { animation: emoin 2.6s forwards, emowig .22s 8 alternate .2s; }
+.emo-big.fx-pump, .emo-big.fx-dance { animation: emoin 2.6s forwards, emopump .3s 6 alternate .25s; }
+@keyframes emopump { to { transform: scale(1.18) rotate(-6deg); } }
+.emo-big.fx-shake, .emo-big.fx-roar, .emo-big.fx-boom { animation: emoin 2.6s forwards, emoshk .07s 18 alternate .2s; }
+@keyframes emoshk { from { translate: -54% -50%; } to { translate: -46% -50%; } }
+.emo-big.fx-skull { filter: drop-shadow(0 0 22px rgba(160,0,255,.8)); }
+.emo-big.fx-crown, .emo-big.fx-shine { filter: drop-shadow(0 0 24px rgba(255,215,80,.95)); }
+.emo-big.fx-fire { filter: drop-shadow(0 0 26px rgba(255,90,0,.95)); }
+.emo-big.fx-freeze { filter: drop-shadow(0 0 22px rgba(120,220,255,.95)) hue-rotate(160deg); }
+.emo-ring { border-radius: 50%; border: 6px solid rgba(255,255,255,.85); box-shadow: 0 0 30px rgba(255,255,255,.7), inset 0 0 20px rgba(255,255,255,.5);
+  animation: emoring .9s ease-out forwards; }
+@keyframes emoring { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+.emo-pt { filter: drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
+.emo-pt.ko { color: #fff36b; font-weight: 900; -webkit-text-stroke: 2px #6b2a00; font-family: 'Jua', 'Black Han Sans', sans-serif; }
+.emo-pt.throw { filter: drop-shadow(0 10px 10px rgba(0,0,0,.55)); }
+.emo-splat { border-radius: 46% 54% 38% 62% / 55% 40% 60% 45%; background: radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--c) 70%, white), var(--c) 55%, transparent 72%);
+  opacity: .92; animation: emosplat 2.4s ease-out forwards; mix-blend-mode: normal; }
+@keyframes emosplat { 0% { transform: scale(.1); } 10% { transform: scale(1.15, .85); } 20% { transform: scale(1); } 75% { opacity: .85; } 100% { transform: scale(1.05, 1.25) translateY(18px); opacity: 0; } }
+.emo-drop { border-radius: 50%; background: var(--c); box-shadow: 0 0 6px rgba(0,0,0,.35); }
+.emo-txt { max-width: 82vw; padding: 14px 22px; border-radius: 24px; font-size: clamp(26px, 7.5vw, 44px); font-weight: 900; color: #fff; text-align: center; line-height: 1.15;
+  font-family: 'Jua', 'Black Han Sans', sans-serif; -webkit-text-stroke: 1.5px rgba(0,0,0,.55); white-space: nowrap;
+  background: linear-gradient(135deg, #ff3d7f, #ff9a1f); box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 0 4px rgba(255,255,255,.85); animation: emoin 2.8s cubic-bezier(.2,1.5,.4,1) forwards; }
+.emo-txt.opp { background: linear-gradient(135deg, #6b3cff, #1fb6ff); }
+.emo-txt.fx-shake { animation: emoin 2.8s forwards, emoshk .07s 14 alternate .2s; }
+.emo-txt.fx-wiggle { animation: emoin 2.8s forwards, emowig .18s 8 alternate .3s; }
+.emo-txt.fx-laugh { animation: emoin 2.8s forwards, emobounce .26s 6 alternate .3s; }
+.emo-say { padding: 6px 14px; border-radius: 99px; background: rgba(0,0,0,.78); color: #fff36b; font-size: clamp(16px, 4.6vw, 24px); font-weight: 900; white-space: nowrap;
+  border: 2px solid rgba(255,243,107,.7); animation: emosay 2.3s cubic-bezier(.2,1.5,.4,1) forwards; }
+.emo-say.hit { background: rgba(160,0,30,.85); color: #fff; border-color: #fff; }
+@keyframes emosay { 0% { transform: scale(.3); opacity: 0; } 12% { transform: scale(1.15); opacity: 1; } 22% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
+.emo-flash { position: absolute; inset: 0; translate: none !important; width: 100%; height: 100%; animation: emoflash .5s ease-out forwards; }
+@keyframes emoflash { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .emo-layer > span { animation-duration: .01s !important; } }

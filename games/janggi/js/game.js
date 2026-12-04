@@ -800,6 +800,7 @@ MJ.Game = (function () {
         ];
       let node = MJ.UI.presetPicker(() => { if (st.mode === 'online') MJ.Lobby.resendHello(); });
       if (!node) node = document.createElement('div');
+      node.appendChild(skinPickBtn());
       node.appendChild(randomBtn());
       if (st.mode === 'online') {
         buttons[0].keep = true;   // 신청해도 창을 닫지 않고 상대 상태를 계속 보여 줌
@@ -813,6 +814,69 @@ MJ.Game = (function () {
         buttons,
       });
     }, (mate ? 3600 : 2800) + (cereOn ? 2200 : 0));
+  }
+
+  /* 결과 창: 다음 판 기물 스킨을 가로 스크롤 목록에서 바로 고르기 */
+  function skinPickBtn() {
+    const wrap = document.createElement('div'); wrap.className = 'skp';
+    const b = document.createElement('button'); b.className = 'btn skp-btn'; b.textContent = '🎨 다음 판 기물 스킨 고르기';
+    const panel = document.createElement('div'); panel.className = 'skp-panel'; panel.hidden = true;
+    wrap.appendChild(b); wrap.appendChild(panel);
+    const sides = st.mode === 'local' ? ['cho', 'han'] : [st.mySide || 'cho'];
+    let side = sides[0];
+    const L = () => MJ.Store.get().loadout;
+    const curOf = sd => { const c = {}; MJ.CONFIG.skinnableTypes.forEach(t => { const id = L().skins[sd][t]; c[id] = (c[id] || 0) + 1; }); return Object.keys(c).sort((a, z) => c[z] - c[a])[0]; };
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.target._draw) { e.target._draw(); } })) : null;
+    const cards = [];
+    function draw() {
+      panel.innerHTML = '';
+      if (sides.length > 1) {
+        const tabs = document.createElement('div'); tabs.className = 'skp-tabs';
+        sides.forEach(sd => {
+          const t = document.createElement('button'); t.className = 'skp-tab' + (sd === side ? ' on' : '');
+          t.textContent = MJ.CONFIG.sides[sd].name + ' 기물';
+          t.style.setProperty('--sc', MJ.CONFIG.sides[sd].aura || MJ.CONFIG.sides[sd].color);
+          t.onclick = () => { side = sd; MJ.Audio.sfx('button'); draw(); };
+          tabs.appendChild(t);
+        });
+        panel.appendChild(tabs);
+      }
+      const row = document.createElement('div'); row.className = 'skp-row';
+      const cur = curOf(side);
+      const list = MJ.Registry.list('skin', s => !s.types).sort((a, z) => (z.sprite ? 1 : 0) - (a.sprite ? 1 : 0));
+      cards.length = 0;
+      list.forEach(sk => {
+        const c = document.createElement('button'); c.className = 'skp-card' + (sk.id === cur ? ' on' : '');
+        const cv = document.createElement('canvas'); cv.width = cv.height = 112;
+        const nm = document.createElement('b'); nm.textContent = sk.name;
+        c.appendChild(cv); c.appendChild(nm);
+        if (sk.sprite) { const tg = document.createElement('i'); tg.textContent = '🎬'; c.appendChild(tg); }
+        const piece = { s: side, t: 'H' };
+        cv._draw = () => { try { MJ.UI.thumbPiece(cv, piece, sk); } catch (e) {} };
+        cards.push(cv);
+        if (io) io.observe(cv); else cv._draw();
+        c.onclick = () => {
+          MJ.CONFIG.skinnableTypes.forEach(t => { L().skins[side][t] = sk.id; });
+          MJ.Store.save(); MJ.emit('loadout');
+          try { MJ.Assets.preloadLoadout(L()); } catch (e) {}
+          if (st.mode === 'online') MJ.Lobby.resendHello();   // 상대에게도 바뀐 스킨 전달
+          row.querySelectorAll('.skp-card').forEach(x => x.classList.remove('on')); c.classList.add('on');
+          MJ.Audio.sfx('select');
+          info.textContent = `✨ ${MJ.CONFIG.sides[side].name} 기물: ${sk.name} — 다음 판에 적용돼요`;
+        };
+        row.appendChild(c);
+      });
+      panel.appendChild(row);
+      const info = document.createElement('small'); info.className = 'skp-info';
+      info.textContent = '옆으로 밀어서 고르세요 · 궁(왕)은 그대로예요';
+      panel.appendChild(info);
+      // 지금 쓰는 스킨이 보이게 스크롤
+      setTimeout(() => { const on = row.querySelector('.skp-card.on'); if (on) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2; }, 30);
+    }
+    // 시트를 다 불러오면 그 카드만 다시 그림
+    MJ.Assets.onLoad(() => { if (!wrap.isConnected || panel.hidden) return; cards.forEach(cv => cv.isConnected && cv._draw && cv._draw()); });
+    b.onclick = () => { panel.hidden = !panel.hidden; b.classList.toggle('on', !panel.hidden); MJ.Audio.sfx('button'); if (!panel.hidden) draw(); };
+    return wrap;
   }
 
   /* 결과 창: 다음 판을 기물·왕·장기판·효과 모두 랜덤으로 */
@@ -925,7 +989,7 @@ MJ.Game = (function () {
     renderEval();
     if (MJ.SidePanel) try { MJ.SidePanel.update(); } catch (e) { console.warn(e); }
     const cb = document.querySelector('[data-act="chat"]'); if (cb) cb.hidden = st.mode !== 'online';
-    const eb = document.querySelector('[data-act="emote"]'); if (eb) eb.hidden = st.mode !== 'online';
+    const eb = document.querySelector('[data-act="emote"]'); if (eb) eb.hidden = false;   // AI·로컬 대전에서도 이모트 사용
     const view = rd.state.view;
     fillCard($('#cardBottom'), view);
     fillCard($('#cardTop'), MJ.other(view));
@@ -962,39 +1026,9 @@ MJ.Game = (function () {
     a.onfinish = () => { f.remove(); fin(); MJ.Audio.sfx('select'); };
     a.oncancel = () => { f.remove(); fin(); };
   }
-  /* ---------- 이모트 (멀티 대전) ---------- */
-  const EMOTES = ['😂', '😱', '👍', '😡', '🙏', '🔥', '😎', '😭'];
-  let emoteCool = 0;
-  function emotePanel() {
-    if (!st || st.mode !== 'online') return;
-    let p = document.querySelector('.emote-panel');
-    if (p) { p.remove(); return; }
-    p = document.createElement('div'); p.className = 'emote-panel';
-    EMOTES.forEach(e => {
-      const b = document.createElement('button'); b.textContent = e;
-      b.onclick = () => {
-        if (performance.now() < emoteCool) return;
-        emoteCool = performance.now() + 1500;
-        MJ.Net.send({ t: 'emote', e }); showEmote(st.mySide, e); p.remove();
-      };
-      p.appendChild(b);
-    });
-    document.querySelector('#scr-game').appendChild(p);
-    setTimeout(() => document.addEventListener('pointerdown', function off(ev) { if (!p.contains(ev.target)) { p.remove(); document.removeEventListener('pointerdown', off); } }), 0);
-  }
-  function showEmote(side, e) {
-    if (!st || !EMOTES.includes(e)) return;
-    const k = R.findKing(st.board, side), cv = document.querySelector('#gameCanvas');
-    if (k < 0 || !cv) return;
-    const r = cv.getBoundingClientRect(), [x, y] = rd.toXY(k);
-    const d = document.createElement('div'); d.className = 'emote-pop' + (side === rd.state.view ? ' me' : ' opp');
-    d.textContent = e;
-    d.style.left = (r.left + x) + 'px'; d.style.top = (r.top + y - rd.cell() * 0.55) + 'px';
-    document.body.appendChild(d);
-    setTimeout(() => d.remove(), 2300);
-    MJ.Audio.sfx('chat');
-    if (side === rd.state.view) MJ.Mascot.react('emote', e);
-  }
+  /* ---------- 이모트 → js/ui/emotes.js (종류·크기·조롱 이펙트 확장) ---------- */
+  function emotePanel() { if (st) MJ.Emotes.panel(); }
+  function showEmote(side, e) { if (st) MJ.Emotes.show(side, e); }
   function fillCard(el, side) {
     // 닉네임 카드 대신 얇은 줄: 진영 표식 · 잡은 기물 진열대 · 스킬 · 점수 · 시간
     const S = MJ.CONFIG.sides[side], O = MJ.CONFIG.sides[MJ.other(side)];

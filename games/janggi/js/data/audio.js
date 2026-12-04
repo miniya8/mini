@@ -143,6 +143,14 @@ MJ.register('sfx', [
   { id: 'capture_transformers_E', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 5.0, dur: 1.149 },
   { id: 'capture_transformers_H', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 6.35, dur: 1.045 },
   { id: 'dance_transformers', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 7.6, dur: 0.836 },
+  // 사무라이 (무협 효과음 재사용)
+  { id: 'transform_samurai', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 0.0, dur: 1.437 },
+  { id: 'move_samurai', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 1.65, dur: 0.549 },
+  { id: 'capture_samurai', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 2.4, dur: 0.836 },
+  { id: 'dance_samurai', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 3.45, dur: 0.94 },
+  { id: 'capture_samurai_C', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 4.6, dur: 0.94 },
+  { id: 'capture_samurai_E', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 5.75, dur: 1.228 },
+  { id: 'capture_samurai_H', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 7.2, dur: 1.149 },
   // 건담
   { id: 'transform_gundam', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 0.0, dur: 1.228 },
   { id: 'move_gundam', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 1.45, dur: 0.731 },

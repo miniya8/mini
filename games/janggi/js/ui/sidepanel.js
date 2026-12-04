@@ -19,7 +19,7 @@ MJ.SidePanel = (function () {
     root = el('aside', 'gside');
     root.innerHTML = `
       <div class="gs-king opp"><canvas width="160" height="160"></canvas><div class="gs-kt"><b></b><small></small></div><div class="gs-bub"></div></div>
-      <div class="gs-close"><div class="gs-h">🎬 방금 움직인 기물</div><canvas width="240" height="200"></canvas><div class="gs-cl"></div></div>
+      <div class="gs-close"><div class="gs-h">🎬 방금 움직인 기물 · 전체 동작</div><div class="gs-cv"><canvas width="300" height="250"></canvas><span class="gs-mo"></span></div><div class="gs-cl"></div></div>
       <div class="gs-caps"><div class="gs-h">⚔️ 잡은 기물</div><div class="gs-row me"><span class="lbl"></span><div class="pcs"></div><b class="sc"></b></div><div class="gs-row opp"><span class="lbl"></span><div class="pcs"></div><b class="sc"></b></div></div>
       <div class="gs-king me"><canvas width="160" height="160"></canvas><div class="gs-kt"><b></b><small></small></div><div class="gs-bub"></div></div>`;
     lay.insertBefore(root, lay.querySelector('.pcard.bottom'));
@@ -69,7 +69,7 @@ MJ.SidePanel = (function () {
     last.key = key;
     const lab = box.querySelector('.gs-cl'), c = box.querySelector('canvas'), g = c.getContext('2d');
     g.clearRect(0, 0, c.width, c.height);
-    if (!p) { lab.textContent = '아직 움직인 기물이 없어요'; last.sp = null; box.classList.add('empty'); return; }
+    if (!p) { lab.textContent = '아직 움직인 기물이 없어요'; last.sp = null; box.classList.add('empty'); motionTag(''); return; }
     box.classList.remove('empty');
     const L = st.loadout || MJ.Store.get().loadout;
     const skin = MJ.Registry.get('skin', (L.skins[p.s] || {})[p.t]) || MJ.Registry.get('skin', 'classic');
@@ -79,17 +79,31 @@ MJ.SidePanel = (function () {
     else if (skin.sprite) sp = MJ.spriteFor(skin.sprite, p.s, p.t);
     last.fk = ''; last.p = p; last.skin = skin; last.king = king; last.sp = sp; last.t0 = performance.now() / 1000;
     const A = sp && sp.anims;
-    last.seq = A ? [[lm.cap ? 'attack' : 'move', 1]].concat(A.dance ? [['dance', 99]] : [['move', 99]]).filter(x => A[x[0]]).map(([a, k]) => [a, A[a].n * k / sp.fps, A[a].n]) : null;
+    // 방금 한 동작(이동/공격) 먼저 → 그다음 변신·이동·공격·원거리·피격·승리 춤·쓰러짐·복귀까지 전체 동작을 차례로 반복
+    if (A) {
+      const first = [[lm.cap ? (A.ranged && lm.ranged ? 'ranged' : 'attack') : 'move', 1]];
+      const tour = [['transform', 1], ['move', 2], ['attack', 1], ['ranged', 1], ['hit', 1], ['dance', 2], ['death', 1], ['revert', 1]];
+      last.seq = first.concat(tour).filter(x => A[x[0]]).map(([a, k]) => [a, A[a].n * k / sp.fps + 0.25, A[a].n]);
+      last.loopFrom = 1;
+    } else last.seq = null;
     const cap = lm.cap ? ` · ${MJ.pieceName(lm.cap.s, lm.cap.t)} 잡음!` : '';
     lab.innerHTML = `<b style="color:${MJ.CONFIG.sides[p.s].aura || MJ.CONFIG.sides[p.s].color}">${MJ.CONFIG.sides[p.s].name}</b> ${MJ.pieceName(p.s, p.t)} · ${skin.name}${cap}`;
     box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
     drawClose(null);
   }
+  const MOTION_KO = { transform: '✨ 변신', move: '👣 이동', attack: '⚔️ 공격', ranged: '🏹 원거리', hit: '💥 피격', dance: '🎉 승리 춤', death: '💀 쓰러짐', revert: '🔄 장기알로' };
+  function motionTag(an) {
+    const t = root.querySelector('.gs-mo'); if (!t) return;
+    const txt = MOTION_KO[an] || ''; if (t.textContent === txt) return;
+    t.textContent = txt; t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
+  }
   function drawClose(fr) {
     const c = root.querySelector('.gs-close canvas'), g = c.getContext('2d'), p = last.p; if (!p) return;
     g.clearRect(0, 0, c.width, c.height);
     if (last.sp && MJ.Assets.img(last.sp.sheet)) {
-      MJ.PieceArt.draw(g, c.width / 2, c.height * 0.56, c.height * 0.24, p, { skin: last.skin, king: last.king, anim: fr || ['move', 0], noBadge: true });
+      // 변신 캐릭터가 칸 밖으로 잘리지 않게 (unitScale 반영)
+      const us = MJ.CONFIG.unitScale || 1;
+      MJ.PieceArt.draw(g, c.width / 2, c.height * 0.5, c.height * 0.24 / us, p, { skin: last.skin, king: last.king, anim: fr || ['move', 0], noBadge: true });
     } else {
       MJ.PieceArt.draw(g, c.width / 2, c.height / 2, c.height * 0.3, p, { skin: last.skin, king: last.king, aura: true, glowPulse: 0.6 });
     }
@@ -142,9 +156,11 @@ MJ.SidePanel = (function () {
       lastDraw = now; const t = now / 1000;
       if (last.seq && last.sp) {
         let e = t - last.t0, fr = null;
-        for (const [an, d, n] of last.seq) { if (e < d) { fr = [an, Math.floor(e * last.sp.fps) % n]; break; } e -= d; }
-        const f2 = fr || ['move', 0], k2 = f2.join(':');
-        if (k2 !== last.fk) { last.fk = k2; drawClose(f2); }   // 같은 장면이면 다시 안 그림
+        const S = last.seq, first = S[0][1], loop = S.slice(1).reduce((a, x) => a + x[1], 0);
+        if (e >= first && loop > 0) e = first + ((e - first) % loop);   // 처음 동작 뒤로는 전체 동작을 계속 반복
+        for (const [an, d, n] of S) { if (e < d) { const i = Math.floor(e * last.sp.fps); fr = [an, i >= Math.round((d - 0.25) * last.sp.fps) ? n - 1 : i % n]; break; } e -= d; }
+        const f2 = fr || [S[0][0], 0], k2 = f2.join(':');
+        if (k2 !== last.fk) { last.fk = k2; drawClose(f2); motionTag(f2[0]); }   // 같은 장면이면 다시 안 그림
       }
       root.querySelectorAll('.gs-king').forEach(box => {
         const k = box._king; if (!k || !k.sprite || k.portrait) return;
