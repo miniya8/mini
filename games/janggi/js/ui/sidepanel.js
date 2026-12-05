@@ -152,7 +152,9 @@ MJ.SidePanel = (function () {
   function tick(now) {
     raf = 0;
     if (!shown() || !G()) return;
-    if (now - lastDraw > 80) {
+    // v4.12: 초당 약 10장, 판에서 연출 중일 때는 쉬어서 판 움직임을 먼저 부드럽게
+    const rd0 = RD(), busy = rd0 && rd0.busy && rd0.busy();
+    if (now - lastDraw > (busy ? 400 : 100)) {
       lastDraw = now; const t = now / 1000;
       if (last.seq && last.sp) {
         let e = t - last.t0, fr = null;

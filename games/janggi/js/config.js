@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.11.0',
+  version: '4.12.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -156,4 +156,9 @@ MJ.spriteFor = (function () {
     m.set(key, r);
     return r;
   };
+})();
+
+/* v4.12 휴대폰(터치 화면) 가벼운 모드: 해상도 1.5배 제한 · 대기 춤 1개씩 */
+MJ.LITE = (function () {
+  try { return matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); } catch (e) { return false; }
 })();

@@ -34,7 +34,24 @@ MJ.PieceArt = (function () {
   /* ---------- 진영 오라 (한/초 구분) ----------
    * mode 'token' : 장기알 주위 진영색 링 + 은은한 빛
    * mode 'unit'  : 변신한 유닛 발밑 타원 빛  */
+  /* v4.12: 오라를 미리 그린 그림으로 찍기 (매 프레임 흐림 그림자 계산을 없앰) — 밝기 5단계 */
+  const auraCache = new Map();
   function aura(g, r, side, mode, pulse) {
+    const lv = Math.round((pulse == null ? 0.5 : pulse) * 4), rr = Math.max(4, Math.round(r));
+    const key = side + mode + rr + '|' + lv + '|' + (MJ.Style ? MJ.Style.ver() : 0) + (MJ.CONFIG.sides[side].aura || '');
+    let c = auraCache.get(key);
+    const S = rr * 4.4, Q = 2;
+    if (!c) {
+      c = document.createElement('canvas'); c.width = c.height = Math.ceil(S * Q);
+      const x = c.getContext('2d'); x.scale(Q, Q); x.translate(S / 2, S / 2);
+      auraRaw(x, rr, side, mode, lv / 4);
+      auraCache.set(key, c);
+      if (auraCache.size > 160) auraCache.delete(auraCache.keys().next().value);
+    }
+    const k = r / rr;
+    g.drawImage(c, -S / 2 * k, -S / 2 * k, S * k, S * k);
+  }
+  function auraRaw(g, r, side, mode, pulse) {
     const A = MJ.CONFIG.aura, c = MJ.CONFIG.sides[side].aura || MJ.CONFIG.sides[side].color;
     const k = (A.strength || 1) * (0.75 + 0.25 * (pulse == null ? 0.5 : pulse));
     g.save();
@@ -57,7 +74,22 @@ MJ.PieceArt = (function () {
     g.restore();
   }
   /* 진영 표식 (작은 방패 + 초/한) */
+  /* v4.12: 진영 표식도 미리 그려 두고 찍기 */
+  const badgeCache = new Map();
   function badge(g, x, y, br, side) {
+    const bb = Math.max(4, Math.round(br)), key = side + bb + '|' + (MJ.Style ? MJ.Style.ver() : 0) + (MJ.CONFIG.sides[side].aura || ''), S = bb * 4, Q = 2;
+    let c = badgeCache.get(key);
+    if (!c) {
+      c = document.createElement('canvas'); c.width = c.height = Math.ceil(S * Q);
+      const cx = c.getContext('2d'); cx.scale(Q, Q);
+      badgeRaw(cx, S / 2, S / 2, bb, side);
+      badgeCache.set(key, c);
+      if (badgeCache.size > 40) badgeCache.delete(badgeCache.keys().next().value);
+    }
+    const k = br / bb;
+    g.drawImage(c, x - S / 2 * k, y - S / 2 * k, S * k, S * k);
+  }
+  function badgeRaw(g, x, y, br, side) {
     const C = MJ.CONFIG.sides[side], T = C.token;
     g.save(); g.translate(x, y);
     g.shadowColor = C.aura; g.shadowBlur = br * 0.9;
@@ -164,12 +196,18 @@ MJ.PieceArt = (function () {
         const T = MJ.CONFIG.team || {}, sc = MJ.CONFIG.sides[side].aura || MJ.CONFIG.sides[side].color;
         const body = !isToken && !['transform', 'revert', 'death', 'proj'].includes(an); // 몸이 보이는 프레임만
         // 빠른 길: 외곽선·빛을 미리 구운 프레임 한 장만 그림 (그림자 그리기를 매 프레임 5번씩 하던 것이 랙의 원인)
-        if (!o.selected && !(o.flash > 0)) {
+        if (!o.selected) {
           const dS = body && o.aura !== false && T.unitOutline ? Math.max(1.5, r * 0.07) / k : 0;
           const bS = o.aura !== false && MJ.CONFIG.aura.outline ? r * (isToken ? 0.25 : 0.45) / k : 0;
           const fc = bakedFrame(sheet, sp, A.row, f, sc, dS, bS);
           const P = fc.pad * k;
           g.drawImage(fc.c, -dw / 2 - P, -dh / 2 - P, dw + P * 2, dh + P * 2);
+          if (o.flash > 0) { // 맞는 순간 하얗게 번쩍 (v4.12: 빠른 길에서도 처리)
+            g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, o.flash);
+            g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
+            g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
+            g.restore();
+          }
           if (body && o.aura !== false && T.unitBadge && !o.noBadge) {
             if (!!o.flip !== (sp.face < 0)) g.scale(-1, 1);
             badge(g, 0, -r * 1.55, Math.max(7, r * 0.55), side);

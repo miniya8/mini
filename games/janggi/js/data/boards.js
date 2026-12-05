@@ -21,25 +21,25 @@ MJ.BOARD_GRID_928 = { w: 928, h: 1152, x0: 125, y0: 148, x1: 803, y1: 1030 };
 MJ.register('board', [
   {
     id: 'castle-yard', name: '석성 연병장', desc: '횃불과 북이 놓인 성벽 안 훈련장',
-    image: 'assets/images/boards/castle-yard.webp', grid: MJ.BOARD_GRID_928, texture: 'stone',
+    image: 'assets/images/boards/castle-yard.webp', grid: MJ.BOARD_GRID_928, ownLines: true, texture: 'stone',
     colors: { bg: ['#6b5a48', '#3d3128'], plate: 'rgba(0,0,0,0)', line: '#3a2a1a', palace: '#3a2a1a', mark: '#3a2a1a' },
     particles: { type: 'ember', count: 14, color: '#ffb25a' },
   },
   {
     id: 'desert-camp', name: '사막 야영지', desc: '천막과 토성 사이의 붉은 모래 전장',
-    image: 'assets/images/boards/desert-camp.webp', grid: MJ.BOARD_GRID_928, texture: 'sand',
+    image: 'assets/images/boards/desert-camp.webp', grid: MJ.BOARD_GRID_928, ownLines: true, texture: 'sand',
     colors: { bg: ['#c8714a', '#8a4a2c'], plate: 'rgba(0,0,0,0)', line: '#4a2a12', palace: '#4a2a12', mark: '#4a2a12' },
     particles: { type: 'sand', count: 30, color: '#ffd9a8' },
   },
   {
     id: 'snow-fortress', name: '설원 성채', desc: '눈 덮인 침엽수와 얼음 성벽',
-    image: 'assets/images/boards/snow-fortress.webp', grid: MJ.BOARD_GRID_928, texture: 'snow',
+    image: 'assets/images/boards/snow-fortress.webp', grid: MJ.BOARD_GRID_928, ownLines: true, texture: 'snow',
     colors: { bg: ['#eaf3fb', '#b9d3e8'], plate: 'rgba(0,0,0,0)', line: '#2b4660', palace: '#2b4660', mark: '#2b4660' },
     particles: { type: 'snow', count: 55, color: '#ffffff' },
   },
   {
     id: 'forest-camp', name: '숲속 진지', desc: '바위와 고목 사이 이끼 낀 전장',
-    image: 'assets/images/boards/forest-camp.webp', grid: MJ.BOARD_GRID_928, texture: 'grass',
+    image: 'assets/images/boards/forest-camp.webp', grid: MJ.BOARD_GRID_928, ownLines: true, texture: 'grass',
     colors: { bg: ['#5f7a3a', '#2f4220'], plate: 'rgba(0,0,0,0)', line: '#1d2d10', palace: '#1d2d10', mark: '#1d2d10' },
     particles: { type: 'leaf', count: 16, color: '#a6d36a' },
   },

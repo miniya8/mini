@@ -5,7 +5,7 @@
  * ========================================================= */
 MJ.Renderer = function (canvas, opt) {
   opt = opt || {};
-  const g = canvas.getContext('2d');
+  let g = canvas.getContext('2d');   // v4.12: 서 있는 기물 묶음 그림을 만들 때 잠깐 다른 붓으로 바꿔 씀
   const R = MJ.Rules;
   const self = this;
   let W = 0, H = 0, dpr = 1, cell = 40, cx = 40, cy = 40, ox = 0, oy = 0, imgRect = null, gxs = null, gys = null;
@@ -51,7 +51,7 @@ MJ.Renderer = function (canvas, opt) {
     // 변환(연출 중 확대·회전) 전의 실제 크기로 재야 판이 찌그러지지 않음
     const rect = { width: canvas.clientWidth, height: canvas.clientHeight };
     if (!rect.width || !rect.height) return;
-    dpr = Math.min(window.devicePixelRatio || 1, opt.maxDpr || 2);
+    dpr = Math.min(window.devicePixelRatio || 1, opt.maxDpr || (MJ.LITE ? 1.5 : 2));   // v4.12: 휴대폰은 1.5배까지
     W = rect.width; H = rect.height;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     layout();
@@ -439,10 +439,14 @@ MJ.Renderer = function (canvas, opt) {
     t.fillStyle = gr; t.fillRect(0, 0, S2, S2);
     return backC;
   }
-  function drawIdle(p, x, y, pulse) {
+  function drawIdle(p, x, y, pulse, ctx, noAura) {
+    const g0 = g; if (ctx) g = ctx;
+    try { return drawIdle0(p, x, y, pulse, noAura); } finally { g = g0; }
+  }
+  function drawIdle0(p, x, y, pulse, noAura) {
     const R = radius(p), img = idleImg(p, R);
     if (!img) return false;
-    if (MJ.Store.get().settings.aura !== false) {
+    if (!noAura && MJ.Store.get().settings.aura !== false) {
       const a = auraImg(p.s, R), S2 = R * 3.2;
       g.globalAlpha = 0.7 + 0.3 * pulse; g.drawImage(a, x - S2 / 2, y - S2 / 2, S2, S2); g.globalAlpha = 1;
     }
@@ -623,7 +627,7 @@ MJ.Renderer = function (canvas, opt) {
       if (!sp || (!sp.anims.dance && !spk)) continue;
       const nt = nextDance.get(p.id);
       if (nt == null) { nextDance.set(p.id, t + (spk ? 5 + Math.random() * 10 : 6 + Math.random() * 30)); continue; } // 처음엔 넓게 흩어서 시작
-      if (t < nt || i === S.selected || dancers.size >= 3) continue;
+      if (t < nt || i === S.selected || dancers.size >= (MJ.LITE ? 1 : 3)) continue;
       if (t - lastDanceStart < 3.5) { nextDance.set(p.id, t + 2 + Math.random() * 4); continue; }   // 춤 시작 사이 간격
       lastDanceStart = t;
       const f = sp.fps * speed(), A = sp.anims;
@@ -769,7 +773,6 @@ MJ.Renderer = function (canvas, opt) {
       const mx = (fx + tx) / 2, my = (fy + ty) / 2;
       if (tier >= 2) cineOn(mx, my, tier === 3 ? 1.2 : 1.1, { sl: tier === 3 ? 0.7 : 0, lb: tier === 3 ? 1 : 0 });
       if (sp) yield play(A, 'transform');
-      if (tier === 3 && sp) { const c = cutIn(piece, sp); if (c) yield c; }
       const canRanged = V && sp && sp.anims.ranged && dist >= cell * 1.9;
       let rest = 0;
       if (canRanged) {
@@ -1070,6 +1073,31 @@ MJ.Renderer = function (canvas, opt) {
     clearTimeout(self._selT); self._selT = setTimeout(() => { self.state.selected = -1; self.state.targets = []; }, ms || 2600);
   };
 
+  /* ---------- v4.12 서 있는 기물 묶음 그림 ---------- */
+  let layerC = null, layerKey = '', layerSet = new Set();
+  function standLayer(S) {
+    const L = self.state.loadout, st = MJ.Store.get().settings;
+    let key = [W, H, dpr, cell, ox, oy, calm.toFixed(2), S.selected, st.pieceBack ? 1 : 0, MJ.Style ? MJ.Style.ver() : 0, L ? JSON.stringify(L) : ''].join(',') + '#';
+    for (let i = 0; i < 90; i++) { const p = S.board[i]; key += p && !hiddenIdx.has(i) && !dancers.has(i) ? p.id + p.s + p.t + ',' : '.'; }
+    if (key === layerKey) return layerSet;
+    layerKey = key;
+    if (!layerC) layerC = document.createElement('canvas');
+    if (layerC.width !== canvas.width || layerC.height !== canvas.height) { layerC.width = canvas.width; layerC.height = canvas.height; }
+    const lg = layerC.getContext('2d');
+    lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, layerC.width, layerC.height); lg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lg.imageSmoothingEnabled = true; lg.imageSmoothingQuality = 'high';
+    layerSet = new Set();
+    for (let i = 0; i < 90; i++) {
+      const p = S.board[i];
+      if (!p || hiddenIdx.has(i) || dancers.has(i) || i === S.selected) continue;
+      if (p.t === 'K' && MJ.Special) { const kg = kingFor(p.s); if (kg && kg.special) continue; }   // 움직이는 왕 고리는 따로 그림
+      const [x, y] = toXY(i);
+      if (drawIdle(p, x, y, 1, lg, true)) layerSet.add(i);
+    }
+    return layerSet;
+  }
+  MJ.Assets.onLoad(() => { layerKey = ''; });
+
   /* ---------- 프레임 ---------- */
   let lastDraw = 0;
   function frame(now) {
@@ -1202,10 +1230,22 @@ MJ.Renderer = function (canvas, opt) {
 
     // 서 있는 기물 (항상 맨 위)
     danceTick(S, now);
+    // v4.12: 가만히 서 있는 기물은 한 장으로 묶어 두고, 판이 바뀔 때만 다시 그림
+    const inLayer = intro ? null : standLayer(S);
+    if (inLayer && inLayer.size) {
+      if (MJ.Store.get().settings.aura !== false) {
+        const pulse = 0.5 + 0.5 * Math.sin(now / 400);
+        g.globalAlpha = 0.7 + 0.3 * pulse;
+        inLayer.forEach(i => { const p = S.board[i]; if (!p) return; const [x, y] = toXY(i), R = radius(p), S2 = R * 3.2; g.drawImage(auraImg(p.s, R), x - S2 / 2, y - S2 / 2, S2, S2); });
+        g.globalAlpha = 1;
+      }
+      g.drawImage(layerC, 0, 0, W, H);
+    }
     for (let i = 0; i < 90; i++) {
       const p = S.board[i];
       if (!p || hiddenIdx.has(i)) continue;
       const [x, y] = toXY(i);
+      if (inLayer && inLayer.has(i)) { if (S.marks && S.marks.has(p.id)) drawMarks(S.marks.get(p.id), x, y, radius(p), now); continue; }
       if (intro) {   // 등장 연출: 위에서 떨어져 톡 튀며 놓임
         const u = (now - intro.pieceT0 - (intro.delay.get(i) || 0)) / 300;
         if (u < 0) continue;
