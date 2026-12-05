@@ -787,7 +787,7 @@ MJ.UI = (function () {
     row('⚡ 장군·외통 컷인', toggle(S.cutin !== false, v => { S.cutin = v; MJ.Store.save(); }));
     row('🎬 장기판 등장 연출', toggle(S.boardIntro !== false, v => { S.boardIntro = v; MJ.Store.save(); }));
     body.appendChild(el('div', 'label', `🖼️ 기물 그림 품질 (지금: ${MJ.smallSheets() ? '가볍게' : '고화질'})`));
-    body.appendChild(seg([{ v: 'auto', label: '자동' }, { v: 'high', label: '고화질' }, { v: 'light', label: '가볍게' }], S.sheetQuality || 'auto', v => { S.sheetQuality = v; MJ.Store.save(); toast('다음에 게임을 켤 때 적용돼요 (가볍게 = 메모리 1/4, 휴대폰 자동)', 3200); }));
+    body.appendChild(seg([{ v: 'high', label: '고화질 (기본)' }, { v: 'light', label: '가볍게' }], S.sheetQuality === 'light' ? 'light' : 'high', v => { S.sheetQuality = v; MJ.Store.save(); toast('다음에 게임을 켤 때 적용돼요 (가볍게 = 메모리 1/4, 폰이 느리거나 꺼질 때만)', 3200); }));
     body.appendChild(el('div', 'label', '🧹 화려한 판 차분하게 (장기알이 잘 보이게)'));
     body.appendChild(seg([{ v: 'off', label: '끄기' }, { v: 'auto', label: '자동' }, { v: 'strong', label: '강하게' }], S.boardCalm || 'auto', v => { S.boardCalm = v; MJ.Store.save(); MJ.emit('resize'); }));
     row('🎯 장기알 뒤 어두운 받침 항상', toggle(!!S.pieceBack, v => { S.pieceBack = v; MJ.Store.save(); }));

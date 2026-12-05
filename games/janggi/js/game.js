@@ -63,12 +63,27 @@ MJ.Game = (function () {
   }
 
   /* 온라인: 내 진영은 내 꾸미기, 상대 진영은 상대 꾸미기 */
+  /* 멀티: 꾸미기는 초/한 따로 저장돼 있어서, 배정된 진영이 꾸미지 않은 쪽이면 기본 장기알만 나왔음
+     → 각자 '더 공들여 꾸민 진영'(변신 스킨이 더 많은 쪽)의 기물 스킨을 실제 배정된 진영에 그대로 씀 */
+  function bestSide(L, fallback) {
+    if (!L || !L.skins) return fallback;
+    const score = sd => Object.values(L.skins[sd] || {}).reduce((a, id) => { const k = MJ.Registry.get('skin', id); return a + (k && k.sprite ? 2 : k && id !== 'classic' ? 1 : 0); }, 0);
+    const c = score('cho'), h = score('han');
+    return c === h ? fallback : (c > h ? 'cho' : 'han');
+  }
+  function pickFor(L, src, dst, out) {
+    out.skins[dst] = Object.assign({}, L.skins[dst] || {}, L.skins[src] || {});
+    const kSrc = L.kings && L.kings[src], k = MJ.Registry.get('king', kSrc);
+    // 왕은 두 진영 모두 되는 왕일 때만 옮김 (한쪽 전용 왕은 그 진영 그대로)
+    out.kings[dst] = (k && (k.side === 'any' || k.side === dst)) ? kSrc : ((L.kings && L.kings[dst]) || kSrc);
+  }
   function mergeLoadout(mySide, opp) {
     const me = myLoadout(), o = MJ.other(mySide);
     const out = { board: me.board, kings: {}, skins: {} };
-    out.kings[mySide] = me.kings[mySide]; out.skins[mySide] = Object.assign({}, me.skins[mySide]);
-    out.kings[o] = (opp && opp.kings && opp.kings[o]) || me.kings[o];
-    out.skins[o] = Object.assign({}, me.skins[o], (opp && opp.skins && opp.skins[o]) || {});
+    pickFor(me, bestSide(me, mySide), mySide, out);
+    if (opp && opp.skins) pickFor(opp, bestSide(opp, o), o, out);
+    else { out.kings[o] = me.kings[o]; out.skins[o] = Object.assign({}, me.skins[o]); }
+    if (!out.kings[o]) out.kings[o] = me.kings[o];
     return out;
   }
 
@@ -856,7 +871,8 @@ MJ.Game = (function () {
         cards.push(cv);
         if (io) io.observe(cv); else cv._draw();
         c.onclick = () => {
-          MJ.CONFIG.skinnableTypes.forEach(t => { L().skins[side][t] = sk.id; });
+          // 멀티는 어느 진영이 될지 모르니 초·한 둘 다 바꿈
+          (st.mode === 'online' ? ['cho', 'han'] : [side]).forEach(sd => MJ.CONFIG.skinnableTypes.forEach(t => { L().skins[sd][t] = sk.id; }));
           MJ.Store.save(); MJ.emit('loadout');
           try { MJ.Assets.preloadLoadout(L()); } catch (e) {}
           if (st.mode === 'online') MJ.Lobby.resendHello();   // 상대에게도 바뀐 스킨 전달

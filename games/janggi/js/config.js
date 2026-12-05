@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.4.0',
+  version: '4.5.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -122,12 +122,9 @@ MJ.other = s => (s === 'cho' ? 'han' : 'cho');
 /* 휴대폰은 가로세로 절반 크기 시트를 씀 → 메모리 1/4. 설정 '기물 그림 품질'(auto/high/light)
    v4.4: 절반 시트 파일(X_s.webp)을 따로 두지 않고, 원본을 불러와 게임이 직접 절반으로 줄임 (경로 끝 '#half') */
 MJ.smallSheets = function () {
-  const q = (MJ.Store && MJ.Store.get && (MJ.Store.get().settings || {}).sheetQuality) || 'auto';
-  if (q === 'high') return false;
-  if (q === 'light') return true;
-  const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-  const big = Math.max(screen.width || 0, screen.height || 0);
-  return (coarse && big < 1100) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+  // v4.5: 기본은 고화질 (예전 '자동'도 고화질로 봄). '가볍게'를 직접 고를 때만 절반 시트
+  const q = (MJ.Store && MJ.Store.get && (MJ.Store.get().settings || {}).sheetQuality) || 'high';
+  return q === 'light';
 };
 MJ.spriteFor = (function () {
   let cache = new WeakMap(), small = null;
