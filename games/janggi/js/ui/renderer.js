@@ -688,11 +688,69 @@ MJ.Renderer = function (canvas, opt) {
       if (r.done) scripts.shift();
     }
     actors.length = 0; hiddenIdx.clear();
+    cine = null; lb = 0; sl = 0; flashA = 0; cutin = null;
   }
   this.flush = flush;
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-  /* 수 연출: 변신 → 이동 → (공격 → 피격·사망) → 장기알 복귀 */
+  /* ---------- v4.11 시네마틱 전투 연출 도구 ----------
+   * cine: 공격자·목표 쪽으로 천천히 확대(줌) · lb: 위아래 검은 띠 · sl: 집중선 · flashA: 흰 번쩍임 · cutin: 필살기 컷인 */
+  let cine = null, lb = 0, sl = 0, flashA = 0, cutin = null;
+  const camOK = () => MJ.Store.get().settings.camera !== false;
+  const auraOf = s => (MJ.CONFIG.sides[s] || {}).aura || '#ffffff';
+  function cineOn(x, y, z, o) {
+    if (!camOK()) return; o = o || {};
+    if (!cine) cine = { x, y, z: 1 };
+    Object.assign(cine, { tx: x, ty: y, tz: z, lb: o.lb || 0, sl: o.sl || 0, done: false });
+  }
+  function cineOff() { if (cine) Object.assign(cine, { tz: 1, lb: 0, sl: 0, done: true }); }
+  function flash(a) { flashA = Math.max(flashA, camOK() ? a : a * 0.4); }
+  function slowmo(k, dur) { if (camOK()) slow = { t0: performance.now(), dur, k }; }
+  function cutIn(piece, sp) {
+    if (!camOK() || !sp) return 0;
+    cutin = { t0: performance.now(), dur: 950, piece, anim: ['transform', sp.anims.transform.n - 1] };
+    try { MJ.Audio.play('skill', { vol: 0.8 }); } catch (e) {}
+    return 0.85;
+  }
+  /* 연타 중간 타격: 상대도 매번 피격 프레임 + 밀림 + 연타 글자 */
+  function comboHit(V, i, ux, uy, pal) {
+    const x = V.x, y = V.y;
+    if (V.sp) play(V, 'hit');
+    knock(V, ux, uy);
+    self.fx('slash', { x, y, color: pal[0] });
+    self.fx('sparks', { x, y, color: pal[1], n: 14 });
+    self.fx('text', { x: x + cell * 0.3, y: y - cell * 0.55, text: i + '연타!', color: '#ffe066', size: cell * (0.36 + i * 0.06), life: 0.65 });
+    hitstop(45); shake = Math.max(shake, 4 + i * 1.5); flash(0.1);
+    try { MJ.Audio.play('slam', { vol: 0.28, rate: 1.25 + i * 0.12 }); } catch (e) {}
+  }
+  /* 막타: 단계가 높을수록 슬로모션·흔들림·번쩍임이 큼 */
+  function finisher(V, ux, uy, tier, pal, piece, cb) {
+    const x = V.x, y = V.y;
+    self.camHit(x, y, tier >= 2);
+    fxImpact(x, y, piece.s);
+    if (tier >= 2) {
+      slowmo(0.22, tier === 3 ? 0.9 : 0.6); flash(tier === 3 ? 0.55 : 0.32);
+      self.fx('burst', { x, y, n: 30, speed: 7, life: 0.6, colors: [pal[0], pal[1], '#ffffff'] });
+      self.fx('ring', { x, y, color: pal[0], life: 0.5 });
+      self.fx('text', { x, y: y - cell * 1.0, text: tier === 3 ? '필살!' : '치명타!', color: tier === 3 ? '#ff6a4a' : '#ffd34d', size: cell * (tier === 3 ? 0.78 : 0.6), life: 1.1 });
+    }
+    hitstop(tier === 3 ? 170 : tier === 2 ? 120 : 75);
+    shake = Math.max(shake, tier === 3 ? 18 : tier === 2 ? 11 : 6);
+    knock(V, ux, uy);
+    cb.impact && cb.impact();
+  }
+  function shoot(A, piece, sp, tx, ty, fly, hop) {
+    const P = actor(piece, 0); P.x = A.x; P.y = A.y - radius(piece) * 0.2; P.sp = sp; P.proj = true; P.anim = 'proj'; P.t0 = clock; P.loop = true;
+    if (!sp.anims.proj) { P.orb = (skinFor(piece).projStyle || {})[piece.t] || true; P.proj = false; }
+    P.rot = Math.atan2(ty - P.y, tx - P.x); P.scale = 1;
+    tween(P, tx, ty, fly, hop || 0);
+    return P;
+  }
+
+  /* 수 연출 (v4.11 시네마틱)
+   * 잡지 않는 수: 변신 → 이동 → 장기알 복귀 (전과 같음)
+   * 잡는 수: 변신 → (필살 컷인) → 돌진(잔상) → 연타 → 띄우기·밀어내기 → 특수기 → 막타 슬로모션 → 쓰러짐 → 승리 포즈 → 장기알 복귀
+   * 단계: 1 졸 잡기(짧게 약 1초) · 2 마·상·포·사 잡기(약 2초) · 3 차 잡기·잡으며 장군(컷인·필살기, 약 3~4초) */
   this.animateMove = function (m, piece, cb) {
     cb = typeof cb === 'function' ? { done: cb } : (cb || {});
     hiddenIdx.add(m.to);
@@ -704,25 +762,30 @@ MJ.Renderer = function (canvas, opt) {
       A.flip = Math.abs(dx) > 1 ? dx < 0 : defaultFlip(piece);
       if (V) V.flip = !A.flip;
       const sp = A.sp, spd = speed();
+      const tier = !V ? 0 : (m.cap.t === 'R' || cb.check) ? 3 : m.cap.t === 'P' ? 1 : 2;
+      const vari = Math.floor(Math.random() * 3);   // 공격 변형 3가지: 연타 수·이펙트 색·띄우기 방식
+      const pal = [[auraOf(piece.s), '#ffffff'], ['#ffd34d', '#fff3b0'], ['#7fe8ff', '#e8fbff']][vari];
+      const hits = tier <= 1 ? 1 : tier === 2 ? 2 + (vari === 2 ? 1 : 0) : 3 + (vari === 1 ? 1 : 0);
+      const mx = (fx + tx) / 2, my = (fy + ty) / 2;
+      if (tier >= 2) cineOn(mx, my, tier === 3 ? 1.2 : 1.1, { sl: tier === 3 ? 0.7 : 0, lb: tier === 3 ? 1 : 0 });
       if (sp) yield play(A, 'transform');
-      // 원거리 공격: 시트에 ranged + proj 가 있고 2칸 이상 떨어진 상대를 잡을 때
+      if (tier === 3 && sp) { const c = cutIn(piece, sp); if (c) yield c; }
       const canRanged = V && sp && sp.anims.ranged && dist >= cell * 1.9;
       let rest = 0;
       if (canRanged) {
         A.flip = dx < -1 ? true : dx > 1 ? false : defaultFlip(piece);
+        if (tier >= 2) cineOn(mx, my, tier === 3 ? 1.26 : 1.14, { sl: tier === 3 ? 0.8 : 0.25, lb: tier === 3 ? 1 : 0 });
         const tot = play(A, 'ranged');
         yield tot * 0.7;
-        // 투사체 발사
-        const P = actor(piece, m.from); P.sp = sp; P.proj = true; P.anim = 'proj'; P.t0 = clock; P.loop = true;
-        if (!sp.anims.proj) { P.orb = (skinFor(piece).projStyle || {})[piece.t] || true; P.proj = false; }
-        P.rot = Math.atan2(dy, dx); P.scale = 1;
-        const fly = Math.max(0.18, dist / (cell * 14)) / spd;
-        tween(P, tx, ty, fly, 0);
-        yield fly;
-        remove(P);
-        self.camHit(tx, ty); fxImpact(tx, ty, piece.s);
-        hitstop(75); knock(V, dx, dy);
-        cb.impact && cb.impact();
+        for (let i = 0; i < hits; i++) {
+          const lastHit = i === hits - 1;
+          const fly = Math.max(0.16, dist / (cell * (lastHit ? 12 : 17))) / spd;
+          const P = shoot(A, piece, sp, V.x, V.y, fly, lastHit ? 0 : cell * 0.25 * (i % 2 ? 1 : -1));
+          yield fly;
+          remove(P);
+          if (lastHit) finisher(V, dx, dy, tier, pal, piece, cb);
+          else { comboHit(V, i + 1, dx, dy, pal); yield 0.08 / spd; }
+        }
       } else {
         // 이동: 행마대로 (마·상은 꺾여 뛰고, 포는 사이 기물을 뛰어넘음) — 잡는 수면 상대 앞에서 멈춤
         const stop = V && sp ? Math.min(cell * 0.8, dist * 0.6) : 0;
@@ -731,21 +794,19 @@ MJ.Renderer = function (canvas, opt) {
         const t = piece.t;
         const jumpy = t === 'H' || t === 'E' || t === 'C';
         let hopH = t === 'C' ? cell * 1.05 : (t === 'H' || t === 'E') ? cell * 0.55 : (sp ? cell * 0.07 : cell * 0.22);
-        A.ghost = L >= cell * 2.4 || t === 'R';
-        // 스페셜 왕(미니·홍구): 걸음마다 다른 몸짓 — 망토 점프 / 질풍 대시 / 총총 걸음
+        A.ghost = L >= cell * 2.4 || t === 'R' || !!V;   // 잡으러 갈 때는 항상 잔상 돌진
         const SPK = sp && specialK(piece) ? ['jump', 'dash', 'step'][Math.floor(Math.random() * 3)] : null;
         if (SPK === 'jump') { hopH = cell * 0.5; }
         if (SPK === 'dash') { A.ghost = true; }
         if (SPK === 'step') { hopH = cell * 0.16; }
-        // 출발 전 웅크림
         squash(A, 'crouch', 0.14 / spd); yield 0.11 / spd;
         let travel = Math.max(0.24, L / (cell * (sp ? (jumpy ? 4.6 : 5.8) : 9))) / spd;
+        if (V && tier >= 2) travel *= 0.8;               // 돌진은 조금 더 빠르게
         if (SPK === 'jump') travel *= 1.6;
         if (SPK === 'dash') travel *= 0.8;
         if (sp) play(A, 'move', true); else A.scale = 1.08;
         tweenPath(A, pts, travel, hopH);
         if (SPK === 'jump') { A.twirl = { t0: clock, dur: travel }; self.fx('ring', { x: A.x, y: A.y, color: (MJ.Special.of(kingFor(piece.s)) || {}).main }); }
-        // 꺾이는 길에서 방향 바꾸기
         if (pts.length > 2 && sp) {
           const segs = [];
           for (let i = 1; i < pts.length; i++) segs.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -756,20 +817,58 @@ MJ.Renderer = function (canvas, opt) {
           }
         } else yield travel;
         A.scale = 1; A.ghost = false;
-        // 착지: 눌림 + 먼지 (높이 뛴 기물은 판이 살짝 흔들림)
         squash(A, 'land', 0.22 / spd);
         if (!(MJ.FxPack && MJ.FxPack.land(self, myFx('land'), A.x, A.y + radius(piece) * 0.6, piece.s, cell))) self.fx('dust', { x: A.x, y: A.y + radius(piece) * 0.9, n: jumpy ? 12 : 7 });
         if (jumpy && hopH > cell * 0.5) shake = Math.max(shake, 5);
         if (Math.abs(tx - A.x) > 1) A.flip = tx < A.x;
         if (V) {
+          if (tier >= 2) cineOn((A.x + tx) / 2, (A.y + ty) / 2, tier === 3 ? 1.34 : 1.2, { sl: tier === 3 ? 0.8 : 0.2, lb: tier === 3 ? 1 : 0 });
+          const ux = tx - A.x, uy = ty - A.y, ul = Math.hypot(ux, uy) || 1;
           if (sp) {
-            const total = play(A, 'attack');
-            const hitAt = (sp.impact / sp.anims.attack.n) * total;
-            yield hitAt; rest = total - hitAt;
+            let total = play(A, 'attack');
+            let hitAt = (sp.impact / sp.anims.attack.n) * total;
+            // 근접 연타: 공격 동작을 타격 순간까지 되풀이하며 매번 상대가 맞음
+            let wait = hitAt;
+            const quick = () => { total = play(A, 'attack'); A.t0 -= hitAt * 0.5; wait = hitAt * 0.5; };  // 이어치기는 준비 동작을 줄여 빠르게
+            for (let i = 0; i < hits - 1; i++) {
+              yield wait;
+              comboHit(V, i + 1, ux, uy, pal);
+              if (vari === 2 && i % 2 === 0) { squash(A, 'crouch', 0.12 / spd); tween(A, A.x, A.y, 0.16 / spd, cell * 0.25); } // 변형: 짧게 뛰어 이어치기
+              yield 0.05 / spd;
+              quick();
+            }
+            if (tier >= 2) {
+              // 상대 띄우기·밀어내기
+              yield wait;
+              comboHit(V, hits, ux, uy, pal);
+              const push = cell * (vari === 1 ? 0.45 : 0.3);
+              tween(V, V.x + ux / ul * push, V.y + uy / ul * push, 0.34 / spd, cell * (vari === 0 ? 0.6 : 0.35));
+              if (V.sp) play(V, 'hit');
+              yield 0.18 / spd;
+              // 특수기 이어 붙이기: 원거리 동작이 있으면 가까이서 한 발, 없으면 한 번 더 크게 베기
+              if (sp.anims.ranged) {
+                A.flip = V.x < A.x;
+                const rt = play(A, 'ranged');
+                yield rt * 0.65;
+                const fly = 0.14 / spd, P = shoot(A, piece, sp, V.x + ux / ul * push * 0.4, V.y + uy / ul * push * 0.4, fly, 0);
+                yield fly; remove(P);
+                finisher(V, ux, uy, tier, pal, piece, cb);
+                rest = rt * 0.35;
+              } else {
+                quick();
+                tween(A, A.x + ux / ul * cell * 0.15, A.y + uy / ul * cell * 0.15, wait, 0);
+                yield wait;
+                finisher(V, ux, uy, tier, pal, piece, cb);
+                rest = total - hitAt;
+              }
+            } else {
+              yield hitAt;
+              finisher(V, ux, uy, tier, pal, piece, cb);
+              rest = total - hitAt;
+            }
+          } else {
+            finisher(V, ux, uy, Math.min(tier, 2), pal, piece, cb);
           }
-          self.camHit(tx, ty); fxImpact(tx, ty, piece.s);
-          hitstop(75); knock(V, tx - A.x, ty - A.y);
-          cb.impact && cb.impact();
         }
       }
       if (V) {
@@ -777,7 +876,7 @@ MJ.Renderer = function (canvas, opt) {
           const h = play(V, 'hit');
           yield Math.max(h * 0.6, rest);
           const d = play(V, 'death');
-          if (sp && !canRanged) play(A, 'attack'), (A.t0 -= (sp.anims.attack.n - 1) / (sp.fps * spd)); // 마지막 자세 유지
+          if (sp && !canRanged && A.anim === 'attack') play(A, 'attack'), (A.t0 -= (sp.anims.attack.n - 1) / (sp.fps * spd)); // 마지막 자세 유지
           yield d + 0.15 / spd;
         } else {
           yield Math.max(0.2 / spd, rest);
@@ -785,13 +884,21 @@ MJ.Renderer = function (canvas, opt) {
         V.fade = { t0: clock, dur: 0.3 / spd };
         cb.vanish && cb.vanish();
         yield 0.2 / spd;
+        // 승리 포즈 (중간 이상)
+        if (sp && tier >= 2 && sp.anims.dance) {
+          A.flip = defaultFlip(piece);
+          const one = play(A, 'dance', true);
+          self.fx('sparks', { x: A.x, y: A.y - radius(piece) * 0.4, color: pal[0], n: tier === 3 ? 26 : 14 });
+          yield Math.min(one, (tier === 3 ? 1.0 : 0.6) / spd);
+        }
+        cineOff();
         if (sp) { const back = (canRanged ? Math.max(0.22, dist / (cell * 7)) : 0.2) / spd; play(A, 'move', true); tween(A, tx, ty, back, 0); yield back; }
         else { tween(A, tx, ty, 0.12, 0); yield 0.12; }
         remove(V);
       } else {
         cb.arrive && cb.arrive();
       }
-      // 스페셜 왕: 도착(또는 잡은 뒤) 왕관 포즈로 통통 → 장기알로
+      cineOff();
       if (sp && specialK(piece)) {
         const n = sp.anims.transform.n;
         A.anim = 'transform'; A.loop = false; A.t0 = clock - (n - 1) / (sp.fps * spd);
@@ -971,12 +1078,13 @@ MJ.Renderer = function (canvas, opt) {
     if (!canvas.offsetParent) { last = now; return; } // 화면에 안 보이면 쉼
     // 성능: 연출이 없을 땐 프레임 수를 낮춰 배터리 절약 (파티클 있으면 30fps, 없으면 20fps)
     const S0 = self.state;
-    const active = intro || scripts.length || fxList.length || trail.length || cam || slow || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
+    const active = intro || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
     const parts0 = MJ.Store.get().settings.particles && parts.length;
     const minGap = active ? 0 : (parts0 ? 32 : 48);
     if (now - lastDraw < minGap) return;
     lastDraw = now;
     let dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const rdt = dt;   // 실제 시간 (멈춤·슬로모션과 상관없이 카메라가 부드럽게 움직이도록)
     if (now < freezeUntil) dt = 0;
     if (slow) { const u = (now - slow.t0) / 1000; if (u > slow.dur) slow = null; else dt *= slow.k + (1 - slow.k) * Math.pow(u / slow.dur, 2); }
     if (bgDirty || !bgCache) { layout(); buildBg(); MJ.emit && MJ.emit('board-layout', self); }
@@ -992,6 +1100,13 @@ MJ.Renderer = function (canvas, opt) {
       const u = (now - cam.t0) / 1000 / cam.dur;
       if (u >= 1) cam = null;
       else { const z = 1 + cam.z * Math.sin(Math.PI * Math.min(1, u * 1.3)) ; g.translate(cam.x, cam.y); g.scale(z, z); g.translate(-cam.x, -cam.y); }
+    }
+    if (cine) {   // v4.11 시네마틱 카메라: 공격 지점으로 천천히 확대 → 끝나면 원래대로
+      const k = 1 - Math.exp(-rdt * 6);
+      cine.z += (cine.tz - cine.z) * k; cine.x += (cine.tx - cine.x) * k; cine.y += (cine.ty - cine.y) * k;
+      lb += (cine.lb - lb) * k; sl += (cine.sl - sl) * k;
+      if (cine.done && Math.abs(cine.z - 1) < 0.004 && lb < 0.02 && sl < 0.02) { cine = null; lb = 0; sl = 0; }
+      else { g.translate(cine.x, cine.y); g.scale(cine.z, cine.z); g.translate(-cine.x, -cine.y); }
     }
     g.drawImage(bgCache, 0, 0, W, H);
 
@@ -1032,6 +1147,14 @@ MJ.Renderer = function (canvas, opt) {
     if (MJ.Store.get().settings.particles) { g.save(); g.globalAlpha = 0.75; MJ.Terrain.updateDraw(g, effDef(), parts, dt, W, H); g.restore(); }
     MJ.Effects.step(fxList, g, dt);
     if (MJ.Style) MJ.Style.trailStep(trail, g, dt);  // 이동 궤적 (기물·선 아래)
+    // v4.11 집중선·흰 번쩍임: 판 선과 기물 아래에 그려서 기물·선은 가리지 않음
+    if (sl > 0.02 || flashA > 0.01) {
+      g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (sl > 0.02) drawSpeedLines(sl, now);
+      if (flashA > 0.01) { g.fillStyle = `rgba(255,255,255,${Math.min(0.7, flashA)})`; g.fillRect(0, 0, W, H); }
+      g.restore();
+    }
+    flashA = Math.max(0, flashA - rdt * 2.4);
     if (linesCache) g.drawImage(linesCache, 0, 0, W, H);
 
     // 애니메이션 중인 기물 (아래쪽에 있는 것부터)
@@ -1167,6 +1290,54 @@ MJ.Renderer = function (canvas, opt) {
         g.restore();
       });
     } else tgtRef = null;
+    // v4.11 위아래 검은 띠(필살기 때만, 확대된 화면 가장자리) · 필살기 컷인
+    if (lb > 0.02 || cutin) {
+      g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (lb > 0.02) { const bh = H * 0.07 * lb; g.fillStyle = 'rgba(0,0,0,.9)'; g.fillRect(0, 0, W, bh); g.fillRect(0, H - bh, W, bh); }
+      if (cutin) drawCutIn(now);
+      g.restore();
+    }
+  }
+  /* 집중선: 확대 중심에서 바깥으로 뻗는 흰 선 (화면 가장자리 쪽만) */
+  function drawSpeedLines(k, now) {
+    const c0x = cine ? cine.x : W / 2, c0y = cine ? cine.y : H / 2, R0 = Math.min(W, H) * 0.38, R1 = Math.hypot(W, H);
+    g.save(); g.globalAlpha = 0.5 * k; g.strokeStyle = '#ffffff'; g.lineCap = 'round';
+    const seed = Math.floor(now / 50);
+    for (let i = 0; i < 46; i++) {
+      const r = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453, f = r - Math.floor(r);
+      const a = (i / 46) * Math.PI * 2 + f * 0.12, r0 = R0 * (0.85 + f * 0.5);
+      g.lineWidth = 1 + f * 2.5;
+      g.beginPath(); g.moveTo(c0x + Math.cos(a) * r0, c0y + Math.sin(a) * r0); g.lineTo(c0x + Math.cos(a) * R1, c0y + Math.sin(a) * R1); g.stroke();
+    }
+    g.restore();
+  }
+  /* 필살기 컷인: 기준 포즈를 크게, 사선 띠 위로 화면을 가로지름 */
+  function drawCutIn(now) {
+    const c = cutin, u = (now - c.t0) / c.dur;
+    if (u >= 1) { cutin = null; return; }
+    const p = c.piece, col = auraOf(p.s), ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+    const inn = ease(u / 0.2), out = u > 0.8 ? ease((u - 0.8) / 0.2) : 0;
+    const bh = Math.min(H * 0.36, W * 0.6), h2 = bh / 2 * inn * (1 - out);
+    g.translate(W / 2, H / 2); g.rotate(-0.12); g.translate(-W / 2, -H / 2);
+    const y0 = H / 2 - h2, y1 = H / 2 + h2;
+    const gr = g.createLinearGradient(0, y0, 0, y1);
+    gr.addColorStop(0, 'rgba(10,8,20,.92)'); gr.addColorStop(0.5, col); gr.addColorStop(1, 'rgba(10,8,20,.92)');
+    g.fillStyle = gr; g.fillRect(-W, y0, W * 3, y1 - y0);
+    g.save(); g.beginPath(); g.rect(-W, y0, W * 3, y1 - y0); g.clip();
+    g.globalAlpha = 0.35; g.strokeStyle = '#ffffff';
+    for (let i = 0; i < 14; i++) { const yy = y0 + (i + 0.5) / 14 * (y1 - y0), off = ((now / 2.2 + i * 97) % (W * 1.5)); g.lineWidth = 1 + (i % 3); g.beginPath(); g.moveTo(W * 1.2 - off, yy); g.lineTo(W * 1.2 - off + W * 0.25, yy); g.stroke(); }
+    g.globalAlpha = 1;
+    const px = W * 0.3 - (1 - inn) * W * 0.7 + out * W * 1.3;
+    const sc = bh * 0.95 / (radius(p) * 4.4);
+    drawPiece(p, px, H / 2 + bh * 0.08, { anim: c.anim, scale: sc, flip: false, aura: false, noCache: true });
+    const tx = W * 0.7 + (1 - inn) * W * 0.5 - out * W * 1.2, fs = bh * 0.24;
+    g.font = `900 ${fs}px "Black Han Sans", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = fs * 0.14; g.strokeStyle = 'rgba(0,0,0,.75)'; g.fillStyle = '#fff3b0';
+    g.strokeText('필살기!', tx, H / 2 - fs * 0.35); g.fillText('필살기!', tx, H / 2 - fs * 0.35);
+    const nm = MJ.pieceName ? MJ.pieceName(p.s, p.t) : '';
+    if (nm) { g.font = `900 ${fs * 0.5}px "Black Han Sans", sans-serif`; g.lineWidth = fs * 0.08; g.fillStyle = '#ffffff'; g.strokeText(nm, tx, H / 2 + fs * 0.55); g.fillText(nm, tx, H / 2 + fs * 0.55); }
+    g.restore();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.beginPath(); g.moveTo(-W, y0); g.lineTo(W * 2, y0); g.moveTo(-W, y1); g.lineTo(W * 2, y1); g.stroke();
   }
   requestAnimationFrame(frame);
 };

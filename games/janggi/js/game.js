@@ -476,7 +476,11 @@ MJ.Game = (function () {
     rd.state.checkIdx = -1;
     stopTimer();
     if (m.cap) flying.add(m.cap.id);
+    // v4.11: 잡으면서 장군이면 필살 연출 (가장 화려한 단계)
+    let givesCheck = false;
+    if (m.cap) { const kI = st.board.findIndex(q => q && q.t === 'K' && q.s !== side); givesCheck = kI >= 0 && R.genMoves(st.board, side).some(x => x.to === kI); }
     rd.animateMove(m, piece, {
+      check: givesCheck,
       vanish: () => flyCapture(m.cap, m.to),
       impact: () => {
         rd.fxAt('slash', m.to, { color: MJ.CONFIG.sides[side].light });
