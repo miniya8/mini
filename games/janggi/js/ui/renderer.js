@@ -130,14 +130,30 @@ MJ.Renderer = function (canvas, opt) {
     c.width = canvas.width; c.height = canvas.height;
     const b = c.getContext('2d'); b.scale(dpr, dpr);
     const P = (r, cc) => (gxs ? [gxs[cc], gys[r]] : [ox + cc * cell, oy + r * cell]);
-    const isImg = !!(gxs || (imgRect && B.grid));
-    b.globalAlpha = isImg ? 0.6 : 1;
+    const own = !!B.ownLines;   // v4.7: 그림 속 격자를 지운 판 → 선·궁성·포졸 자리를 전부 코드가 또렷하게 그림
+    const isImg = !!(gxs || (imgRect && B.grid)) && !own;
     b.strokeStyle = C.line || '#000'; b.lineCap = 'round';
     b.lineWidth = Math.max(1, cell * (isImg ? 0.022 : 0.03));
     b.beginPath();
     for (let r = 0; r < 10; r++) { const [x0, y0] = P(r, 0), [x1, y1] = P(r, 8); b.moveTo(x0, y0); b.lineTo(x1, y1); }
     for (let cc = 0; cc < 9; cc++) { const [x0, y0] = P(0, cc), [x1, y1] = P(9, cc); b.moveTo(x0, y0); b.lineTo(x1, y1); }
+    if (own) { b.globalAlpha = 0.55; b.strokeStyle = C.lineShadow || 'rgba(0,0,0,.85)'; b.lineWidth = Math.max(2, cell * 0.06); b.stroke(); b.strokeStyle = C.line || '#000'; b.lineWidth = Math.max(1, cell * 0.03); }
+    b.globalAlpha = isImg ? 0.6 : 1;
     b.stroke();
+    if (own) {   // 포·졸 자리 표시
+      const marks = [[2, 1], [2, 7], [7, 1], [7, 7], [3, 0], [3, 2], [3, 4], [3, 6], [3, 8], [6, 0], [6, 2], [6, 4], [6, 6], [6, 8]];
+      const mm = cell * 0.12, gap = cell * 0.06;
+      b.beginPath();
+      marks.forEach(([r, c2]) => {
+        const [x, y] = P(r, c2);
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => {
+          if ((c2 === 0 && sx < 0) || (c2 === 8 && sx > 0)) return;
+          b.moveTo(x + sx * gap, y + sy * (gap + mm)); b.lineTo(x + sx * gap, y + sy * gap); b.lineTo(x + sx * (gap + mm), y + sy * gap);
+        });
+      });
+      b.globalAlpha = 0.5; b.strokeStyle = 'rgba(0,0,0,.85)'; b.lineWidth = Math.max(2, cell * 0.05); b.stroke();
+      b.globalAlpha = 1; b.strokeStyle = C.mark || C.line || '#000'; b.lineWidth = Math.max(1, cell * 0.025); b.stroke();
+    }
     // 궁성 대각선: 어떤 판에서도 또렷하게 (그림 위에서도 어두운 테두리 + 진한 선)
     b.beginPath();
     [[0, 2], [7, 9]].forEach(([r0, r1]) => {
