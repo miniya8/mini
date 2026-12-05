@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.2.0',
+  version: '4.4.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -119,7 +119,8 @@ MJ.other = s => (s === 'cho' ? 'han' : 'cho');
  *  - 일반: sprite.sheet 패턴('{side}_{type}') 사용
  *  - manifest 방식: sprite.manifest['cho_R'] = { file, anims, tokenFrames } (기물마다 프레임 수가 다른 시트)
  *    없는 조합은 null → 코드 그림으로 표시 */
-/* 휴대폰은 가로세로 절반 크기 시트(X_s.webp)를 씀 → 메모리 1/4. 설정 '기물 그림 품질'(auto/high/light) */
+/* 휴대폰은 가로세로 절반 크기 시트를 씀 → 메모리 1/4. 설정 '기물 그림 품질'(auto/high/light)
+   v4.4: 절반 시트 파일(X_s.webp)을 따로 두지 않고, 원본을 불러와 게임이 직접 절반으로 줄임 (경로 끝 '#half') */
 MJ.smallSheets = function () {
   const q = (MJ.Store && MJ.Store.get && (MJ.Store.get().settings || {}).sheetQuality) || 'auto';
   if (q === 'high') return false;
@@ -152,7 +153,7 @@ MJ.spriteFor = (function () {
       r = Object.assign({}, sp, { sheet: MJ.Assets ? MJ.Assets.fill(sp.sheet, { side, type }) : sp.sheet.replace('{side}', side).replace('{type}', type) });
     }
     if (r) {   // 시트에서 잘라 올 칸 크기 (작은 시트면 절반) — 화면에 그리는 크기는 frameW/H 그대로
-      if (small && MJ.SMALL_SHEETS && MJ.SMALL_SHEETS.has(r.sheet)) { r.sheet = r.sheet.replace(/\.(webp|png)$/i, '_s.webp'); r.fw = r.frameW / 2; r.fh = r.frameH / 2; }
+      if (small && MJ.SMALL_SHEETS && MJ.SMALL_SHEETS.has(r.sheet)) { r.sheet = r.sheet + '#half'; r.fw = r.frameW / 2; r.fh = r.frameH / 2; }
       else { r.fw = r.frameW; r.fh = r.frameH; }
     }
     m.set(key, r);

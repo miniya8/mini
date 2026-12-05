@@ -18,7 +18,13 @@ MJ.Assets = (function () {
   const isSheet = p => /\/pieces\//.test(p);
   const BUDGET = (navigator.deviceMemory && navigator.deviceMemory <= 4) || /Android|iPhone|iPad/i.test(navigator.userAgent) ? 260e6 : 700e6;
   let pinned = new Set();
-  function bytes(e) { return e.img && e.img.naturalWidth ? e.img.naturalWidth * e.img.naturalHeight * 4 : 0; }
+  function bytes(e) { const w = e.img && (e.img.naturalWidth || e.img.width); return w ? w * (e.img.naturalHeight || e.img.height) * 4 : 0; }
+  function release(e) {
+    const im = e.img; if (!im) return;
+    if (im.close) im.close();                         // ImageBitmap
+    else if (im.getContext) { im.width = im.height = 0; }   // 캔버스
+    else { im.onload = im.onerror = null; im.src = ''; }
+  }
   function trim() {
     let tot = 0; const list = [];
     cache.forEach((e, p) => { if (e.state === 'ok' && isSheet(p)) { tot += bytes(e); if (!pinned.has(p)) list.push([p, e]); } });
@@ -28,7 +34,7 @@ MJ.Assets = (function () {
     for (const [p, e] of list) {
       if (tot <= BUDGET * 0.8) break;
       if (now - e.used < 2500) continue;   // 방금 쓴 건 남김 (다시 불러오기 반복 방지)
-      tot -= bytes(e); e.img.onload = e.img.onerror = null; e.img.src = ''; cache.delete(p);
+      tot -= bytes(e); release(e); cache.delete(p);
     }
   }
   setInterval(trim, 3000);   // 둘러보기가 끝난 뒤에도 정리
@@ -38,6 +44,26 @@ MJ.Assets = (function () {
     if (!path) return null;
     let e = cache.get(path);
     if (e) e.used = performance.now();
+    if (!e && /#half$/.test(path)) {
+      /* 절반 시트: 원본을 불러와 가로세로 절반으로 줄인 그림만 남김 (원본은 바로 놓아 줌) */
+      const src = path.slice(0, -5), im = new Image();
+      e = { state: 'loading', img: null, used: performance.now() };
+      cache.set(path, e);
+      const done = out => { if (cache.get(path) !== e) { if (out && out.close) out.close(); return; } e.img = out; e.state = 'ok'; setTimeout(trim, 0); listeners.forEach(fn => fn(path)); };
+      const viaCanvas = () => {
+        const c = document.createElement('canvas'); c.width = Math.max(1, im.naturalWidth >> 1); c.height = Math.max(1, im.naturalHeight >> 1);
+        const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+        g.drawImage(im, 0, 0, c.width, c.height); im.src = ''; done(c);
+      };
+      im.onload = () => {
+        if (window.createImageBitmap) {
+          createImageBitmap(im, { resizeWidth: Math.max(1, im.naturalWidth >> 1), resizeHeight: Math.max(1, im.naturalHeight >> 1), resizeQuality: 'high' })
+            .then(b => { im.src = ''; done(b); }, viaCanvas);
+        } else viaCanvas();
+      };
+      im.onerror = () => { e.state = 'missing'; };
+      im.src = src;
+    }
     if (!e) {
       const im = new Image();
       e = { state: 'loading', img: im, used: performance.now() };

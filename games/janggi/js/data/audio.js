@@ -151,6 +151,14 @@ MJ.register('sfx', [
   { id: 'capture_samurai_C', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 4.6, dur: 0.94 },
   { id: 'capture_samurai_E', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 5.75, dur: 1.228 },
   { id: 'capture_samurai_H', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 7.2, dur: 1.149 },
+  // 해군 (모던 효과음 재사용)
+  { id: 'transform_navy', buf: true, sprite: 'assets/audio/sfx/pack_modern.mp3', start: 0.0, dur: 1.332 },
+  { id: 'move_navy', buf: true, sprite: 'assets/audio/sfx/pack_modern.mp3', start: 1.55, dur: 0.575 },
+  { id: 'capture_navy', buf: true, sprite: 'assets/audio/sfx/pack_modern.mp3', start: 2.324, dur: 0.836 },
+  { id: 'capture_navy_C', buf: true, sprite: 'assets/audio/sfx/pack_modern.mp3', start: 3.374, dur: 1.332 },
+  { id: 'capture_navy_E', buf: true, sprite: 'assets/audio/sfx/pack_modern.mp3', start: 4.924, dur: 1.332 },
+  { id: 'capture_navy_H', buf: true, sprite: 'assets/audio/sfx/pack_modern.mp3', start: 6.474, dur: 1.045 },
+  { id: 'move_navy_H', buf: true, sprite: 'assets/audio/sfx/pack_modern.mp3', start: 7.724, dur: 0.836 },
   // 건담
   { id: 'transform_gundam', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 0.0, dur: 1.228 },
   { id: 'move_gundam', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 1.45, dur: 0.731 },
