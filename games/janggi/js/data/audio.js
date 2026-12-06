@@ -71,6 +71,10 @@ MJ.register('sfx', [
   { id: 'capture_soccer_E', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 5.147, dur: 0.836 },
   { id: 'capture_soccer_H', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 6.196, dur: 0.836 },
   { id: 'dance_soccer', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 7.245, dur: 1.228 },
+  { id: 'transform_baseball', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 0.0, dur: 0.94 },
+  { id: 'move_baseball', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 1.15, dur: 0.627 },
+  { id: 'capture_baseball', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 2.0, dur: 0.836 },
+  { id: 'dance_baseball', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 7.245, dur: 1.228 },
   // 아이돌 스타 · 무협 전설
   { id: 'transform_idolstar', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },
   { id: 'move_idolstar', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
