@@ -15,7 +15,7 @@ MJ.Store = (function () {
     });
     return {
       version: VERSION,
-      loadout: { board: 'castle-yard', kings: { cho: 'warlord-king', han: 'warlord-king' }, skins, skills: MJ.CONFIG.skills.playerDefault.slice(),
+      loadout: { board: 'wood', kings: { cho: 'warlord-king', han: 'warlord-king' }, skins, skills: MJ.CONFIG.skills.playerDefault.slice(),
                  weather: 'auto', trail: 'stars', victory: 'fireworks', select: 'gold', capture: 'basic', land: 'dust', mark: 'orb', intro: 'thunder', ceremony: 'stage', mascot: 'king', token: { shape: 'skin', rim: 'team', glyph: 'skin' } },
       settings: { bgmVol: 0.45, sfxVol: 0.8, bgmOn: true, sfxOn: true,
                   particles: true, hints: true, quotes: true, animSpeed: 1.2,
