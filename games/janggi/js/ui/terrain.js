@@ -153,14 +153,25 @@ MJ.Terrain = (function () {
             draw(g, p, c) { g.fillStyle = c; g.globalAlpha = 0.6; g.fillRect(p.x, p.y, p.s * 3, p.s); } },
   };
 
+  /* v4.19 섞인 파티클: particles.mix = [{ type, color, w }] — 알갱이마다 종류·색을 정해 둠 (사계절 장기판) */
   function makeParticles(board, w, h) {
     const P = board.particles || {};
+    const mix = P.mix && P.mix.filter(m => particles[m.type]);
     const type = particles[P.type];
-    if (!type) return [];
+    if (!type && !(mix && mix.length)) return [];
     const r = seeded(Date.now());
     const arr = [];
-    const n = Math.round((P.count || 30) * Math.min(1, (w * h) / (700 * 900) + 0.35));
-    for (let i = 0; i < n; i++) { const p = {}; type.spawn(p, w, h, r); arr.push(p); }
+    const n = Math.round((P.count || 30) * Math.min(1, (w * h) / (700 * 900) + 0.35) * (MJ.LITE ? 0.6 : 1));
+    const tot = mix ? mix.reduce((a, m) => a + (m.w || 1), 0) : 0;
+    for (let i = 0; i < n; i++) {
+      const p = {};
+      if (mix && mix.length) {
+        let k = r() * tot, m = mix[0];
+        for (const q of mix) { k -= (q.w || 1); if (k <= 0) { m = q; break; } }
+        p.T = particles[m.type]; p.c = m.color; p.T.spawn(p, w, h, r); if (m.size) p.s *= m.size;
+      } else type.spawn(p, w, h, r);
+      arr.push(p);
+    }
     return arr;
   }
   /* 빛나는 점: 매 프레임 그림자 흐림(shadowBlur) 대신 미리 그린 빛 그림 한 장을 찍음 (성능) */
@@ -183,9 +194,9 @@ MJ.Terrain = (function () {
   MJ.glowSprite = c => glow(c || '#ffd36b');
   function updateDraw(g, board, arr, dt, w, h) {
     const P = board.particles || {}; const type = particles[P.type];
-    if (!type || !arr.length) return;
+    if (!arr.length || (!type && !P.mix)) return;
     g.save();
-    arr.forEach(p => { type.update(p, dt, w, h); type.draw(g, p, P.color || '#fff'); });
+    arr.forEach(p => { const T = p.T || type; if (!T) return; T.update(p, dt, w, h); T.draw(g, p, p.c || P.color || '#fff'); g.globalAlpha = 1; });
     g.restore();
   }
 
