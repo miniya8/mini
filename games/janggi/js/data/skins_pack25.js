@@ -1,0 +1,27 @@
+/* =========================================================
+ * 기물 스킨 팩 25 — 귀멸의 칼날 (사용자 제공 시트 21장 가공)
+ *  궁: 달빛 검사 · 차: 붉은 검의 무사 · 포: 화승총 검사 · 마: 백마 탄 물의 검사
+ *  상: 벚꽃 검사 · 사: 학 부채 검사 · 졸: 참새 동반 견습 검사
+ *  - 시트에 '되돌아가기' 줄이 없어 변신 동작을 거꾸로 돌려 장기알 복귀를 채움
+ *  - 졸 변신 시트 첫 칸은 장기알과 캐릭터가 겹쳐 있어 사 시트의 장기알을 빌려 씀
+ *  - 시트의 장기알이 빈 나무판이라 초(녹색)·한(붉은색) 글자를 새겨 넣음
+ *  - 원거리: 궁(초승달 참격), 마(물의 호흡), 상(벚꽃 참격), 포(화염탄)
+ * ========================================================= */
+MJ.SPRITE_DEMON = { base: 'assets/images/pieces/demon/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
+  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":10},"hit":{"row":3,"n":3},"death":{"row":4,"n":4},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":7},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_K":{"file":"han_K","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":10},"hit":{"row":3,"n":3},"death":{"row":4,"n":4},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":7},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":10},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_H":{"file":"han_H","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":10},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":8},"hit":{"row":3,"n":3},"death":{"row":4,"n":5},"revert":{"row":5,"n":6},"dance":{"row":6,"n":5}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_A":{"file":"han_A","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":8},"hit":{"row":3,"n":3},"death":{"row":4,"n":5},"revert":{"row":5,"n":6},"dance":{"row":6,"n":5}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":3},"death":{"row":4,"n":4},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_E":{"file":"han_E","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":3},"death":{"row":4,"n":4},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":7},"attack":{"row":2,"n":10},"hit":{"row":3,"n":3},"death":{"row":4,"n":6},"revert":{"row":5,"n":6},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_P":{"file":"han_P","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":7},"attack":{"row":2,"n":10},"hit":{"row":3,"n":3},"death":{"row":4,"n":6},"revert":{"row":5,"n":6},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":3},"death":{"row":4,"n":5},"revert":{"row":5,"n":6},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_R":{"file":"han_R","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":3},"death":{"row":4,"n":5},"revert":{"row":5,"n":6},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":10},"hit":{"row":3,"n":3},"death":{"row":4,"n":5},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":10},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_C":{"file":"han_C","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":10},"hit":{"row":3,"n":3},"death":{"row":4,"n":5},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":10},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}}} };
+MJ.register('skin', [{
+  id: 'demon', name: '귀멸의 칼날', desc: '달빛 검사·붉은 검 무사·화승총 검사·물의 검사·벚꽃 검사·부채 검사·견습 검사 — 호흡의 검기로 싸우는 검사 부대', tags: ['멋짐', '애니'],
+  shape: 'octagon', face: ['#e2bd88', '#a8763f'], rim: '#5a3818', rimWidth: 0.08, inner: true,
+  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
+  sprite: MJ.SPRITE_DEMON,
+}]);
+MJ.register('king', [{
+  id: 'demon-king', side: 'any', name: '달빛 검사', title: '초승달 검기로 밤을 가르는 은발의 검사', glyph: { cho: '楚', han: '漢' }, emoji: '🌙',
+  colors: { face: ['#e2bd88', '#a8763f'], rim: '#5a3818', glyph: '#2a1440', aura: '#b88aff' },
+  sprite: { base: MJ.SPRITE_DEMON.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_DEMON.manifest.cho_K, han_K: MJ.SPRITE_DEMON.manifest.han_K } },
+  quotes: {
+    select: ['호흡을 가다듬어라.', '달이 뜨면 검이 깨어난다.'], check: ['달의 호흡, 장군!', '이 검기는 피할 수 없다!'],
+    capture: ['베었다.', '한 호흡이면 충분하다.'], checked: ['호흡이 흐트러진다!', '검을 세워라!'],
+    win: ['오늘 밤의 싸움은 끝났다.'], lose: ['…다음 달이 뜰 때까지.'],
+  },
+}]);
