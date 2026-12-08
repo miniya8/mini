@@ -18,7 +18,13 @@
     'settings': () => MJ.UI.openSettings(),
     'back': () => MJ.UI.back(),
     'custom-reset': () => MJ.UI.confirm('꾸미기 초기화', '장기판·왕·기물 스킨을 기본으로 되돌릴까요?', MJ.UI.resetCustom),
-    'start': () => { MJ.Store.save(); MJ.Game.start(MJ.Store.get().lastSetup); },
+    'start': () => {   // v4.20: 대국 시작 전에 기물 스킨 고르기 창 (설정에서 끌 수 있음)
+      MJ.Store.save();
+      const S0 = MJ.Store.get(), setup = S0.lastSetup;
+      if (S0.settings.skinPickStart === false || !MJ.SkinPick) return MJ.Game.start(setup);
+      const mine = setup.mode === 'local' ? 'cho' : (setup.mySide || 'cho');
+      MJ.SkinPick.open({ sides: ['cho', 'han'], focus: mine, okLabel: '⚔️ 이대로 대국 시작', cancel: true, onDone: () => MJ.Game.start(setup) });
+    },
     'undo': () => MJ.Game.undo(),
     'pass': () => MJ.Game.pass(),
     'resign': () => MJ.Game.resign(),

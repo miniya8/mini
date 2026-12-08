@@ -1,0 +1,74 @@
+/* =========================================================
+ * v4.20 기물 스킨 고르기 창 (대국 시작 전 · 결과 창에서 다음 판용)
+ *  - 세로 격자 목록이라 마지막 스킨까지 위아래로 밀어 끝까지 볼 수 있음 (아래쪽 여백·안전 영역 포함)
+ *  - MJ.SkinPick.open({ sides:['cho','han'], focus:'cho', okLabel:'대국 시작', onDone(){} , cancel:true })
+ * ========================================================= */
+MJ.SkinPick = (function () {
+  let box = null;
+  const L = () => MJ.Store.get().loadout;
+  const curOf = sd => { const c = {}; MJ.CONFIG.skinnableTypes.forEach(t => { const id = L().skins[sd][t]; c[id] = (c[id] || 0) + 1; }); return Object.keys(c).sort((a, z) => c[z] - c[a])[0]; };
+  function close() { if (box) { box.remove(); box = null; } }
+  function open(o) {
+    o = o || {}; close();
+    const sides = o.sides || ['cho', 'han'];
+    let side = o.focus && sides.includes(o.focus) ? o.focus : sides[0];
+    box = document.createElement('div'); box.className = 'skpk';
+    box.innerHTML = '<div class="skpk-win"><div class="skpk-head"><b>♟️ 기물 스킨 고르기</b><small>카드를 누르면 그 진영 기물(궁 제외)이 모두 바뀌어요</small></div>'
+      + '<div class="skpk-tabs"></div><div class="skpk-grid"></div><div class="skpk-foot"></div></div>';
+    document.body.appendChild(box);
+    const tabs = box.querySelector('.skpk-tabs'), grid = box.querySelector('.skpk-grid'), foot = box.querySelector('.skpk-foot');
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.target._draw) { e.target._draw(); io.unobserve(e.target); } }), { root: grid, rootMargin: '200px 0px' }) : null;
+    const cvs = [];
+    function drawTabs() {
+      tabs.innerHTML = '';
+      tabs.style.display = sides.length > 1 ? '' : 'none';
+      sides.forEach(sd => {
+        const t = document.createElement('button'); t.className = 'skpk-tab' + (sd === side ? ' on' : '');
+        const sk = MJ.Registry.get('skin', curOf(sd));
+        t.innerHTML = `<b>${MJ.CONFIG.sides[sd].name}</b><small>${sk ? sk.name : '-'}</small>`;
+        t.style.setProperty('--sc', MJ.CONFIG.sides[sd].aura || MJ.CONFIG.sides[sd].color);
+        t.onclick = () => { if (side === sd) return; side = sd; MJ.Audio.sfx('button'); drawTabs(); drawGrid(); };
+        tabs.appendChild(t);
+      });
+    }
+    function drawGrid() {
+      grid.innerHTML = ''; cvs.length = 0;
+      const cur = curOf(side);
+      const list = MJ.Registry.list('skin', s => !s.types && !s.hidden).sort((a, z) => (z.sprite ? 1 : 0) - (a.sprite ? 1 : 0));
+      list.forEach(sk => {
+        const c = document.createElement('button'); c.className = 'skpk-card' + (sk.id === cur ? ' on' : '');
+        const cv = document.createElement('canvas'); cv.width = cv.height = 120;
+        const nm = document.createElement('b'); nm.textContent = sk.name;
+        c.appendChild(cv); c.appendChild(nm);
+        if (sk.sprite) { const tg = document.createElement('i'); tg.textContent = '🎬'; c.appendChild(tg); }
+        const piece = { s: side, t: 'H' };
+        cv._draw = () => { try { MJ.UI.thumbPiece(cv, piece, sk); } catch (e) {} };
+        cvs.push(cv); if (io) io.observe(cv); else cv._draw();
+        c.onclick = () => {
+          (o.bothSides ? ['cho', 'han'] : [side]).forEach(sd => MJ.CONFIG.skinnableTypes.forEach(t => { L().skins[sd][t] = sk.id; }));
+          MJ.Store.save(); MJ.emit && MJ.emit('loadout');
+          try { MJ.Assets.preloadLoadout(L()); } catch (e) {}
+          grid.querySelectorAll('.skpk-card').forEach(x => x.classList.remove('on')); c.classList.add('on');
+          MJ.Audio.sfx('select'); drawTabs();
+          o.onPick && o.onPick(sk, side);
+        };
+        grid.appendChild(c);
+      });
+      // 지금 쓰는 스킨이 보이게
+      setTimeout(() => { const on = grid.querySelector('.skpk-card.on'); if (on) grid.scrollTop = on.offsetTop - grid.clientHeight / 2 + on.clientHeight / 2; }, 30);
+    }
+    // 시트가 오면 보이는 카드만 다시 그림
+    MJ.Assets.onLoad(() => { if (!box || !grid.isConnected) return; const r = grid.getBoundingClientRect();
+      cvs.forEach(cv => { const q = cv.getBoundingClientRect(); if (q.bottom > r.top - 200 && q.top < r.bottom + 200) cv._draw(); }); });
+    const rnd = document.createElement('button'); rnd.className = 'btn skpk-rnd'; rnd.textContent = '🎲 랜덤';
+    rnd.onclick = () => { const all = MJ.Registry.list('skin', s => !s.types && !s.hidden && s.sprite); const sk = all[(Math.random() * all.length) | 0];
+      MJ.CONFIG.skinnableTypes.forEach(t => { L().skins[side][t] = sk.id; }); MJ.Store.save(); MJ.Audio.sfx('select'); drawTabs(); drawGrid(); };
+    foot.appendChild(rnd);
+    if (o.cancel) { const cb = document.createElement('button'); cb.className = 'btn skpk-no'; cb.textContent = '취소'; cb.onclick = () => { MJ.Audio.sfx('button'); close(); o.onCancel && o.onCancel(); }; foot.appendChild(cb); }
+    const ok = document.createElement('button'); ok.className = 'btn primary skpk-ok'; ok.textContent = o.okLabel || '완료';
+    ok.onclick = () => { MJ.Audio.sfx('button'); close(); o.onDone && o.onDone(); };
+    foot.appendChild(ok);
+    drawTabs(); drawGrid();
+  }
+  return { open, close };
+})();

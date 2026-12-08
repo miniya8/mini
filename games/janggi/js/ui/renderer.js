@@ -727,6 +727,14 @@ MJ.Renderer = function (canvas, opt) {
     hitstop(45); shake = Math.max(shake, 4 + i * 1.5); flash(0.1);
     try { MJ.Audio.play('slam', { vol: 0.28, rate: 1.25 + i * 0.12 }); } catch (e) {}
   }
+  /* v4.20 원거리 명중: 시트의 폭발(boom) 줄을 맞은 자리에서 한 번 재생 */
+  function boomAt(piece, sp, x, y, big) {
+    if (!sp || !sp.anims || !sp.anims.boom) return;
+    const B = actor(piece, 0); B.x = x; B.y = y; B.sp = sp; B.proj = true; B.rot = 0; B.pscale = big ? 1.45 : 1.05;
+    const d = play(B, 'boom'); B.until = clock + d + 0.05;
+    const sk = skinFor(piece), c = (sk && sk.projGlow && (sk.projGlow[piece.t] || sk.projGlow.all)) || auraOf(piece.s);
+    self.fx('ring', { x, y, color: c, life: big ? 0.55 : 0.35 });
+  }
   /* 막타: 단계가 높을수록 슬로모션·흔들림·번쩍임이 큼 */
   function finisher(V, ux, uy, tier, pal, piece, cb) {
     const x = V.x, y = V.y;
@@ -747,6 +755,9 @@ MJ.Renderer = function (canvas, opt) {
     const P = actor(piece, 0); P.x = A.x; P.y = A.y - radius(piece) * 0.2; P.sp = sp; P.proj = true; P.anim = 'proj'; P.t0 = clock; P.loop = true;
     if (!sp.anims.proj) { P.orb = (skinFor(piece).projStyle || {})[piece.t] || true; P.proj = false; }
     P.rot = Math.atan2(ty - P.y, tx - P.x); P.scale = 1;
+    const sk = skinFor(piece);
+    if (sk && sk.projGlow) { P.glow = sk.projGlow[piece.t] || sk.projGlow.all || auraOf(piece.s); P.pscale = sk.projScale || 1;
+      self.fx('ring', { x: P.x, y: P.y, color: P.glow, life: 0.35 }); }
     tween(P, tx, ty, fly, hop || 0);
     return P;
   }
@@ -786,6 +797,7 @@ MJ.Renderer = function (canvas, opt) {
           const P = shoot(A, piece, sp, V.x, V.y, fly, lastHit ? 0 : cell * 0.25 * (i % 2 ? 1 : -1));
           yield fly;
           remove(P);
+          boomAt(piece, sp, V.x, V.y, lastHit);
           if (lastHit) finisher(V, dx, dy, tier, pal, piece, cb);
           else { comboHit(V, i + 1, dx, dy, pal); yield 0.08 / spd; }
         }
@@ -855,6 +867,7 @@ MJ.Renderer = function (canvas, opt) {
                 yield rt * 0.65;
                 const fly = 0.14 / spd, P = shoot(A, piece, sp, V.x + ux / ul * push * 0.4, V.y + uy / ul * push * 0.4, fly, 0);
                 yield fly; remove(P);
+                boomAt(piece, sp, V.x, V.y, true);
                 finisher(V, ux, uy, tier, pal, piece, cb);
                 rest = rt * 0.35;
               } else {
@@ -1186,6 +1199,7 @@ MJ.Renderer = function (canvas, opt) {
     if (linesCache) g.drawImage(linesCache, 0, 0, W, H);
 
     // 애니메이션 중인 기물 (아래쪽에 있는 것부터)
+    for (let i = actors.length - 1; i >= 0; i--) if (actors[i].until && clock > actors[i].until) actors.splice(i, 1);   // 다 터진 폭발 지우기
     actors.slice().sort((a, b) => a.y - b.y).forEach(a => {
       let hop = 0;
       if (a.tw) {
@@ -1214,7 +1228,18 @@ MJ.Renderer = function (canvas, opt) {
       } else if (a.tw && a.tw.hop > cell * 0.2) { const u = Math.min(1, (clock - a.tw.t0) / a.tw.dur); const k = Math.cos(u * Math.PI); sx = 1 - 0.06 * Math.abs(k); sy = 1 + 0.1 * Math.abs(k); }
       const fl = a.flashT != null ? Math.max(0, 1 - (clock - a.flashT) / 0.22) : 0;
       if (a.orb) drawOrb(a);
-      else if (a.proj) drawPiece(a.piece, a.x, a.y, { anim: frameOf(a), rotate: a.rot, aura: false, alpha: 1, flip: false });
+      else if (a.proj) {
+        const Lf = a.anim === 'proj' && Math.cos(a.rot || 0) < -0.01;
+        if (a.glow) {   // v4.20 발사체 빛 꼬리: 미리 그린 빛 그림을 지나온 자리에 몇 장 찍음 (가벼움)
+          const S = radius(a.piece) * 3.2 * (a.pscale || 1), tr = a.trail || (a.trail = []);
+          tr.push([a.x, a.y]); if (tr.length > 7) tr.shift();
+          const gi = MJ.glowSprite(a.glow);
+          g.save(); g.globalCompositeOperation = 'lighter';
+          tr.forEach((q, i) => { const k = (i + 1) / tr.length; g.globalAlpha = 0.55 * k; const s2 = S * (0.45 + 0.55 * k); g.drawImage(gi, q[0] - s2 / 2, q[1] - s2 / 2, s2, s2); });
+          g.restore();
+        }
+        drawPiece(a.piece, a.x, a.y, { anim: frameOf(a), rotate: Lf ? a.rot - Math.PI : a.rot, aura: false, alpha: a.palpha == null ? 1 : a.palpha, flip: Lf, scale: a.pscale });
+      }
       else {
         const R0 = radius(a.piece);
         // 바닥 그림자: 높이 뛸수록 작고 옅게

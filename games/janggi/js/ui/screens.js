@@ -783,6 +783,7 @@ MJ.UI = (function () {
     row('✨ 지형 파티클(눈·꽃잎 등)', toggle(S.particles, v => { S.particles = v; MJ.Store.save(); }));
     row('🟢 이동 가능 칸 표시', toggle(S.hints, v => { S.hints = v; MJ.Store.save(); }));
     row('💬 왕 대사 말풍선', toggle(S.quotes, v => { S.quotes = v; MJ.Store.save(); }));
+    row('♟️ 대국 시작 전 기물 스킨 고르기', toggle(S.skinPickStart !== false, v => { S.skinPickStart = v; MJ.Store.save(); }));
     row('⚔️ 대국 시작 VS 연출', toggle(S.vsIntro !== false, v => { S.vsIntro = v; MJ.Store.save(); }));
     row('⚡ 장군·외통 컷인', toggle(S.cutin !== false, v => { S.cutin = v; MJ.Store.save(); }));
     row('🎬 장기판 등장 연출', toggle(S.boardIntro !== false, v => { S.boardIntro = v; MJ.Store.save(); }));

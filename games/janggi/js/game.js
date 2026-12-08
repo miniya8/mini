@@ -895,7 +895,11 @@ MJ.Game = (function () {
     }
     // 시트를 다 불러오면 그 카드만 다시 그림
     MJ.Assets.onLoad(() => { if (!wrap.isConnected || panel.hidden) return; cards.forEach(cv => cv.isConnected && cv._draw && cv._draw()); });
-    b.onclick = () => { panel.hidden = !panel.hidden; b.classList.toggle('on', !panel.hidden); MJ.Audio.sfx('button'); if (!panel.hidden) draw(); };
+    b.onclick = () => {   // v4.20: 세로 목록 창으로 열어 마지막 스킨까지 다 보이게
+      MJ.Audio.sfx('button');
+      if (MJ.SkinPick) return MJ.SkinPick.open({ sides, focus: side, okLabel: '완료', bothSides: st.mode === 'online',
+        onPick: () => { if (st.mode === 'online') MJ.Lobby.resendHello(); } });
+      panel.hidden = !panel.hidden; b.classList.toggle('on', !panel.hidden); if (!panel.hidden) draw(); };
     return wrap;
   }
 

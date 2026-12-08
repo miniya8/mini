@@ -1536,3 +1536,29 @@ html.wide .v2 .gside { grid-column: 2; grid-row: 3; }
 .emo-flash { position: absolute; inset: 0; translate: none !important; width: 100%; height: 100%; animation: emoflash .5s ease-out forwards; }
 @keyframes emoflash { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .emo-layer > span { animation-duration: .01s !important; } }
+
+/* ---------- v4.20 기물 스킨 고르기 창: 세로 목록 · 마지막 카드까지 끝까지 보이게 ---------- */
+.skpk { position: fixed; inset: 0; z-index: 74; display: flex; align-items: center; justify-content: center; padding: calc(10px + var(--safe-t)) 10px calc(10px + var(--safe-b)); background: rgba(4,2,10,.72); }
+.skpk-win { width: min(520px, 100%); height: min(720px, calc(var(--app-h, 100dvh) - 20px - var(--safe-t) - var(--safe-b))); display: flex; flex-direction: column; min-height: 0;
+  border-radius: 18px; background: linear-gradient(180deg, rgba(40,24,46,.98), rgba(16,10,20,.98)); border: 1px solid rgba(255,211,77,.35); box-shadow: 0 16px 40px rgba(0,0,0,.6); overflow: hidden; }
+.skpk-head { flex: 0 0 auto; padding: 12px 14px 6px; display: flex; flex-direction: column; gap: 2px; }
+.skpk-head b { font-size: 17px; color: #ffe08a; } .skpk-head small { color: #bba; font-size: 12px; }
+.skpk-tabs { flex: 0 0 auto; display: flex; gap: 6px; padding: 4px 12px 8px; }
+.skpk-tab { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06); color: #ddd; }
+.skpk-tab small { font-size: 11px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.skpk-tab.on { background: var(--sc); color: #fff; border-color: transparent; }
+.skpk-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); grid-auto-rows: max-content; gap: 8px; align-content: start; padding: 4px 12px 28px; }
+.skpk-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 8px; border-radius: 14px;
+  border: 1.5px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05); color: #eee; }
+.skpk-card { min-height: 118px; flex-shrink: 0; }
+.skpk-card canvas { width: 84px; height: 84px; flex: 0 0 84px; }
+.skpk-card b { font-size: 11.5px; line-height: 1.2; text-align: center; word-break: keep-all; }
+.skpk-card i { position: absolute; top: 4px; right: 6px; font-style: normal; font-size: 12px; }
+.skpk-card.on { border-color: #ffd34d; box-shadow: 0 0 12px rgba(255,211,77,.6); background: rgba(255,211,77,.14); }
+.skpk-foot { flex: 0 0 auto; display: flex; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid rgba(255,255,255,.08); background: rgba(0,0,0,.25); }
+.skpk-foot .btn { flex: 1; padding: 12px 6px; font-weight: 800; } .skpk-foot .skpk-ok { flex: 2; }
+/* 결과 창 가로 목록: 마지막 카드도 끝까지 밀리도록 */
+.skp-row { scroll-snap-type: none; padding-right: 24px; }
+/* 꾸미기 화면 기물 목록: 맨 아래 카드가 화면 아래 막대에 가리지 않게 */
+#scr-custom .panel { padding-bottom: calc(40px + var(--safe-b)); }
