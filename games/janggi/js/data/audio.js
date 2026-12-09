@@ -137,6 +137,14 @@ MJ.register('sfx', [
   { id: 'move_soccer2', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 1.15, dur: 0.627 },
   { id: 'capture_soccer2', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 2.0, dur: 0.836 },
   { id: 'dance_soccer2', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 7.245, dur: 1.228 },
+  { id: 'transform_kof2', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 0.0, dur: 1.437 },   // v4.24 KOF 파이터즈: 기 워리어즈 팩 재사용
+  { id: 'move_kof2', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 1.65, dur: 0.549 },
+  { id: 'capture_kof2', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 2.4, dur: 0.836 },
+  { id: 'dance_kof2', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 3.45, dur: 0.94 },
+  { id: 'transform_base2', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 0.0, dur: 0.94 },   // v4.24 야구선수: 축구 팩 재사용
+  { id: 'move_base2', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 1.15, dur: 0.627 },
+  { id: 'capture_base2', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 2.0, dur: 0.836 },
+  { id: 'dance_base2', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 7.245, dur: 1.228 },
   { id: 'capture_chojin_C', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 4.6, dur: 1.071 },
   { id: 'capture_chojin_E', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 5.873, dur: 1.149 },
   // 사무라이 (무협 효과음 재사용)
