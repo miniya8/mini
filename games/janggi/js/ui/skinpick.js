@@ -8,6 +8,7 @@ MJ.SkinPick = (function () {
   const L = () => MJ.Store.get().loadout;
   const curOf = sd => { const c = {}; MJ.CONFIG.skinnableTypes.forEach(t => { const id = L().skins[sd][t]; c[id] = (c[id] || 0) + 1; }); return Object.keys(c).sort((a, z) => c[z] - c[a])[0]; };
   function close() { if (box) { box.remove(); box = null; } }
+  const isOpen = () => !!box;
   function open(o) {
     o = o || {}; close();
     const sides = o.sides || ['cho', 'han'];
@@ -62,13 +63,20 @@ MJ.SkinPick = (function () {
       cvs.forEach(cv => { const q = cv.getBoundingClientRect(); if (q.bottom > r.top - 200 && q.top < r.bottom + 200) cv._draw(); }); });
     const rnd = document.createElement('button'); rnd.className = 'btn skpk-rnd'; rnd.textContent = '🎲 랜덤';
     rnd.onclick = () => { const all = MJ.Registry.list('skin', s => !s.types && !s.hidden && s.sprite); const sk = all[(Math.random() * all.length) | 0];
-      MJ.CONFIG.skinnableTypes.forEach(t => { L().skins[side][t] = sk.id; }); MJ.Store.save(); MJ.Audio.sfx('select'); drawTabs(); drawGrid(); };
+      (o.bothSides ? ['cho', 'han'] : [side]).forEach(sd => MJ.CONFIG.skinnableTypes.forEach(t => { L().skins[sd][t] = sk.id; })); MJ.Store.save(); MJ.Audio.sfx('select'); drawTabs(); drawGrid(); o.onPick && o.onPick(sk, side); };
     foot.appendChild(rnd);
     if (o.cancel) { const cb = document.createElement('button'); cb.className = 'btn skpk-no'; cb.textContent = '취소'; cb.onclick = () => { MJ.Audio.sfx('button'); close(); o.onCancel && o.onCancel(); }; foot.appendChild(cb); }
     const ok = document.createElement('button'); ok.className = 'btn primary skpk-ok'; ok.textContent = o.okLabel || '완료';
-    ok.onclick = () => { MJ.Audio.sfx('button'); close(); o.onDone && o.onDone(); };
+    let tmr = 0;
+    ok.onclick = () => { clearInterval(tmr); MJ.Audio.sfx('button'); close(); o.onDone && o.onDone(); };
     foot.appendChild(ok);
+    if (o.note) { const n = document.createElement('small'); n.className = 'skpk-note'; n.textContent = o.note; box.querySelector('.skpk-head').appendChild(n); }
+    if (o.timer) {   // v4.22: 멀티 대전 — 정해진 시간이 지나면 자동으로 준비 완료
+      let left = o.timer; const lab = ok.textContent;
+      const upd = () => { ok.textContent = `${lab} (${left})`; };
+      upd(); tmr = setInterval(() => { if (!box) { clearInterval(tmr); return; } left--; if (left <= 0) ok.onclick(); else upd(); }, 1000);
+    }
     drawTabs(); drawGrid();
   }
-  return { open, close };
+  return { open, close, isOpen };
 })();

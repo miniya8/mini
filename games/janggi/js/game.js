@@ -588,9 +588,7 @@ MJ.Game = (function () {
     const mine = isMyTurn();
     if (!el) { el = document.createElement('div'); el.className = 'time-alarm'; scr.appendChild(el); }
     el.classList.toggle('opp', !mine);
-    el.innerHTML = mine
-      ? '<div class="ta-msg"><b>⏰ 시간 초과!</b><span>어서 수를 두세요 · <i class="ta-ot"></i></span></div>'
-      : `<div class="ta-msg"><b>⏳ ${st.mode === 'online' ? '상대' : sideName(st.turn)} 시간 초과</b><span>상대가 두기를 기다리는 중 · <i class="ta-ot"></i></span></div>`;
+    el.innerHTML = '';   // v4.22: 판 위를 덮던 경고 문구는 빼고, 시간 칸(+N초)과 화면 테두리로만 알림 (맨 위·아래 줄이 가려지지 않게)
     scr.classList.toggle('overtime', mine);
   }
   /* 차례가 바뀌면 '내 차례' / '상대 차례' 알림 */

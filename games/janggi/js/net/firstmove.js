@@ -1,8 +1,9 @@
 /* =========================================================
  * 선공 정하기 미니게임 (멀티 대전, 매 판 자동)  v2
- *  - 6가지 중 하나가 룰렛으로 뽑힘:
+ *  - 9가지 중 하나가 룰렛으로 뽑힘:
  *    🪙 장기알 던지기 · 🎯 타이밍 멈추기 · ✊ 가위바위보
  *    🎴 기물 카드 뽑기 · 🎲 주사위 대결 · ⚡ 반응 속도
+ *    🥢 장기알 컵 섞기 · 🧠 순서 기억하기 · 🏹 활쏘기 (v4.22, 줄다리기는 v4.23에서 뺌)
  *  - 방장이 결과를 정해서 양쪽에 보냄(속임수·어긋남 방지), 이긴 사람이 진영을 고름
  *  - 메시지: { t:'fs', k:'begin'|'call'|'toss'|'stop'|'timing'|'hand'|'rps'|'cpick'|'card'|'roll'|'dice'|'rt'|'react'|'pick'|'skip', ... }
  * ========================================================= */
@@ -14,6 +15,9 @@ MJ.FirstMove = (function () {
     card: { name: '기물 카드 뽑기', icon: '🎴', tip: '높은 기물 카드를 뽑아요' },
     dice: { name: '주사위 대결', icon: '🎲', tip: '두 주사위 합이 큰 쪽이 이겨요' },
     react: { name: '반응 속도', icon: '⚡', tip: '초록불이 켜지면 바로 눌러요' },
+    shell: { name: '장기알 컵 섞기', icon: '🥢', tip: '楚 장기알이 든 컵을 따라가요' },
+    memory: { name: '순서 기억하기', icon: '🧠', tip: '빛난 기물 순서대로 눌러요' },
+    archery: { name: '활쏘기', icon: '🏹', tip: '움직이는 조준점으로 과녁 한가운데를 노려요' },
   };
   const HANDS = { r: { e: '✊', n: '바위' }, s: { e: '✌️', n: '가위' }, p: { e: '✋', n: '보' } };
   const BEATS = { r: 's', s: 'p', p: 'r' };
@@ -161,6 +165,13 @@ MJ.FirstMove = (function () {
     const round = (o && o.round) || 1;
     const extra = {};
     if (game === 'react') extra.d = Math.round(rnd(1400, 3600));
+    if (game === 'shell') {   // 공이 든 컵, 섞는 순서(자리 두 개씩), 점점 빨라짐
+      extra.ball = Math.floor(Math.random() * 3); extra.sw = [];
+      const n = 8 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < n; i++) { const a = Math.floor(Math.random() * 3); extra.sw.push([a, (a + 1 + Math.floor(Math.random() * 2)) % 3]); }
+    }
+    if (game === 'memory') { extra.seq = []; for (let i = 0; i < 6; i++) { let v; do { v = Math.floor(Math.random() * 4); } while (i && v === extra.seq[i - 1] && Math.random() < 0.7); extra.seq.push(v); } }
+    if (game === 'archery') extra.ph = [rnd(0, 6), rnd(0, 6), rnd(1.6, 2.2), rnd(2.3, 2.9)];
     S = { role: 'host', game, round, onDecide: (o && o.onDecide) || (S && S.onDecide), vals: {}, extra };
     if (game === 'card') { const deck = shuffle(Object.keys(CARDS)); S.hands = { host: deck.slice(0, 3), guest: deck.slice(3, 6) }; }
     send({ k: 'begin', game, round, extra });
@@ -173,7 +184,7 @@ MJ.FirstMove = (function () {
   function run() {
     clearAll();
     build(S.game);
-    const ui = { toss: tossUI, timing: timingUI, rps: rpsUI, card: cardUI, dice: diceUI, react: reactUI }[S.game];
+    const ui = { toss: tossUI, timing: timingUI, rps: rpsUI, card: cardUI, dice: diceUI, react: reactUI, shell: shellUI, memory: memoryUI, archery: archeryUI }[S.game];
     if (S.round > 1) { sfx('slam'); stamp('한 번 더!', 'tie'); later(700, ui); }
     else roulette(S.game, ui);
   }
@@ -568,6 +579,174 @@ MJ.FirstMove = (function () {
     later(800, () => result(winner));
   }
 
+
+  /* ---------- v4.22 공통: 점수 비교 (방장이 판정) ---------- */
+  // better(a,b): a가 이기면 1, 지면 -1, 같으면 0
+  const BETTER = {
+    shell: (a, b) => (a.ok !== b.ok ? (a.ok ? 1 : -1) : !a.ok ? 0 : Math.sign(b.t - a.t)),
+    memory: (a, b) => (a.n !== b.n ? Math.sign(a.n - b.n) : Math.sign(b.t - a.t)),
+    archery: (a, b) => (a.s !== b.s ? Math.sign(a.s - b.s) : Math.sign(b.d - a.d)),
+  };
+  function submit(v) {
+    S.vals[S.role] = v;
+    if (S.role === 'guest') send({ k: 'sc', v }); else hostScore();
+  }
+  function hostScore() {
+    const V = S.vals;
+    if (V.host == null || V.guest == null || S.done) return;
+    S.done = true;
+    const c = BETTER[S.game](V.host, V.guest), winner = c > 0 ? 'host' : c < 0 ? 'guest' : null;
+    send({ k: 'scr', host: V.host, guest: V.guest, winner });
+    scoreReveal(V.host, V.guest, winner);
+  }
+  function scoreReveal(h, g, winner) {
+    const mine = S.role === 'host' ? h : g, theirs = S.role === 'host' ? g : h;
+    const R = { shell: shellReveal, memory: memoryReveal, archery: archeryReveal }[S.game];
+    const fmt = { shell: v => (v.ok ? `정답 · ${(v.t / 1000).toFixed(2)}초` : '틀림'),
+      memory: v => `${v.n}/6개 · ${(v.t / 1000).toFixed(1)}초`, archery: v => `${v.s}점` }[S.game];
+    status('opp', fmt(theirs)); status('me', fmt(mine));
+    act([]);
+    const delay = R ? R(mine, theirs, winner) || 0 : 0;
+    later(delay, () => {
+      if (!winner) { msg('승부가 안 났어요! 한 번 더!', 'tie'); stamp('무승부', 'tie'); if (S.role === 'host') later(1500, () => hostBegin({ game: S.game, round: S.round + 1 })); return; }
+      msg(`나 ${fmt(mine)} · 상대 ${fmt(theirs)}`, winner === S.role ? 'win' : 'lose');
+      later(900, () => result(winner));
+    });
+  }
+  /* 3·2·1 시작 신호 */
+  function ready(st, go) {
+    const big = el('div', 'fm-ready', '3'); st.appendChild(big);
+    [3, 2, 1].forEach((n, i) => later(i * 650, () => { big.textContent = n; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); sfx('select'); }));
+    later(1950, () => { big.textContent = '시작!'; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop', 'go'); sfx('slam'); buzz(30); later(500, () => big.remove()); go(); });
+  }
+
+  /* ---------- 🥢 장기알 컵 섞기: 섞인 컵 중 楚 장기알이 든 컵 고르기 ---------- */
+  function shellUI() {
+    const st = $('.fm-stage'), E = S.extra;
+    const tb = el('div', 'fm-shell');
+    const slotX = i => (18 + i * 32) + '%';
+    const cups = [0, 1, 2].map(i => { const c = el('div', 'cup', '<i></i>'); c.style.left = slotX(i); tb.appendChild(c); return c; });
+    const ball = el('div', 'ball', '楚'); tb.appendChild(ball);
+    st.appendChild(tb);
+    const slot = [0, 1, 2];   // slot[cup] = 자리
+    ball.style.left = slotX(E.ball);
+    msg('楚 장기알이 어느 컵에 들어가는지 잘 보세요!');
+    status('opp', '지켜보는 중…');
+    cups[E.ball].classList.add('lift');
+    later(1300, () => {
+      cups[E.ball].classList.remove('lift'); sfx('select');
+      later(350, () => { ball.style.opacity = 0; });
+      let t = 700;
+      E.sw.forEach(([a, b], k) => {
+        const dur = Math.max(230, 560 - k * 38);
+        later(t, () => {
+          const ca = slot.indexOf(a), cb = slot.indexOf(b);
+          [[ca, a, b, -1], [cb, b, a, 1]].forEach(([c, from, to, up]) => {
+            const mid = (18 + (from + to) * 16) + '%';
+            cups[c].animate([{ left: slotX(from), transform: 'translateY(0)' }, { left: mid, transform: `translateY(${up * 26}px) scale(${up < 0 ? 1.06 : 0.95})` }, { left: slotX(to), transform: 'translateY(0)' }], { duration: dur, easing: 'ease-in-out' });
+            cups[c].style.left = slotX(to); cups[c].style.zIndex = up < 0 ? 3 : 1;
+          });
+          slot[ca] = b; slot[cb] = a; sfx('button');
+        });
+        t += dur + 40;
+      });
+      later(t + 150, () => {
+        msg('어느 컵일까요? 눌러서 고르세요!');
+        const t0 = performance.now(); let done = false;
+        const pick = c => {
+          if (done) return; done = true;
+          cups[c].classList.add('picked'); FX.ring(cups[c], '#ffd34d'); sfx('select'); buzz(20);
+          S.myCup = c; act([]); msg('골랐어요 · 상대를 기다리는 중…');
+          submit({ ok: c === E.ball ? 1 : 0, t: Math.round(performance.now() - t0) });
+        };
+        cups.forEach((c, i) => { c.onclick = () => pick(i); });
+        act([countdown(6, () => pick(Math.floor(Math.random() * 3)))]);
+      });
+    });
+  }
+  function shellReveal(mine) {
+    const cups = root && root.querySelectorAll('.fm-shell .cup'), ball = $('.fm-shell .ball'); if (!cups) return 0;
+    const E = S.extra, slot = cups[E.ball].style.left;
+    ball.style.left = slot; ball.style.opacity = 1;
+    cups.forEach(c => c.classList.add('lift'));
+    sfx('slam'); buzz(30);
+    FX.burst(ball, ['#6dffcf', '#fff'], 30, { speed: 8 }); FX.ring(ball, '#6dffcf', true);
+    stamp(mine.ok ? '찾았다!' : '아이고!', mine.ok ? 'good' : 'bad');
+    return 900;
+  }
+
+  /* ---------- 🧠 순서 기억하기: 빛난 기물 6개를 순서대로 ---------- */
+  const MEM = [{ g: '車', c: '#ff6b6b' }, { g: '包', c: '#ffd34d' }, { g: '馬', c: '#6dffcf' }, { g: '象', c: '#7fb8ff' }];
+  function memoryUI() {
+    const st = $('.fm-stage'), seq = S.extra.seq;
+    const grid = el('div', 'fm-mem');
+    const pads = MEM.map((m, i) => { const p = el('div', 'pad', `<b>${m.g}</b>`); p.style.setProperty('--c', m.c); grid.appendChild(p); return p; });
+    const dots = el('div', 'fm-memdots'); seq.forEach(() => dots.appendChild(el('i')));
+    st.appendChild(grid); st.appendChild(dots);
+    msg('빛나는 순서를 기억하세요!');
+    status('opp', '외우는 중…');
+    const flash = (i, ms) => { pads[i].classList.add('on'); sfx('select'); later(ms, () => pads[i].classList.remove('on')); };
+    let t = 700;
+    seq.forEach((v, k) => { later(t, () => flash(v, 430)); t += 620; });
+    later(t + 200, () => {
+      msg('이제 같은 순서로 눌러요!'); grid.classList.add('input');
+      const t0 = performance.now(); let n = 0, done = false;
+      const end = ok => {
+        if (done) return; done = true; grid.classList.remove('input'); act([]);
+        const tt = Math.round(performance.now() - t0);
+        stamp(ok ? '완벽!' : `${n}개 성공`, ok ? 'perfect' : n >= 4 ? 'good' : 'bad');
+        msg('상대를 기다리는 중…');
+        submit({ n, t: tt });
+      };
+      pads.forEach((p, i) => p.onpointerdown = e => {
+        e.preventDefault(); if (done) return;
+        p.classList.add('on'); setTimeout(() => p.classList.remove('on'), 160);
+        if (i === seq[n]) { dots.children[n].className = 'ok'; n++; sfx('button'); buzz(10); if (n === seq.length) { FX.burst(grid, GOLD, 30, { speed: 8 }); end(true); } }
+        else { dots.children[n].className = 'bad'; p.classList.add('wrong'); sfx('pass'); buzz(80); shake(); end(false); }
+      });
+      act([countdown(12, () => end(false))]);
+    });
+  }
+  function memoryReveal() { return 300; }
+
+  /* ---------- 🏹 활쏘기: 흔들리는 조준점, 화살 3발 합계 ---------- */
+  function archeryUI() {
+    const st = $('.fm-stage'), ph = S.extra.ph;
+    const tg = el('div', 'fm-arch');
+    tg.innerHTML = '<div class="tgt"><i></i><i></i><i></i><i></i><i></i></div><div class="aim"></div>';
+    const info = el('div', 'fm-archinfo', '<span>🏹 ×3</span><b>0점</b>');
+    st.appendChild(tg); st.appendChild(info);
+    const aim = tg.querySelector('.aim');
+    msg('조준점이 가운데 올 때 쏘세요! (화살 3발)');
+    status('opp', '조준 중…');
+    let shots = 0, score = 0, dist = 0, x = 0, y = 0, busy = false;
+    const t0 = performance.now();
+    const loop = now => {
+      if (!root || shots >= 3) return;
+      const t = (now - t0) / 1000, sp = 1 + shots * 0.25;
+      x = Math.sin(ph[0] + t * ph[2] * sp) * 0.78; y = Math.sin(ph[1] + t * ph[3] * sp) * 0.78;
+      aim.style.left = (50 + x * 50) + '%'; aim.style.top = (50 + y * 50) + '%';
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    const shoot = () => {
+      if (busy || shots >= 3) return; busy = true;
+      const d = Math.hypot(x, y), pts = Math.max(0, 10 - Math.floor(d * 10));
+      shots++; score += pts; dist += d;
+      const ar = el('div', 'arrow'); ar.style.left = (50 + x * 50) + '%'; ar.style.top = (50 + y * 50) + '%'; tg.appendChild(ar);
+      sfx(pts >= 9 ? 'skill' : 'slam'); buzz(pts >= 9 ? 50 : 20);
+      FX.burst(ar, pts >= 9 ? GOLD : ['#fff', '#cfd8ff'], pts >= 9 ? 30 : 10, { speed: pts >= 9 ? 8 : 4 });
+      stamp(pts === 10 ? '명중! 10점' : pts + '점', pts >= 9 ? 'perfect' : pts >= 6 ? 'good' : 'bad');
+      info.innerHTML = `<span>🏹 ×${3 - shots}</span><b>${score}점</b>`;
+      later(380, () => { busy = false; });
+      if (shots >= 3) { cancelAnimationFrame(raf); act([]); aim.style.opacity = 0; msg(`합계 ${score}점 · 상대를 기다리는 중…`); submit({ s: score, d: Math.round(dist * 1000) }); }
+    };
+    tg.onpointerdown = e => { e.preventDefault(); shoot(); };
+    act([btn('🏹 쏘기!', 'stop big', shoot)]);
+    later(4500, () => { if (shots < 1) shoot(); }); later(8000, () => { if (shots < 2) shoot(); }); later(11500, () => { while (shots < 3) { busy = false; shoot(); } });
+  }
+  function archeryReveal() { return 300; }
+
   function shake() { if (!root) return; root.classList.remove('fm-shake'); void root.offsetWidth; root.classList.add('fm-shake'); later(400, () => root && root.classList.remove('fm-shake')); }
 
   /* ---------- 결과 → 이긴 사람이 진영 고르기 ---------- */
@@ -621,6 +800,7 @@ MJ.FirstMove = (function () {
       else if (d.k === 'rt' && S.game === 'react') { S.vals.guest = Math.max(0, +d.v || 3000); status('opp', '눌렀어요!'); hostReact(); }
       else if (d.k === 'pick' && S.winner === 'guest') { msg(`상대가 ${MJ.CONFIG.sides[d.side === 'han' ? 'han' : 'cho'].name}를 골랐어요!`); finish(d.side === 'han' ? 'cho' : 'han'); }
       else if (d.k === 'skip') hostSkip();
+      else if (d.k === 'sc' && BETTER[S.game]) { S.vals.guest = d.v; status('opp', '끝났어요!'); hostScore(); }
     } else {
       if (d.k === 'toss') tossAnim(d.call, d.face, d.winner);
       else if (d.k === 'timing') timingReveal(d.host, d.guest, d.winner);
@@ -628,6 +808,7 @@ MJ.FirstMove = (function () {
       else if (d.k === 'card') cardReveal(d.hh, d.gh, d.hi, d.gi, d.winner);
       else if (d.k === 'dice') diceShow(d.who, d.a, d.b, !!d.done, d.winner);
       else if (d.k === 'react') reactReveal(d.host, d.guest, d.winner);
+      else if (d.k === 'scr') scoreReveal(d.host, d.guest, d.winner);
     }
   }
 

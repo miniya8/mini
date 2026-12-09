@@ -704,6 +704,20 @@ MJ.Renderer = function (canvas, opt) {
   const auraOf = s => (MJ.CONFIG.sides[s] || {}).aura || '#ffffff';
   function cineOn(x, y, z, o) {
     if (!camOK()) return; o = o || {};
+    // v4.22: 확대해도 공격자·목표(머리 위 여유 포함)가 화면 밖·검은 띠 밑으로 나가지 않게 확대 중심을 옮기고, 모자라면 덜 확대
+    const pts = o.pts || [[x, y]], lbH = H * 0.045 * (o.lb || 0);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const bx0 = Math.min(...xs) - cell * 0.8, bx1 = Math.max(...xs) + cell * 0.8;
+    const by0 = Math.min(...ys) - cell * 1.35, by1 = Math.max(...ys) + cell * 0.75;
+    const mt = lbH + cell * 0.15, mb = lbH + cell * 0.15, mx = cell * 0.1;
+    const fit = (a0, a1, lo, hi) => (hi - lo) / Math.max(1, a1 - a0);
+    z = Math.max(1, Math.min(z, fit(bx0, bx1, mx, W - mx), fit(by0, by1, mt, H - mb)));
+    const solve = (c, a0, a1, lo, hi) => {   // 화면 = p·z − c·(z−1) 이 [lo, hi] 안에 들게 하는 확대 중심 c
+      if (z <= 1.0001) return c;
+      const cmin = (a1 * z - hi) / (z - 1), cmax = (a0 * z - lo) / (z - 1);
+      return cmin > cmax ? (cmin + cmax) / 2 : Math.max(cmin, Math.min(cmax, c));
+    };
+    x = solve(x, bx0, bx1, mx, W - mx); y = solve(y, by0, by1, mt, H - mb);
     if (!cine) cine = { x, y, z: 1 };
     Object.assign(cine, { tx: x, ty: y, tz: z, lb: o.lb || 0, sl: o.sl || 0, done: false });
   }
@@ -782,13 +796,13 @@ MJ.Renderer = function (canvas, opt) {
       const pal = [[auraOf(piece.s), '#ffffff'], ['#ffd34d', '#fff3b0'], ['#7fe8ff', '#e8fbff']][vari];
       const hits = tier <= 1 ? 1 : tier === 2 ? 2 + (vari === 2 ? 1 : 0) : 3 + (vari === 1 ? 1 : 0);
       const mx = (fx + tx) / 2, my = (fy + ty) / 2;
-      if (tier >= 2) cineOn(mx, my, tier === 3 ? 1.2 : 1.1, { sl: tier === 3 ? 0.7 : 0, lb: tier === 3 ? 1 : 0 });
+      if (tier >= 2) cineOn(mx, my, tier === 3 ? 1.2 : 1.1, { sl: tier === 3 ? 0.7 : 0, lb: tier === 3 ? 1 : 0, pts: [[fx, fy], [tx, ty]] });
       if (sp) yield play(A, 'transform');
       const canRanged = V && sp && sp.anims.ranged && dist >= cell * 1.9;
       let rest = 0;
       if (canRanged) {
         A.flip = dx < -1 ? true : dx > 1 ? false : defaultFlip(piece);
-        if (tier >= 2) cineOn(mx, my, tier === 3 ? 1.26 : 1.14, { sl: tier === 3 ? 0.8 : 0.25, lb: tier === 3 ? 1 : 0 });
+        if (tier >= 2) cineOn(mx, my, tier === 3 ? 1.26 : 1.14, { sl: tier === 3 ? 0.8 : 0.25, lb: tier === 3 ? 1 : 0, pts: [[fx, fy], [tx, ty]] });
         const tot = play(A, 'ranged');
         yield tot * 0.7;
         for (let i = 0; i < hits; i++) {
@@ -837,7 +851,7 @@ MJ.Renderer = function (canvas, opt) {
         if (jumpy && hopH > cell * 0.5) shake = Math.max(shake, 5);
         if (Math.abs(tx - A.x) > 1) A.flip = tx < A.x;
         if (V) {
-          if (tier >= 2) cineOn((A.x + tx) / 2, (A.y + ty) / 2, tier === 3 ? 1.34 : 1.2, { sl: tier === 3 ? 0.8 : 0.2, lb: tier === 3 ? 1 : 0 });
+          if (tier >= 2) cineOn((A.x + tx) / 2, (A.y + ty) / 2, tier === 3 ? 1.34 : 1.2, { sl: tier === 3 ? 0.8 : 0.2, lb: tier === 3 ? 1 : 0, pts: [[A.x, A.y], [tx, ty]] });
           const ux = tx - A.x, uy = ty - A.y, ul = Math.hypot(ux, uy) || 1;
           if (sp) {
             let total = play(A, 'attack');
@@ -1358,7 +1372,7 @@ MJ.Renderer = function (canvas, opt) {
     // v4.11 위아래 검은 띠(필살기 때만, 확대된 화면 가장자리) · 필살기 컷인
     if (lb > 0.02 || cutin) {
       g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (lb > 0.02) { const bh = H * 0.07 * lb; g.fillStyle = 'rgba(0,0,0,.9)'; g.fillRect(0, 0, W, bh); g.fillRect(0, H - bh, W, bh); }
+      if (lb > 0.02) { const bh = H * 0.045 * lb; g.fillStyle = 'rgba(0,0,0,.9)'; g.fillRect(0, 0, W, bh); g.fillRect(0, H - bh, W, bh); }
       if (cutin) drawCutIn(now);
       g.restore();
     }
