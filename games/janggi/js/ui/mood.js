@@ -140,6 +140,7 @@ MJ.Mood = (function () {
     const s = rec.streak; if (s.side === o.side) s.n++; else { s.side = o.side; s.n = 1; }
     rec.best[o.side] = Math.max(rec.best[o.side], s.n);
   }
+  function rewind(ply) { if (rec) { rec.caps = rec.caps.filter(c => c.ply <= ply); rec.streak = { side: null, n: 0 }; } }   // 무르기
   function quiet(side) { if (rec && rec.streak.side === side) rec.streak = { side: null, n: 0 }; }
   function check(side) { if (rec) rec.checks[side]++; }
 
@@ -169,7 +170,7 @@ MJ.Mood = (function () {
     const row = document.createElement('div'); row.className = 'hl-best';
     if (best) {
       const opp = MJ.other(best.side);
-      row.innerHTML = `<b>🔥 최고의 순간</b><span>${best.ply}수째 · ${MJ.CONFIG.sides[best.side].short} ${nm(best.side, best.t)}(이)가 ${nm(opp, best.ct)} 격파${best.check ? ' + 장군!' : '!'}</span>`;
+      row.innerHTML = `<b>🔥 최고의 순간</b><span>${best.ply}수째 · ${MJ.CONFIG.sides[best.side].short} ${MJ.josa(nm(best.side, best.t), '이', '가')} ${nm(opp, best.ct)} 격파${best.check ? ' + 장군!' : '!'}</span>`;
     } else row.innerHTML = '<b>🛡️ 조용한 승부</b><span>잡힌 기물 없이 끝났어요</span>';
     box.appendChild(row);
     // MVP: 보는 쪽(혼자 두기면 이긴 쪽) 기물 중 가장 큰 공
@@ -207,5 +208,5 @@ MJ.Mood = (function () {
   function stop() { crisis(0); setMode('normal'); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) setMode('normal'); });
 
-  return { tod, crisis, music: setMode, hit, tierOf, begin, capture, quiet, check, highlight, parade, end, stop, heartbeat, VAL };
+  return { tod, crisis, music: setMode, hit, tierOf, begin, capture, quiet, rewind, check, highlight, parade, end, stop, heartbeat, VAL };
 })();

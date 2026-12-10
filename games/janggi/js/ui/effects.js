@@ -4,13 +4,14 @@
  *           사용: renderer.fx('myFx', {x, y, ...})
  * ========================================================= */
 MJ.Effects = (function () {
+  const SB = v => (MJ.LITE ? 0 : v);   // v4.28 휴대폰은 번짐(shadowBlur) 생략 — 매 프레임 가장 비싼 그리기
   const types = {
     slash: {
       init(e) { e.life = 0.45; e.ang = Math.random() * Math.PI; },
       draw(g, e) {
         const k = e.t / e.life, len = e.r * 2.6;
         g.save(); g.translate(e.x, e.y); g.rotate(e.ang);
-        g.globalAlpha = 1 - k; g.strokeStyle = e.color || '#fff'; g.shadowColor = e.color || '#fff'; g.shadowBlur = 18;
+        g.globalAlpha = 1 - k; g.strokeStyle = e.color || '#fff'; g.shadowColor = e.color || '#fff'; g.shadowBlur = SB(18);
         [-0.25, 0, 0.25].forEach((o, i) => {
           g.lineWidth = (3 - i * 0.6) * (1 - k) + 1;
           g.beginPath(); g.moveTo(-len * Math.min(1, k * 3), o * e.r); g.lineTo(len * Math.min(1, k * 3), o * e.r + e.r * 0.2); g.stroke();
@@ -86,9 +87,9 @@ MJ.Effects = (function () {
         g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
         const c = e.color || '#7fd8ff';
         const path = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
-        g.globalAlpha = a * 0.45; g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = 26; g.lineWidth = e.r * 0.38; path(e.pts);
+        g.globalAlpha = a * 0.45; g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = SB(26); g.lineWidth = e.r * 0.38; path(e.pts);
         g.globalAlpha = a * 0.9; g.lineWidth = e.r * 0.14; path(e.pts); e.br.forEach(b => { g.lineWidth = e.r * 0.07; path(b); });
-        g.globalAlpha = a; g.strokeStyle = '#ffffff'; g.shadowBlur = 8; g.lineWidth = Math.max(1.5, e.r * 0.06); path(e.pts);
+        g.globalAlpha = a; g.strokeStyle = '#ffffff'; g.shadowBlur = SB(8); g.lineWidth = Math.max(1.5, e.r * 0.06); path(e.pts);
         g.restore();
       },
     },
@@ -105,7 +106,7 @@ MJ.Effects = (function () {
           gr.addColorStop(0, `rgba(255,255,255,${0.7 * (1 - k / 0.35)})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
           g.fillStyle = gr; g.beginPath(); g.arc(e.x, e.y, R, 0, 7); g.fill();
         }
-        g.globalAlpha = 1 - k; g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = 20;
+        g.globalAlpha = 1 - k; g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = SB(20);
         g.lineWidth = e.r * 0.42 * (1 - k) + 1; g.beginPath(); g.arc(e.x, e.y, R, 0, 7); g.stroke();
         g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, e.r * 0.08 * (1 - k)); g.beginPath(); g.arc(e.x, e.y, R * 0.96, 0, 7); g.stroke();
         g.restore();
@@ -135,7 +136,7 @@ MJ.Effects = (function () {
       draw(g, e) {
         const k = e.t / e.life, a = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8, R = e.r * (1.5 - 0.3 * k), c = e.color || '#ff3b3b';
         g.save(); g.translate(e.x, e.y); g.rotate(e.t * 2.2); g.globalCompositeOperation = 'lighter';
-        g.globalAlpha = a; g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = 16; g.lineWidth = 2.5;
+        g.globalAlpha = a; g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = SB(16); g.lineWidth = 2.5;
         g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke();
         g.setLineDash([e.r * 0.25, e.r * 0.15]); g.beginPath(); g.arc(0, 0, R * 0.82, 0, 7); g.stroke(); g.setLineDash([]);
         for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2; g.beginPath(); g.moveTo(Math.cos(t) * R, Math.sin(t) * R); g.lineTo(Math.cos(t + 2.09) * R, Math.sin(t + 2.09) * R); g.stroke(); }

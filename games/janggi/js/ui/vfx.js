@@ -14,7 +14,7 @@ MJ.VFX = (function () {
   const lite = () => !!MJ.LITE;
   const on = () => MJ.Store.get().settings.vfx !== false;
   const states = new WeakMap();
-  const st = rd => { let s = states.get(rd); if (!s) { s = { decals: [], debris: [], embers: [], waves: [], flares: [], ripples: [], motes: [], sk: [], ray: { next: 4 + R() * 6, t: -1 }, lastKey: '' }; states.set(rd, s); } return s; };
+  const st = rd => { let s = states.get(rd); if (!s) { s = { decals: [], debris: [], embers: [], waves: [], flares: [], ripples: [], motes: [], sk: [], streaks: [], hot: [], pills: [], ray: { next: 4 + R() * 6, t: -1 }, lastKey: '' }; states.set(rd, s); } return s; };
   let cur = null;   // impact 를 부른 렌더러 (MJ.__gameRd 우선)
 
   /* ---------- 스프라이트 ---------- */
@@ -38,6 +38,12 @@ MJ.VFX = (function () {
     }
     g.globalCompositeOperation = 'lighter'; const g2 = g.createRadialGradient(c, c, 0, c, c, s * 0.16);
     g2.addColorStop(0, 'rgba(255,170,60,.55)'); g2.addColorStop(1, 'rgba(255,120,0,0)'); g.fillStyle = g2; g.fillRect(0, 0, s, s);
+  });
+  const hotCrack = n => spr('hc' + n, 160, (g, s) => {   // v4.27 용암처럼 빛나는 금 (그을음과 같은 모양)
+    const c = s / 2; let seed = n * 977 + 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.lineCap = 'round'; g.shadowColor = '#ff7a10'; g.shadowBlur = 8;
+    for (let k = 0; k < 7; k++) { let a = rnd() * Math.PI * 2, x = c, y = c, len = s * (0.18 + rnd() * 0.25); g.lineWidth = 2.2; g.strokeStyle = '#ffb040'; g.beginPath(); g.moveTo(x, y);
+      for (let j = 0; j < 4; j++) { a += (rnd() - 0.5) * 0.9; x += Math.cos(a) * len / 4; y += Math.sin(a) * len / 4; g.lineTo(x, y); } g.stroke(); g.strokeStyle = '#fff2b0'; g.lineWidth = 0.8; g.stroke(); }
   });
   const chunk = n => spr('ch' + n, 24, (g, s) => {   // 나무·돌 파편
     const cols = [['#c89a5a', '#7a5228'], ['#a0a0a8', '#5a5a64'], ['#e2bd88', '#8a5a28']][n % 3];
@@ -77,7 +83,15 @@ MJ.VFX = (function () {
     const S = st(rd), L = lite() ? 0.5 : 1;
     S.waves.push({ x, y, t: 0, life: 0.5, r0: cell * 0.2, r1: cell * (1.1 + tier * 0.35), col: '#ffffff', w: cell * 0.09 });
     S.waves.push({ x, y, t: -0.08, life: 0.6, r0: cell * 0.1, r1: cell * (0.8 + tier * 0.3), col, w: cell * 0.06 });
-    if (tier >= 2) S.decals.push({ x, y: y + cell * 0.12, t: 0, life: 6 + tier, n: Math.floor(R() * 4), s: cell * (0.9 + tier * 0.25), rot: R() * 6.3 });
+    if (tier >= 2) { const dn = Math.floor(R() * 4), ds = cell * (0.9 + tier * 0.25), dr = R() * 6.3; S.decals.push({ x, y: y + cell * 0.12, t: 0, life: 6 + tier, n: dn, s: ds, rot: dr });
+      if (MJ.Store.get().settings.gfx !== 'normal') S.hot.push({ x, y: y + cell * 0.12, t: 0, life: tier >= 3 ? 3.2 : 1.8, n: dn, s: ds, rot: dr }); }
+    if (S.hot.length > 4) S.hot.shift();
+    // v4.27 불똥 줄기: 속도 방향으로 늘어난 빛줄 (L 적용)
+    const ns = Math.round((10 + tier * 10) * L);
+    for (let i = 0; i < ns; i++) { const a = R() * Math.PI * 2, v = cell * (4 + R() * 6) * (0.7 + tier * 0.15); S.streaks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - cell * 1.5, t: 0, life: 0.3 + R() * 0.35, col: R() < 0.4 ? '#ffffff' : (R() < 0.5 ? col : '#ffd070') }); }
+    if (S.streaks.length > 140) S.streaks.splice(0, S.streaks.length - 140);
+    // v4.27 큰 타격: 하늘로 솟는 빛기둥
+    if (tier >= 2) S.pills.push({ x, y, t: 0, life: tier >= 3 ? 0.9 : 0.6, col, w: cell * (tier >= 3 ? 1.6 : 1.1) });
     if (S.decals.length > 8) S.decals.shift();
     const nd = Math.round((6 + tier * 6) * L);
     for (let i = 0; i < nd; i++) {
@@ -167,6 +181,14 @@ MJ.VFX = (function () {
     S.embers = S.embers.filter(e => (e.t += dt) < e.life);
     S.embers.forEach(e => { e.x += (e.vx + Math.sin(now / 200 + e.ph) * cell * 0.3) * dt; e.y += e.vy * dt; e.vy *= 0.985; const u = e.t / e.life; g.globalAlpha = (1 - u) * (0.6 + 0.4 * Math.sin(now / 60 + e.ph)); const s = e.s * (1 - u * 0.5); g.drawImage(glow(e.col), e.x - s, e.y - s, s * 2, s * 2); });
     if (S.sk.length) drawSk(g, S.sk, dt, now, cell);   // v4.26 스킨 타격
+    // v4.27 빛나는 금 · 불똥 줄기 · 빛기둥
+    S.hot = S.hot.filter(d => (d.t += dt) < d.life);
+    S.hot.forEach(d => { const u = d.t / d.life; g.globalAlpha = (1 - u) * (0.75 + 0.25 * Math.sin(now / 90 + d.n)); g.save(); g.translate(d.x, d.y); g.rotate(d.rot); g.scale(1, 0.62); g.drawImage(hotCrack(d.n), -d.s / 2, -d.s / 2, d.s, d.s); g.restore(); });
+    S.streaks = S.streaks.filter(p => (p.t += dt) < p.life);
+    if (S.streaks.length) { g.lineCap = 'round'; S.streaks.forEach(p => { p.vy += cell * 6 * dt; p.vx *= 0.93; p.vy *= 0.93; p.x += p.vx * dt; p.y += p.vy * dt; const u = p.t / p.life, k = 0.045;
+      g.globalAlpha = 1 - u; g.strokeStyle = p.col; g.lineWidth = Math.max(1, cell * 0.035 * (1 - u)); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * k, p.y - p.vy * k); g.stroke(); }); }
+    S.pills = S.pills.filter(p => (p.t += dt) < p.life);
+    S.pills.forEach(p => { const u = p.t / p.life, a = u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85, w = p.w * (1 - u * 0.6), h = cell * 6; g.globalAlpha = a * 0.7; g.drawImage(pillar(p.col), p.x - w / 2, p.y - h + cell * 0.3, w, h); g.globalAlpha = a * 0.5; g.drawImage(pillar('#ffffff'), p.x - w / 6, p.y - h + cell * 0.3, w / 3, h); });
     // 렌즈 플레어
     S.flares = S.flares.filter(f => (f.t += dt) < f.life);
     S.flares.forEach(f => { const u = f.t / f.life, a = u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85; g.globalAlpha = a; const w = f.w * (0.6 + u * 0.6); g.drawImage(streak(f.col), f.x - w / 2, f.y - cell * 0.5, w, cell); const s = f.s * (1 + u * 0.5); g.drawImage(star4(f.col), f.x - s / 2, f.y - s / 2, s, s); });
@@ -203,6 +225,6 @@ MJ.VFX = (function () {
       g.restore();
     }
   }
-  function busy(rd) { const S = states.get(rd); return !!S && (S.debris.length || S.embers.length || S.waves.length || S.flares.length || S.ripples.length || S.sk.length); }
+  function busy(rd) { const S = states.get(rd); return !!S && (S.debris.length || S.embers.length || S.waves.length || S.flares.length || S.ripples.length || S.sk.length || S.streaks.length || S.hot.length || S.pills.length); }
   return { impact, under, busy, skinHit };
 })();

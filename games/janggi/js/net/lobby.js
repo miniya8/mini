@@ -18,7 +18,7 @@ MJ.Lobby = (function () {
   }
 
   /* ---------- 네트워크 이벤트 ---------- */
-  MJ.Net.on('open', () => { MJ.Net.send(myHello()); if (MJ.Net.role() === 'host') sendRoom(); });
+  MJ.Net.on('open', () => { MJ.Net.send(myHello()); if (MJ.Net.role() === 'host') sendRoom(); if (MJ.Puzzle) setTimeout(() => MJ.Puzzle.share(), 600); });
   MJ.Net.on('error', msg => { if (view === 'connecting') { view = 'home'; render(); } MJ.UI.toast(msg, 3500); });
   MJ.Net.on('lost', () => {
     if (MJ.FirstMove.active()) { MJ.FirstMove.close(); MJ.UI.toast('⚠️ 상대 연결이 끊겨 선공 정하기를 멈췄어요', 3500); }
@@ -49,7 +49,7 @@ MJ.Lobby = (function () {
           try { MJ.Audio.sfx('chat'); } catch (e) {}
           if (store().settings.vibrate && navigator.vibrate) try { navigator.vibrate([40, 40, 80]); } catch (e) {}
         }
-        opp = { nick: String(d.nick || '상대').slice(0, 12), loadout: d.loadout, form: d.form }; lastOppNick = opp.nick; oppLeft = false;
+        { const wasNew = !opp && !inGame; opp = { nick: String(d.nick || '상대').slice(0, 12), loadout: d.loadout, form: d.form }; lastOppNick = opp.nick; oppLeft = false; if (wasNew) awayJoined(); }
         if (MJ.Net.role() === 'host' && inGame) sendSync();
         render();
         break;
@@ -71,8 +71,9 @@ MJ.Lobby = (function () {
         rematch = { me: false, opp: false }; oppLeft = false; startGame(d.setup, d.moves); break;
       }
       case 'chat': MJ.Chat.receive(d); break;
+      case 'pzrec': if (MJ.Puzzle) MJ.Puzzle.receive(d); break;   // v4.30 친구 묘수풀이 기록
       case 'fs': hideWait(); MJ.FirstMove.msg(d); break;
-      case 'skpick': if (MJ.Net.role() === 'guest') { oppPick = 'picking'; openPick(() => { MJ.Net.send({ t: 'loadout', loadout: store().loadout }); MJ.Net.send({ t: 'skready' }); }); } break;
+      case 'skpick': pillOff(); if (MJ.Net.role() === 'guest') { oppPick = 'picking'; openPick(() => { MJ.Net.send({ t: 'loadout', loadout: store().loadout }); MJ.Net.send({ t: 'skready' }); }); } break;
       case 'skready': oppPick = 'ready'; showOppPick(); if (MJ.Net.role() === 'host') { pickReady.opp = true; hostPickGo(); } break;
       case 'skstate': oppPick = d.s; showOppPick(); break;
       case 'sync-req': if (MJ.Net.role() === 'host') sendSync(); break;
@@ -269,7 +270,7 @@ MJ.Lobby = (function () {
   function desync() { if (MJ.Net.role() === 'host') sendSync(); else MJ.Net.send({ t: 'sync-req' }); }
 
   function leave() {
-    clearTimeout(rejoinT); clearSession();
+    clearTimeout(rejoinT); clearSession(); pillOff();
     MJ.Net.send({ t: 'bye' });
     setTimeout(() => MJ.Net.leave(), 150);
     opp = null; roomInfo = null; inGame = false; view = 'home'; oppLeft = false; oppLost = false; rematch = { me: false, opp: false };
@@ -279,6 +280,7 @@ MJ.Lobby = (function () {
 
   /* ---------- 화면 ---------- */
   function open() {
+    if (awayUntil) { awayUntil = 0; clearInterval(pillT); const pp = document.getElementById('roomPill'); if (pp) pp.remove(); MJ.UI.closeModal(); }
     MJ.UI.show('multi');
     if (!MJ.Net.role()) view = 'home';
     inGame = false;
@@ -495,5 +497,51 @@ MJ.Lobby = (function () {
     return { me: { nick: store().profile.nick || '나', king: kg(store().loadout) }, opp: { nick: (opp && opp.nick) || '상대', king: kg(opp && opp.loadout) } };
   }
   function resendHello() { if (MJ.Net.connected()) MJ.Net.send({ t: 'loadout', loadout: store().loadout }); }
-  return { saveSession, clearSession, offerRejoin, open, render, autoJoin, resendHello, requestRematch, rematchState, leaveToMenu, desync, peerInfo, back: () => { if (MJ.Net.role()) leave(); MJ.UI.back(); } };
+  /* ---------- v4.28 방 대기 중 다른 화면 쓰기 ----------
+   * 방을 만들거나 들어간 뒤 뒤로 나가도 방을 15분 동안 유지 → 꾸미기·AI 대전 등 다른 걸 하다가
+   * 상대가 들어오면 알림 창으로 바로 돌아감. 화면 위 '방 대기 중' 알약에서 돌아가기·닫기 */
+  const KEEP_MIN = 15;
+  let awayUntil = 0, pillT = 0;
+  const curScreen = () => { const a = document.querySelector('.screen.active'); return a ? a.id.replace('scr-', '') : ''; };
+  const isAway = () => awayUntil && curScreen() !== 'multi';
+  function keepRoom() {
+    awayUntil = Date.now() + KEEP_MIN * 60000;
+    MJ.UI.toast(`🏠 방 ${MJ.josa(MJ.Net.code(), '을', '를')} ${KEEP_MIN}분 동안 열어 둘게요. 상대가 오면 알려 드려요!`, 3500);
+    pillOn();
+  }
+  function pillOn() {
+    let p = document.getElementById('roomPill');
+    if (!p) { p = document.createElement('div'); p.id = 'roomPill'; p.className = 'room-pill';
+      p.innerHTML = '<span></span><button class="rp-go">돌아가기</button><button class="rp-x">닫기</button>'; document.body.appendChild(p);
+      p.querySelector('.rp-go').onclick = () => open();
+      p.querySelector('.rp-x').onclick = () => MJ.UI.confirm('방 닫기', '기다리던 방을 닫을까요?', () => { leave(); MJ.UI.toast('방을 닫았어요'); }); }
+    clearInterval(pillT);
+    const tick = () => {
+      if (!awayUntil || !MJ.Net.role() || inGame) return pillOff();
+      const left = awayUntil - Date.now();
+      if (left <= 0) { leave(); MJ.UI.toast('⏰ 대기 시간이 끝나 방을 닫았어요', 3500); return; }
+      const scr = curScreen(); p.hidden = scr === 'multi' || (scr === 'game' && MJ.Game.state() && MJ.Game.state().mode === 'online');
+      const m = Math.floor(left / 60000), sec = Math.floor(left / 1000) % 60;
+      p.classList.toggle('joined', !!opp);
+      p.firstChild.textContent = opp ? `🎉 ${opp.nick}님 입장! 방 ${MJ.Net.code()}` : `🏠 방 ${MJ.Net.code()} 대기 중 · ${m}:${String(sec).padStart(2, '0')}`;
+    };
+    tick(); pillT = setInterval(tick, 1000);
+  }
+  function pillOff() { awayUntil = 0; clearInterval(pillT); const p = document.getElementById('roomPill'); if (p) p.remove(); }
+  function awayJoined() {
+    if (!isAway()) return;
+    awayUntil = Math.max(awayUntil, Date.now() + 5 * 60000);   // 상대가 기다리는 동안 5분 더
+    try { MJ.Audio.sfx('win'); } catch (e) {}
+    if (store().settings.vibrate && navigator.vibrate) try { navigator.vibrate([80, 60, 80, 60, 160]); } catch (e) {}
+    MJ.UI.modal({
+      title: '🎉 상대가 방에 들어왔어요!',
+      text: `${opp.nick}님이 방 ${MJ.Net.code()}에서 기다리고 있어요. 지금 대국하러 갈까요?`,
+      buttons: [
+        { label: '⚔️ 지금 가기', cls: 'primary', fn: () => open() },
+        { label: '⏳ 잠깐만 기다려 달라고 하기', fn: () => { MJ.Net.send({ t: 'chat', text: '잠시만요! 곧 갈게요 🙏' }); MJ.UI.toast('상대에게 "곧 갈게요"를 보냈어요'); } },
+      ],
+    });
+  }
+
+  return { saveSession, clearSession, offerRejoin, open, render, autoJoin, resendHello, requestRematch, rematchState, leaveToMenu, desync, peerInfo, back: () => { if (MJ.Net.role() && !inGame && (view === 'host' || view === 'guest')) { keepRoom(); MJ.UI.back(); return; } if (MJ.Net.role()) leave(); MJ.UI.back(); } };
 })();

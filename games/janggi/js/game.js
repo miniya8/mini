@@ -36,6 +36,7 @@ MJ.Game = (function () {
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && st && !st.over && MJ.UI.current() === 'game') keepAwake(true); });
   function saveResume() {
+    if (st && st.puzzle) return;   // 묘수풀이는 이어하기에 안 남김
     if (st && st.mode === 'online') { MJ.Lobby && MJ.Lobby.saveSession(); return; }
     if (!st) return;
     const S = MJ.Store.get();
@@ -120,7 +121,13 @@ MJ.Game = (function () {
       effects: [], extra: { cho: 0, han: 0 }, skillPly: -1, targeting: null,
     };
     st.skills = { cho: { eq: skillSet('cho', mySide, setup), used: [] }, han: { eq: skillSet('han', mySide, setup), used: [] } };
+    if (setup.puzzle && MJ.Puzzle) {   // v4.30 묘수풀이: 문제 판으로 바꿈
+      const pz = MJ.Puzzle.byId(setup.puzzle);
+      if (pz) { st.board = MJ.Puzzle.board(pz); st.puzzle = { id: pz.id, n: pz.n, demo: !!setup.demo, hinted: false, wrong: 0, t0: Date.now() }; st.mySide = 'cho'; st.aiSide = 'han'; }
+    }
+    puzzleLabels();
     if (MJ.Mood) MJ.Mood.begin(st);
+    if (MJ.GFX) MJ.GFX.reset(rd);
     refreshFx();
     MJ.Assets.preloadLoadout(st.loadout);
     { const LL = st.loadout || {}; MJ.Audio.warm([].concat(Object.values((LL.skins || {}).cho || {}), Object.values((LL.skins || {}).han || {}))); }
@@ -129,6 +136,13 @@ MJ.Game = (function () {
     try { rd.setBoardDef(MJ.Registry.get('board', gameBoardId())); } catch (e) {}
     MJ.UI.show('game');
 
+    if (st.puzzle) {
+      keepAwake(true);
+      const pzN = MJ.PUZZLES.indexOf(MJ.Puzzle.byId(st.puzzle.id)) + 1;
+      MJ.UI.banner(st.puzzle.demo ? '정답 보기' : `🧩 문제 ${pzN}`, `초가 먼저 · ${st.puzzle.n}수 안에 외통`, '#ffcf5a');
+      setTimeout(() => { if (st && st.puzzle) startTurn(); }, 700);
+      return;
+    }
     if (opts.replay && opts.replay.length) {
       opts.replay.forEach(mv => applySilent(mv));
       MJ.UI.toast('🔄 대국을 이어서 진행합니다');
@@ -322,6 +336,7 @@ MJ.Game = (function () {
   /* 사용 가능 여부: true 또는 이유 */
   function canUseSkill(side, id) {
     if (!st || st.over) return '대국 중이 아니에요';
+    if (st.puzzle) return '묘수풀이에서는 스킬을 쓸 수 없어요';
     const def = MJ.Registry.get('skill', id);
     if (!def) return '없는 스킬';
     const S = st.skills[side];
@@ -446,6 +461,7 @@ MJ.Game = (function () {
   }
 
   function controllable() {
+    if (st && st.puzzle && st.puzzle.demo) return false;
     if (!st || st.over || st.thinking || rd.busy() || st.waitingUndo) return false;
     return st.mode === 'local' || st.turn === st.mySide;
   }
@@ -524,6 +540,7 @@ MJ.Game = (function () {
 
   function afterMove(mover) {
     if (!st || st.over) return;
+    if (st.puzzle && mover === st.mySide && puzzleJudge()) return;
     if (advanceTurn(mover)) {
       MJ.UI.banner('⚡ 한 번 더!', `${sideName(mover)} 연속 행동`, '#ffe14d');
       rd.state.checkIdx = -1;
@@ -548,10 +565,74 @@ MJ.Game = (function () {
     }
     if (st.ply >= MJ.CONFIG.moveLimit) return endByScore();
     if (!legal.length) {
-      MJ.UI.toast(`${sideName(defender)}은(는) 둘 수 있는 수가 없어 한수쉼`);
+      MJ.UI.toast(`${MJ.josa(sideName(defender), '은', '는')} 둘 수 있는 수가 없어 한수쉼`);
       if (st.mode !== 'online' || defender === st.mySide) return passTurn(true);
     }
     startTurn();
+  }
+
+  /* ---------- v4.30 묘수풀이 ---------- */
+  const puzzleLeft = () => st.puzzle.n - st.history.filter(h => h.side === st.mySide && !h.pass && !h.skill).length;
+  function puzzleLabels() {
+    const on = !!(st && st.puzzle);
+    const set = (act, a, b) => { const e = document.querySelector(`#sideSlot [data-act="${act}"] small`); if (e) e.textContent = on ? a : b; };
+    set('pass', '힌트', '한수쉼'); set('resign', '정답 보기', '기권');
+    const sk = document.querySelector('#sideSlot .sp-skills'); if (sk) sk.style.display = on ? 'none' : '';
+    const ev = document.getElementById('evalBar'); if (ev) ev.style.visibility = on ? 'hidden' : '';   // 묘수풀이엔 승률 막대가 의미 없음
+  }
+  function flashHint(m) { rd.state.selected = m.from; rd.state.targets = [m]; rd.state._legal = [m]; }
+  function puzzleHint() {
+    if (!isMyTurn() || rd.busy()) return;
+    const m = MJ.Puzzle.hint(st.board, puzzleLeft()); if (!m) return;
+    st.puzzle.hinted = true;
+    flashHint(m); MJ.Audio.sfx('select', 'cho');
+    MJ.UI.toast(`💡 빛나는 ${MJ.josa(MJ.pieceName('cho', st.board[m.from].t), '을', '를')} 표시된 칸으로 옮겨 보세요!`, 2600);
+  }
+  /* 내가 둔 뒤 판정: 외통이면 그대로 진행(end), 정답 수순 밖이면 되돌림 */
+  function puzzleJudge() {
+    const han = st.mySide === 'cho' ? 'han' : 'cho';
+    if (R.inCheck(st.board, han) && !R.legalMoves(st.board, han).length) return false;
+    const left = puzzleLeft();
+    if (left > 0 && MJ.Puzzle.stillWins(st.board, left)) {
+      if (!R.inCheck(st.board, han)) MJ.UI.toast('👍 좋은 수! (장군은 아니지만 외통으로 이어져요)', 2200);
+      return false;
+    }
+    // 오답
+    MJ.Audio.sfx('invalid'); buzz(60); st.puzzle.wrong++;
+    MJ.UI.banner('오답!', left > 0 ? '이 수로는 외통을 만들 수 없어요' : `${st.puzzle.n}수 안에 외통이 안 됐어요`, '#ff5a5a');
+    rd.state.checkIdx = -1; st.ply++; st.turn = han;   // 되돌리기 전까지 아무도 못 두게
+    const me = st;
+    setTimeout(() => { if (st !== me || st.over) return; popPly(1); }, 1300);
+    return true;
+  }
+  function puzzleEnd(winner, mate) {
+    st.over = true; st.winner = winner; rd.state.over = true;
+    stopTimer(); clearSel(); hud(); keepAwake(false);
+    const pz = MJ.Puzzle.byId(st.puzzle.id), idx = MJ.PUZZLES.indexOf(pz) + 1, demo = st.puzzle.demo, ok = winner === st.mySide && mate;
+    let resT = '';
+    if (ok && !demo) {
+      const r = { w: st.puzzle.wrong, h: st.puzzle.hinted ? 1 : 0, t: Math.round((Date.now() - st.puzzle.t0) / 1000) }, out = MJ.Puzzle.record(pz.id, r);
+      resT = `이번 기록: ${MJ.Puzzle.fmt(r)}${out.better ? ' (최고 기록!)' : `\n내 최고: ${MJ.Puzzle.fmt(out.best)}`}`;
+      const vs = MJ.Puzzle.versus(pz.id); if (vs) resT += '\n' + vs;
+      MJ.Puzzle.menuText();
+    }
+    if (MJ.Mood) MJ.Mood.end(ok);
+    if (ok && MJ.GFX) MJ.GFX.endFx(rd, true);
+    const loserKing = R.findKing(st.board, MJ.other(winner));
+    MJ.Spectacle.end(rd, { win: ok, mate, winner, loserKing, from: attackers(st.board, winner, loserKing) });
+    const me = st;
+    setTimeout(() => { if (st !== me) return; MJ.UI.banner(ok ? (demo ? '정답 수순' : '정답!') : '실패', ok ? `${st.puzzle.n}수 외통` : '', '#ffd34d', 'mate'); }, 300);
+    setTimeout(() => {
+      if (st !== me) return;
+      const nx = MJ.Puzzle.next(pz.id), btns = [];
+      if (nx) btns.push({ label: `▶ 다음 문제 (${idx + 1})`, cls: 'primary', fn: () => MJ.Puzzle.start(nx.id) });
+      btns.push({ label: demo ? '🔄 직접 풀어 보기' : '🔄 다시 풀기', cls: nx ? '' : 'primary', fn: () => MJ.Puzzle.start(pz.id) });
+      btns.push({ label: '🧩 문제 목록', fn: () => { MJ.UI.show('menu'); MJ.PuzzleUI.open(); } });
+      btns.push({ label: '🏠 로비로', fn: () => MJ.UI.show('menu') });
+      MJ.UI.modal({ cls: ok ? 'result win' : 'result lose', title: demo ? `🧩 문제 ${idx} 정답 수순` : ok ? `🧩 문제 ${idx} 정답!` : `문제 ${idx} 실패`,
+        text: demo ? '이렇게 두면 외통이에요. 이제 직접 풀어 볼까요?' : ok ? (st.puzzle.hinted ? '힌트를 보고 풀었어요 💡' : `훌륭해요! ${st.puzzle.n}수 외통을 찾았어요`) + (resT ? '\n\n' + resT : '') : '다시 도전해 보세요',
+        buttons: btns });
+    }, 2400);
   }
 
   /* v4.26 시간대 · 위기 연출 · 상황별 음악 */
@@ -593,6 +674,10 @@ MJ.Game = (function () {
       }, 250);
     }
     turnPop();
+    if (st.puzzle && st.puzzle.demo && st.turn === st.mySide) {   // 정답 보기: 내 쪽도 자동으로 둠
+      const me = st;
+      setTimeout(() => { if (st !== me || st.over) return; const m = MJ.Puzzle.hint(st.board, puzzleLeft()); if (m) { flashHint(m); setTimeout(() => { if (st === me && !st.over) doMove(R.legalFrom(st.board, 'cho', m.from).find(x => x.to === m.to) || m); }, 700); } }, 600);
+    }
     if (st.mode === 'ai' && st.turn === st.aiSide) aiMove();
     if (st.mode === 'online') setTimeout(pumpInbox, 0);
   }
@@ -637,17 +722,26 @@ MJ.Game = (function () {
     el.className = 'turn-pop ' + (mine ? 'mine' : 'opp');
     el.style.setProperty('--sc', (MJ.CONFIG.sides[st.turn] || {}).aura || '#ffd34d');
     el.textContent = st.mode === 'local' ? `${MJ.CONFIG.sides[st.turn].name} 차례` : mine ? '▶ 내 차례!' : '상대 차례';
+    // v4.30 판 위쪽 바깥(위 이름표 쪽)에 띄워 기물을 가리지 않음
+    const bw = scr.querySelector('.board-wrap');
+    if (bw) { const a = bw.getBoundingClientRect(), b = scr.getBoundingClientRect(); el.style.top = Math.max(4, a.top - b.top) + 'px'; el.classList.add('top'); }
     scr.appendChild(el);
-    setTimeout(() => el.remove(), 1500);
+    setTimeout(() => el.remove(), 1200);
   }
 
   function aiName() {
+    if (st.puzzle) return `🧩 ${st.puzzle.n}수 외통 문제`;
     const P = MJ.CONFIG.personas[st.persona];
     return `AI · ${MJ.CONFIG.difficulties[st.diff].name}` + (P && st.persona !== 'balanced' ? ` · ${P.name}` : '');
   }
   function aiMove() {
     st.thinking = true;
     hud();
+    if (st.puzzle) {   // 묘수풀이: 한은 가장 오래 버티는 수로 응수
+      const me = st;
+      setTimeout(() => { if (st !== me || st.over) return; const m = MJ.Puzzle.reply(st.board, puzzleLeft()); st.thinking = false; if (!m) { passTurn(true); return; } doMove(R.legalFrom(st.board, 'han', m.from).find(x => x.to === m.to) || m); }, 550);
+      return;
+    }
     const delay = 380 + Math.random() * 300;
     const me = st;
     setTimeout(() => {
@@ -666,6 +760,7 @@ MJ.Game = (function () {
 
   /* ---------- 한수쉼 / 무르기 / 기권 ---------- */
   function passTurn(auto, remote) {
+    if (!auto && !remote && st && st.puzzle) { puzzleHint(); return; }
     if (!auto && !remote) {
       if (!controllable()) return;
       if (R.inCheck(st.board, st.turn)) { MJ.UI.toast('장군 상태에서는 한수쉼을 할 수 없어요'); MJ.Audio.sfx('invalid'); return; }
@@ -698,6 +793,7 @@ MJ.Game = (function () {
       rd.state.lastMove = h.prevLast; rd.state.checkIdx = h.prevCheck;
     }
     refreshFx();
+    if (MJ.Mood) MJ.Mood.rewind(st.ply);
     if (st.targeting) cancelTargeting();
     clearSel();
     MJ.Audio.sfx('pass');
@@ -732,8 +828,13 @@ MJ.Game = (function () {
 
   function resign() {
     if (!st || st.over) return;
+    if (st.puzzle) {
+      if (st.puzzle.demo) return;
+      MJ.UI.confirm('정답 보기', '처음부터 정답 수순을 보여 줄까요?', () => MJ.Puzzle.start(st.puzzle.id, true));
+      return;
+    }
     const loser = st.mode === 'local' ? st.turn : st.mySide;
-    MJ.UI.confirm('기권', `${sideName(loser)}이(가) 기권할까요?`, () => {
+    MJ.UI.confirm('기권', `${MJ.josa(sideName(loser), '이', '가')} 기권할까요?`, () => {
       if (st.mode === 'online') MJ.Net.send({ t: 'resign' });
       end(MJ.other(loser), `${sideName(loser)} 기권`);
     });
@@ -797,6 +898,7 @@ MJ.Game = (function () {
   function end(winner, reason, kind) {
     const mate = kind === 'mate';
     if (st.over) return;
+    if (st.puzzle) return puzzleEnd(winner, mate);
     st.over = true; st.winner = winner; rd.state.over = true;
     stopTimer(); clearSel(); hud();
     saveResume(); keepAwake(false);
@@ -814,6 +916,7 @@ MJ.Game = (function () {
     const me = st;
     const loserKing = R.findKing(st.board, MJ.other(winner));
     if (MJ.Mood) MJ.Mood.end(iWon);
+    if (MJ.GFX) MJ.GFX.endFx(rd, iWon);
     MJ.Spectacle.end(rd, { win: iWon, mate, winner, loserKing, from: mate || kind === 'check' ? attackers(st.board, winner, loserKing) : [] });
     if (mate) MJ.Show.cutin({ side: winner, king: wk, text: '외통!', mate: true, quote: pick(MJ.quotesOf(wk, 'win')), fromTop: winner !== rd.state.view });
     MJ.Mascot.react(winner === rd.state.view ? 'win' : 'lose');

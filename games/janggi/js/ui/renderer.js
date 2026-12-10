@@ -744,6 +744,9 @@ MJ.Renderer = function (canvas, opt) {
   }
   this.impactFrame = impactFrame;
   this.cellXY = i => toXY(i);
+  this.radiusOf = p => radius(p); this.hiddenIdx = hiddenIdx; this.canvas = canvas;
+  let ghostT = 0, ghostK = 1;   // v4.27 큰 타격 이중상
+  this.ghost = (ms, k) => { if (MJ.Store.get().settings.camera !== false && MJ.Store.get().settings.gfx !== 'normal') { ghostT = performance.now() + (ms || 180); ghostK = k || 1; } };
   function cineOff() { if (cine) Object.assign(cine, { tz: 1, lb: 0, sl: 0, done: true }); }
   function flash(a) { flashA = Math.max(flashA, camOK() ? a : a * 0.4); }
   function slowmo(k, dur) { if (camOK()) slow = { t0: performance.now(), dur, k }; }
@@ -996,7 +999,10 @@ MJ.Renderer = function (canvas, opt) {
   const myFx = k => { const L0 = MJ.Store.get().loadout || {}; return L0[k]; };   // 효과 꾸미기는 내 화면 설정
   function fxImpact(x, y, side) {
     if (cine && !cine.done) impactFrame(lb > 0.3);
-    if (MJ.VFX) MJ.VFX.impact(x, y, (MJ.CONFIG.sides[side] || {}).aura || '#fff', cine && !cine.done ? (lb > 0.3 ? 3 : 2) : 1, cell, self);
+    const tierI = cine && !cine.done ? (lb > 0.3 ? 3 : 2) : 1, colI = (MJ.CONFIG.sides[side] || {}).aura || '#fff';
+    if (MJ.VFX) MJ.VFX.impact(x, y, colI, tierI, cell, self);
+    if (MJ.GFX) MJ.GFX.light(self, x, y, colI, tierI, cell);
+    if (tierI >= 3) self.ghost(200, 1);
     if (MJ.FxPack && MJ.FxPack.impact(self, myFx('capture'), x, y, side, cell)) { self.fx('shock', { x, y, color: '#ffffff', life: 0.25, max: 1.2 }); return; }
     const c = (MJ.CONFIG.sides[side] || {}).aura || '#fff';
     self.fx('shock', { x, y, color: '#ffffff', life: 0.35, max: 1.8 });
@@ -1019,12 +1025,12 @@ MJ.Renderer = function (canvas, opt) {
         const gr = g.createLinearGradient(ox - u * 2.4, 0, ox + u * 0.5, 0); gr.addColorStop(0, 'rgba(255,200,80,0)'); gr.addColorStop(1, '#fff4c2');
         g.strokeStyle = gr; g.lineWidth = u * 0.22; g.lineCap = 'round'; g.beginPath(); g.moveTo(ox - u * 2.4, oy); g.lineTo(ox + u * 0.5, oy); g.stroke();
       }
-      g.fillStyle = '#fff'; g.shadowColor = '#ffb030'; g.shadowBlur = 14; g.beginPath(); g.arc(u * 0.5, 0, u * 0.22, 0, 7); g.fill();
+      { const z = u * 1.3; g.drawImage(MJ.glowSprite('#ffb030'), u * 0.5 - z, -z, z * 2, z * 2); } g.fillStyle = '#fff'; g.beginPath(); g.arc(u * 0.5, 0, u * 0.22, 0, 7); g.fill();
     } else if (st === 'heart') {
       g.rotate(-(a.rot || 0)); const k = 1 + 0.12 * Math.sin(clock * 30);
-      g.scale(k, k); g.shadowColor = '#ff6fae'; g.shadowBlur = 18; g.fillStyle = '#ff5f9e';
+      g.scale(k, k); { const z = u * 2; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7; g.drawImage(MJ.glowSprite('#ff6fae'), -z, -z, z * 2, z * 2); g.restore(); } g.fillStyle = '#ff5f9e';
       g.beginPath(); g.moveTo(0, u * 0.9); g.bezierCurveTo(-u * 1.5, -u * 0.1, -u * 0.6, -u * 1.2, 0, -u * 0.45); g.bezierCurveTo(u * 0.6, -u * 1.2, u * 1.5, -u * 0.1, 0, u * 0.9); g.fill();
-      g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(-u * 0.45, -u * 0.35, u * 0.22, u * 0.14, -0.6, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(-u * 0.45, -u * 0.35, u * 0.22, u * 0.14, -0.6, 0, 7); g.fill();
     } else if (st === 'coin') {
       g.rotate(-(a.rot || 0)); const w = Math.abs(Math.cos(clock * 18));
       g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,210,80,.25)'; g.beginPath(); g.arc(0, 0, u * 1.3, 0, 7); g.fill();
@@ -1222,7 +1228,7 @@ MJ.Renderer = function (canvas, opt) {
     if (!canvas.offsetParent) { last = now; return; } // 화면에 안 보이면 쉼
     // 성능: 연출이 없을 땐 프레임 수를 낮춰 배터리 절약 (파티클 있으면 30fps, 없으면 20fps)
     const S0 = self.state;
-    const active = intro || (MJ.VFX && MJ.VFX.busy(self)) || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
+    const active = intro || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX && MJ.GFX.busy(self)) || now < ghostT || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
     const parts0 = MJ.Store.get().settings.particles && parts.length;
     const minGap = active ? 0 : (parts0 ? 32 : 48);
     if (now - lastDraw < minGap) return;
@@ -1271,7 +1277,10 @@ MJ.Renderer = function (canvas, opt) {
       g.save(); g.fillStyle = `rgba(255,30,30,${0.25 + k * 0.3})`;
       g.beginPath(); g.arc(x, y, cell * (0.55 + k * 0.1), 0, 7); g.fill();
       // 회전하는 경고 고리 + 안쪽을 가리키는 화살표
-      g.translate(x, y); g.strokeStyle = `rgba(255,70,70,${0.7 + k * 0.3})`; g.shadowColor = '#ff2020'; g.shadowBlur = 12;
+      { const z = cell * 1.7; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 + k * 0.3; g.drawImage(MJ.glowSprite('#ff2020'), x - z, y - z, z * 2, z * 2);
+        for (let q = 0; q < 2; q++) { const u = ((now / 900) + q * 0.5) % 1; g.globalAlpha = (1 - u) * 0.7; g.strokeStyle = '#ff5050'; g.lineWidth = cell * 0.05 * (1 - u) + 1; g.beginPath(); g.arc(x, y, cell * (0.6 + u * 1.1), 0, 7); g.stroke(); }
+        g.restore(); }   // v4.28 번짐(shadowBlur) 대신 미리 그린 빛 + 퍼지는 경고 고리
+      g.translate(x, y); g.strokeStyle = `rgba(255,70,70,${0.7 + k * 0.3})`;
       g.lineWidth = Math.max(2, cell * 0.05); g.setLineDash([cell * 0.16, cell * 0.1]);
       g.rotate(now / 700); g.beginPath(); g.arc(0, 0, cell * 0.74, 0, 7); g.stroke(); g.setLineDash([]);
       g.fillStyle = '#ff4040';
@@ -1297,6 +1306,7 @@ MJ.Renderer = function (canvas, opt) {
     //    → 기물과 판 선은 어떤 연출에도 가려지지 않음 (게임 플레이 우선)
     if (MJ.Store.get().settings.particles) { g.save(); g.globalAlpha = 0.75; MJ.Terrain.updateDraw(g, effDef(), parts, dt, W, H); g.restore(); }
     MJ.Effects.step(fxList, g, dt);
+    if (MJ.GFX) MJ.GFX.under(self, g, dt, now, W, H, cell, S);   // v4.27 극한 그래픽 (광원·그림자·하늘·장군선·불꽃놀이)
     if (MJ.VFX) MJ.VFX.under(self, g, dt, now, W, H, cell, S);   // v4.25 스펙타클 연출 (선·기물 아래)
     if (MJ.Style) MJ.Style.trailStep(trail, g, dt);  // 이동 궤적 (기물·선 아래)
     // v4.11 집중선·흰 번쩍임: 판 선과 기물 아래에 그려서 기물·선은 가리지 않음
@@ -1369,12 +1379,6 @@ MJ.Renderer = function (canvas, opt) {
     // v4.12: 가만히 서 있는 기물은 한 장으로 묶어 두고, 판이 바뀔 때만 다시 그림
     const inLayer = intro ? null : standLayer(S);
     // v4.25 장기판 연동 빛: 봄 판=포, 여름=차, 가을=마, 겨울=상이 은은하게 빛나고 궁은 모든 판에서 빛남 (기물 아래)
-    if (tod && tod.night > 0.05) {   // v4.26 밤: 기물 발밑 빛이 더 또렷하게 (기물 아래)
-      g.save(); g.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 90; i++) { const p = S.board[i]; if (!p || hiddenIdx.has(i)) continue; const [x, y] = toXY(i), R = radius(p), k = 0.5 + 0.5 * Math.sin(now / 700 + i), S2 = R * 3.4;
-        g.globalAlpha = tod.night * (0.42 + k * 0.18); g.drawImage(MJ.glowSprite(auraOf(p.s)), x - S2 / 2, y - S2 / 2 + R * 0.2, S2, S2); }
-      g.restore();
-    }
     if (!intro && MJ.Store.get().settings.seasonGlow !== false) {
       const sg = SEASON_GLOW[(S.boardDef || {}).id];
       g.save(); g.globalCompositeOperation = 'lighter';
@@ -1459,9 +1463,10 @@ MJ.Renderer = function (canvas, opt) {
     if (S.skillTargets && S.skillTargets.length) {
       const k = 0.5 + 0.5 * Math.sin(now / 160);
       g.save();
-      g.strokeStyle = S.skillColor || '#c38bff'; g.shadowColor = S.skillColor || '#c38bff'; g.shadowBlur = 12;
+      g.strokeStyle = S.skillColor || '#c38bff';
       g.lineWidth = Math.max(2, cell * 0.07);
-      S.skillTargets.forEach(i => { const [x, y] = toXY(i); g.beginPath(); g.arc(x, y, cell * (0.5 + k * 0.08), 0, 7); g.stroke(); });
+      const gs = MJ.glowSprite(S.skillColor || '#c38bff');
+      S.skillTargets.forEach(i => { const [x, y] = toXY(i), z = cell * 0.95; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 + k * 0.2; g.drawImage(gs, x - z, y - z, z * 2, z * 2); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.beginPath(); g.arc(x, y, cell * (0.5 + k * 0.08), 0, 7); g.stroke(); });
       g.restore();
     }
 
@@ -1469,8 +1474,9 @@ MJ.Renderer = function (canvas, opt) {
     if (S.selected >= 0 && S.board[S.selected] && MJ.FxPack && MJ.FxPack.drawSelect(g, myFx('select'), ...toXY(S.selected), radius(S.board[S.selected]) * 1.32, cell, now, (MJ.CONFIG.sides[S.board[S.selected].s] || {}).aura)) { /* 꾸민 선택 효과 */ }
     else if (S.selected >= 0 && S.board[S.selected]) {
       const [x, y] = toXY(S.selected), rr = radius(S.board[S.selected]) * 1.32, k = 0.5 + 0.5 * Math.sin(now / 180);
+      { const z = rr * 1.5; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 + k * 0.2; g.drawImage(MJ.glowSprite('#ffd34d'), x - z, y - z, z * 2, z * 2); g.restore(); }
       g.save(); g.translate(x, y);
-      g.shadowColor = '#ffd34d'; g.shadowBlur = 14; g.strokeStyle = `rgba(255,220,90,${0.75 + k * 0.25})`;
+      g.strokeStyle = `rgba(255,220,90,${0.75 + k * 0.25})`;
       g.lineWidth = Math.max(2, cell * 0.05); g.setLineDash([cell * 0.2, cell * 0.08]); g.rotate(now / 600);
       g.beginPath(); g.arc(0, 0, rr, 0, 7); g.stroke(); g.setLineDash([]);
       g.rotate(-now / 300); g.fillStyle = '#fff3b0';
@@ -1492,21 +1498,26 @@ MJ.Renderer = function (canvas, opt) {
         g.save(); g.translate(x, y); g.scale(pop, pop); g.globalAlpha = appear;
         if (m.cap) {
           g.rotate(now / 900);
-          g.strokeStyle = `rgba(255,70,70,${0.8 + k * 0.2})`; g.shadowColor = '#ff3030'; g.shadowBlur = 12; g.lineWidth = Math.max(2, cell * 0.06);
+          { const z = cell * 0.9; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 + k * 0.25; g.drawImage(MJ.glowSprite('#ff3030'), -z, -z, z * 2, z * 2); g.restore(); }
+          g.strokeStyle = `rgba(255,70,70,${0.8 + k * 0.2})`; g.lineWidth = Math.max(2, cell * 0.06);
           const R2 = cell * (0.5 + k * 0.04), L2 = cell * 0.16;
           for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(R2, -L2); g.lineTo(R2, -R2 * 0.0 - 0); g.stroke(); g.beginPath(); g.arc(0, 0, R2, -0.35, 0.35); g.stroke(); }
           g.lineWidth = Math.max(1, cell * 0.025); g.beginPath(); g.arc(0, 0, cell * 0.36, 0, 7); g.stroke();
         } else if (MJ.FxPack && MJ.FxPack.drawMark(g, myFx('mark'), cell, now, d, col)) { /* 꾸민 이동 칸 표시 */
         } else {
-          const R1 = cell * (0.13 + k * 0.025);
-          const gr = g.createRadialGradient(0, 0, 0, 0, 0, R1 * 2.4);
-          gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(0.35, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
-          g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R1 * 2.4, 0, 7); g.fill();
+          const R1 = cell * (0.13 + k * 0.025), z = R1 * 2.6;
+          g.drawImage(MJ.glowSprite(col), -z, -z, z * 2, z * 2);   // v4.28 미리 그린 빛 구슬 (매 프레임 그라데이션 안 만듦)
+          g.save(); g.rotate(now / 700 + d); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2; const q = R1 * 1.5; g.beginPath(); g.moveTo(0, -q); g.lineTo(q, 0); g.lineTo(0, q); g.lineTo(-q, 0); g.closePath(); g.stroke(); g.restore();
           g.strokeStyle = col; g.globalAlpha *= 0.6; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, cell * (0.3 + k * 0.04), 0, 7); g.stroke();
         }
         g.restore();
       });
     } else tgtRef = null;
+    if (now < ghostT && canvas.width > 2 && canvas.height > 2) {   // v4.27 이중상: 화면을 좌우로 살짝 겹쳐 그려 충격감 (짧게, 기물·선을 가리지 않음)
+      const k = (ghostT - now) / 200, off = Math.round(cell * 0.09 * k * ghostK * dpr) + 1;
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.16 * Math.min(1, k);
+      g.drawImage(canvas, off, 0); g.drawImage(canvas, -off, 0); g.restore();
+    }
     // v4.11 위아래 검은 띠(필살기 때만, 확대된 화면 가장자리) · 필살기 컷인
     if (lb > 0.02 || cutin) {
       g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);

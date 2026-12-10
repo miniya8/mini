@@ -64,9 +64,9 @@ MJ.UI = (function () {
       btns.appendChild(x);
     });
     box.appendChild(btns);
-    m.classList.add('show');
+    m.classList.add('show'); document.body.classList.add('modal-open');
   }
-  function closeModal() { $('#modal').classList.remove('show'); }
+  function closeModal() { $('#modal').classList.remove('show'); document.body.classList.remove('modal-open'); }
   function confirm(title, text, yes) {
     modal({ title, text, buttons: [{ label: '예', cls: 'primary', fn: yes }, { label: '아니요' }] });
   }
@@ -648,7 +648,7 @@ MJ.UI = (function () {
         });
         mk('덮어쓰기', '', () => confirm('덮어쓰기', `'${pr.name}'에 지금 꾸미기를 저장할까요?`, () => { MJ.Store.savePreset(k); renderCustom(); toast('저장했어요'); }));
         mk('이름', '', () => askName(pr.name, v => { MJ.Store.renamePreset(k, v); renderCustom(); }));
-        mk('삭제', 'danger', () => confirm('삭제', `'${pr.name}'을(를) 지울까요?`, () => { MJ.Store.deletePreset(k); renderCustom(); }));
+        mk('삭제', 'danger', () => confirm('삭제', `'${pr.name}'${MJ.josa(pr.name, '을', '를').slice(pr.name.length)} 지울까요?`, () => { MJ.Store.deletePreset(k); renderCustom(); }));
       } else {
         mk('💾 현재 꾸미기 저장', 'primary', () => askName(`프리셋 ${k + 1}`, v => { MJ.Store.savePreset(k, v); renderCustom(); toast('저장했어요'); }));
       }
@@ -791,6 +791,8 @@ MJ.UI = (function () {
     row('📱 전체화면으로 실행', toggle(S.fullscreen, v => { S.fullscreen = v; MJ.Store.save(); v ? MJ.fullscreen(true) : MJ.fullscreen(false); }));
     row('🔆 대국 중 화면 꺼짐 방지', toggle(S.wakeLock, v => { S.wakeLock = v; MJ.Store.save(); }));
     row('✨ 지형 파티클(눈·꽃잎 등)', toggle(S.particles, v => { S.particles = v; MJ.Store.save(); }));
+    body.appendChild(el('div', 'label', '🌌 그래픽 효과 (빛·그림자·별·장군 전류·불꽃놀이·잔상)'));
+    body.appendChild(seg([{ v: 'ultra', label: '최고 (기본)' }, { v: 'normal', label: '가볍게' }], S.gfx === 'normal' ? 'normal' : 'ultra', v => { S.gfx = v; MJ.Store.save(); }));
     row('🌇 대국 중 시간대 변화 (낮→노을→밤)', toggle(S.dayCycle !== false, v => { S.dayCycle = v; MJ.Store.save(); }));
     row('💓 위기 연출 (화면 가장자리 심장 박동)', toggle(S.crisisFx !== false, v => { S.crisisFx = v; MJ.Store.save(); if (!v && MJ.Mood) MJ.Mood.crisis(0); }));
     row('🟢 이동 가능 칸 표시', toggle(S.hints, v => { S.hints = v; MJ.Store.save(); }));

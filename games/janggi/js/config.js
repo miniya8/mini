@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.26.0',
+  version: '4.30.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -162,3 +162,13 @@ MJ.spriteFor = (function () {
 MJ.LITE = (function () {
   try { return matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); } catch (e) { return false; }
 })();
+
+/* v4.29 조사 붙이기: MJ.josa('차', '이', '가') → '차가', MJ.josa('궁', '을', '를') → '궁을' (받침 따라 자동) */
+MJ.josa = function (w, a, b) {
+  w = String(w == null ? '' : w); const c = w.charCodeAt(w.length - 1);
+  let has = false;
+  if (c >= 0xAC00 && c <= 0xD7A3) has = (c - 0xAC00) % 28 !== 0;
+  else if (/[0-9]$/.test(w)) has = '0136781'.includes(w.slice(-1));
+  if (a === '으로' && c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 === 8) has = false;   // ㄹ 받침 + 로
+  return w + (has ? a : b);
+};

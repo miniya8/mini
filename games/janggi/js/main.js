@@ -7,6 +7,7 @@
     'enter': () => { MJ.Audio.unlock(); if (MJ.Store.get().settings.fullscreen) MJ.fullscreen(true); MJ.UI.show('menu'); },
     'resume': () => MJ.Game.resume(),
     'multi': () => MJ.Lobby.open(),
+    'puzzle': () => MJ.PuzzleUI.open(),
     'multi-back': () => MJ.Lobby.back(),
     'help': () => MJ.UI.help(),
     'chat': () => MJ.Chat.toggle(),

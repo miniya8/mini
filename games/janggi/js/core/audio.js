@@ -13,7 +13,10 @@ MJ.Audio = (function () {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       ctx = new AC();
-      master = ctx.createGain(); master.gain.value = 1; master.connect(ctx.destination);
+      master = ctx.createGain(); master.gain.value = 1;
+      // v4.29 소리가 겹쳐도 찢어지지 않게 압축기 (타격음·음악 층·효과음이 한꺼번에 날 때)
+      try { const cp = ctx.createDynamicsCompressor(); cp.threshold.value = -14; cp.knee.value = 10; cp.ratio.value = 6; cp.attack.value = 0.004; cp.release.value = 0.2; master.connect(cp); cp.connect(ctx.destination); }
+      catch (e) { master.connect(ctx.destination); }
     }
     return ctx;
   }

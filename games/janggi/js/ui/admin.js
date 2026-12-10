@@ -68,7 +68,7 @@ MJ.Admin = (function () {
     if (MJ.Registry.list(kind).length <= 1) { MJ.UI.toast(`${KINDS[kind]}는 하나 이상 남겨야 해요`); return; }
     MJ.UI.modal({
       title: `🗑 ${KINDS[kind]} 삭제`,
-      text: `'${it.name}'을(를) 목록에서 지울까요? 관리자 휴지통에서 언제든 되돌릴 수 있어요.`,
+      text: `'${it.name}'${MJ.josa(it.name, '을', '를').slice(it.name.length)} 목록에서 지울까요? 관리자 휴지통에서 언제든 되돌릴 수 있어요.`,
       buttons: [{ label: '삭제', cls: 'danger', fn: () => {
         const H = hiddenOf(S()); if (!H[kind].includes(id)) H[kind].push(id);
         it.hidden = true; marked.add(it);
