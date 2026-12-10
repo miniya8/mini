@@ -5,7 +5,16 @@
  * 빠른 문구는 아래 QUICK 배열만 고치면 됩니다.
  * ========================================================= */
 MJ.Chat = (function () {
-  const QUICK = ['안녕하세요! 👋', '잘 부탁해요 🙏', '좋은 수네요 👍', '잠시만요…', '아이고! 😱', 'ㅋㅋㅋ', '한 판 더? 🔄', '수고하셨습니다 🙇'];
+  /* v4.26 빠른 문구: 묶음 탭 + 한 번 누르면 바로 보냄 */
+  const QUICK_TABS = [
+    { name: '👋 인사', list: ['안녕하세요! 👋', '잘 부탁해요 🙏', '반가워요 😊', '오늘 한 판 재밌게 해요!', '살살 해 주세요 ㅎㅎ', '봐주기 없기! 🔥'] },
+    { name: '👍 칭찬', list: ['좋은 수네요 👍', '와 대박 👏', '그건 생각도 못 했어요!', '고수시네요 🙇', '멋진 공격! ⚔️', '수비 잘하시네요 🛡️'] },
+    { name: '😱 반응', list: ['아이고! 😱', 'ㅋㅋㅋ', '헉…', '앗 실수 😅', '어떡하지…', '노렸구나!', '아깝다!', '흐음… 🤔'] },
+    { name: '⏳ 진행', list: ['잠시만요…', '생각 중이에요 🤔', '빨리 둘게요!', '천천히 두셔도 돼요', '전화 왔어요 📞', '다시 왔어요!'] },
+    { name: '🙇 마무리', list: ['한 판 더? 🔄', '수고하셨습니다 🙇', '졌습니다 ㅠㅠ', '좋은 대국이었어요!', '다음엔 꼭 이긴다! 💪', '재밌었어요 😄'] },
+  ];
+  const QUICK = QUICK_TABS.reduce((a, t) => a.concat(t.list), []);
+  let qTab = 0;
   const MAX = 80;
   const $ = s => document.querySelector(s);
   let log = [], unread = 0, isOpen = false, lastSend = 0;
@@ -50,11 +59,17 @@ MJ.Chat = (function () {
   function open() {
     isOpen = true; unread = 0; badge();
     const sh = $('#chatSheet'); sh.classList.add('show');
-    const q = $('#chatQuick');
-    if (!q.childElementCount) QUICK.forEach(t => {
-      const b = document.createElement('button'); b.textContent = t; b.onclick = () => send(t); q.appendChild(b);
-    });
+    drawQuick();
     render();
+  }
+  function drawQuick() {
+    const q = $('#chatQuick'); if (!q) return;
+    q.innerHTML = '';
+    const tabs = document.createElement('div'); tabs.className = 'cq-tabs';
+    QUICK_TABS.forEach((t, i) => { const b = document.createElement('button'); b.className = 'cq-tab' + (i === qTab ? ' on' : ''); b.textContent = t.name; b.onclick = () => { qTab = i; drawQuick(); }; tabs.appendChild(b); });
+    const row = document.createElement('div'); row.className = 'cq-row';
+    QUICK_TABS[qTab].list.forEach(t => { const b = document.createElement('button'); b.className = 'cq-chip'; b.textContent = t; b.onclick = () => { send(t); b.classList.add('sent'); setTimeout(() => b.classList.remove('sent'), 400); }; row.appendChild(b); });
+    q.appendChild(tabs); q.appendChild(row);
   }
   function close() { isOpen = false; $('#chatSheet').classList.remove('show'); const i = $('#chatInput'); i && i.blur(); }
   function toggle() { isOpen ? close() : open(); }

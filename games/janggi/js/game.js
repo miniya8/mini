@@ -120,10 +120,11 @@ MJ.Game = (function () {
       effects: [], extra: { cho: 0, han: 0 }, skillPly: -1, targeting: null,
     };
     st.skills = { cho: { eq: skillSet('cho', mySide, setup), used: [] }, han: { eq: skillSet('han', mySide, setup), used: [] } };
+    if (MJ.Mood) MJ.Mood.begin(st);
     refreshFx();
     MJ.Assets.preloadLoadout(st.loadout);
     { const LL = st.loadout || {}; MJ.Audio.warm([].concat(Object.values((LL.skins || {}).cho || {}), Object.values((LL.skins || {}).han || {}))); }
-    Object.assign(rd.state, { board: st.board, view: mySide, selected: -1, targets: [], lastMove: null, checkIdx: -1, loadout: st.loadout, skillTargets: null, over: false });
+    Object.assign(rd.state, { dayT: 0, board: st.board, view: mySide, selected: -1, targets: [], lastMove: null, checkIdx: -1, loadout: st.loadout, skillTargets: null, over: false });
     document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; });
     try { rd.setBoardDef(MJ.Registry.get('board', gameBoardId())); } catch (e) {}
     MJ.UI.show('game');
@@ -487,9 +488,11 @@ MJ.Game = (function () {
     rd.state.checkIdx = -1;
     stopTimer();
     if (m.cap) flying.add(m.cap.id);
+    if (MJ.Mood && !m.cap) MJ.Mood.quiet(side);
     // v4.11: 잡으면서 장군이면 필살 연출 (가장 화려한 단계)
     let givesCheck = false;
     if (m.cap) { const kI = st.board.findIndex(q => q && q.t === 'K' && q.s !== side); givesCheck = kI >= 0 && R.genMoves(st.board, side).some(x => x.to === kI); }
+    if (MJ.Mood && m.cap) MJ.Mood.capture({ ply: st.ply + 1, side, piece, cap: m.cap, check: givesCheck });
     rd.animateMove(m, piece, {
       check: givesCheck,
       vanish: () => flyCapture(m.cap, m.to),
@@ -500,6 +503,7 @@ MJ.Game = (function () {
         rd.shake(m.cap.t === 'R' ? 12 : 6);
         buzz(m.cap.t === 'R' ? 70 : 40);
         MJ.Audio.sfx('capture', side, voice, skinId, piece.t);
+        if (MJ.Mood) MJ.Mood.hit(givesCheck && m.cap.t !== 'P' ? 3 : MJ.Mood.tierOf(m.cap.t));   // v4.26 타격음 3단계
         if ('RCH'.includes(m.cap.t)) say(side, 'capture');
         MJ.Mascot.react(side === rd.state.view ? 'cheer' : 'shock');
       },
@@ -535,6 +539,7 @@ MJ.Game = (function () {
       const k = king(mover), kIdx = R.findKing(st.board, defender);
       MJ.UI.banner('장군!', `${k.name}: "${pick(MJ.quotesOf(k, 'check'))}"`, MJ.CONFIG.sides[mover].color, 'check');
       MJ.Audio.sfx('check', mover, k.voice);
+      if (MJ.Mood) { MJ.Mood.check(mover); if (st.mode === 'local' || defender === st.mySide) rd.slowmo && rd.slowmo(0.4, 0.5); }
       MJ.Spectacle.check(rd, { side: mover, king: kIdx, from: attackers(st.board, mover, kIdx),
         mine: st.mode !== 'local' && defender === st.mySide });
       MJ.Show.cutin({ side: mover, king: k, text: '장군!', quote: pick(MJ.quotesOf(k, 'check')), fromTop: mover !== rd.state.view });
@@ -549,11 +554,26 @@ MJ.Game = (function () {
     startTurn();
   }
 
+  /* v4.26 시간대 · 위기 연출 · 상황별 음악 */
+  function moodUpdate() {
+    rd.state.dayT = Math.min(1, st.ply / 140);
+    if (!MJ.Mood) return;
+    const viewer = st.mode === 'local' ? null : st.mySide, checked = rd.state.checkIdx >= 0;
+    const cnt = s => st.board.reduce((n, p) => n + (p && p.s === s && p.t !== 'K' ? 1 : 0), 0);
+    let lv = 0, mus = 'normal';
+    if (checked) {
+      const near = R.legalMoves(st.board, st.turn).length <= 2, mine = viewer == null || st.turn === viewer;
+      lv = mine ? (near ? 2 : 1) : 0; mus = near ? 'climax' : 'tension';
+    }
+    if (viewer ? cnt(viewer) <= 3 : (cnt('cho') <= 3 || cnt('han') <= 3)) { lv = Math.max(lv, 1); if (mus === 'normal') mus = 'tension'; }
+    MJ.Mood.crisis(lv); MJ.Mood.music(mus);
+  }
   function startTurn() {
     hud();
     stopTimer();
     if (!st || st.over) return;
     saveResume();
+    moodUpdate();
     if (st.mode === 'online' && st.turn === st.mySide && st.ply > 0) buzz(18);
     st.timeLeft = st.setup.time; st.overtime = 0; timeAlarm(false);
     // 시간은 사람 차례마다 셈 (멀티: 상대 차례도 화면 표시용으로 셈 — 시간이 다 돼도 차례를 넘기지 않음)
@@ -793,6 +813,7 @@ MJ.Game = (function () {
     MJ.Store.save();
     const me = st;
     const loserKing = R.findKing(st.board, MJ.other(winner));
+    if (MJ.Mood) MJ.Mood.end(iWon);
     MJ.Spectacle.end(rd, { win: iWon, mate, winner, loserKing, from: mate || kind === 'check' ? attackers(st.board, winner, loserKing) : [] });
     if (mate) MJ.Show.cutin({ side: winner, king: wk, text: '외통!', mate: true, quote: pick(MJ.quotesOf(wk, 'win')), fromTop: winner !== rd.state.view });
     MJ.Mascot.react(winner === rd.state.view ? 'win' : 'lose');
@@ -834,7 +855,13 @@ MJ.Game = (function () {
         buttons[0].keep = true;   // 신청해도 창을 닫지 않고 상대 상태를 계속 보여 줌
         node.insertBefore(rematchBox(), node.firstChild);
       }
+      if (MJ.Mood) {   // v4.26 판 하이라이트 + 승리 퍼레이드
+        const viewSide = st.mode === 'local' ? winner : st.mySide;
+        const hl = MJ.Mood.highlight(winner, viewSide); if (hl) node.insertBefore(hl, node.firstChild);
+        const pr = iWon ? MJ.Mood.parade(winner) : null; if (pr) node.insertBefore(pr, node.firstChild);
+      }
       MJ.UI.modal({
+        cls: iWon ? 'result win' : 'result lose',
         king: wk, side: winner, node,
         title: mate ? (st.mode === 'local' ? `🏆 ${sideName(winner)} 외통승리!` : iWon ? '🏆 외통승리!' : '외통패배')
           : st.mode === 'local' ? `${sideName(winner)} 승리` : iWon ? '🎉 승리!' : '패배',

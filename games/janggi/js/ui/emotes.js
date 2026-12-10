@@ -42,6 +42,13 @@ MJ.Emotes = (function () {
       { id: '👍', fx: 'pop' }, { id: '👏', fx: 'confetti' }, { id: '🤔', fx: 'pop' }, { id: '😤', fx: 'shake' },
       { id: '🫡', fx: 'pop' }, { id: '❤️', fx: 'hearts' }, { id: '💔', fx: 'tears' }, { id: '🎉', fx: 'confetti' },
     ] },
+    { id: 'manner', name: '🤝 매너', list: [   // v4.26 이모트 추가
+      { id: '🥳', fx: 'confetti', say: '축하해요!' }, { id: '🤩', fx: 'shine', say: '멋져요!' }, { id: '🙌', fx: 'pump', say: '좋았어!' },
+      { id: '🤝', fx: 'pop', say: '좋은 승부!' }, { id: '🍀', fx: 'rain', say: '행운을 빌어요' }, { id: '☕', fx: 'zzz', say: '차 한잔 하며 천천히' },
+      { id: '😬', fx: 'shake', say: '아슬아슬…' }, { id: '🫢', fx: 'pop', say: '어머나!' }, { id: '👀', fx: 'wiggle', say: '지켜보고 있다' },
+      { id: '🙇', fx: 'pop', say: '한 수 배웁니다' }, { id: '💯', fx: 'shine', say: '완벽한 수!' }, { id: '🌟', fx: 'confetti', say: '오늘의 명수!' },
+      { id: '🫶', fx: 'hearts', say: '즐거운 대국 감사해요' }, { id: '🤗', fx: 'hearts', say: '괜찮아요~' }, { id: '😇', fx: 'shine', say: '착하게 둘게요' }, { id: '🎵', fx: 'dance', say: '룰루~' },
+    ] },
     { id: 'text', name: '💬 문구', list: [
       'ㅋㅋㅋㅋㅋㅋㅋ', '그걸 왜 둬?', '실화냐?', '졸 하나에 울겠네~', '장군 받아라~', '이 판 내가 가져감', '벌써 끝?', 'GG 칠래?',
       '생각은 하고 둔 거지?', '응 아니야~', '어? 그거 내 거', '지금 떨고 있니?', '한 수만 물러 줄까?', 'AI가 대신 둬 줄까?', '멍~ 때리는 중?',

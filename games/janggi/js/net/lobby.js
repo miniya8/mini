@@ -28,13 +28,15 @@ MJ.Lobby = (function () {
     if (inGame) {
       MJ.Game.setNetLost(true);
       MJ.UI.toast('⚠️ 상대 연결이 끊겼어요. 재접속을 기다립니다…', 4000);
-      if (MJ.Net.role() === 'guest') scheduleRejoin();
+      if (MJ.Net.role() === 'guest') scheduleRejoin(); else scheduleRehost();
+      netBar(true);
     } else if (view === 'host') { opp = null; render(); MJ.UI.toast('상대가 나갔어요'); }
     else if (view === 'guest') { scheduleRejoin(); render(); }
   });
   MJ.Net.on('alive', () => {
-    clearTimeout(rejoinT);
+    clearTimeout(rejoinT); netBar(false);
     oppLost = false; rmEmit();
+    if (inGame && MJ.Net.role() === 'host') setTimeout(sendSync, 300);   // v4.26 다시 연결되면 판을 바로 맞춤
     if (inGame) { MJ.Game.setNetLost(false); MJ.UI.toast('✅ 상대와 다시 연결됐어요'); }
     render();
   });
@@ -55,7 +57,19 @@ MJ.Lobby = (function () {
       case 'guest-form': if (opp) { opp.form = d.form; render(); } break;
       case 'room': roomInfo = d; render(); break;
       case 'start': rematch = { me: false, opp: false }; oppLeft = false; startGame(d.setup); break;
-      case 'sync': rematch = { me: false, opp: false }; oppLeft = false; startGame(d.setup, d.moves); break;
+      case 'sync': {
+        // v4.26 재접속 때: 판이 같으면 그대로 이어 두고, 한쪽이 몇 수 더 뒀으면 그 수만 주고받음 (판을 처음부터 다시 그리지 않음)
+        const st0 = MJ.Game.state(), mine = inGame && st0 && !st0.over ? MJ.Game.moveList() : null, J = JSON.stringify, theirs = d.moves || [];
+        const onlyMoves = a => a.every(x => x.f != null);
+        if (mine && J(mine) === J(theirs)) { MJ.Game.setNetLost(false); break; }
+        if (mine && mine.length > theirs.length && J(mine.slice(0, theirs.length)) === J(theirs) && onlyMoves(mine.slice(theirs.length))) {
+          mine.slice(theirs.length).forEach((x, i) => MJ.Net.send({ t: 'move', f: x.f, to: x.t, ply: theirs.length + i })); MJ.Game.setNetLost(false); break;
+        }
+        if (mine && theirs.length > mine.length && J(theirs.slice(0, mine.length)) === J(mine) && onlyMoves(theirs.slice(mine.length))) {
+          theirs.slice(mine.length).forEach(x => MJ.Game.remote({ t: 'move', f: x.f, to: x.t })); MJ.Game.setNetLost(false); break;
+        }
+        rematch = { me: false, opp: false }; oppLeft = false; startGame(d.setup, d.moves); break;
+      }
       case 'chat': MJ.Chat.receive(d); break;
       case 'fs': hideWait(); MJ.FirstMove.msg(d); break;
       case 'skpick': if (MJ.Net.role() === 'guest') { oppPick = 'picking'; openPick(() => { MJ.Net.send({ t: 'loadout', loadout: store().loadout }); MJ.Net.send({ t: 'skready' }); }); } break;
@@ -121,14 +135,41 @@ MJ.Lobby = (function () {
     }
   }
 
-  function scheduleRejoin() {
+  /* v4.26 재접속: 처음엔 빠르게(1.5초) 다시 시도하고 점점 간격을 늘림. 방장은 방이 사라졌으면 같은 코드로 다시 엶 */
+  let tries = 0;
+  function scheduleRejoin(now) {
     clearTimeout(rejoinT);
     const code = MJ.Net.code();
     if (!code) return;
     rejoinT = setTimeout(() => {
-      if (MJ.Net.connected()) return;
-      MJ.Net.join(code).catch(() => scheduleRejoin());
-    }, 4000);
+      if (MJ.Net.connected()) { tries = 0; return; }
+      tries++; netBar(true);
+      MJ.Net.join(code).then(() => { tries = 0; }).catch(() => scheduleRejoin());
+    }, now ? 200 : Math.min(8000, 1500 + tries * 1200));
+  }
+  function scheduleRehost() {
+    clearTimeout(rejoinT);
+    const code = MJ.Net.code();
+    if (!code) return;
+    rejoinT = setTimeout(() => {
+      if (MJ.Net.connected()) { tries = 0; return; }
+      tries++; netBar(true);
+      if (MJ.Net.peerDead()) MJ.Net.host(code).catch(() => {}).then(() => scheduleRehost());
+      else scheduleRehost();
+    }, Math.min(8000, 2000 + tries * 1000));
+  }
+  MJ.Net.on('poke', () => { if (!inGame || MJ.Net.connected()) return; if (MJ.Net.role() === 'guest') scheduleRejoin(true); else scheduleRehost(); });
+  /* 끊김 표시줄: 판 위 맨 위쪽에 얇게 (판을 가리지 않음) */
+  let barT = 0, lostAt = 0;
+  function netBar(on) {
+    let b = document.getElementById('netBar');
+    if (!on) { clearInterval(barT); lostAt = 0; tries = 0; if (b) { b.classList.add('ok'); b.firstChild.textContent = '✅ 다시 연결됐어요'; setTimeout(() => b && b.remove(), 1600); } return; }
+    if (!b) { b = document.createElement('div'); b.id = 'netBar'; b.className = 'net-bar'; b.innerHTML = '<span></span><button>지금 다시 연결</button>'; document.body.appendChild(b);
+      b.querySelector('button').onclick = () => { tries = 0; if (MJ.Net.role() === 'guest') scheduleRejoin(true); else { MJ.Net.poke(); scheduleRehost(); } }; }
+    b.classList.remove('ok');
+    if (!lostAt) lostAt = Date.now();
+    const upd = () => { const sec = Math.round((Date.now() - lostAt) / 1000); b.firstChild.textContent = `📡 재접속 중… ${sec}초${tries ? ` · ${tries}번째 시도` : ''}`; };
+    upd(); clearInterval(barT); barT = setInterval(() => { if (!document.getElementById('netBar') || !inGame) { clearInterval(barT); const x = document.getElementById('netBar'); x && x.remove(); return; } upd(); }, 1000);
   }
 
   /* ---------- 방장 ---------- */

@@ -1687,3 +1687,69 @@ html.wide .v2 .gside { grid-column: 2; grid-row: 3; }
 @keyframes introFlash { from { opacity: 1; } to { opacity: 0; } }
 .cine-bars .cine-rec { position: absolute; top: 10px; right: 12px; z-index: 3; font-style: normal; font-size: 11px; font-weight: 900; letter-spacing: 1px; color: #ff4040; text-shadow: 0 0 6px #ff0000; animation: recBlink 1s steps(2) infinite; }
 @keyframes recBlink { 50% { opacity: .2; } }
+
+/* =========================================================
+ * v4.26 분위기 연출 · 결과 창 · 메뉴 · 빠른 채팅 · 재접속
+ * ========================================================= */
+/* 위기: 화면 가장자리만 붉게 뜀 (가운데 장기판은 비움) */
+.crisis-edge { position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: 0; transition: opacity .5s; }
+.crisis-edge.lv1, .crisis-edge.lv2 { opacity: 1; }
+.crisis-edge::before { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 28px 6px rgba(255,30,40,.55); animation: crBeat 1.56s infinite; }
+.crisis-edge.lv2::before { box-shadow: inset 0 0 40px 10px rgba(255,20,30,.7); animation-duration: .9s; }
+@keyframes crBeat { 0%,100% { opacity: .25 } 8% { opacity: 1 } 18% { opacity: .45 } 28% { opacity: .9 } 50% { opacity: .3 } }
+
+/* 메뉴: 움직이는 빛 구슬 + 천천히 지나가는 빛줄기 */
+.menu-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.menu-fx b { position: absolute; bottom: -40px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, #fff6d0, rgba(255,200,90,.6) 40%, transparent 70%); filter: blur(.5px); animation: mfUp 14s linear infinite; opacity: 0; }
+.menu-fx b:nth-of-type(1) { left: 8%; animation-delay: 0s; } .menu-fx b:nth-of-type(2) { left: 22%; animation-delay: 3s; width: 9px; height: 9px; }
+.menu-fx b:nth-of-type(3) { left: 37%; animation-delay: 6.5s; } .menu-fx b:nth-of-type(4) { left: 51%; animation-delay: 1.5s; width: 20px; height: 20px; }
+.menu-fx b:nth-of-type(5) { left: 64%; animation-delay: 9s; width: 10px; height: 10px; } .menu-fx b:nth-of-type(6) { left: 78%; animation-delay: 4.5s; }
+.menu-fx b:nth-of-type(7) { left: 90%; animation-delay: 11s; width: 18px; height: 18px; } .menu-fx b:nth-of-type(8) { left: 15%; animation-delay: 7.5s; background: radial-gradient(circle, #e0f0ff, rgba(120,180,255,.6) 40%, transparent 70%); }
+.menu-fx b:nth-of-type(9) { left: 45%; animation-delay: 12.5s; background: radial-gradient(circle, #ffe0f0, rgba(255,120,190,.55) 40%, transparent 70%); } .menu-fx b:nth-of-type(10) { left: 72%; animation-delay: 2.2s; width: 8px; height: 8px; }
+@keyframes mfUp { 0% { transform: translate(0,0) scale(.6); opacity: 0 } 10% { opacity: .9 } 50% { transform: translate(18px,-55vh) scale(1) } 90% { opacity: .7 } 100% { transform: translate(-12px,-110vh) scale(.7); opacity: 0 } }
+.menu-fx .mf-ray { position: absolute; top: -30%; left: -40%; width: 28%; height: 160%; background: linear-gradient(90deg, transparent, rgba(255,240,200,.13), transparent); transform: rotate(20deg); animation: mfRay 11s ease-in-out infinite; }
+.menu-fx .mf-ray.r2 { animation-delay: 5.5s; background: linear-gradient(90deg, transparent, rgba(190,220,255,.1), transparent); }
+@keyframes mfRay { 0% { left: -40% } 55%,100% { left: 130% } }
+
+/* 결과 창: 뒤에서 빛이 돌고, 이긴 기물이 줄지어 행진 */
+.modal .box.result { position: relative; overflow: hidden; max-height: 92vh; overflow-y: auto; }
+.modal .box.result > * { position: relative; z-index: 1; }
+.modal .box.result::before { content: ''; position: absolute; left: 50%; top: 90px; width: 640px; height: 640px; margin: -320px 0 0 -320px; z-index: 0; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255,215,110,.16) 0 9deg, transparent 9deg 22deg); animation: rsSpin 14s linear infinite; border-radius: 50%; mask-image: radial-gradient(circle, #000 20%, transparent 62%); -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 62%); }
+.modal .box.result.lose::before { background: repeating-conic-gradient(from 0deg, rgba(120,150,220,.12) 0 9deg, transparent 9deg 22deg); animation-duration: 30s; }
+.modal .box.result.win { border-color: rgba(255,210,100,.6); box-shadow: 0 0 40px rgba(255,190,70,.3); }
+@keyframes rsSpin { to { transform: rotate(360deg) } }
+.parade { display: flex; justify-content: center; gap: 0; margin: -6px 0 8px; height: 76px; overflow: hidden; }
+.pr-it { width: 44px; flex: 0 0 44px; display: flex; justify-content: center; animation: prIn .55s cubic-bezier(.2,1.4,.5,1) both, prHop .7s ease-in-out infinite alternate; }
+.pr-it canvas { width: 74px; height: 74px; flex: 0 0 74px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+@keyframes prIn { from { transform: translateX(160px) scale(.4); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes prHop { from { transform: translateY(0) } to { transform: translateY(-7px) } }
+.hl-box { background: rgba(0,0,0,.28); border: 1px solid rgba(255,215,120,.35); border-radius: 14px; padding: 10px 10px 8px; margin: 4px 0 10px; text-align: left; animation: hlIn .5s .2s both; }
+@keyframes hlIn { from { opacity: 0; transform: translateY(10px) } }
+.hl-h { font-weight: 900; color: #ffd86a; font-size: 14px; margin-bottom: 6px; text-align: center; letter-spacing: .5px; }
+.hl-best { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 10px; background: linear-gradient(90deg, rgba(255,120,40,.22), transparent); margin-bottom: 6px; }
+.hl-best b { font-size: 13px; color: #ffb070; } .hl-best span { font-size: 13px; }
+.hl-mvp { display: flex; align-items: center; gap: 8px; padding: 2px 6px 6px; }
+.hl-mvp canvas { width: 64px; height: 64px; border-radius: 12px; background: radial-gradient(circle, rgba(255,220,120,.35), transparent 70%); animation: prHop .8s ease-in-out infinite alternate; }
+.hl-mvp div { display: flex; flex-direction: column; } .hl-mvp b { color: #ffe28a; font-size: 14px; } .hl-mvp span { font-size: 12px; opacity: .85; }
+.hl-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.hl-stats div { background: rgba(255,255,255,.06); border-radius: 8px; padding: 5px 2px; text-align: center; display: flex; flex-direction: column; }
+.hl-stats small { font-size: 10px; opacity: .75; line-height: 1.2; } .hl-stats b { font-size: 13px; }
+.hl-note { font-size: 10px; opacity: .55; text-align: right; margin-top: 4px; }
+
+/* 빠른 채팅 문구 (탭 + 칩) */
+.chat-quick { flex-direction: column; gap: 6px; overflow: visible; }
+.cq-tabs { display: flex; gap: 4px; overflow-x: auto; }
+.cq-tabs .cq-tab { flex: 0 0 auto; padding: 5px 9px; border-radius: 9px; font-size: 12px; background: transparent; border: 1px solid var(--line); opacity: .7; }
+.cq-tabs .cq-tab.on { opacity: 1; background: var(--panel2); border-color: #ffd86a; color: #ffd86a; }
+.cq-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.cq-row .cq-chip { flex: 0 0 auto; padding: 8px 11px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); font-size: 13px; font-weight: 700; transition: transform .15s; }
+.cq-row .cq-chip:active, .cq-row .cq-chip.sent { transform: scale(.92); background: #ffd86a; color: #222; }
+
+/* 재접속 표시줄 (맨 위 얇게) */
+.net-bar { position: fixed; top: calc(4px + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 8px;
+  background: rgba(30,20,10,.92); border: 1px solid #ffb84a; color: #ffe2b0; border-radius: 99px; padding: 5px 6px 5px 12px; font-size: 12px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.4); animation: nbPulse 1.6s infinite; }
+.net-bar button { background: #ffb84a; color: #221; border: 0; border-radius: 99px; padding: 4px 9px; font-size: 11px; font-weight: 800; }
+.net-bar.ok { border-color: #5ae08a; color: #c8ffd8; animation: none; } .net-bar.ok button { display: none; }
+@keyframes nbPulse { 50% { box-shadow: 0 0 16px rgba(255,180,70,.6) } }
+@media (prefers-reduced-motion: reduce) { .menu-fx, .crisis-edge::before { animation: none !important; } }

@@ -14,7 +14,7 @@ MJ.VFX = (function () {
   const lite = () => !!MJ.LITE;
   const on = () => MJ.Store.get().settings.vfx !== false;
   const states = new WeakMap();
-  const st = rd => { let s = states.get(rd); if (!s) { s = { decals: [], debris: [], embers: [], waves: [], flares: [], ripples: [], motes: [], ray: { next: 4 + R() * 6, t: -1 }, lastKey: '' }; states.set(rd, s); } return s; };
+  const st = rd => { let s = states.get(rd); if (!s) { s = { decals: [], debris: [], embers: [], waves: [], flares: [], ripples: [], motes: [], sk: [], ray: { next: 4 + R() * 6, t: -1 }, lastKey: '' }; states.set(rd, s); } return s; };
   let cur = null;   // impact 를 부른 렌더러 (MJ.__gameRd 우선)
 
   /* ---------- 스프라이트 ---------- */
@@ -91,6 +91,51 @@ MJ.VFX = (function () {
     if (tier >= 3 || (tier >= 2 && R() < 0.5)) S.flares.push({ x, y, t: 0, life: 0.55, col, w: cell * (5 + tier), s: cell * (1.2 + tier * 0.3) });
   }
 
+  /* ---------- v4.26 초기 스킨 업그레이드: 스킨마다 다른 타격 연출 ----------
+   * fire 불꽃 · magic 마법진·별 · beam 광선 육각 · slash 초승달 베기 · petal 꽃잎 · thunder 번개
+   * ghost 도깨비불 · acid 산성 방울 · coin 금화 · ki 기 폭발 · talisman 부적 */
+  const petal = col => spr('pt' + col, 32, (g, s) => { g.translate(s / 2, s / 2); g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, s * 0.42, s * 0.2, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(-s * 0.1, -s * 0.04, s * 0.2, s * 0.07, 0, 0, 7); g.fill(); });
+  const coin = () => spr('coin', 32, (g, s) => { g.translate(s / 2, s / 2); const gr = g.createLinearGradient(-s / 2, -s / 2, s / 2, s / 2); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(1, '#c88a10'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, s * 0.42, 0, 7); g.fill(); g.strokeStyle = '#8a5a00'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#8a5a00'; g.font = `bold ${s * 0.45}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 0, 1); });
+  const paper = () => spr('tal', 40, (g, s) => { g.fillStyle = '#ffe9a0'; g.fillRect(s * 0.3, 0, s * 0.4, s); g.fillStyle = '#c41010'; g.font = `bold ${s * 0.28}px serif`; g.textAlign = 'center'; g.fillText('卒', s / 2, s * 0.4); g.fillRect(s * 0.36, s * 0.6, s * 0.28, s * 0.05); g.fillRect(s * 0.36, s * 0.75, s * 0.28, s * 0.05); });
+  function skinHit(x, y, style, col, tier, cell, rd) {
+    if (!on() || !style) return;
+    rd = rd || cur; if (!rd) return;
+    const S = st(rd), L = lite() ? 0.5 : 1, n = Math.round((10 + tier * 8) * L), A = S.sk;
+    const P = o => A.push(Object.assign({ x, y, t: 0, life: 0.8, style, col }, o));
+    if (style === 'magic' || style === 'beam' || style === 'ki') P({ k: 'ring', life: 0.7, r: cell * (0.9 + tier * 0.3) });
+    if (style === 'slash') for (let i = 0; i < 1 + tier; i++) P({ k: 'arc', t: -i * 0.07, life: 0.4, rot: R() * 6.3, r: cell * (0.6 + R() * 0.4) });
+    if (style === 'thunder') for (let i = 0; i < 1 + tier; i++) P({ k: 'bolt', t: -i * 0.09, life: 0.32, seed: R() * 1000, ox: (R() - 0.5) * cell * 0.6 });
+    for (let i = 0; i < n; i++) {
+      const a = R() * Math.PI * 2, v = cell * (1 + R() * 2.4) * (0.8 + tier * 0.2);
+      if (style === 'fire') P({ k: 'g', vx: Math.cos(a) * v * 0.5, vy: -cell * (1 + R() * 2), s: cell * (0.2 + R() * 0.25), col: R() < 0.5 ? '#ffb030' : col, life: 0.6 + R() * 0.5 });
+      else if (style === 'ghost') P({ k: 'g', vx: Math.cos(a) * v * 0.3, vy: -cell * (0.5 + R()), s: cell * (0.18 + R() * 0.2), wob: 1, life: 1 + R() * 0.6 });
+      else if (style === 'petal') P({ k: 'img', img: petal(R() < 0.5 ? col : '#ffd0e8'), vx: Math.cos(a) * v * 0.7, vy: Math.sin(a) * v * 0.7 - cell, gy: cell * 2, s: cell * 0.22, rot: R() * 6, vr: (R() - 0.5) * 10, life: 1.1 + R() * 0.5 });
+      else if (style === 'coin') P({ k: 'img', img: coin(), vx: Math.cos(a) * v * 0.6, vy: -cell * (2 + R() * 2), gy: cell * 9, floor: y + cell * 0.3, s: cell * 0.16, rot: 0, vr: 0, flip: 1, life: 1 + R() * 0.4 });
+      else if (style === 'talisman') { if (i % 3) continue; P({ k: 'img', img: paper(), vx: Math.cos(a) * v * 0.5, vy: Math.sin(a) * v * 0.5 - cell * 0.6, gy: cell, s: cell * 0.3, rot: R() * 6, vr: (R() - 0.5) * 6, life: 1.2 }); }
+      else if (style === 'acid') P({ k: 'g', vx: Math.cos(a) * v * 0.7, vy: -cell * (1.5 + R() * 2), gy: cell * 8, floor: y + cell * 0.3, s: cell * (0.1 + R() * 0.12), life: 0.9 });
+      else if (style === 'magic') P({ k: 'star', vx: Math.cos(a) * v * 0.5, vy: Math.sin(a) * v * 0.5 - cell * 0.4, s: cell * (0.25 + R() * 0.25), life: 0.8 + R() * 0.4 });
+      else P({ k: 'g', vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: cell * (0.1 + R() * 0.12), life: 0.4 + R() * 0.3, drag: 1 });
+    }
+    if (A.length > 160) A.splice(0, A.length - 160);
+  }
+  function drawSk(g, A, dt, now, cell) {
+    for (let i = A.length - 1; i >= 0; i--) {
+      const p = A[i]; p.t += dt; if (p.t >= p.life) { A.splice(i, 1); continue; } if (p.t < 0) continue;
+      const u = p.t / p.life;
+      if (p.vx != null) { if (p.gy) p.vy += p.gy * dt; if (p.drag) { p.vx *= 0.9; p.vy *= 0.9; } p.x += (p.vx + (p.wob ? Math.sin(now / 150 + i) * cell * 0.6 : 0)) * dt; p.y += p.vy * dt; if (p.floor && p.y > p.floor && p.vy > 0) { p.y = p.floor; p.vy *= -0.4; p.vx *= 0.6; } if (p.vr) p.rot += p.vr * dt; }
+      g.globalAlpha = (1 - u) * 0.95;
+      if (p.k === 'g') { const s = p.s * (p.style === 'fire' ? 1 + u : 1 - u * 0.4); g.drawImage(glow(p.col), p.x - s, p.y - s, s * 2, s * 2); }
+      else if (p.k === 'star') { const s = p.s * (1 - u * 0.5); g.save(); g.translate(p.x, p.y); g.rotate(now / 300); g.drawImage(star4(p.col), -s / 2, -s / 2, s, s); g.restore(); }
+      else if (p.k === 'img') { g.save(); g.translate(p.x, p.y); g.rotate(p.rot || 0); const sx = p.flip ? Math.cos(now / 80 + i) : 1; g.scale(sx, 1); g.drawImage(p.img, -p.s, -p.s, p.s * 2, p.s * 2); g.restore(); }
+      else if (p.k === 'ring') { const e = 1 - Math.pow(1 - u, 3); g.save(); g.translate(p.x, p.y); g.scale(1, p.style === 'magic' ? 0.45 : 1); g.rotate(now / 500);
+        if (p.style === 'magic') { const r = p.r * (0.5 + e); g.drawImage(rune(p.col), -r, -r, r * 2, r * 2); }
+        else { g.strokeStyle = p.col; g.lineWidth = cell * 0.08 * (1 - u) + 1; g.beginPath(); const k = p.style === 'beam' ? 6 : 16; for (let j = 0; j <= k; j++) { const a = j / k * Math.PI * 2, rr = p.r * e * (p.style === 'ki' && j % 2 ? 0.7 : 1); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.stroke(); }
+        g.restore(); }
+      else if (p.k === 'arc') { g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.strokeStyle = p.col; g.lineCap = 'round'; g.lineWidth = cell * 0.14 * (1 - u); g.beginPath(); g.arc(0, 0, p.r * (0.8 + u * 0.4), -1.2 + u * 1.5, 0.4 + u * 1.5); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth *= 0.4; g.stroke(); g.restore(); }
+      else if (p.k === 'bolt') { let sd = p.seed; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280; g.strokeStyle = p.col; g.lineWidth = cell * 0.1 * (1 - u) + 1; g.beginPath(); let x = p.x + p.ox, y = p.y - cell * 3.2; g.moveTo(x, y); while (y < p.y) { y += cell * 0.4; x += (rnd() - 0.5) * cell * 0.6; g.lineTo(x, Math.min(y, p.y)); } g.stroke(); g.strokeStyle = '#fff'; g.lineWidth *= 0.4; g.stroke(); }
+    }
+  }
+
   /* ---------- 매 프레임 (선·기물 아래) ---------- */
   function under(rd, g, dt, now, W, H, cell, Sb) {
     cur = rd;
@@ -121,6 +166,7 @@ MJ.VFX = (function () {
     // 불씨
     S.embers = S.embers.filter(e => (e.t += dt) < e.life);
     S.embers.forEach(e => { e.x += (e.vx + Math.sin(now / 200 + e.ph) * cell * 0.3) * dt; e.y += e.vy * dt; e.vy *= 0.985; const u = e.t / e.life; g.globalAlpha = (1 - u) * (0.6 + 0.4 * Math.sin(now / 60 + e.ph)); const s = e.s * (1 - u * 0.5); g.drawImage(glow(e.col), e.x - s, e.y - s, s * 2, s * 2); });
+    if (S.sk.length) drawSk(g, S.sk, dt, now, cell);   // v4.26 스킨 타격
     // 렌즈 플레어
     S.flares = S.flares.filter(f => (f.t += dt) < f.life);
     S.flares.forEach(f => { const u = f.t / f.life, a = u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85; g.globalAlpha = a; const w = f.w * (0.6 + u * 0.6); g.drawImage(streak(f.col), f.x - w / 2, f.y - cell * 0.5, w, cell); const s = f.s * (1 + u * 0.5); g.drawImage(star4(f.col), f.x - s / 2, f.y - s / 2, s, s); });
@@ -157,6 +203,6 @@ MJ.VFX = (function () {
       g.restore();
     }
   }
-  function busy(rd) { const S = states.get(rd); return !!S && (S.debris.length || S.embers.length || S.waves.length || S.flares.length || S.ripples.length); }
-  return { impact, under, busy };
+  function busy(rd) { const S = states.get(rd); return !!S && (S.debris.length || S.embers.length || S.waves.length || S.flares.length || S.ripples.length || S.sk.length); }
+  return { impact, under, busy, skinHit };
 })();

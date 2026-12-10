@@ -21,6 +21,7 @@ MJ.UI = (function () {
   function show(name, push = true) {
     if (MJ.Spectacle && arguments[0] !== 'game') MJ.Spectacle.stop();
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'scr-' + name));
+    if (name !== 'game' && MJ.Mood) MJ.Mood.stop();
     if (push && history[history.length - 1] !== name) history.push(name);
     requestAnimationFrame(() => MJ.emit('screen', name));
   }
@@ -50,6 +51,7 @@ MJ.UI = (function () {
   function modal(o) {
     const m = $('#modal'), box = m.querySelector('.box');
     box.innerHTML = '';
+    box.className = 'box' + (o.cls ? ' ' + o.cls : '');
     if (o.king) { const c = el('canvas'); c.width = 180; c.height = 180; MJ.PieceArt.portrait(c.getContext('2d'), 180, 180, o.king, o.side); box.appendChild(c); }
     if (o.title) box.appendChild(el('h3', null, o.title));
     if (o.text) { const p = el('p'); p.textContent = o.text; box.appendChild(p); }
@@ -779,6 +781,7 @@ MJ.UI = (function () {
     if (n) { const nx = el('button', 'btn small', '⏭ 다음 곡'); nx.onclick = () => { MJ.Audio.unlock(); MJ.Audio.next(); setTimeout(renderSettings, 300); }; body.appendChild(nx); }
     row('🔊 효과음', toggle(S.sfxOn, v => { S.sfxOn = v; MJ.Store.save(); }));
     body.appendChild(slider(S.sfxVol, v => MJ.Audio.setVolume('sfxVol', v)));
+    row('🎼 상황별 음악 (장군·외통 직전 긴장음, 승리 팡파르)', toggle(S.moodMusic !== false, v => { S.moodMusic = v; MJ.Store.save(); if (!v && MJ.Mood) MJ.Mood.music('normal'); }));
     body.appendChild(el('div', 'label', '화면'));
     row('🔴🟢 진영 오라 (한/초 구분 빛)', toggle(S.aura !== false, v => { S.aura = v; MJ.Store.save(); }));
     row('📳 진동', toggle(S.vibrate, v => { S.vibrate = v; MJ.Store.save(); if (v && navigator.vibrate) navigator.vibrate(30); }));
@@ -788,6 +791,8 @@ MJ.UI = (function () {
     row('📱 전체화면으로 실행', toggle(S.fullscreen, v => { S.fullscreen = v; MJ.Store.save(); v ? MJ.fullscreen(true) : MJ.fullscreen(false); }));
     row('🔆 대국 중 화면 꺼짐 방지', toggle(S.wakeLock, v => { S.wakeLock = v; MJ.Store.save(); }));
     row('✨ 지형 파티클(눈·꽃잎 등)', toggle(S.particles, v => { S.particles = v; MJ.Store.save(); }));
+    row('🌇 대국 중 시간대 변화 (낮→노을→밤)', toggle(S.dayCycle !== false, v => { S.dayCycle = v; MJ.Store.save(); }));
+    row('💓 위기 연출 (화면 가장자리 심장 박동)', toggle(S.crisisFx !== false, v => { S.crisisFx = v; MJ.Store.save(); if (!v && MJ.Mood) MJ.Mood.crisis(0); }));
     row('🟢 이동 가능 칸 표시', toggle(S.hints, v => { S.hints = v; MJ.Store.save(); }));
     row('💬 왕 대사 말풍선', toggle(S.quotes, v => { S.quotes = v; MJ.Store.save(); }));
     row('♟️ 대국 시작 전 기물 스킨 고르기', toggle(S.skinPickStart !== false, v => { S.skinPickStart = v; MJ.Store.save(); }));

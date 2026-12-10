@@ -113,8 +113,14 @@ MJ.Audio = (function () {
       if (c.state === 'suspended') c.resume();
       const src = c.createBufferSource(), gg = c.createGain();
       src.buffer = r.buf; gg.gain.value = S().sfxVol * (opts && opts.vol != null ? opts.vol : 1);
-      if (opts && opts.rate) src.playbackRate.value = opts.rate;
-      src.connect(gg); gg.connect(master); src.start(c.currentTime + (opts && opts.delay || 0));
+      const vo = skin && r.def.sprite ? voiceOf(skin, r.def.sprite) : null;   // v4.26 같은 소리 묶음을 쓰는 스킨은 음높이·울림을 달리함
+      src.playbackRate.value = (opts && opts.rate || 1) * (vo ? vo.rate : 1);
+      let out = src;
+      if (vo && vo.filt) { const f = c.createBiquadFilter(); f.type = vo.filt; f.frequency.value = vo.freq; out.connect(f); out = f; }
+      out.connect(gg); gg.connect(master);
+      if (vo && vo.echo) { const d = c.createDelay(0.5), fb = c.createGain(), wet = c.createGain(); d.delayTime.value = vo.echo; fb.gain.value = 0.32; wet.gain.value = 0.35;
+        out.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(gg); setTimeout(() => { try { d.disconnect(); fb.disconnect(); } catch (e) {} }, (r.buf.duration + 2) * 1000); }
+      src.start(c.currentTime + (opts && opts.delay || 0));
       return;
     }
     if (r.file) {
@@ -123,6 +129,19 @@ MJ.Audio = (function () {
       n.play().catch(() => {});
     } else if (r.def.synth) synth(r.def.synth);
   }
+
+  /* v4.26 스킨별 소리 개성: 같은 묶음 파일을 두 번째 이후로 쓰는 스킨은 고유한 음높이·필터·메아리를 줌 */
+  let owners = null; const voices = new Map();
+  function voiceOf(skin, sprite) {
+    if (!owners) { owners = new Map(); MJ.Registry.list('sfx').forEach(d => { if (!d.sprite) return; const k = d.id.split('_')[1]; if (!k) return; if (!owners.has(d.sprite)) owners.set(d.sprite, k); }); }
+    if (owners.get(sprite) === skin) return null;
+    const key = skin + '|' + sprite; if (voices.has(key)) return voices.get(key);
+    let h = 7; for (const ch of skin) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const rates = [0.86, 0.9, 0.93, 1.08, 1.12, 1.16];
+    const v = { rate: rates[h % rates.length], filt: ['', 'lowpass', 'highpass', ''][(h >> 3) % 4], freq: (h >> 3) % 4 === 1 ? 2600 : 420, echo: (h >> 5) % 3 === 0 ? 0.11 + ((h >> 7) % 4) * 0.03 : 0 };
+    voices.set(key, v); return v;
+  }
+  function ctxOut() { const c = ac(); return c ? { c, out: master } : null; }
 
   function synth(o) {
     const c = ac(); if (!c || !unlocked) return;
@@ -333,6 +352,6 @@ MJ.Audio = (function () {
     MJ.Store.save();
   }
 
-  return { unlock, sfx, play, preload, warm, duck, playBgm, stopBgm, pauseBgm, resumeBgm, next, setVolume, autoScan, tracks,
+  return { ctxOut, bgmEl: () => bgmEl, unlock, sfx, play, preload, warm, duck, playBgm, stopBgm, pauseBgm, resumeBgm, next, setVolume, autoScan, tracks,
            current: () => current, isUnlocked: () => unlocked, rebuild: buildQueue };
 })();

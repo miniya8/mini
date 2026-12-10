@@ -747,6 +747,7 @@ MJ.Renderer = function (canvas, opt) {
   function cineOff() { if (cine) Object.assign(cine, { tz: 1, lb: 0, sl: 0, done: true }); }
   function flash(a) { flashA = Math.max(flashA, camOK() ? a : a * 0.4); }
   function slowmo(k, dur) { if (camOK()) slow = { t0: performance.now(), dur, k }; }
+  this.slowmo = (k, dur) => slowmo(k, dur);
   function cutIn(piece, sp) {
     if (!camOK() || !sp) return 0;
     cutin = { t0: performance.now(), dur: 950, piece, anim: ['transform', sp.anims.transform.n - 1] };
@@ -766,7 +767,10 @@ MJ.Renderer = function (canvas, opt) {
   }
   /* v4.20 원거리 명중: 시트의 폭발(boom) 줄을 맞은 자리에서 한 번 재생 */
   function boomAt(piece, sp, x, y, big) {
-    if (!sp || !sp.anims || !sp.anims.boom) return;
+    if (!sp || !sp.anims || !sp.anims.boom) {
+      const sk = skinFor(piece); if (!big && sk && sk.upg && MJ.VFX && MJ.VFX.skinHit) MJ.VFX.skinHit(x, y, sk.upg.fx, (sk.projGlow && (sk.projGlow[piece.t] || sk.projGlow.all)) || auraOf(piece.s), 1, cell, self);
+      return;
+    }
     const B = actor(piece, 0); B.x = x; B.y = y; B.sp = sp; B.proj = true; B.rot = 0; B.pscale = big ? 1.45 : 1.05;
     const d = play(B, 'boom'); B.until = clock + d + 0.05;
     const sk = skinFor(piece), c = (sk && sk.projGlow && (sk.projGlow[piece.t] || sk.projGlow.all)) || auraOf(piece.s);
@@ -777,6 +781,7 @@ MJ.Renderer = function (canvas, opt) {
     const x = V.x, y = V.y;
     self.camHit(x, y, tier >= 2);
     fxImpact(x, y, piece.s);
+    { const sk = skinFor(piece); if (sk && sk.upg && MJ.VFX && MJ.VFX.skinHit) MJ.VFX.skinHit(x, y, sk.upg.fx, (sk.projGlow && (sk.projGlow[piece.t] || sk.projGlow.all)) || auraOf(piece.s), tier, cell, self); }
     if (tier >= 2) {
       slowmo(0.22, tier === 3 ? 0.9 : 0.6); flash(tier === 3 ? 0.55 : 0.32);
       self.fx('burst', { x, y, n: 30, speed: 7, life: 0.6, colors: [pal[0], pal[1], '#ffffff'] });
@@ -821,12 +826,14 @@ MJ.Renderer = function (canvas, opt) {
       const mx = (fx + tx) / 2, my = (fy + ty) / 2;
       if (tier >= 2) cineOn(mx, my, tier === 3 ? 1.2 : 1.1, { sl: tier === 3 ? 0.7 : 0, lb: tier === 3 ? 1 : 0, pts: [[fx, fy], [tx, ty]] });
       if (sp) yield play(A, 'transform');
-      const canRanged = V && sp && sp.anims.ranged && dist >= cell * 1.9;
+      const upg = skinFor(piece) && skinFor(piece).upg;   // v4.26 초기 스킨 업그레이드: 원거리 그림이 없으면 공격 동작 + 빛 탄환
+      const fbRanged = !!(V && sp && !sp.anims.ranged && upg && upg.ranged && upg.ranged.includes(piece.t) && sp.anims.attack && dist >= cell * 1.9);
+      const canRanged = V && sp && (sp.anims.ranged || fbRanged) && dist >= cell * 1.9;
       let rest = 0;
       if (canRanged) {
         A.flip = dx < -1 ? true : dx > 1 ? false : defaultFlip(piece);
         if (tier >= 2) cineOn(mx, my, tier === 3 ? 1.26 : 1.14, { sl: tier === 3 ? 0.8 : 0.25, lb: tier === 3 ? 1 : 0, pts: [[fx, fy], [tx, ty]] });
-        const tot = play(A, 'ranged');
+        const tot = play(A, fbRanged ? 'attack' : 'ranged');
         yield tot * 0.7;
         for (let i = 0; i < hits; i++) {
           const lastHit = i === hits - 1;
@@ -1248,6 +1255,11 @@ MJ.Renderer = function (canvas, opt) {
       else { g.translate(cine.x, cine.y); if (cine.rz) g.rotate(cine.rz); g.scale(cine.z, cine.z); g.translate(-cine.x, -cine.y); }
     }
     g.drawImage(bgCache, 0, 0, W, H);
+    // v4.26 대국 중 시간대 변화: 수가 진행될수록 낮 → 노을 → 밤 (판 배경에만 칠함 — 선·기물은 그 위에 그려져 가려지지 않음)
+    const tod = MJ.Mood && !intro ? MJ.Mood.tod(S) : null;
+    if (tod) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = tod.col; g.globalAlpha = tod.a; g.fillRect(-W * 0.3, -H * 0.3, W * 1.6, H * 1.6);
+      if (tod.glow) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = tod.glow; const gr = g.createLinearGradient(0, tod.night ? 0 : H, 0, tod.night ? H * 0.4 : H * 0.45); gr.addColorStop(0, tod.night ? 'rgba(120,150,255,.35)' : 'rgba(255,140,60,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(-W * 0.3, -H * 0.3, W * 1.6, H * 1.6); }
+      g.restore(); }
 
     // 직전 수 경로 표시 (기물이 실제로 지나간 길)
     if (S.lastMove && S.board[S.lastMove.to]) drawLastPath(S.lastMove, S.board[S.lastMove.to], now);
@@ -1357,6 +1369,12 @@ MJ.Renderer = function (canvas, opt) {
     // v4.12: 가만히 서 있는 기물은 한 장으로 묶어 두고, 판이 바뀔 때만 다시 그림
     const inLayer = intro ? null : standLayer(S);
     // v4.25 장기판 연동 빛: 봄 판=포, 여름=차, 가을=마, 겨울=상이 은은하게 빛나고 궁은 모든 판에서 빛남 (기물 아래)
+    if (tod && tod.night > 0.05) {   // v4.26 밤: 기물 발밑 빛이 더 또렷하게 (기물 아래)
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 90; i++) { const p = S.board[i]; if (!p || hiddenIdx.has(i)) continue; const [x, y] = toXY(i), R = radius(p), k = 0.5 + 0.5 * Math.sin(now / 700 + i), S2 = R * 3.4;
+        g.globalAlpha = tod.night * (0.42 + k * 0.18); g.drawImage(MJ.glowSprite(auraOf(p.s)), x - S2 / 2, y - S2 / 2 + R * 0.2, S2, S2); }
+      g.restore();
+    }
     if (!intro && MJ.Store.get().settings.seasonGlow !== false) {
       const sg = SEASON_GLOW[(S.boardDef || {}).id];
       g.save(); g.globalCompositeOperation = 'lighter';

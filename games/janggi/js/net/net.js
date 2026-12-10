@@ -110,6 +110,7 @@ MJ.Net = (function () {
   async function join(roomCode) {
     await loadLib();
     const target = C.prefix + roomCode.toUpperCase().trim();
+    if (peer && !peer.destroyed && peer.disconnected) { try { peer.destroy(); } catch (e) {} peer = null; }   // v4.26 중개 서버와 끊긴 peer 는 새로 만듦
     if (!peer || peer.destroyed) {
       peer = makePeer();
       await new Promise((res, rej) => {
@@ -141,7 +142,19 @@ MJ.Net = (function () {
     if (!silent) { role = null; code = null; }
   }
 
+  /* v4.26 빠른 재접속: 화면으로 돌아오거나 인터넷이 다시 연결되면 바로 연결 상태를 확인 */
+  function poke() {
+    if (!role) return;
+    if (conn && conn.open) { try { conn.send({ t: 'ping' }); } catch (e) {} }
+    if (alive && Date.now() - lastSeen > C.heartbeatMs * 2) setAlive(false);
+    if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} }
+    fire('poke');
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(poke, 300); });
+  window.addEventListener('online', () => setTimeout(poke, 500));
+
   return {
+    poke, peerDead: () => !peer || peer.destroyed,
     host, join, send, leave, on, loadLib,
     role: () => role, code: () => code, connected: () => !!(conn && conn.open && alive),
   };
