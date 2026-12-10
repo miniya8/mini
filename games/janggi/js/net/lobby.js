@@ -23,6 +23,7 @@ MJ.Lobby = (function () {
   MJ.Net.on('lost', () => {
     if (MJ.FirstMove.active()) { MJ.FirstMove.close(); MJ.UI.toast('⚠️ 상대 연결이 끊겨 선공 정하기를 멈췄어요', 3500); }
     if (MJ.SkinPick && MJ.SkinPick.isOpen() && !inGame) { MJ.SkinPick.close(); clearTimeout(pickT); }
+    hideWait();
     oppLost = true; rmEmit();
     if (inGame) {
       MJ.Game.setNetLost(true);
@@ -56,9 +57,10 @@ MJ.Lobby = (function () {
       case 'start': rematch = { me: false, opp: false }; oppLeft = false; startGame(d.setup); break;
       case 'sync': rematch = { me: false, opp: false }; oppLeft = false; startGame(d.setup, d.moves); break;
       case 'chat': MJ.Chat.receive(d); break;
-      case 'fs': MJ.FirstMove.msg(d); break;
-      case 'skpick': if (MJ.Net.role() === 'guest') openPick(() => { MJ.Net.send({ t: 'loadout', loadout: store().loadout }); MJ.Net.send({ t: 'skready' }); }); break;
-      case 'skready': if (MJ.Net.role() === 'host') { pickReady.opp = true; hostPickGo(); } break;
+      case 'fs': hideWait(); MJ.FirstMove.msg(d); break;
+      case 'skpick': if (MJ.Net.role() === 'guest') { oppPick = 'picking'; openPick(() => { MJ.Net.send({ t: 'loadout', loadout: store().loadout }); MJ.Net.send({ t: 'skready' }); }); } break;
+      case 'skready': oppPick = 'ready'; showOppPick(); if (MJ.Net.role() === 'host') { pickReady.opp = true; hostPickGo(); } break;
+      case 'skstate': oppPick = d.s; showOppPick(); break;
       case 'sync-req': if (MJ.Net.role() === 'host') sendSync(); break;
       case 'rematch':
         rematch.opp = true; rmEmit();
@@ -142,7 +144,7 @@ MJ.Lobby = (function () {
   function hostStart() {
     if (!opp) { MJ.UI.toast('상대가 아직 들어오지 않았어요'); return; }
     // v4.22: 대국마다 먼저 두 사람 모두 기물 스킨 고르기 → 둘 다 준비되면 선공 정하기
-    pickReady = { me: false, opp: false, go: false };
+    pickReady = { me: false, opp: false, go: false }; oppPick = 'picking';
     MJ.Net.send({ t: 'skpick' });
     openPick(() => { pickReady.me = true; MJ.Net.send({ t: 'loadout', loadout: store().loadout }); hostPickGo(); });
     clearTimeout(pickT); pickT = setTimeout(() => { pickReady.opp = true; hostPickGo(); }, 45000);   // 상대가 응답 없으면 그냥 시작
@@ -150,17 +152,37 @@ MJ.Lobby = (function () {
   let pickReady = { me: false, opp: false, go: false }, pickT = 0;
   function hostPickGo() {
     if (!pickReady.me || pickReady.go) return;
-    if (!pickReady.opp) { MJ.UI.toast(`⏳ ${opp ? opp.nick : '상대'}님이 기물 스킨을 고르는 중이에요…`, 2500); return; }
-    pickReady.go = true; clearTimeout(pickT);
+    if (!pickReady.opp) return;   // 대기 표시는 showWait 가 띄움
+    pickReady.go = true; clearTimeout(pickT); hideWait();
     if (!opp || !MJ.Net.connected()) return;
     MJ.FirstMove.host({ onDecide: side => { if (opp && MJ.Net.connected()) launch(side); } });
   }
   /* 기물 스킨 고르기 창 (설정에서 끄면 바로 준비 완료) */
-  function openPick(done) {
+  /* v4.25: 상대가 꾸미는 중인지 표시 — 고르기 창 위쪽 줄 + 내가 먼저 끝냈을 땐 화면 가운데 대기 표시 */
+  let oppPick = '', waitEl = null;
+  const oppName = () => (opp ? opp.nick : '상대');
+  function oppPickHtml() {
+    return oppPick === 'ready' ? `<span class="ok">✅ ${oppName()}님 준비 완료</span>`
+      : `<span class="busy"><i></i><i></i><i></i> 🎨 ${oppName()}님이 꾸미는 중…</span>`;
+  }
+  function showOppPick() {
+    if (MJ.SkinPick && MJ.SkinPick.isOpen()) MJ.SkinPick.setStatus(oppPickHtml());
+    if (oppPick === 'ready') hideWait();
+  }
+  function showWait() {
+    if (oppPick === 'ready' || waitEl) return;
+    waitEl = document.createElement('div'); waitEl.className = 'opp-wait';
+    waitEl.innerHTML = `<div class="ow-card"><div class="ow-brush">🎨</div><b>${oppName()}님이 꾸미는 중이에요</b><small>기물 스킨을 고르면 바로 선공 정하기가 시작돼요</small><div class="ow-dots"><i></i><i></i><i></i></div></div>`;
+    document.body.appendChild(waitEl);
+  }
+  function hideWait() { if (waitEl) { const w = waitEl; waitEl = null; w.classList.add('out'); setTimeout(() => w.remove(), 300); } }
+  function openPick(done0) {
+    const done = () => { MJ.Net.send({ t: 'skstate', s: 'ready' }); done0(); showWait(); };
+    MJ.Net.send({ t: 'skstate', s: 'picking' });
     if (store().settings.skinPickStart === false || !MJ.SkinPick) { done(); return; }
     MJ.UI.closeModal && MJ.UI.closeModal();
     MJ.SkinPick.open({ sides: ['cho', 'han'], focus: 'cho', bothSides: true, okLabel: '✅ 준비 완료', timer: 40,
-      note: '진영은 선공 정하기로 정해져요 · 고른 스킨이 내 기물에 쓰여요', onDone: done });
+      note: '진영은 선공 정하기로 정해져요 · 고른 스킨이 내 기물에 쓰여요', status: oppPickHtml(), onDone: done });
   }
   function launch(hostSide) {
     const R = store().room;
@@ -186,6 +208,7 @@ MJ.Lobby = (function () {
   function startGame(setup, moves) {
     inGame = true;
     if (MJ.SkinPick) MJ.SkinPick.close();
+    hideWait();
     MJ.FirstMove.close();
     MJ.UI.closeModal();
     MJ.Game.start(setup, { replay: moves });
@@ -372,7 +395,7 @@ MJ.Lobby = (function () {
     const sec = el('div', 'lb-sec');
     if (view === 'host') {
       label('진영', sec);
-      sec.appendChild(el('div', 'hint-line fm-note', '⚔️ 대국마다 <b>선공 정하기</b> 미니게임(장기알 던지기·가위바위보·컵 섞기·활쏘기 등 9가지)에서 이긴 사람이 진영을 골라요'));
+      sec.appendChild(el('div', 'hint-line fm-note', '⚔️ 대국마다 <b>선공 정하기</b> 미니게임(장기알 던지기·가위바위보·풍선·보물 상자·기물 경주 등 19가지)에서 이긴 사람이 진영을 골라요'));
       label('내 차림', sec);
       sec.appendChild(MJ.UI.seg(forms, R.form, v => { R.form = v; MJ.Store.save(); sendRoom(); }));
       label('한 수 제한시간', sec);

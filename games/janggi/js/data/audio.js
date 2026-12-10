@@ -145,6 +145,14 @@ MJ.register('sfx', [
   { id: 'move_base2', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 1.15, dur: 0.627 },
   { id: 'capture_base2', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 2.0, dur: 0.836 },
   { id: 'dance_base2', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 7.245, dur: 1.228 },
+  { id: 'transform_hero2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },   // v4.25 여성 히어로: 에스파 팩 재사용
+  { id: 'move_hero2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
+  { id: 'capture_hero2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
+  { id: 'dance_hero2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 3.75, dur: 2.247 },
+  { id: 'transform_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },   // v4.25 귀여운 인형들: 먹방 팩 재사용
+  { id: 'move_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
+  { id: 'capture_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
+  { id: 'dance_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 3.75, dur: 2.247 },
   { id: 'capture_chojin_C', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 4.6, dur: 1.071 },
   { id: 'capture_chojin_E', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 5.873, dur: 1.149 },
   // 사무라이 (무협 효과음 재사용)

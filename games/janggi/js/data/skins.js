@@ -67,14 +67,6 @@ MJ.register('skin', [
     tags: ['애니메이션'],
   },
   {
-    id: 'mecha', name: '메카닉 전투단', desc: '장기알이 전투 로봇으로 변신! (진영색)',
-    shape: 'octagon', face: ['#cde9c8', '#3f7a3c'], rim: 'side', rimWidth: 0.08, inner: true,
-    glyphSet: 'hanja', glyphColor: 'sideDark', font: '"Noto Serif KR", serif',
-    sprite: MJ.spriteDef('assets/images/pieces/mecha/{side}_{type}.webp'),
-    kingSprite: MJ.spriteDef('assets/images/kings/mecha/{side}_K.webp'),
-    tags: ['애니메이션'],
-  },
-  {
     id: 'classic', name: '클래식 원목', desc: '전통 장기알의 따뜻한 나뭇결',
     hidden: true,   // 목록에서 삭제됨 — 그림 기본값(다른 스킨의 바탕)으로만 남김
     shape: 'octagon', face: ['#f8e6bd', '#d6ae72'], rim: '#7a4e24', rimWidth: 0.07, inner: true,

@@ -10,6 +10,15 @@ MJ.Game = (function () {
   const settings = () => MJ.Store.get().settings;
   const myLoadout = () => MJ.Store.get().loadout;
   const lo = () => (st && st.loadout) || myLoadout();
+  /* v4.25: 장기판 — 기본은 매 판 랜덤 (꾸미기에서 판을 고르거나 프리셋을 불러오면 그 판) */
+  function gameBoardId() {
+    if (!st) return myLoadout().board;
+    if (!st.boardId) {
+      const list = MJ.Registry.list('board').filter(b => !b.hidden);
+      st.boardId = MJ.Store.get().settings.boardRandom !== false && list.length ? list[Math.floor(Math.random() * list.length)].id : myLoadout().board;
+    }
+    return st.boardId;
+  }
   const king = side => MJ.Registry.get('king', lo().kings[side]) || MJ.Registry.first('king');
   const pick = arr => (arr && arr.length ? arr[Math.floor(Math.random() * arr.length)] : '');
   const sideName = s => MJ.CONFIG.sides[s].name;
@@ -45,7 +54,7 @@ MJ.Game = (function () {
     MJ.on('screen', n => {
       keepAwake(n === 'game' && st && !st.over);
       if (n !== 'game') return;
-      rd.setBoardDef(MJ.Registry.get('board', myLoadout().board));
+      rd.setBoardDef(MJ.Registry.get('board', gameBoardId()));
       if (st && st.mode !== 'online') st.loadout = myLoadout();
       rd.state.loadout = lo(); hud(); fitGame(); rd.resize();
     });
@@ -116,6 +125,7 @@ MJ.Game = (function () {
     { const LL = st.loadout || {}; MJ.Audio.warm([].concat(Object.values((LL.skins || {}).cho || {}), Object.values((LL.skins || {}).han || {}))); }
     Object.assign(rd.state, { board: st.board, view: mySide, selected: -1, targets: [], lastMove: null, checkIdx: -1, loadout: st.loadout, skillTargets: null, over: false });
     document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; });
+    try { rd.setBoardDef(MJ.Registry.get('board', gameBoardId())); } catch (e) {}
     MJ.UI.show('game');
 
     if (opts.replay && opts.replay.length) {
@@ -159,6 +169,7 @@ MJ.Game = (function () {
 
   /* 스페셜 왕(미니·홍구)이 있으면 전용 등장 컷인 → 끝나면 대국 시작 */
   function specialEntrance(done) {
+    return done();   // v4.25: 미니·홍구 입장 컷신은 사용자 요청으로 뺌 (필살·장군 컷인은 그대로)
     if (!MJ.Special) return done();
     const L = st.loadout || {}, K = s => MJ.Registry.get('king', (L.kings || {})[s]);
     const view = rd.state.view, other = MJ.other(view);

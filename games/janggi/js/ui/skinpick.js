@@ -9,6 +9,8 @@ MJ.SkinPick = (function () {
   const curOf = sd => { const c = {}; MJ.CONFIG.skinnableTypes.forEach(t => { const id = L().skins[sd][t]; c[id] = (c[id] || 0) + 1; }); return Object.keys(c).sort((a, z) => c[z] - c[a])[0]; };
   function close() { if (box) { box.remove(); box = null; } }
   const isOpen = () => !!box;
+  /* v4.25 멀티: 상대 상태(꾸미는 중 / 준비 완료) 표시 바꾸기 */
+  function setStatus(html) { const n = box && box.querySelector('.skpk-opp'); if (n) n.innerHTML = html; }
   function open(o) {
     o = o || {}; close();
     const sides = o.sides || ['cho', 'han'];
@@ -71,6 +73,7 @@ MJ.SkinPick = (function () {
     ok.onclick = () => { clearInterval(tmr); MJ.Audio.sfx('button'); close(); o.onDone && o.onDone(); };
     foot.appendChild(ok);
     if (o.note) { const n = document.createElement('small'); n.className = 'skpk-note'; n.textContent = o.note; box.querySelector('.skpk-head').appendChild(n); }
+    if (o.status) { const n = document.createElement('div'); n.className = 'skpk-opp'; n.innerHTML = o.status; box.querySelector('.skpk-head').appendChild(n); }
     if (o.timer) {   // v4.22: 멀티 대전 — 정해진 시간이 지나면 자동으로 준비 완료
       let left = o.timer; const lab = ok.textContent;
       const upd = () => { ok.textContent = `${lab} (${left})`; };
@@ -78,5 +81,5 @@ MJ.SkinPick = (function () {
     }
     drawTabs(); drawGrid();
   }
-  return { open, close, isOpen };
+  return { open, close, isOpen, setStatus };
 })();

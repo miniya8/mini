@@ -28,19 +28,4 @@ MJ.register('king', [
     },
     portrait: 'assets/images/kings/warlord/{side}_portrait.png', voice: 'warlord',
   },
-  /* ---------- 메카닉 (애니메이션 왕) ---------- */
-  {
-    id: 'mecha-commander', set: 'mecha', side: 'any', name: '메카 사령관', title: '강철 군단 총사령관',
-    glyph: { cho: '楚', han: '漢' }, emoji: '🤖',
-    colors: { face: ['#d6f0d0', '#3c7a3a'], rim: '#c9a24a', glyph: '#1d3a1b', aura: '#7dffb0' },
-    sprite: MJ.spriteDef('assets/images/kings/mecha/{side}_K.webp'),
-    quotes: {
-      select: ['사령관 기동.', '전 부대, 대기하라.'],
-      check: ['목표 포착. 장군!', '전 화력 집중! 장군이다!'],
-      capture: ['적 유닛 파괴 확인.', '격파 완료.'],
-      checked: ['경고! 본진이 공격받고 있다!', '방어 프로토콜 가동!'],
-      win: ['작전 성공. 전장을 장악했다.'], lose: ['시스템… 다운…'],
-    },
-    portrait: 'assets/images/kings/mecha/{side}_portrait.png', voice: 'mecha',
-  },
 ]);

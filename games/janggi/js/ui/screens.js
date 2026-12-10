@@ -377,9 +377,16 @@ MJ.UI = (function () {
 
     if (C.tab === 'board') {
       const boards = filterBar(sub, 'board', MJ.Registry.list('board'), [['img', '🖼️ 그림 판', B => !!B.image], ['plain', '🪵 기본 판', B => !B.image]]);
+      // v4.25: 기본은 '매 판 랜덤' — 장기판을 직접 고르거나 프리셋을 불러오면 그 판으로 고정
+      const rnd = MJ.Store.get().settings.boardRandom !== false;
+      grid.appendChild(card('🎲 매 판 랜덤', '대국마다 장기판이 무작위로 바뀌어요 (기본)', rnd, c => {
+        const g2 = c.getContext('2d'), w = c.width, h = c.height, gr = g2.createLinearGradient(0, 0, w, h);
+        gr.addColorStop(0, '#3a2a6a'); gr.addColorStop(0.5, '#a0508a'); gr.addColorStop(1, '#e0a040'); g2.fillStyle = gr; g2.fillRect(0, 0, w, h);
+        g2.font = `${Math.round(h * 0.5)}px sans-serif`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('🎲', w / 2, h / 2);
+      }, () => { MJ.Store.get().settings.boardRandom = true; MJ.Store.save(); MJ.Audio.sfx('select'); renderCustom(); toast('🎲 대국마다 장기판이 랜덤으로 나와요'); }, true));
       boards.forEach(B => {
-        grid.appendChild(starOn(MJ.Admin.mark(card(B.name, B.desc, B.id === L().board, c => thumbBoard(c, B), () => {
-          L().board = B.id; prevRd.setBoardDef(B); saveLoadout(); renderCustom();
+        grid.appendChild(starOn(MJ.Admin.mark(card(B.name, B.desc, !rnd && B.id === L().board, c => thumbBoard(c, B), () => {
+          L().board = B.id; MJ.Store.get().settings.boardRandom = false; prevRd.setBoardDef(B); saveLoadout(); renderCustom();
         }, MJ.Assets.status(B.image) === 'ok'), 'board', B.id), 'board', B.id));
       });
       if (!boards.length) grid.appendChild(el('div', 'hint-line', '조건에 맞는 장기판이 없어요'));
@@ -634,7 +641,7 @@ MJ.UI = (function () {
       const mk = (label, cls, fn) => { const b = el('button', 'btn ' + cls, label); b.onclick = () => { MJ.Audio.sfx('button'); fn(); }; btns.appendChild(b); };
       if (pr) {
         mk('불러오기', 'primary', () => {
-          MJ.Store.loadPreset(k); saveLoadout();
+          MJ.Store.loadPreset(k); MJ.Store.get().settings.boardRandom = false; saveLoadout();   // 프리셋을 고르면 그 장기판으로
           prevRd.setBoardDef(MJ.Registry.get('board', L().board)); renderCustom(); toast(`'${pr.name}' 불러왔어요`);
         });
         mk('덮어쓰기', '', () => confirm('덮어쓰기', `'${pr.name}'에 지금 꾸미기를 저장할까요?`, () => { MJ.Store.savePreset(k); renderCustom(); toast('저장했어요'); }));

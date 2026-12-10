@@ -1,9 +1,10 @@
 /* =========================================================
  * 선공 정하기 미니게임 (멀티 대전, 매 판 자동)  v2
- *  - 9가지 중 하나가 룰렛으로 뽑힘:
+ *  - 19가지 중 하나가 룰렛으로 뽑힘:
  *    🪙 장기알 던지기 · 🎯 타이밍 멈추기 · ✊ 가위바위보
  *    🎴 기물 카드 뽑기 · 🎲 주사위 대결 · ⚡ 반응 속도
  *    🥢 장기알 컵 섞기 · 🧠 순서 기억하기 · 🏹 활쏘기 (v4.22, 줄다리기는 v4.23에서 뺌)
+ *    ⏱️ 초시계 · 🎈 풍선 · 🧮 암산 · 🎨 색깔 · 🔍 다른 글자 · 🃏 하이로우 · ⚖️ 많은 쪽 · 🧩 짝 맞추기 · 🎁 보물 상자 · 🏁 기물 경주 (v4.25, 모두 한두 번 톡 — 연타 없음)
  *  - 방장이 결과를 정해서 양쪽에 보냄(속임수·어긋남 방지), 이긴 사람이 진영을 고름
  *  - 메시지: { t:'fs', k:'begin'|'call'|'toss'|'stop'|'timing'|'hand'|'rps'|'cpick'|'card'|'roll'|'dice'|'rt'|'react'|'pick'|'skip', ... }
  * ========================================================= */
@@ -18,6 +19,16 @@ MJ.FirstMove = (function () {
     shell: { name: '장기알 컵 섞기', icon: '🥢', tip: '楚 장기알이 든 컵을 따라가요' },
     memory: { name: '순서 기억하기', icon: '🧠', tip: '빛난 기물 순서대로 눌러요' },
     archery: { name: '활쏘기', icon: '🏹', tip: '움직이는 조준점으로 과녁 한가운데를 노려요' },
+    stopwatch: { name: '초시계 멈추기', icon: '⏱️', tip: '숨겨진 시계를 딱 목표 시간에 멈춰요' },
+    balloon: { name: '풍선 불기', icon: '🎈', tip: '터지기 직전에 멈출수록 큰 점수!' },
+    math: { name: '번개 암산', icon: '🧮', tip: '셈 3문제를 빠르고 정확하게' },
+    stroop: { name: '색깔 헷갈리기', icon: '🎨', tip: '글자 뜻 말고 글자 색을 골라요' },
+    odd: { name: '다른 글자 찾기', icon: '🔍', tip: '혼자 다른 글자를 가장 빨리 콕!' },
+    highlow: { name: '하이 로우', icon: '🃏', tip: '다음 카드가 높을지 낮을지 맞혀요' },
+    count: { name: '많은 쪽 고르기', icon: '⚖️', tip: '잠깐 보인 장기알이 더 많은 쪽은?' },
+    pairs: { name: '짝 맞추기', icon: '🧩', tip: '같은 기물 두 장을 찾아 뒤집어요' },
+    chest: { name: '보물 상자', icon: '🎁', tip: '상자 5개 중 하나를 골라 보물을 열어요' },
+    race: { name: '기물 경주', icon: '🏁', tip: '이길 것 같은 기물을 응원해요' },
   };
   const HANDS = { r: { e: '✊', n: '바위' }, s: { e: '✌️', n: '가위' }, p: { e: '✋', n: '보' } };
   const BEATS = { r: 's', s: 'p', p: 'r' };
@@ -172,6 +183,17 @@ MJ.FirstMove = (function () {
     }
     if (game === 'memory') { extra.seq = []; for (let i = 0; i < 6; i++) { let v; do { v = Math.floor(Math.random() * 4); } while (i && v === extra.seq[i - 1] && Math.random() < 0.7); extra.seq.push(v); } }
     if (game === 'archery') extra.ph = [rnd(0, 6), rnd(0, 6), rnd(1.6, 2.2), rnd(2.3, 2.9)];
+    const ri = n => Math.floor(Math.random() * n);
+    if (game === 'stopwatch') extra.goal = 2000 + ri(16) * 100;
+    if (game === 'balloon') { extra.pop = rnd(0.62, 0.97); extra.sp = rnd(0.16, 0.22); }
+    if (game === 'math') extra.q = [0, 1, 2].map(k => { const op = ri(3), a = op === 2 ? 2 + ri(8) : 5 + ri(40), b = op === 2 ? 2 + ri(8) : 2 + ri(op === 1 ? Math.min(a - 1, 30) : 40); const ans = op === 0 ? a + b : op === 1 ? a - b : a * b; const w = [ans + (1 + ri(3)), ans - (1 + ri(3)) || ans + 10]; return { a, b, op, ans, ch: [ans, w[0], w[1]].sort(() => Math.random() - 0.5) }; });
+    if (game === 'stroop') extra.q = [0, 1, 2, 3].map(() => { const w = ri(4); let c; do { c = ri(4); } while (c === w); return { w, c, ord: [0, 1, 2, 3].sort(() => Math.random() - 0.5) }; });
+    if (game === 'odd') { const P = [['車', '東'], ['馬', '鳥'], ['象', '豫'], ['包', '句'], ['士', '土'], ['兵', '丘'], ['卒', '率']][ri(7)]; extra.g = P; extra.at = ri(20); }
+    if (game === 'highlow') { extra.cards = []; for (let i = 0; i < 6; i++) { let v; do { v = 1 + ri(13); } while (i && v === extra.cards[i - 1]); extra.cards.push(v); } }
+    if (game === 'count') extra.q = [0, 1, 2].map(k => { const a = 5 + ri(8 + k * 3); let b; do { b = a + (ri(2) ? 1 : -1) * (1 + ri(3 - Math.min(2, k))); } while (b < 3); return [a, b]; });
+    if (game === 'pairs') extra.d = ['車', '車', '馬', '馬', '象', '象', '包', '包'].sort(() => Math.random() - 0.5);
+    if (game === 'chest') extra.v = [10, 30, 50, 80, 100].sort(() => Math.random() - 0.5);
+    if (game === 'race') { extra.sp = [0, 1, 2, 3].map(() => [rnd(0.8, 1.2), rnd(0.7, 1.3), rnd(0.7, 1.3)]); }
     S = { role: 'host', game, round, onDecide: (o && o.onDecide) || (S && S.onDecide), vals: {}, extra };
     if (game === 'card') { const deck = shuffle(Object.keys(CARDS)); S.hands = { host: deck.slice(0, 3), guest: deck.slice(3, 6) }; }
     send({ k: 'begin', game, round, extra });
@@ -184,7 +206,7 @@ MJ.FirstMove = (function () {
   function run() {
     clearAll();
     build(S.game);
-    const ui = { toss: tossUI, timing: timingUI, rps: rpsUI, card: cardUI, dice: diceUI, react: reactUI, shell: shellUI, memory: memoryUI, archery: archeryUI }[S.game];
+    const ui = { toss: tossUI, timing: timingUI, rps: rpsUI, card: cardUI, dice: diceUI, react: reactUI, shell: shellUI, memory: memoryUI, archery: archeryUI, stopwatch: swUI, balloon: balloonUI, math: mathUI, stroop: stroopUI, odd: oddUI, highlow: hlUI, count: countUI, pairs: pairsUI, chest: chestUI, race: raceUI }[S.game];
     if (S.round > 1) { sfx('slam'); stamp('한 번 더!', 'tie'); later(700, ui); }
     else roulette(S.game, ui);
   }
@@ -586,6 +608,16 @@ MJ.FirstMove = (function () {
     shell: (a, b) => (a.ok !== b.ok ? (a.ok ? 1 : -1) : !a.ok ? 0 : Math.sign(b.t - a.t)),
     memory: (a, b) => (a.n !== b.n ? Math.sign(a.n - b.n) : Math.sign(b.t - a.t)),
     archery: (a, b) => (a.s !== b.s ? Math.sign(a.s - b.s) : Math.sign(b.d - a.d)),
+    stopwatch: (a, b) => Math.sign(Math.abs(b.t - S.extra.goal) - Math.abs(a.t - S.extra.goal)),
+    balloon: (a, b) => Math.sign(a.s - b.s),
+    math: (a, b) => (a.n !== b.n ? Math.sign(a.n - b.n) : Math.sign(b.t - a.t)),
+    stroop: (a, b) => (a.n !== b.n ? Math.sign(a.n - b.n) : Math.sign(b.t - a.t)),
+    odd: (a, b) => (a.ok !== b.ok ? (a.ok ? 1 : -1) : !a.ok ? 0 : Math.sign(b.t - a.t)),
+    highlow: (a, b) => Math.sign(a.n - b.n),
+    count: (a, b) => (a.n !== b.n ? Math.sign(a.n - b.n) : Math.sign(b.t - a.t)),
+    pairs: (a, b) => (a.n !== b.n ? Math.sign(a.n - b.n) : Math.sign(b.t - a.t)),
+    chest: (a, b) => Math.sign(S.extra.v[a.c] - S.extra.v[b.c]),
+    race: (a, b) => Math.sign(raceRank(b.c) - raceRank(a.c)),
   };
   function submit(v) {
     S.vals[S.role] = v;
@@ -601,9 +633,13 @@ MJ.FirstMove = (function () {
   }
   function scoreReveal(h, g, winner) {
     const mine = S.role === 'host' ? h : g, theirs = S.role === 'host' ? g : h;
-    const R = { shell: shellReveal, memory: memoryReveal, archery: archeryReveal }[S.game];
+    const R = { shell: shellReveal, memory: memoryReveal, archery: archeryReveal, chest: chestReveal, race: raceReveal, stopwatch: swReveal, balloon: () => 300 }[S.game];
     const fmt = { shell: v => (v.ok ? `정답 · ${(v.t / 1000).toFixed(2)}초` : '틀림'),
-      memory: v => `${v.n}/6개 · ${(v.t / 1000).toFixed(1)}초`, archery: v => `${v.s}점` }[S.game];
+      memory: v => `${v.n}/6개 · ${(v.t / 1000).toFixed(1)}초`, archery: v => `${v.s}점`,
+      stopwatch: v => `${(v.t / 1000).toFixed(2)}초`, balloon: v => (v.s < 0 ? '펑! 터짐' : `${v.s}점`),
+      math: v => `${v.n}/3 · ${(v.t / 1000).toFixed(1)}초`, stroop: v => `${v.n}/4 · ${(v.t / 1000).toFixed(1)}초`,
+      odd: v => (v.ok ? `${(v.t / 1000).toFixed(2)}초` : '틀림'), highlow: v => `${v.n}/5 맞힘`, count: v => `${v.n}/3 · ${(v.t / 1000).toFixed(1)}초`,
+      pairs: v => `${v.n}쌍 · ${(v.t / 1000).toFixed(1)}초`, chest: v => `${S.extra.v[v.c]}점 상자`, race: v => `${['車', '馬', '象', '包'][v.c]} ${raceRank(v.c)}등` }[S.game];
     status('opp', fmt(theirs)); status('me', fmt(mine));
     act([]);
     const delay = R ? R(mine, theirs, winner) || 0 : 0;
@@ -746,6 +782,190 @@ MJ.FirstMove = (function () {
     later(4500, () => { if (shots < 1) shoot(); }); later(8000, () => { if (shots < 2) shoot(); }); later(11500, () => { while (shots < 3) { busy = false; shoot(); } });
   }
   function archeryReveal() { return 300; }
+
+
+  /* =================== v4.25 새 미니게임 10종 (톡 한두 번, 연타 없음) =================== */
+  const pickN = (arr, n) => arr[Math.floor(Math.random() * n)];
+  function once(fn) { let d = false; return (...a) => { if (d) return; d = true; fn(...a); }; }
+
+  /* ⏱️ 초시계 멈추기 — 1초 뒤 숫자가 사라짐, 목표 시간에 딱 멈추기 */
+  function swUI() {
+    const st = $('.fm-stage'), goal = S.extra.goal;
+    const box = el('div', 'fm-sw', `<div class="goal">목표 <b>${(goal / 1000).toFixed(1)}</b>초</div><div class="dial"><i class="hand"></i><b class="num">0.00</b></div>`);
+    st.appendChild(box); msg('시작! 마음속으로 세다가 목표 시간에 멈춰요'); status('opp', '세는 중…');
+    const num = box.querySelector('.num'), hand = box.querySelector('.hand');
+    let t0 = 0, raf2 = 0, run = true;
+    const loop = now => { if (!run || !root) return; const t = now - t0; hand.style.transform = `rotate(${t / 1000 * 360 / 5}deg)`; num.textContent = t < 1000 ? (t / 1000).toFixed(2) : '?.??'; if (t >= 1000) num.classList.add('hide'); raf2 = requestAnimationFrame(loop); };
+    const stop = once(() => {
+      run = false; cancelAnimationFrame(raf2); const t = Math.round(performance.now() - t0), d = Math.abs(t - goal);
+      num.classList.remove('hide'); num.textContent = (t / 1000).toFixed(2); box.classList.add(d < 120 ? 'great' : 'done');
+      stamp(d < 50 ? '완벽!' : d < 200 ? '아깝다!' : d < 500 ? '좋아요' : '흐음…', d < 50 ? 'perfect' : d < 200 ? 'good' : 'bad');
+      sfx(d < 120 ? 'skill' : 'slam'); buzz(40); if (d < 120) FX.burst(box, GOLD, 26, { speed: 7 });
+      act([]); msg('상대를 기다리는 중…'); submit({ t });
+    });
+    ready(st, () => { t0 = performance.now(); raf2 = requestAnimationFrame(loop); act([btn('⏹️ 멈춰!', 'stop big', stop)]); later(goal + 3500, stop); });
+  }
+  function swReveal(mine) { const n = $('.fm-sw .goal'); if (n) n.innerHTML += ` · 차이 ${(Math.abs(mine.t - S.extra.goal) / 1000).toFixed(2)}초`; return 400; }
+
+  /* 🎈 풍선 불기 — 점점 커지는 풍선, 터지기 전에 멈추면 크기만큼 점수 */
+  function balloonUI() {
+    const st = $('.fm-stage'), E = S.extra;
+    const box = el('div', 'fm-bal', '<div class="b"><i></i></div><div class="str"></div><div class="lvl"><b>0</b>점</div>');
+    st.appendChild(box); msg('풍선이 커져요! 터지기 전에 멈추세요'); status('opp', '부는 중…');
+    const B = box.querySelector('.b'), L = box.querySelector('.lvl b');
+    let v = 0, run = false, last = 0;
+    const loop = now => {
+      if (!run || !root) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      v += E.sp * dt * (1 + v * 0.8);
+      B.style.transform = `scale(${0.35 + v * 1.1})`; B.style.filter = `hue-rotate(${-v * 40}deg)`; L.textContent = Math.round(v * 100);
+      if (v > 0.5) box.classList.add('tense');
+      if (v >= E.pop) { run = false; box.classList.add('pop'); sfx('slam'); shake(); buzz(120); FX.burst(B, ['#ff6b6b', '#fff', '#ffd34d'], 40, { speed: 10 }); stamp('펑!', 'bad'); act([]); msg('앗, 터졌어요! 상대를 기다리는 중…'); submit({ s: -1 }); return; }
+      requestAnimationFrame(loop);
+    };
+    const stop = once(() => { if (!run) return; run = false; const sc = Math.round(v * 100); stamp(sc >= 85 ? '아슬아슬!' : sc + '점', sc >= 85 ? 'perfect' : 'good'); sfx('select'); act([]); msg(`${sc}점에서 멈췄어요 · 상대를 기다리는 중…`); submit({ s: sc }); });
+    ready(st, () => { run = true; last = performance.now(); requestAnimationFrame(loop); act([btn('✋ 그만!', 'stop big', stop)]); });
+  }
+
+  /* 🧮 번개 암산 — 3문제, 보기 3개 */
+  function mathUI() {
+    const st = $('.fm-stage'), Q = S.extra.q, OPS = ['+', '−', '×'];
+    const box = el('div', 'fm-quiz'); st.appendChild(box); status('opp', '푸는 중…');
+    let k = 0, n = 0, t0 = 0;
+    const show = () => {
+      if (k >= Q.length) { const t = Math.round(performance.now() - t0); act([]); stamp(n === 3 ? '천재!' : `${n}/3`, n === 3 ? 'perfect' : n ? 'good' : 'bad'); msg('상대를 기다리는 중…'); submit({ n, t }); return; }
+      const q = Q[k]; box.innerHTML = `<div class="qn">${k + 1} / 3</div><div class="qq">${q.a} ${OPS[q.op]} ${q.b} = ?</div>`;
+      act(q.ch.map(c => btn(String(c), 'big', () => { if (c === q.ans) { n++; sfx('select'); FX.ring(box, '#6dffcf'); } else { sfx('pass'); buzz(60); box.classList.add('shk'); setTimeout(() => box.classList.remove('shk'), 300); } k++; show(); })));
+    };
+    msg('셈을 풀어요! 정확하게, 빠르게');
+    ready(st, () => { t0 = performance.now(); show(); });
+  }
+
+  /* 🎨 색깔 헷갈리기 — 글자 뜻이 아니라 글자 색 고르기, 4문제 */
+  const COLS = [['빨강', '#ff4d5e'], ['파랑', '#4d9bff'], ['초록', '#3ddc84'], ['노랑', '#ffd34d']];
+  function stroopUI() {
+    const st = $('.fm-stage'), Q = S.extra.q;
+    const box = el('div', 'fm-quiz stroop'); st.appendChild(box); status('opp', '고르는 중…');
+    let k = 0, n = 0, t0 = 0;
+    const show = () => {
+      if (k >= Q.length) { const t = Math.round(performance.now() - t0); act([]); stamp(n === 4 ? '완벽!' : `${n}/4`, n === 4 ? 'perfect' : n >= 2 ? 'good' : 'bad'); msg('상대를 기다리는 중…'); submit({ n, t }); return; }
+      const q = Q[k]; box.innerHTML = `<div class="qn">${k + 1} / 4 · 글자 <u>색</u>을 골라요</div><div class="qq" style="color:${COLS[q.c][1]}">${COLS[q.w][0]}</div>`;
+      act(q.ord.map(i => { const b = btn(COLS[i][0], 'big col', () => { if (i === q.c) { n++; sfx('select'); } else { sfx('pass'); buzz(60); } k++; show(); }); b.style.background = COLS[i][1]; b.style.color = '#111'; return b; }));
+    };
+    msg('헷갈리지 마세요! 뜻 말고 색!');
+    ready(st, () => { t0 = performance.now(); show(); });
+  }
+
+  /* 🔍 다른 글자 찾기 — 20칸 중 하나만 다른 글자 */
+  function oddUI() {
+    const st = $('.fm-stage'), E = S.extra;
+    const grid = el('div', 'fm-odd'); st.appendChild(grid); status('opp', '찾는 중…');
+    for (let i = 0; i < 20; i++) grid.appendChild(el('button', 'o', i === E.at ? E.g[1] : E.g[0]));
+    grid.classList.add('hidden'); msg('하나만 다른 글자를 콕!');
+    ready(st, () => {
+      grid.classList.remove('hidden'); const t0 = performance.now();
+      const fin = once((ok, b) => { const t = Math.round(performance.now() - t0); b && b.classList.add(ok ? 'ok' : 'bad'); grid.children[E.at].classList.add('ok'); sfx(ok ? 'skill' : 'pass'); buzz(ok ? 30 : 90); stamp(ok ? `${(t / 1000).toFixed(2)}초!` : '땡!', ok ? 'perfect' : 'bad'); act([]); msg('상대를 기다리는 중…'); submit({ ok: ok ? 1 : 0, t }); });
+      [...grid.children].forEach((b, i) => { b.onclick = () => fin(i === E.at, b); });
+      act([countdown(8, () => fin(false))]);
+    });
+  }
+
+  /* 🃏 하이 로우 — 다음 카드가 높을까 낮을까, 5번 */
+  function hlUI() {
+    const st = $('.fm-stage'), C = S.extra.cards, NM = v => ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'][v];
+    const box = el('div', 'fm-hl', '<div class="cardv cur"></div><div class="arrow">→</div><div class="cardv nxt">?</div><div class="sc">0 / 5</div>');
+    st.appendChild(box); status('opp', '고르는 중…');
+    const cur = box.querySelector('.cur'), nxt = box.querySelector('.nxt'), sc = box.querySelector('.sc');
+    let k = 0, n = 0;
+    const show = () => {
+      cur.textContent = NM(C[k]); nxt.textContent = '?'; nxt.className = 'cardv nxt';
+      if (k >= 5) { act([]); stamp(n >= 4 ? '족집게!' : `${n}/5`, n >= 4 ? 'perfect' : n >= 2 ? 'good' : 'bad'); msg('상대를 기다리는 중…'); submit({ n }); return; }
+      const go = hi => { act([]); const v = C[k + 1], ok = hi ? v > C[k] : v < C[k]; nxt.textContent = NM(v); nxt.classList.add('flip', ok ? 'ok' : 'bad'); if (ok) { n++; sfx('select'); } else { sfx('pass'); buzz(50); } sc.textContent = `${n} / 5`; k++; later(650, show); };
+      act([btn('⬆️ 높다', 'big', () => go(true)), btn('⬇️ 낮다', 'big', () => go(false))]);
+    };
+    msg('A가 가장 낮고 K가 가장 높아요');
+    ready(st, show);
+  }
+
+  /* ⚖️ 많은 쪽 고르기 — 장기알 무더기 두 개를 0.9초만 보여 줌, 3번 */
+  function countUI() {
+    const st = $('.fm-stage'), Q = S.extra.q;
+    const box = el('div', 'fm-cnt', '<div class="pile l"></div><div class="vs">VS</div><div class="pile r"></div>'); st.appendChild(box); status('opp', '세는 중…');
+    const Lp = box.querySelector('.l'), Rp = box.querySelector('.r');
+    let k = 0, n = 0, t0 = 0;
+    const fill = (pile, m, side) => { pile.innerHTML = ''; for (let i = 0; i < m; i++) { const d = el('i', side, side === 'cho' ? '楚' : '漢'); d.style.left = (8 + Math.random() * 74) + '%'; d.style.top = (8 + Math.random() * 74) + '%'; pile.appendChild(d); } };
+    const round = () => {
+      if (k >= 3) { const t = Math.round(performance.now() - t0); act([]); stamp(n === 3 ? '매의 눈!' : `${n}/3`, n === 3 ? 'perfect' : n ? 'good' : 'bad'); msg('상대를 기다리는 중…'); submit({ n, t }); return; }
+      const [a, b] = Q[k]; fill(Lp, a, 'cho'); fill(Rp, b, 'han'); box.classList.remove('cover'); sfx('button');
+      later(900, () => { box.classList.add('cover'); msg('어느 쪽이 더 많았나요?');
+        act([btn('⬅️ 왼쪽', 'big', () => ans(a > b)), btn('오른쪽 ➡️', 'big', () => ans(b > a))]); });
+      const ans = ok => { act([]); if (ok) { n++; sfx('select'); FX.ring(box, '#6dffcf'); } else { sfx('pass'); buzz(60); } k++; later(350, round); };
+    };
+    msg('잠깐만 보여 줘요! 집중!');
+    ready(st, () => { t0 = performance.now(); round(); });
+  }
+
+  /* 🧩 짝 맞추기 — 1.5초 보여 주고 뒤집음, 같은 그림 두 장씩 */
+  function pairsUI() {
+    const st = $('.fm-stage'), D = S.extra.d;
+    const grid = el('div', 'fm-pairs'); st.appendChild(grid); status('opp', '기억하는 중…');
+    D.forEach(g => grid.appendChild(el('button', 'pc open', `<b>${g}</b>`)));
+    msg('그림 자리를 외워요!');
+    let n = 0, open = null, busy = true, t0 = 0, miss = 0;
+    const fin = once(() => { const t = Math.round(performance.now() - t0); act([]); stamp(n === 4 ? '완벽한 기억!' : `${n}쌍`, n === 4 ? 'perfect' : 'good'); msg('상대를 기다리는 중…'); submit({ n, t: t + miss * 800 }); });
+    later(1700, () => {
+      [...grid.children].forEach(c => c.classList.remove('open')); busy = false; t0 = performance.now(); msg('같은 기물 두 장을 찾아요');
+      [...grid.children].forEach((c, i) => c.onclick = () => {
+        if (busy || c.classList.contains('open')) return; c.classList.add('open'); sfx('button');
+        if (open == null) { open = i; return; }
+        const j = open; open = null;
+        if (D[i] === D[j]) { n++; grid.children[i].classList.add('done'); grid.children[j].classList.add('done'); sfx('select'); FX.burst(c, GOLD, 10, { speed: 5 }); if (n === 4) fin(); }
+        else { busy = true; miss++; buzz(40); later(550, () => { grid.children[i].classList.remove('open'); grid.children[j].classList.remove('open'); busy = false; }); }
+      });
+      act([countdown(15, fin)]);
+    });
+  }
+
+  /* 🎁 보물 상자 — 5개 중 하나 고르기 (운) */
+  function chestUI() {
+    const st = $('.fm-stage');
+    const row = el('div', 'fm-chest'); st.appendChild(row); status('opp', '고르는 중…');
+    for (let i = 0; i < 5; i++) row.appendChild(el('button', 'c', '<i class="lid"></i><i class="box"></i><b></b>'));
+    msg('보물이 가장 큰 상자는 어디일까요?');
+    const pick = once(i => { row.children[i].classList.add('mine'); sfx('select'); buzz(20); act([]); msg('골랐어요! 상대를 기다리는 중…'); S.myChest = i; submit({ c: i }); });
+    [...row.children].forEach((c, i) => c.onclick = () => pick(i));
+    act([countdown(7, () => pick(Math.floor(Math.random() * 5)))]);
+  }
+  function chestReveal(mine, theirs) {
+    const row = $('.fm-chest'); if (!row) return 0; const V = S.extra.v;
+    [...row.children].forEach((c, i) => later(i * 160, () => { c.classList.add('open'); c.querySelector('b').textContent = V[i]; if (V[i] === 100) FX.burst(c, GOLD, 24, { speed: 7 }); sfx('button'); }));
+    if (theirs) later(900, () => row.children[theirs.c] && row.children[theirs.c].classList.add('theirs'));
+    return 1300;
+  }
+
+  /* 🏁 기물 경주 — 응원할 기물 고르기 → 경주 (속도는 방장이 정함) */
+  const RACERS = ['車', '馬', '象', '包'];
+  function raceTime(i) { const [a, b, c] = S.extra.sp[i]; return 3 / (a * 0.4 + b * 0.3 + c * 0.3); }
+  function raceRank(i) { const t = raceTime(i); return 1 + [0, 1, 2, 3].filter(j => raceTime(j) < t).length; }
+  function raceUI() {
+    const st = $('.fm-stage');
+    const tr = el('div', 'fm-race'); st.appendChild(tr); status('opp', '고르는 중…');
+    RACERS.forEach((g, i) => tr.appendChild(el('div', 'lane', `<span class="run">${g}</span><i class="fin"></i>`)));
+    msg('1등 할 것 같은 기물을 응원해요!');
+    const pick = once(i => { tr.children[i].classList.add('mine'); sfx('select'); act([]); msg(`${RACERS[i]} 응원! 상대를 기다리는 중…`); submit({ c: i }); });
+    act(RACERS.map((g, i) => btn(g, 'big', () => pick(i))).concat([countdown(7, () => pick(Math.floor(Math.random() * 4)))]));
+  }
+  function raceReveal(mine, theirs) {
+    const tr = $('.fm-race'); if (!tr) return 0;
+    if (theirs) tr.children[theirs.c].classList.add('theirs');
+    sfx('slam'); const t0 = performance.now(), T = [0, 1, 2, 3].map(raceTime), Tm = Math.max(...T);
+    const loop = now => {
+      if (!root) return; const e = (now - t0) / 1000 * 1.25;
+      [0, 1, 2, 3].forEach(i => { const [a, b, c] = S.extra.sp[i]; const u = Math.min(1, e / T[i]); const wob = Math.sin(e * 9 + i) * 2 * (u < 1 ? 1 : 0) + (u < 0.4 ? (a - 1) : u < 0.7 ? (b - 1) : (c - 1)) * 6; tr.children[i].querySelector('.run').style.left = `calc(${u * 86}% + ${wob}px)`; if (u >= 1 && !tr.children[i].dataset.done) { tr.children[i].dataset.done = 1; tr.children[i].querySelector('.fin').textContent = raceRank(i) + '등'; if (raceRank(i) === 1) { FX.burst(tr.children[i], GOLD, 24, { speed: 7 }); sfx('skill'); } } });
+      if (e < Tm + 0.1) requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    return Math.round(Tm / 1.25 * 1000) + 500;
+  }
 
   function shake() { if (!root) return; root.classList.remove('fm-shake'); void root.offsetWidth; root.classList.add('fm-shake'); later(400, () => root && root.classList.remove('fm-shake')); }
 

@@ -718,9 +718,32 @@ MJ.Renderer = function (canvas, opt) {
       return cmin > cmax ? (cmin + cmax) / 2 : Math.max(cmin, Math.min(cmax, c));
     };
     x = solve(x, bx0, bx1, mx, W - mx); y = solve(y, by0, by1, mt, H - mb);
-    if (!cine) cine = { x, y, z: 1 };
-    Object.assign(cine, { tx: x, ty: y, tz: z, lb: o.lb || 0, sl: o.sl || 0, done: false });
+    // v4.25 공격 카메라 변형: 확대(기본)·더치 앵글·휙 팬·풀백→푸시·오빗·슬로 푸시 중 무작위 (같은 수가 연달아 안 나오게)
+    const fresh = !cine || cine.done;
+    if (fresh) {
+      const ST = ['zoom', 'dutch', 'whip', 'pull', 'orbit', 'push', 'dutch', 'whip'];
+      let st0; do { st0 = ST[Math.floor(Math.random() * ST.length)]; } while (st0 === lastCam && Math.random() < 0.8);
+      lastCam = st0; camStyle = st0;
+    }
+    if (!cine) cine = { x, y, z: 1, rz: 0 };
+    if (fresh && camStyle === 'whip' && pts.length > 1) { cine.x = pts[0][0]; cine.y = pts[0][1]; }
+    Object.assign(cine, { tx: x, ty: y, tz: z, lb: o.lb || 0, sl: o.sl || 0, done: false, fast: camStyle === 'whip',
+      trz: camStyle === 'dutch' ? (Math.random() < 0.5 ? -1 : 1) * (0.05 + Math.random() * 0.04) : 0, orbit: camStyle === 'orbit', slowK: camStyle === 'push' ? 2.4 : 0 });
+    if (fresh && camStyle === 'pull') { const zz = z; cine.tz = 0.94; setTimeout(() => { if (cine && !cine.done) cine.tz = zz; }, 260); }
+    if (fresh && camStyle === 'push') cine.tz = Math.min(z + 0.05, z * 1.05);
   }
+  let camStyle = 'zoom', lastCam = '';
+  /* v4.25 임팩트 프레임: 큰 타격 순간 화면 색을 아주 짧게 비틀기 (만화 같은 번쩍) */
+  let ifT = 0;
+  function impactFrame(strong) {
+    if (MJ.Store.get().settings.camera === false) return;
+    const now = performance.now(); if (now - ifT < 400) return; ifT = now;
+    const V = ['contrast(1.7) saturate(1.8) brightness(1.15)', 'invert(1) hue-rotate(180deg)', 'grayscale(1) contrast(2.2) brightness(1.2)', 'sepia(.6) saturate(3) contrast(1.4)'];
+    canvas.style.filter = strong ? V[Math.floor(Math.random() * V.length)] : V[0];
+    setTimeout(() => { canvas.style.filter = ''; }, strong ? 75 : 60);
+  }
+  this.impactFrame = impactFrame;
+  this.cellXY = i => toXY(i);
   function cineOff() { if (cine) Object.assign(cine, { tz: 1, lb: 0, sl: 0, done: true }); }
   function flash(a) { flashA = Math.max(flashA, camOK() ? a : a * 0.4); }
   function slowmo(k, dur) { if (camOK()) slow = { t0: performance.now(), dur, k }; }
@@ -965,6 +988,8 @@ MJ.Renderer = function (canvas, opt) {
   /* 타격 순간 섬광 + 파편 */
   const myFx = k => { const L0 = MJ.Store.get().loadout || {}; return L0[k]; };   // 효과 꾸미기는 내 화면 설정
   function fxImpact(x, y, side) {
+    if (cine && !cine.done) impactFrame(lb > 0.3);
+    if (MJ.VFX) MJ.VFX.impact(x, y, (MJ.CONFIG.sides[side] || {}).aura || '#fff', cine && !cine.done ? (lb > 0.3 ? 3 : 2) : 1, cell, self);
     if (MJ.FxPack && MJ.FxPack.impact(self, myFx('capture'), x, y, side, cell)) { self.fx('shock', { x, y, color: '#ffffff', life: 0.25, max: 1.2 }); return; }
     const c = (MJ.CONFIG.sides[side] || {}).aura || '#fff';
     self.fx('shock', { x, y, color: '#ffffff', life: 0.35, max: 1.8 });
@@ -1051,22 +1076,76 @@ MJ.Renderer = function (canvas, opt) {
     tilt: { name: '틸트 스윙', dur: 1000, ease: 'cubic-bezier(.3,1.3,.4,1)',
       kf: [{ transform: 'perspective(800px) rotateY(75deg) scale(.7)', filter: 'brightness(.4)' }, { transform: 'perspective(800px) rotateY(0) scale(1)', filter: 'brightness(1)' }],
       order: (r, c) => c * 0.06 + (r % 2) * 0.03 },
+    /* v4.25 촬영 기법 추가 — 카메라 움직임 + 장기알 등장 방식(entry)을 함께 바꿔 매번 다른 오프닝 */
+    vertigo: { name: '버티고 줌', dur: 1300, ease: 'cubic-bezier(.45,0,.2,1)', entry: 'warp',
+      kf: [{ transform: 'perspective(500px) translateZ(-260px) scale(1.9)', filter: 'blur(3px) saturate(1.6)' }, { transform: 'perspective(1400px) translateZ(60px) scale(.9)', offset: 0.6 }, { transform: 'perspective(900px) translateZ(0) scale(1)', filter: 'blur(0) saturate(1)' }],
+      order: (r, c) => Math.hypot(r - 4.5, c - 4) * 0.08 },
+    dutch: { name: '더치 앵글', dur: 1000, ease: 'cubic-bezier(.3,1.25,.4,1)', entry: 'slide',
+      kf: [{ transform: 'rotate(-17deg) scale(1.35) translateX(-8%)', filter: 'contrast(1.4) brightness(.7)' }, { transform: 'rotate(4deg) scale(.97)', offset: 0.7 }, { transform: 'rotate(0) scale(1)', filter: 'contrast(1) brightness(1)' }],
+      order: (r, c) => c * 0.07 },
+    barrel: { name: '배럴 롤', dur: 1200, ease: 'cubic-bezier(.2,.8,.2,1)', entry: 'spiral',
+      kf: [{ transform: 'rotate(-360deg) scale(.15)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: 'rotate(10deg) scale(1.05)', offset: 0.8 }, { transform: 'rotate(0) scale(1)', opacity: 1 }],
+      order: (r, c) => ((Math.atan2(r - 4.5, c - 4) + Math.PI) / (Math.PI * 2)) * 0.7 + Math.hypot(r - 4.5, c - 4) * 0.03 },
+    flip: { name: '플립 리빌', dur: 1000, ease: 'cubic-bezier(.3,1.2,.4,1)', entry: 'rise',
+      kf: [{ transform: 'perspective(900px) rotateX(-180deg) scale(.8)', filter: 'brightness(.2)' }, { transform: 'perspective(900px) rotateX(10deg) scale(1)', offset: 0.75 }, { transform: 'perspective(900px) rotateX(0)', filter: 'brightness(1)' }],
+      order: (r, c) => (9 - r) * 0.08 },
+    heli: { name: '헬리캠 부감', dur: 1500, ease: 'cubic-bezier(.25,.7,.25,1)', entry: 'rain',
+      kf: [{ transform: 'perspective(800px) rotateX(70deg) rotateZ(95deg) translateY(-30%) scale(.5)', filter: 'brightness(.6) blur(2px)' }, { transform: 'perspective(800px) rotateX(25deg) rotateZ(20deg) scale(.85)', offset: 0.6 }, { transform: 'perspective(800px) rotateX(0) rotateZ(0) scale(1)', filter: 'brightness(1) blur(0)' }],
+      order: () => Math.random() * 0.6 },
+    track: { name: '트래킹 숏', dur: 1100, ease: 'cubic-bezier(.25,.8,.3,1)', entry: 'zip',
+      kf: [{ transform: 'perspective(900px) translateX(-70%) rotateY(28deg) scale(.9)', filter: 'blur(4px)' }, { transform: 'perspective(900px) translateX(0) rotateY(0) scale(1)', filter: 'blur(0)' }],
+      order: (r, c) => c * 0.06 + r * 0.01 },
+    pedestal: { name: '페데스탈 업', dur: 1050, ease: 'cubic-bezier(.2,.85,.3,1)', entry: 'rise',
+      kf: [{ transform: 'perspective(700px) translateY(55%) rotateX(-35deg) scale(1.1)', filter: 'brightness(.5)' }, { transform: 'perspective(700px) translateY(0) rotateX(0) scale(1)', filter: 'brightness(1)' }],
+      order: (r, c) => (9 - r) * 0.07 + Math.abs(c - 4) * 0.02 },
+    crash: { name: '크래시 줌', dur: 600, ease: 'cubic-bezier(.6,0,.3,1.4)', entry: 'warp', flash: true,
+      kf: [{ transform: 'scale(.05)', filter: 'brightness(3)' }, { transform: 'scale(1.12)', filter: 'brightness(1.4)', offset: 0.7 }, { transform: 'scale(1)', filter: 'brightness(1)' }],
+      order: (r, c) => Math.hypot(r - 4.5, c - 4) * 0.05 },
+    iris: { name: '아이리스 인', dur: 1100, ease: 'cubic-bezier(.4,0,.2,1)', entry: 'warp',
+      kf: [{ clipPath: 'circle(0% at 50% 50%)', transform: 'scale(1.15)' }, { clipPath: 'circle(75% at 50% 50%)', transform: 'scale(1)' }],
+      order: (r, c) => Math.hypot(r - 4.5, c - 4) * 0.09 },
+    shutter: { name: '셔터 컷', dur: 900, ease: 'cubic-bezier(.7,0,.2,1)', entry: 'drop',
+      kf: [{ clipPath: 'inset(50% 0 50% 0)', filter: 'brightness(2)' }, { clipPath: 'inset(0 0 0 0)', filter: 'brightness(1)' }],
+      order: (r, c) => Math.abs(r - 4.5) * 0.09 },
+    blinds: { name: '블라인드 와이프', dur: 950, ease: 'cubic-bezier(.5,0,.3,1)', entry: 'slide',
+      kf: [{ clipPath: 'inset(0 100% 0 0)', filter: 'sepia(1) brightness(.6)' }, { clipPath: 'inset(0 0 0 0)', filter: 'sepia(0) brightness(1)' }],
+      order: (r, c) => c * 0.08 },
+    glitch: { name: '글리치 컷', dur: 800, ease: 'steps(8, end)', entry: 'warp',
+      kf: [{ transform: 'translate(-6%,2%) skewX(12deg)', filter: 'hue-rotate(90deg) saturate(3)', opacity: 0.3 }, { transform: 'translate(5%,-3%) skewX(-8deg)', filter: 'hue-rotate(-60deg) saturate(2)', opacity: 0.8, offset: 0.4 }, { transform: 'translate(-2%,1%)', filter: 'invert(.2)', offset: 0.7 }, { transform: 'none', filter: 'none', opacity: 1 }],
+      order: () => Math.random() * 0.5 },
+    handheld: { name: '핸드헬드', dur: 1300, ease: 'ease-out', entry: 'drop',
+      kf: [{ transform: 'translate(3%,-4%) rotate(-3deg) scale(1.15)', filter: 'blur(2px)' }, { transform: 'translate(-2%,2%) rotate(2deg) scale(1.08)', offset: 0.3 }, { transform: 'translate(1.5%,-1%) rotate(-1deg) scale(1.03)', offset: 0.6 }, { transform: 'none', filter: 'blur(0)' }],
+      order: (r, c) => r * 0.05 + c * 0.02 },
+    spin3d: { name: '360 스핀', dur: 1300, ease: 'cubic-bezier(.3,.9,.3,1)', entry: 'spiral',
+      kf: [{ transform: 'perspective(900px) rotateY(-360deg) scale(.6)', filter: 'brightness(.5)' }, { transform: 'perspective(900px) rotateY(0) scale(1)', filter: 'brightness(1)' }],
+      order: (r, c) => Math.abs(c - 4) * 0.08 + r * 0.01 },
+    rack: { name: '랙 포커스', dur: 1200, ease: 'cubic-bezier(.4,0,.2,1)', entry: 'rise',
+      kf: [{ filter: 'blur(16px) brightness(1.3)', transform: 'scale(1.06)' }, { filter: 'blur(0) brightness(1)', transform: 'scale(1)' }],
+      order: (r, c) => Math.hypot(r - 4.5, c - 4) * 0.1 },
+    pushin: { name: '스테디캠 푸시인', dur: 1400, ease: 'cubic-bezier(.25,.6,.25,1)', entry: 'zip',
+      kf: [{ transform: 'perspective(900px) translateZ(-420px) rotateX(18deg)', filter: 'brightness(.4) saturate(.5)' }, { transform: 'perspective(900px) translateZ(0) rotateX(0)', filter: 'brightness(1) saturate(1)' }],
+      order: (r, c) => (r < 5 ? r : 9 - r) * 0.1 + Math.abs(c - 4) * 0.02 },
   };
   let intro = null, introTick = 0;
+  const SEASON_GLOW = { 'season-spring': { t: 'C', c: '#ff9fd0' }, 'season-summer': { t: 'R', c: '#5ad8ff' }, 'season-autumn': { t: 'H', c: '#ffa040' }, 'season-winter': { t: 'E', c: '#bfe8ff' } };
   this.introStyles = Object.keys(INTRO).map(k => ({ id: k, name: INTRO[k].name }));
+  const host0 = () => canvas.parentElement;
+  let lastIntro = '';
   this.boardIntro = function (style, done) {
     const keys = Object.keys(INTRO);
-    if (!INTRO[style]) style = keys[Math.floor(Math.random() * keys.length)];
+    if (!INTRO[style]) { do { style = keys[Math.floor(Math.random() * keys.length)]; } while (style === lastIntro && keys.length > 1); }
+    lastIntro = style;
     const I = INTRO[style], now = performance.now();
     const pieceStart = I.dur * 0.82;                       // 판이 거의 놓일 즈음 장기알이 떨어지기 시작
     let maxD = 0; const delay = new Map();
     self.state.board.forEach((p, i) => { if (!p) return; const [r, c] = R.rc(i); const d = I.order(r, c) * 1000; delay.set(i, d); maxD = Math.max(maxD, d); });
-    intro = { t0: now, pieceT0: now + pieceStart, delay, landed: new Set(), end: now + pieceStart + maxD + 380 };
+    intro = { t0: now, pieceT0: now + pieceStart, delay, landed: new Set(), end: now + pieceStart + maxD + 380, entry: I.entry || (['drop', 'rise', 'warp', 'rain'])[Math.floor(Math.random() * 4)] };
+    if (I.flash && host0()) { const f = document.createElement('div'); f.className = 'intro-flash'; host0().appendChild(f); setTimeout(() => f.remove(), 700); }
     let anim = null;
     try { anim = canvas.animate(I.kf, { duration: I.dur, easing: I.ease, fill: 'none' }); } catch (e) {}
     // 영화 같은 위아래 검은 띠 + 기법 이름
     const host = canvas.parentElement, bars = document.createElement('div');
-    bars.className = 'cine-bars'; bars.innerHTML = `<i></i><i></i><span>🎬 ${I.name}</span>`;
+    bars.className = 'cine-bars'; bars.innerHTML = `<i></i><i></i><span>🎬 ${I.name}</span><em class="cine-rec">● REC</em>`;
     if (host) host.appendChild(bars);
     const land = () => {
       if (!intro) return;
@@ -1102,9 +1181,12 @@ MJ.Renderer = function (canvas, opt) {
 
   /* ---------- v4.12 서 있는 기물 묶음 그림 ---------- */
   let layerC = null, layerKey = '', layerSet = new Set();
+  let ljObj = null, ljT = 0, ljStr = '';
   function standLayer(S) {
     const L = self.state.loadout, st = MJ.Store.get().settings;
-    let key = [W, H, dpr, cell, ox, oy, calm.toFixed(2), S.selected, st.pieceBack ? 1 : 0, MJ.Style ? MJ.Style.ver() : 0, L ? JSON.stringify(L) : ''].join(',') + '#';
+    const tN = performance.now();   // v4.25 최적화: 꾸미기 문자열은 매 프레임 만들지 않고 0.5초마다만
+    if (L !== ljObj || tN - ljT > 500) { ljObj = L; ljT = tN; ljStr = L ? JSON.stringify(L) : ''; }
+    let key = [W, H, dpr, cell, ox, oy, calm.toFixed(2), S.selected, st.pieceBack ? 1 : 0, MJ.Style ? MJ.Style.ver() : 0, ljStr].join(',') + '#';
     for (let i = 0; i < 90; i++) { const p = S.board[i]; key += p && !hiddenIdx.has(i) && !dancers.has(i) ? p.id + p.s + p.t + ',' : '.'; }
     if (key === layerKey) return layerSet;
     layerKey = key;
@@ -1133,7 +1215,7 @@ MJ.Renderer = function (canvas, opt) {
     if (!canvas.offsetParent) { last = now; return; } // 화면에 안 보이면 쉼
     // 성능: 연출이 없을 땐 프레임 수를 낮춰 배터리 절약 (파티클 있으면 30fps, 없으면 20fps)
     const S0 = self.state;
-    const active = intro || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
+    const active = intro || (MJ.VFX && MJ.VFX.busy(self)) || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
     const parts0 = MJ.Store.get().settings.particles && parts.length;
     const minGap = active ? 0 : (parts0 ? 32 : 48);
     if (now - lastDraw < minGap) return;
@@ -1157,11 +1239,13 @@ MJ.Renderer = function (canvas, opt) {
       else { const z = 1 + cam.z * Math.sin(Math.PI * Math.min(1, u * 1.3)) ; g.translate(cam.x, cam.y); g.scale(z, z); g.translate(-cam.x, -cam.y); }
     }
     if (cine) {   // v4.11 시네마틱 카메라: 공격 지점으로 천천히 확대 → 끝나면 원래대로
-      const k = 1 - Math.exp(-rdt * 6);
-      cine.z += (cine.tz - cine.z) * k; cine.x += (cine.tx - cine.x) * k; cine.y += (cine.ty - cine.y) * k;
+      const k = 1 - Math.exp(-rdt * (cine.fast ? 11 : cine.slowK || 6)), kp = 1 - Math.exp(-rdt * (cine.fast ? 14 : 6));
+      cine.z += (cine.tz - cine.z) * k; cine.x += (cine.tx - cine.x) * kp; cine.y += (cine.ty - cine.y) * kp;
+      const wantR = cine.done ? 0 : (cine.trz || 0) + (cine.orbit ? 0.045 * Math.sin(now / 380) : 0);
+      cine.rz = (cine.rz || 0) + (wantR - (cine.rz || 0)) * (1 - Math.exp(-rdt * 5));
       lb += (cine.lb - lb) * k; sl += (cine.sl - sl) * k;
-      if (cine.done && Math.abs(cine.z - 1) < 0.004 && lb < 0.02 && sl < 0.02) { cine = null; lb = 0; sl = 0; }
-      else { g.translate(cine.x, cine.y); g.scale(cine.z, cine.z); g.translate(-cine.x, -cine.y); }
+      if (cine.done && Math.abs(cine.z - 1) < 0.004 && Math.abs(cine.rz) < 0.002 && lb < 0.02 && sl < 0.02) { cine = null; lb = 0; sl = 0; }
+      else { g.translate(cine.x, cine.y); if (cine.rz) g.rotate(cine.rz); g.scale(cine.z, cine.z); g.translate(-cine.x, -cine.y); }
     }
     g.drawImage(bgCache, 0, 0, W, H);
 
@@ -1201,6 +1285,7 @@ MJ.Renderer = function (canvas, opt) {
     //    → 기물과 판 선은 어떤 연출에도 가려지지 않음 (게임 플레이 우선)
     if (MJ.Store.get().settings.particles) { g.save(); g.globalAlpha = 0.75; MJ.Terrain.updateDraw(g, effDef(), parts, dt, W, H); g.restore(); }
     MJ.Effects.step(fxList, g, dt);
+    if (MJ.VFX) MJ.VFX.under(self, g, dt, now, W, H, cell, S);   // v4.25 스펙타클 연출 (선·기물 아래)
     if (MJ.Style) MJ.Style.trailStep(trail, g, dt);  // 이동 궤적 (기물·선 아래)
     // v4.11 집중선·흰 번쩍임: 판 선과 기물 아래에 그려서 기물·선은 가리지 않음
     if (sl > 0.02 || flashA > 0.01) {
@@ -1271,6 +1356,20 @@ MJ.Renderer = function (canvas, opt) {
     danceTick(S, now);
     // v4.12: 가만히 서 있는 기물은 한 장으로 묶어 두고, 판이 바뀔 때만 다시 그림
     const inLayer = intro ? null : standLayer(S);
+    // v4.25 장기판 연동 빛: 봄 판=포, 여름=차, 가을=마, 겨울=상이 은은하게 빛나고 궁은 모든 판에서 빛남 (기물 아래)
+    if (!intro && MJ.Store.get().settings.seasonGlow !== false) {
+      const sg = SEASON_GLOW[(S.boardDef || {}).id];
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 90; i++) {
+        const p = S.board[i]; if (!p || hiddenIdx.has(i)) continue;
+        const col = p.t === 'K' ? '#ffd86a' : (sg && sg.t === p.t ? sg.c : null); if (!col) continue;
+        const [x, y] = toXY(i), R = radius(p), k = 0.5 + 0.5 * Math.sin(now / 520 + i * 0.7), S2 = R * (3.3 + k * 0.5);
+        g.globalAlpha = (p.t === 'K' ? 0.32 : 0.42) + k * 0.22; g.drawImage(MJ.glowSprite(col), x - S2 / 2, y - S2 / 2, S2, S2);
+        g.globalAlpha = 0.35 + k * 0.25; g.strokeStyle = col; g.lineWidth = Math.max(1.2, R * 0.06);
+        g.beginPath(); g.ellipse(x, y + R * 0.95, R * (1.0 + k * 0.15), R * (0.3 + k * 0.05), 0, 0, 7); g.stroke();
+      }
+      g.restore();
+    }
     if (inLayer && inLayer.size) {
       if (MJ.Store.get().settings.aura !== false) {
         const pulse = 0.5 + 0.5 * Math.sin(now / 400);
@@ -1290,9 +1389,30 @@ MJ.Renderer = function (canvas, opt) {
         if (u < 0) continue;
         if (u < 1) {
           const R0 = radius(p), e = u < 0.7 ? Math.pow(u / 0.7, 2) : 1, b = u >= 0.7 ? Math.sin((u - 0.7) / 0.3 * Math.PI) : 0;
-          const lift = (1 - e) * cell * 2.2 + b * cell * 0.12, sc = 1 + (1 - e) * 0.5;
+          const en = intro.entry || 'drop', eo = 1 - Math.pow(1 - Math.min(1, u / 0.8), 3);
           g.save(); g.globalAlpha = 0.3 * e; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y + R0 * 0.98, R0 * 0.9 * e, R0 * 0.26 * e, 0, 0, 7); g.fill(); g.restore();
-          drawPiece(p, x, y - lift, { alpha: Math.min(1, u * 3), scale: sc, sx: u >= 0.7 && u < 0.85 ? 1.12 : 1, sy: u >= 0.7 && u < 0.85 ? 0.88 : 1 });
+          const squash = { sx: u >= 0.7 && u < 0.85 ? 1.12 : 1, sy: u >= 0.7 && u < 0.85 ? 0.88 : 1 };
+          if (en === 'rise') {          // 땅에서 빛과 함께 솟아오름
+            g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - u) * 0.8; const gs = R0 * 3; g.drawImage(MJ.glowSprite(auraOf(p.s)), x - gs / 2, y - gs / 2 + R0 * 0.6, gs, gs); g.restore();
+            drawPiece(p, x, y + (1 - eo) * cell * 0.9, Object.assign({ alpha: Math.min(1, u * 2.5), scale: 0.6 + eo * 0.4 }, squash));
+          } else if (en === 'slide') {  // 옆에서 미끄러져 들어옴
+            const dir = (i % 2 ? 1 : -1); drawPiece(p, x + dir * (1 - eo) * W * 0.6, y, { alpha: Math.min(1, u * 3), scale: 1 + (1 - eo) * 0.2 });
+          } else if (en === 'spiral') { // 가운데에서 소용돌이치며 제자리로
+            const a = (1 - eo) * 5, rr = (1 - eo) * Math.hypot(W, H) * 0.35, cx2 = W / 2 + Math.cos(a + i) * rr, cy2 = H / 2 + Math.sin(a + i) * rr;
+            drawPiece(p, x + (cx2 - x) * (1 - eo), y + (cy2 - y) * (1 - eo), { alpha: Math.min(1, u * 3), scale: 0.4 + eo * 0.6, rotate: (1 - eo) * 6 });
+          } else if (en === 'warp') {   // 빛 고리와 함께 순간이동
+            if (u < 0.5) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - u * 2; g.strokeStyle = auraOf(p.s); g.lineWidth = R0 * 0.18; g.beginPath(); g.arc(x, y, R0 * (0.3 + u * 3), 0, 7); g.stroke(); g.restore(); }
+            const k2 = u < 0.35 ? 0 : Math.min(1, (u - 0.35) / 0.4); if (k2 > 0) drawPiece(p, x, y, { alpha: k2, scale: 1.5 - k2 * 0.5 + Math.sin(k2 * Math.PI) * 0.15, flash: 1 - k2 });
+          } else if (en === 'rain') {   // 빠르게 비처럼 쏟아짐 (꼬리)
+            const ly = (1 - e) * H * 0.9;
+            g.save(); g.globalAlpha = 0.35 * (1 - e); g.strokeStyle = auraOf(p.s); g.lineWidth = R0 * 0.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y - ly - R0 * 3); g.lineTo(x, y - ly); g.stroke(); g.restore();
+            drawPiece(p, x, y - ly + b * cell * 0.1, Object.assign({ alpha: Math.min(1, u * 4) }, squash));
+          } else if (en === 'zip') {    // 뒤에서 앞으로 날아와 착지 (원근)
+            drawPiece(p, x + (W / 2 - x) * (1 - eo) * 0.7, y + (H * 0.15 - y) * (1 - eo) * 0.7, { alpha: Math.min(1, u * 3), scale: 0.3 + eo * 0.7 });
+          } else {
+            const lift = (1 - e) * cell * 2.2 + b * cell * 0.12, sc = 1 + (1 - e) * 0.5;
+            drawPiece(p, x, y - lift, Object.assign({ alpha: Math.min(1, u * 3), scale: sc }, squash));
+          }
           continue;
         }
         if (!intro.landed.has(i)) {
