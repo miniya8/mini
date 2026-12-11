@@ -87,7 +87,7 @@ MJ.Puzzle = (function () {
   function daily() {
     const d = new Date(), key = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
     let h = key; h = (h ^ (h >>> 7)) * 2654435761 >>> 0; h ^= h >>> 13;
-    return { p: MJ.PUZZLES[h % MJ.PUZZLES.length], label: `${d.getMonth() + 1}월 ${d.getDate()}일` };
+    return { p: MJ.PUZZLES[(h >>> 0) % MJ.PUZZLES.length], /* v4.31: 음수가 되는 날 문제를 못 찾던 오류 */ label: `${d.getMonth() + 1}월 ${d.getDate()}일` };
   }
   function menuText() {
     const el = document.querySelector('[data-act="puzzle"] small'); if (!el || !MJ.PUZZLES) return;

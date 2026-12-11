@@ -100,7 +100,7 @@ MJ.Emotes = (function () {
       '눈 뜨고 둔 거 맞지?', '아 귀엽다 ㅋㅋ', '장기 학원 다녀와', '그 수 저작권 등록해', '도망가도 소용없어', '내 기물이 하품한다', '다음 판은 봐줄게~',
     ].map(T) },
   );
-  const BY = new Map(); CATS.forEach(c => c.list.forEach(e => { if (!BY.has(e.id)) BY.set(e.id, e); }));
+  const BY = new Map(); CATS.forEach(c => c.list.forEach(e => { if (!BY.has(e.id)) { e.cat = c.id; BY.set(e.id, e); } }));
   /* v4.28 묶음: 하나 고르면 그 안에서 랜덤 실행 (같은 것 연속 금지) */
   const ids = (...cs) => [...new Set(cs.flatMap(c => (CATS.find(x => x.id === c) || { list: [] }).list.map(e => e.id)))].filter(id => BY.has(id));
   const GROUPS = [
@@ -161,7 +161,7 @@ MJ.Emotes = (function () {
       const b = document.createElement('button'); b.className = 'emo-gb ' + G.id; b.innerHTML = `<i>${G.ic}</i><b>${G.name}</b><small>${G.pool.length}종</small>`;
       b.onclick = () => {
         const now = performance.now(); if (now < cool) { b.classList.add('wait'); setTimeout(() => b.classList.remove('wait'), 300); return; }
-        cool = now + 1100; const id = pickFrom(G); if (!id) return;
+        cool = now + 1600; const id = pickFrom(G); if (!id) return;
         b.classList.add('fire'); setTimeout(() => b.classList.remove('fire'), 350);
         send(id); setTimeout(() => p.remove(), 200);
       };
@@ -189,7 +189,7 @@ MJ.Emotes = (function () {
         b.textContent = e.text || e.id; if (e.say) b.title = e.say;
         b.onclick = () => {
           const now = performance.now(); if (now < cool) { b.classList.add('wait'); setTimeout(() => b.classList.remove('wait'), 300); return; }
-          cool = now + 1200;
+          cool = now + 1600;
           send(e.id); p.remove();
         };
         grid.appendChild(b);
@@ -224,10 +224,15 @@ MJ.Emotes = (function () {
     try { MJ.Audio.sfx(SFX[e.fx] || 'chat'); } catch (er) {}
     if (e.text && e.fx === 'stamp' && opp) { stampAt(opp, e.text, big); }
     else if (e.text) textSticker(x, y, e.text, mine, e.fx);
-    else if (e.fx === 'throw' && opp) throwIt(e, me, opp, big);
+    else if (e.fx === 'throw' && opp) {   // v4.31 한 발로 끝내지 않고 3연타 (마지막은 크게)
+      throwIt(e, me, opp, big, 0.8, true);
+      setTimeout(() => throwIt(e, me, opp, big, 0.9, true), 330);
+      setTimeout(() => throwIt(Object.assign({}, e, { boom: e.boom || true }), me, opp, big, 1.35, false), 760);
+    }
     else if (NEW[e.fx]) { main(e, x, y, big, mine, null); NEW[e.fx](e, x, y, big, mine, opp || me); }
     else main(e, x, y, big, mine, opp);
     if (e.say && e.fx !== 'throw') setTimeout(() => sayLine(x, y + big * 0.62, e.say, mine), 120);
+    try { encore(e, x, y, big, mine, opp); } catch (er) {}   // v4.31 2단·3단 연출
     if (mine && MJ.Mascot) try { MJ.Mascot.react('emote', e.text ? '😂' : id); } catch (er) {}
     return true;
   }
@@ -236,7 +241,7 @@ MJ.Emotes = (function () {
   function main(e, x, y, big, mine, opp) {
     const d = span('emo-big', e.id, x, y, `font-size:${big}px`);
     d.classList.add('fx-' + e.fx);
-    kill(d, 2600);
+    kill(d, 4400);
     const ring = span('emo-ring', null, x, y, `width:${big * 1.5}px;height:${big * 1.5}px`); kill(ring, 900);
     const n = { laugh: 14, rain: 16, confetti: 26, hearts: 12, tears: 14, fire: 14, feather: 12, zzz: 6, circus: 20, crown: 16, shine: 12, skull: 8, freeze: 14, boom: 22, roar: 10, dance: 10 }[e.fx] || 8;
     const G = {
@@ -246,8 +251,9 @@ MJ.Emotes = (function () {
       crown: () => ['✨', '⭐', '💰'][Math.floor(Math.random() * 3)], shine: () => '✨', skull: () => ['💀', '👻'][Math.floor(Math.random() * 2)],
       freeze: () => '❄️', boom: () => ['💥', '🔥', '✨'][Math.floor(Math.random() * 3)], roar: () => '💢', dance: () => ['🎵', '🎶'][Math.floor(Math.random() * 2)],
     }[e.fx] || (() => '✨');
-    for (let i = 0; i < n; i++) setTimeout(() => particle(e.fx, G(), x, y, big), i * (e.fx === 'zzz' ? 160 : 35));
-    if (['shake', 'boom', 'roar', 'skull'].includes(e.fx)) shakeScreen(e.fx === 'boom' || e.fx === 'roar' ? 14 : 8);
+    const n2 = MJ.LITE ? n : Math.round(n * 1.6);   // v4.31 더 많이
+    for (let i = 0; i < n2; i++) setTimeout(() => particle(e.fx, G(), x, y, big), i * (e.fx === 'zzz' ? 160 : 35) + (i >= n ? 900 : 0));
+    if (['shake', 'boom', 'roar', 'skull', 'fire', 'crack'].includes(e.fx)) shakeScreen(e.fx === 'boom' || e.fx === 'roar' ? 18 : 11);
     if (['boom', 'crown', 'shine', 'freeze', 'skull'].includes(e.fx)) flash(e.fx === 'skull' ? 'rgba(0,0,0,.45)' : e.fx === 'freeze' ? 'rgba(160,230,255,.35)' : e.fx === 'crown' ? 'rgba(255,215,80,.35)' : 'rgba(255,255,255,.45)');
     if (['point', 'slash', 'rocket', 'roar'].includes(e.fx) && opp) aimAt(e, x, y, opp, big);
   }
@@ -279,10 +285,11 @@ MJ.Emotes = (function () {
     setTimeout(() => { burstAt(opp.x, opp.y, e.fx === 'point' ? '😵' : '💥', big * 0.7); if (e.fx !== 'point') shakeScreen(10); }, 800);
   }
   /* 던지기: 포물선으로 날아가 상대 궁에 철퍼덕 */
-  function throwIt(e, me, opp, big) {
+  function throwIt(e, me, opp, big, k, quiet) {
+    k = k || 1;
     const [sx, sy] = clampXY(me.x, me.y, 40);
     const dx = opp.x - sx, dy = opp.y - sy, lift = -Math.max(140, Math.abs(dy) * 0.45);
-    const p = span('emo-pt throw', e.id, sx, sy, `font-size:${big * 0.62}px`);
+    const p = span('emo-pt throw', e.id, sx, sy, `font-size:${big * 0.62 * k}px`);
     const T = 820;
     anim(p, [
       { transform: 'translate(0,0) rotate(0deg) scale(.7)' },
@@ -292,16 +299,17 @@ MJ.Emotes = (function () {
     setTimeout(() => {
       p.remove();
       try { MJ.Audio.sfx(e.boom ? 'slam' : 'capture'); } catch (er) {}
-      splat(opp.x, opp.y, e.splat || '#fff', big, e.id);
+      splat(opp.x + (quiet ? rnd(-20, 20) : 0), opp.y + (quiet ? rnd(-16, 16) : 0), e.splat || '#fff', big * k, e.id);
       if (e.boom) { burstAt(opp.x, opp.y, '💥', big * 1.1); flash('rgba(255,200,120,.5)'); }
       if (e.bonk) burstAt(opp.x, opp.y - big * 0.4, '💫', big * 0.6);
       shakeScreen(e.boom ? 16 : 9);
       const [tx, ty] = clampXY(opp.x, opp.y + (opp.y < innerHeight / 2 ? big * 0.75 : -big * 0.75), 90);
-      if (e.say) sayLine(tx, ty, e.say, false, true);
+      if (e.say && !quiet) sayLine(tx, ty, e.say, false, true);
+      if (!quiet) { dizzy(opp, big); comic(opp.x, opp.y - big * 0.55, pick(['철퍼덕!!', '명중!!', '정통으로!', '퍽퍽퍽!']), big, '#ff3b3b'); }
     }, T);
   }
   function splat(x, y, col, big, ch) {
-    const s = span('emo-splat', null, x, y, `--c:${col};width:${big * 1.25}px;height:${big * 1.25}px`); kill(s, 2400);
+    const s = span('emo-splat', null, x, y, `--c:${col};width:${big * 1.35}px;height:${big * 1.35}px`); kill(s, 4000);
     for (let i = 0; i < 10; i++) {
       const a = rnd(0, Math.PI * 2), r = big * rnd(0.5, 1.1);
       const dpl = span('emo-drop', null, x, y, `--c:${col};width:${rnd(10, 22)}px;height:${rnd(10, 22)}px`);
@@ -320,19 +328,80 @@ MJ.Emotes = (function () {
   function textSticker(x, y, text, mine, fx) {
     const d = span('emo-txt' + (mine ? ' me' : ' opp'), text, x, y);
     d.classList.add('fx-' + fx);
-    kill(d, 2800);
+    kill(d, 4400);
     if (fx === 'laugh') for (let i = 0; i < 12; i++) setTimeout(() => particle('laugh', 'ㅋ', x, y, 120), i * 40);
     if (fx === 'shake') shakeScreen(7);
   }
   function sayLine(x, y, text, mine, hit) {
     const [cx, cy] = clampXY(x, y, 80);
-    const d = span('emo-say' + (hit ? ' hit' : '') + (mine ? ' me' : ''), text, cx, cy); kill(d, 2300);
+    const d = span('emo-say' + (hit ? ' hit' : '') + (mine ? ' me' : ''), text, cx, cy); kill(d, 3700);
   }
   function flash(col) { const f = span('emo-flash', null, 0, 0, `background:${col}`); kill(f, 500); }
   function shakeScreen(px) {
     const el = document.querySelector('#scr-game .board-wrap'); if (!el || !el.animate) return;
     const k = []; for (let i = 0; i < 8; i++) k.push({ transform: `translate(${rnd(-px, px)}px,${rnd(-px, px)}px)` }); k.push({ transform: 'translate(0,0)' });
     el.animate(k, { duration: 420, easing: 'linear' });
+  }
+
+
+  /* ---------- v4.31 더 길고 강렬하게: 만화 효과음 글자 · 집중선 · 상대 궁 직격 · 어질어질 별 ---------- */
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const WORDS = {
+    laugh: ['ㅋㅋㅋ폭발!', '빵 터짐!', '배꼽 실종!'], circus: ['짜잔~!', '서커스 개장!'], wiggle: ['메~롱!', '약오르지~'], spin: ['빙글빙글~', '어지럽지?'],
+    point: ['너!!', '딱 걸렸어!'], zzz: ['쿨쿨…', '드르렁~'], slow: ['느릿느릿…'], feather: ['꼬꼬댁!'], rain: ['쏴아아~', '우수수!'], drop: ['툭!', '쿵…'],
+    melt: ['스르륵…'], shrink: ['쪼그라듦!'], skull: ['꽥!', '사망!'], shine: ['반짝!', '번쩍!'], pump: ['우쭐!', '근육 쾅!'], fire: ['활활!!', '불타올라!'],
+    crown: ['왕 등극!', '무릎 꿇어라!'], roar: ['크아앙!!', '어흥!!'], slash: ['서걱!!', '베었다!'], bye: ['안녕~ 잘 가~'], dance: ['룰루~♪', '신난다!'],
+    rocket: ['슈우웅!!', '발사!!'], shake: ['덜덜덜!', '부들부들!'], tears: ['흑흑…', '엉엉!'], boom: ['콰쾅!!', '대폭발!!'], pop: ['뿅!', '앗!'],
+    freeze: ['꽁꽁!', '얼음!'], confetti: ['축하축하!', '빵빠레!'], hearts: ['두근!', '사랑해~'], stampede: ['두두두두!!', '우르르!'], stamp: ['쾅!!', '찍혔다!'],
+    crack: ['와장창!!', '빠직!!'], flood: ['풍덩!!', '첨벙!'], photo: ['찰칵!', '박제!'], meter: ['삐빅!', '측정 완료!'], gas: ['뿌웅~', '부왁!'],
+    spotlight: ['주목!!', '여기 봐!'], clap: ['짝… 짝…', '대~단해~'],
+  };
+  const BONK = new Set(['mock', 'mock2', 'taunt', 'taunt2', 'snipe', 'rage', 'text', 'text2']);
+  function comic(x, y, text, big, col) {   // 만화 효과음 글자 (기울어져 튀어나왔다 사라짐)
+    const [cx, cy] = clampXY(x, y, 70);
+    const d = span('emo-comic', text, cx, cy, `font-size:${Math.max(30, big * 0.34)}px;--cc:${col || '#ffe14a'};rotate:${rnd(-14, 14)}deg`);
+    kill(d, 1500);
+  }
+  function burstLines(x, y, big, col) {   // 이모지 뒤 만화 집중선 (짧게, 반투명)
+    if (MJ.LITE) return;
+    const d = span('emo-burst', null, x, y, `width:${big * 2.6}px;height:${big * 2.6}px;--bc:${col || 'rgba(255,255,255,.55)'}`); kill(d, 900);
+  }
+  function dizzy(opp, big) {   // 상대 궁 위에 빙글빙글 도는 별 (궁 위쪽에 띄워 기물을 가리지 않음)
+    if (!opp) return;
+    const cy = opp.y - (opp.cell || 40) * 0.95;
+    ['💫', '⭐', '✨', '💫'].forEach((ch, i) => {
+      const d = span('emo-pt emo-orbit', ch, opp.x, cy, `font-size:${Math.max(18, big * 0.17)}px;--r:${(opp.cell || 40) * 0.55}px;animation-delay:${-i * 0.22}s`);
+      kill(d, 2600);
+    });
+  }
+  function bonk(e, x, y, opp, big, mine) {   // 이모지 분신이 상대 궁으로 날아가 '퍽!'
+    const ch = e.text ? '💢' : e.id;
+    const dx = opp.x - x, dy = opp.y - y;
+    const p = span('emo-pt', ch, x, y, `font-size:${big * 0.6}px`);
+    anim(p, [{ transform: 'translate(0,0) scale(.8) rotate(0deg)', opacity: 0 }, { transform: 'translate(0,-20px) scale(1.25) rotate(-15deg)', opacity: 1, offset: 0.25 },
+      { transform: `translate(${dx}px,${dy}px) scale(1.05) rotate(20deg)`, opacity: 1, offset: 0.62 },
+      { transform: `translate(${dx * 0.92}px,${dy * 0.92 - 50}px) scale(.9) rotate(-200deg)`, opacity: 0 }], { duration: 1100, easing: 'cubic-bezier(.5,0,.6,1)' });
+    kill(p, 1150);
+    setTimeout(() => {
+      try { MJ.Audio.sfx('slam'); } catch (er) {}
+      burstAt(opp.x, opp.y, '💥', big * 0.8); shakeScreen(14); flash('rgba(255,255,255,.28)');
+      comic(opp.x, opp.y - big * 0.6, pick(['퍽!!', '빡!!', '뿅!!', '딱!!', '쾅!!']), big, '#ff5a5a');
+      dizzy(opp, big);
+      const [tx, ty] = clampXY(opp.x, opp.y + (opp.y < innerHeight / 2 ? big * 0.8 : -big * 0.8), 80);
+      setTimeout(() => sayLine(tx, ty, pick(['아야!', '으악!', '억!', '눈앞이 핑글~', '반칙이야!']), !mine, true), 250);
+    }, 680);
+  }
+  function encore(e, x, y, big, mine, opp) {
+    const fx = e.fx;
+    // 1단: 시작과 함께 집중선 + 효과음 글자
+    burstLines(x, y, big, mine ? 'rgba(255,220,120,.5)' : 'rgba(150,200,255,.5)');
+    if (fx !== 'throw') setTimeout(() => comic(x + rnd(-big * 0.5, big * 0.5), y - big * 0.75, pick(WORDS[fx] || ['뿅!', '두둥!']), big), 180);
+    if (fx === 'throw') return;   // 던지기는 3연타로 따로 처리
+    // 2단: 조롱·도발·저격·분노는 상대 궁 직격 / 그 밖은 한 번 더 크게 튀어나옴
+    if (opp && BONK.has(e.cat)) setTimeout(() => bonk(e, x, y, opp, big, mine), 1500);
+    else if (!e.text) setTimeout(() => { const d = span('emo-pt emo-again', e.id, x, y, `font-size:${big * 0.9}px`); kill(d, 1300); burstLines(x, y, big * 1.2); comic(x, y + big * 0.7, pick(WORDS[fx] || ['한 번 더!']), big * 0.9, '#9fe0ff'); }, 1700);
+    // 3단: 마무리 웃음 폭풍 (조롱 계열)
+    if (BONK.has(e.cat) && !MJ.LITE) setTimeout(() => { for (let i = 0; i < 10; i++) setTimeout(() => particle('laugh', pick(['ㅋ', 'ㅋ', '😂', '🤣', 'ㅎ']), x, y, big), i * 45); }, 2900);
   }
 
   /* ---------- v4.28 새 이펙트 ---------- */

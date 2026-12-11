@@ -1015,19 +1015,20 @@ MJ.Game = (function () {
         if (io) io.observe(cv); else cv._draw();
         c.onclick = () => {
           // 멀티는 어느 진영이 될지 모르니 초·한 둘 다 바꿈
-          (st.mode === 'online' ? ['cho', 'han'] : [side]).forEach(sd => MJ.CONFIG.skinnableTypes.forEach(t => { L().skins[sd][t] = sk.id; }));
+          (st.mode === 'online' ? ['cho', 'han'] : [side]).forEach(sd => MJ.applySkinSide(L(), sd, sk.id));   // v4.31 궁도 그 스킨의 왕으로
           MJ.Store.save(); MJ.emit('loadout');
           try { MJ.Assets.preloadLoadout(L()); } catch (e) {}
           if (st.mode === 'online') MJ.Lobby.resendHello();   // 상대에게도 바뀐 스킨 전달
           row.querySelectorAll('.skp-card').forEach(x => x.classList.remove('on')); c.classList.add('on');
           MJ.Audio.sfx('select');
-          info.textContent = `✨ ${MJ.CONFIG.sides[side].name} 기물: ${sk.name} — 다음 판에 적용돼요`;
+          const kk = MJ.kingForSkin(sk.id);
+          info.textContent = `✨ ${MJ.CONFIG.sides[side].name} 기물: ${sk.name}${kk ? ' · 궁: ' + kk.name : ''} — 다음 판에 적용돼요`;
         };
         row.appendChild(c);
       });
       panel.appendChild(row);
       const info = document.createElement('small'); info.className = 'skp-info';
-      info.textContent = '옆으로 밀어서 고르세요 · 궁(왕)은 그대로예요';
+      info.textContent = '옆으로 밀어서 고르세요 · 궁(왕)도 그 스킨의 왕으로 바뀌어요';
       panel.appendChild(info);
       // 지금 쓰는 스킨이 보이게 스크롤
       setTimeout(() => { const on = row.querySelector('.skp-card.on'); if (on) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2; }, 30);

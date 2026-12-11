@@ -153,6 +153,8 @@ MJ.Style = (function () {
     const skins = Rg.list('skin', s => !s.types);
     const mixAll = Math.random() < 0.35;
     ['cho', 'han'].forEach(s => { const one = pick(skins).id; MJ.CONFIG.skinnableTypes.forEach(t => { Lo.skins[s][t] = mixAll ? pick(skins).id : one; }); });
+    // v4.31 궁은 고른 기물 스킨(차 기준)의 왕으로 맞춤 (짝 왕이 없는 스킨이면 랜덤 왕 그대로)
+    ['cho', 'han'].forEach(s => { const k = MJ.kingForSkin && MJ.kingForSkin(Lo.skins[s].R); if (k) Lo.kings[s] = k.id; });
     Lo.weather = pick(WEATHER).id; Lo.trail = pick(TRAILS.slice(1)).id; Lo.victory = pick(VICTORY).id;
     if (MJ.FxPack) { const F = MJ.FxPack; Lo.select = pick(F.SELECT).id; Lo.capture = pick(F.CAPTURE).id; Lo.land = pick(F.LAND.filter(x => x.id !== 'none')).id; Lo.mark = pick(F.MARK).id; }
     return Lo;

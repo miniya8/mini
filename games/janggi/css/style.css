@@ -1489,25 +1489,25 @@ html.wide .v2 .gside { grid-column: 2; grid-row: 3; }
 
 .emo-layer { position: fixed; inset: 0; z-index: 62; pointer-events: none; overflow: hidden; }
 .emo-layer > span { position: absolute; transform-origin: center; line-height: 1; translate: -50% -50%; will-change: transform, opacity; }
-.emo-big { filter: drop-shadow(0 8px 14px rgba(0,0,0,.6)); animation: emoin 2.6s cubic-bezier(.2,1.5,.4,1) forwards; }
+.emo-big { filter: drop-shadow(0 8px 14px rgba(0,0,0,.6)); animation: emoin 4.2s cubic-bezier(.2,1.5,.4,1) forwards; }
 @keyframes emoin { 0% { transform: scale(.1) rotate(-30deg); opacity: 0; } 12% { transform: scale(1.25) rotate(8deg); opacity: 1; } 22% { transform: scale(.95); }
   30% { transform: scale(1.05); } 82% { transform: scale(1); opacity: 1; } 100% { transform: scale(.6) translateY(-40px); opacity: 0; } }
-.emo-big.fx-laugh { animation: emoin 2.6s forwards, emobounce .28s 6 alternate .3s; }
+.emo-big.fx-laugh { animation: emoin 4.2s forwards, emobounce .28s 10 alternate .3s; }
 @keyframes emobounce { to { translate: -50% -62%; } }
-.emo-big.fx-wiggle, .emo-big.fx-point { animation: emoin 2.6s forwards, emowig .16s 10 alternate .3s; }
+.emo-big.fx-wiggle, .emo-big.fx-point { animation: emoin 4.2s forwards, emowig .16s 18 alternate .3s; }
 @keyframes emowig { from { rotate: -14deg; } to { rotate: 14deg; } }
-.emo-big.fx-spin, .emo-big.fx-circus { animation: emoin 2.6s forwards, emospin .7s 3 linear .25s; }
+.emo-big.fx-spin, .emo-big.fx-circus { animation: emoin 4.2s forwards, emospin .7s 5 linear .25s; }
 @keyframes emospin { to { rotate: 360deg; } }
-.emo-big.fx-melt { animation: emomelt 2.6s forwards; }
+.emo-big.fx-melt { animation: emomelt 4.2s forwards; }
 @keyframes emomelt { 0% { transform: scale(.2); opacity: 0; } 15% { transform: scale(1.1); opacity: 1; } 70% { transform: scaleY(.45) scaleX(1.4) translateY(40%); opacity: 1; } 100% { transform: scaleY(.1) scaleX(1.7) translateY(80%); opacity: 0; } }
-.emo-big.fx-shrink { animation: emoshrink 2.6s forwards; }
+.emo-big.fx-shrink { animation: emoshrink 4.2s forwards; }
 @keyframes emoshrink { 0% { transform: scale(1.6); opacity: 0; } 15% { transform: scale(1.2); opacity: 1; } 75% { transform: scale(.25); opacity: 1; } 100% { transform: scale(.05); opacity: 0; } }
-.emo-big.fx-slow { animation: emoin 2.6s forwards, emoslow 2.2s ease-in-out .2s; }
+.emo-big.fx-slow { animation: emoin 4.2s forwards, emoslow 3.8s ease-in-out .2s; }
 @keyframes emoslow { from { translate: -90% -50%; } to { translate: -10% -50%; } }
-.emo-big.fx-bye { animation: emoin 2.6s forwards, emowig .22s 8 alternate .2s; }
-.emo-big.fx-pump, .emo-big.fx-dance { animation: emoin 2.6s forwards, emopump .3s 6 alternate .25s; }
+.emo-big.fx-bye { animation: emoin 4.2s forwards, emowig .22s 14 alternate .2s; }
+.emo-big.fx-pump, .emo-big.fx-dance { animation: emoin 4.2s forwards, emopump .3s 10 alternate .25s; }
 @keyframes emopump { to { transform: scale(1.18) rotate(-6deg); } }
-.emo-big.fx-shake, .emo-big.fx-roar, .emo-big.fx-boom { animation: emoin 2.6s forwards, emoshk .07s 18 alternate .2s; }
+.emo-big.fx-shake, .emo-big.fx-roar, .emo-big.fx-boom { animation: emoin 4.2s forwards, emoshk .07s 34 alternate .2s; }
 @keyframes emoshk { from { translate: -54% -50%; } to { translate: -46% -50%; } }
 .emo-big.fx-skull { filter: drop-shadow(0 0 22px rgba(160,0,255,.8)); }
 .emo-big.fx-crown, .emo-big.fx-shine { filter: drop-shadow(0 0 24px rgba(255,215,80,.95)); }
@@ -1520,22 +1520,34 @@ html.wide .v2 .gside { grid-column: 2; grid-row: 3; }
 .emo-pt.ko { color: #fff36b; font-weight: 900; -webkit-text-stroke: 2px #6b2a00; font-family: 'Jua', 'Black Han Sans', sans-serif; }
 .emo-pt.throw { filter: drop-shadow(0 10px 10px rgba(0,0,0,.55)); }
 .emo-splat { border-radius: 46% 54% 38% 62% / 55% 40% 60% 45%; background: radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--c) 70%, white), var(--c) 55%, transparent 72%);
-  opacity: .92; animation: emosplat 2.4s ease-out forwards; mix-blend-mode: normal; }
+  opacity: .92; animation: emosplat 3.9s ease-out forwards; mix-blend-mode: normal; }
 @keyframes emosplat { 0% { transform: scale(.1); } 10% { transform: scale(1.15, .85); } 20% { transform: scale(1); } 75% { opacity: .85; } 100% { transform: scale(1.05, 1.25) translateY(18px); opacity: 0; } }
 .emo-drop { border-radius: 50%; background: var(--c); box-shadow: 0 0 6px rgba(0,0,0,.35); }
 .emo-txt { max-width: 82vw; padding: 14px 22px; border-radius: 24px; font-size: clamp(26px, 7.5vw, 44px); font-weight: 900; color: #fff; text-align: center; line-height: 1.15;
   font-family: 'Jua', 'Black Han Sans', sans-serif; -webkit-text-stroke: 1.5px rgba(0,0,0,.55); white-space: nowrap;
-  background: linear-gradient(135deg, #ff3d7f, #ff9a1f); box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 0 4px rgba(255,255,255,.85); animation: emoin 2.8s cubic-bezier(.2,1.5,.4,1) forwards; }
+  background: linear-gradient(135deg, #ff3d7f, #ff9a1f); box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 0 4px rgba(255,255,255,.85); animation: emoin 4.2s cubic-bezier(.2,1.5,.4,1) forwards; }
 .emo-txt.opp { background: linear-gradient(135deg, #6b3cff, #1fb6ff); }
-.emo-txt.fx-shake { animation: emoin 2.8s forwards, emoshk .07s 14 alternate .2s; }
-.emo-txt.fx-wiggle { animation: emoin 2.8s forwards, emowig .18s 8 alternate .3s; }
-.emo-txt.fx-laugh { animation: emoin 2.8s forwards, emobounce .26s 6 alternate .3s; }
+.emo-txt.fx-shake { animation: emoin 4.2s forwards, emoshk .07s 26 alternate .2s; }
+.emo-txt.fx-wiggle { animation: emoin 4.2s forwards, emowig .18s 14 alternate .3s; }
+.emo-txt.fx-laugh { animation: emoin 4.2s forwards, emobounce .26s 10 alternate .3s; }
 .emo-say { padding: 6px 14px; border-radius: 99px; background: rgba(0,0,0,.78); color: #fff36b; font-size: clamp(16px, 4.6vw, 24px); font-weight: 900; white-space: nowrap;
-  border: 2px solid rgba(255,243,107,.7); animation: emosay 2.3s cubic-bezier(.2,1.5,.4,1) forwards; }
+  border: 2px solid rgba(255,243,107,.7); animation: emosay 3.6s cubic-bezier(.2,1.5,.4,1) forwards; }
 .emo-say.hit { background: rgba(160,0,30,.85); color: #fff; border-color: #fff; }
 @keyframes emosay { 0% { transform: scale(.3); opacity: 0; } 12% { transform: scale(1.15); opacity: 1; } 22% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
 .emo-flash { position: absolute; inset: 0; translate: none !important; width: 100%; height: 100%; animation: emoflash .5s ease-out forwards; }
 @keyframes emoflash { from { opacity: 1; } to { opacity: 0; } }
+/* v4.31 이모트 강화: 만화 효과음 글자 · 집중선 · 어질어질 별 · 한 번 더 */
+.emo-comic { font-family: 'Black Han Sans', 'Jua', sans-serif; color: var(--cc); white-space: nowrap; -webkit-text-stroke: 3px #1a0a20; paint-order: stroke fill;
+  text-shadow: 4px 5px 0 #1a0a20, 0 0 18px rgba(255,255,255,.55); animation: emocomic 1.5s cubic-bezier(.2,1.6,.4,1) forwards; }
+@keyframes emocomic { 0% { transform: scale(.1); opacity: 0; } 18% { transform: scale(1.35); opacity: 1; } 30% { transform: scale(.95); } 40% { transform: scale(1.05); } 80% { opacity: 1; transform: scale(1); } 100% { transform: scale(1.25) translateY(-24px); opacity: 0; } }
+.emo-burst { border-radius: 50%; background: repeating-conic-gradient(from 0deg, var(--bc) 0deg 3deg, transparent 3deg 14deg);
+  -webkit-mask: radial-gradient(circle, transparent 28%, #000 36%, #000 60%, transparent 71%); mask: radial-gradient(circle, transparent 28%, #000 36%, #000 60%, transparent 71%);
+  animation: emoburst .9s ease-out forwards; }
+@keyframes emoburst { 0% { transform: scale(.3) rotate(0deg); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1.25) rotate(25deg); opacity: 0; } }
+.emo-orbit { animation: emoorbit .9s linear infinite; }
+@keyframes emoorbit { from { transform: rotate(0deg) translateX(var(--r)) rotate(0deg) scaleY(.6); } to { transform: rotate(360deg) translateX(var(--r)) rotate(-360deg) scaleY(.6); } }
+.emo-again { animation: emoagain 1.3s cubic-bezier(.2,1.6,.4,1) forwards; filter: drop-shadow(0 0 22px rgba(255,255,255,.8)); }
+@keyframes emoagain { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 25% { transform: scale(1.5) rotate(10deg); opacity: 1; } 45% { transform: scale(1.1); } 80% { opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .emo-layer > span { animation-duration: .01s !important; } }
 
 /* ---------- v4.20 기물 스킨 고르기 창: 세로 목록 · 마지막 카드까지 끝까지 보이게 ---------- */

@@ -3,6 +3,18 @@
  *  - 세로 격자 목록이라 마지막 스킨까지 위아래로 밀어 끝까지 볼 수 있음 (아래쪽 여백·안전 영역 포함)
  *  - MJ.SkinPick.open({ sides:['cho','han'], focus:'cho', okLabel:'대국 시작', onDone(){} , cancel:true })
  * ========================================================= */
+/* v4.31 스킨에 짝지어진 왕: '<스킨id>-king' 또는 skin 필드가 같은 왕 (지운 왕은 제외) */
+MJ.kingForSkin = function (id) {
+  const R = MJ.Registry, ok = k => k && !k.hidden;
+  const k = R.get('king', id + '-king'); if (ok(k)) return k;
+  return R.list('king', x => x.skin === id && !x.hidden)[0] || null;
+};
+/* 진영 기물을 한 스킨으로 바꾸고, 그 스킨의 왕이 있으면 궁도 같이 바꿈 */
+MJ.applySkinSide = function (L, sd, id) {
+  MJ.CONFIG.skinnableTypes.forEach(t => { L.skins[sd][t] = id; });
+  const k = MJ.kingForSkin(id); if (k) L.kings[sd] = k.id;
+  return k;
+};
 MJ.SkinPick = (function () {
   let box = null;
   const L = () => MJ.Store.get().loadout;
@@ -16,7 +28,7 @@ MJ.SkinPick = (function () {
     const sides = o.sides || ['cho', 'han'];
     let side = o.focus && sides.includes(o.focus) ? o.focus : sides[0];
     box = document.createElement('div'); box.className = 'skpk';
-    box.innerHTML = '<div class="skpk-win"><div class="skpk-head"><b>♟️ 기물 스킨 고르기</b><small>카드를 누르면 그 진영 기물(궁 제외)이 모두 바뀌어요</small></div>'
+    box.innerHTML = '<div class="skpk-win"><div class="skpk-head"><b>♟️ 기물 스킨 고르기</b><small>카드를 누르면 그 진영 기물과 궁(왕)이 그 스킨으로 바뀌어요</small></div>'
       + '<div class="skpk-tabs"></div><div class="skpk-grid"></div><div class="skpk-foot"></div></div>';
     document.body.appendChild(box);
     const tabs = box.querySelector('.skpk-tabs'), grid = box.querySelector('.skpk-grid'), foot = box.querySelector('.skpk-foot');
@@ -28,7 +40,8 @@ MJ.SkinPick = (function () {
       sides.forEach(sd => {
         const t = document.createElement('button'); t.className = 'skpk-tab' + (sd === side ? ' on' : '');
         const sk = MJ.Registry.get('skin', curOf(sd));
-        t.innerHTML = `<b>${MJ.CONFIG.sides[sd].name}</b><small>${sk ? sk.name : '-'}</small>`;
+        const kg = MJ.Registry.get('king', L().kings[sd]);
+        t.innerHTML = `<b>${MJ.CONFIG.sides[sd].name}</b><small>${sk ? sk.name : '-'}${kg ? ' · 👑 ' + kg.name : ''}</small>`;
         t.style.setProperty('--sc', MJ.CONFIG.sides[sd].aura || MJ.CONFIG.sides[sd].color);
         t.onclick = () => { if (side === sd) return; side = sd; MJ.Audio.sfx('button'); drawTabs(); drawGrid(); };
         tabs.appendChild(t);
@@ -48,7 +61,7 @@ MJ.SkinPick = (function () {
         cv._draw = () => { try { MJ.UI.thumbPiece(cv, piece, sk); } catch (e) {} };
         cvs.push(cv); if (io) io.observe(cv); else cv._draw();
         c.onclick = () => {
-          (o.bothSides ? ['cho', 'han'] : [side]).forEach(sd => MJ.CONFIG.skinnableTypes.forEach(t => { L().skins[sd][t] = sk.id; }));
+          (o.bothSides ? ['cho', 'han'] : [side]).forEach(sd => MJ.applySkinSide(L(), sd, sk.id));
           MJ.Store.save(); MJ.emit && MJ.emit('loadout');
           try { MJ.Assets.preloadLoadout(L()); } catch (e) {}
           grid.querySelectorAll('.skpk-card').forEach(x => x.classList.remove('on')); c.classList.add('on');
@@ -65,7 +78,7 @@ MJ.SkinPick = (function () {
       cvs.forEach(cv => { const q = cv.getBoundingClientRect(); if (q.bottom > r.top - 200 && q.top < r.bottom + 200) cv._draw(); }); });
     const rnd = document.createElement('button'); rnd.className = 'btn skpk-rnd'; rnd.textContent = '🎲 랜덤';
     rnd.onclick = () => { const all = MJ.Registry.list('skin', s => !s.types && !s.hidden && s.sprite); const sk = all[(Math.random() * all.length) | 0];
-      (o.bothSides ? ['cho', 'han'] : [side]).forEach(sd => MJ.CONFIG.skinnableTypes.forEach(t => { L().skins[sd][t] = sk.id; })); MJ.Store.save(); MJ.Audio.sfx('select'); drawTabs(); drawGrid(); o.onPick && o.onPick(sk, side); };
+      (o.bothSides ? ['cho', 'han'] : [side]).forEach(sd => MJ.applySkinSide(L(), sd, sk.id)); MJ.Store.save(); MJ.emit && MJ.emit('loadout'); MJ.Audio.sfx('select'); drawTabs(); drawGrid(); o.onPick && o.onPick(sk, side); };
     foot.appendChild(rnd);
     if (o.cancel) { const cb = document.createElement('button'); cb.className = 'btn skpk-no'; cb.textContent = '취소'; cb.onclick = () => { MJ.Audio.sfx('button'); close(); o.onCancel && o.onCancel(); }; foot.appendChild(cb); }
     const ok = document.createElement('button'); ok.className = 'btn primary skpk-ok'; ok.textContent = o.okLabel || '완료';
