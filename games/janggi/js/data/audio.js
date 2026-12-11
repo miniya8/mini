@@ -59,13 +59,6 @@ MJ.register('sfx', [
   { id: 'capture_soccer_H', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 6.196, dur: 0.836 },
   { id: 'dance_soccer', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 7.245, dur: 1.228 },
   // 아이돌 스타 · 무협 전설
-  { id: 'transform_idolstar', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },
-  { id: 'move_idolstar', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
-  { id: 'capture_idolstar', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
-  { id: 'dance_idolstar', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 3.75, dur: 2.247 },
-  { id: 'capture_idolstar_C', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 6.2, dur: 1.228 },
-  { id: 'capture_idolstar_E', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 7.65, dur: 1.045 },
-  { id: 'capture_idolstar_H', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 8.9, dur: 1.045 },
   { id: 'transform_wuxia', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 0.0, dur: 1.437 },
   { id: 'move_wuxia', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 1.65, dur: 0.549 },
   { id: 'capture_wuxia', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 2.4, dur: 0.836 },
@@ -88,10 +81,6 @@ MJ.register('sfx', [
   { id: 'capture_bleach_C', buf: true, sprite: 'assets/audio/sfx/pack_bleach.mp3', start: 4.5, dur: 1.045 },
   { id: 'capture_bleach_E', buf: true, sprite: 'assets/audio/sfx/pack_bleach.mp3', start: 5.75, dur: 1.149 },
   { id: 'capture_bleach_H', buf: true, sprite: 'assets/audio/sfx/pack_bleach.mp3', start: 7.1, dur: 1.045 },
-  { id: 'transform_exorcist', buf: true, sprite: 'assets/audio/sfx/pack_yokai.mp3', start: 0.0, dur: 1.437 },
-  { id: 'move_exorcist', buf: true, sprite: 'assets/audio/sfx/pack_yokai.mp3', start: 1.65, dur: 0.731 },
-  { id: 'capture_exorcist', buf: true, sprite: 'assets/audio/sfx/pack_yokai.mp3', start: 2.6, dur: 0.94 },
-  { id: 'dance_exorcist', buf: true, sprite: 'assets/audio/sfx/pack_yokai.mp3', start: 3.75, dur: 1.228 },
   { id: 'transform_kiwarriors', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 0.0, dur: 1.437 },
   { id: 'move_kiwarriors', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 1.65, dur: 0.549 },
   { id: 'capture_kiwarriors', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 2.4, dur: 0.836 },
@@ -100,13 +89,6 @@ MJ.register('sfx', [
   { id: 'capture_kiwarriors_E', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 5.873, dur: 1.149 },
   { id: 'capture_kiwarriors_H', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 7.223, dur: 1.045 },
   // 에스파 (아이돌 스타 효과음 재사용)
-  { id: 'transform_aespa', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },
-  { id: 'move_aespa', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
-  { id: 'capture_aespa', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
-  { id: 'dance_aespa', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 3.75, dur: 2.247 },
-  { id: 'capture_aespa_C', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 6.2, dur: 1.228 },
-  { id: 'capture_aespa_E', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 7.65, dur: 1.045 },
-  { id: 'capture_aespa_H', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 8.9, dur: 1.045 },
   // 트랜스포머 (건담 효과음 재사용)
   { id: 'transform_chojin', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 0.0, dur: 1.437 },   // v4.21 초인: 기 워리어즈 팩 재사용
   { id: 'move_chojin', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 1.65, dur: 0.549 },
@@ -131,6 +113,10 @@ MJ.register('sfx', [
   { id: 'transform_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },   // v4.25 귀여운 인형들: 먹방 팩 재사용
   { id: 'move_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
   { id: 'capture_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
+  { id: 'transform_modernwar', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 0.0, dur: 1.228 },   // v4.32 현대전: 건담 팩 재사용
+  { id: 'move_modernwar', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 1.45, dur: 0.731 },
+  { id: 'capture_modernwar', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 2.4, dur: 0.94 },
+  { id: 'dance_modernwar', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 7.6, dur: 0.836 },
   { id: 'transform_dessert', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },   // v4.31 디저트 동물들: 아이돌 팩 재사용 (음높이는 voiceOf 가 다르게)
   { id: 'move_dessert', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
   { id: 'capture_dessert', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
@@ -149,13 +135,6 @@ MJ.register('sfx', [
   { id: 'dance_greek', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 3.45, dur: 0.94 },
   // 해군 (모던 효과음 재사용)
   // 스타 테란 (건담 효과음 재사용)
-  { id: 'transform_terran', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 0.0, dur: 1.228 },
-  { id: 'move_terran', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 1.45, dur: 0.731 },
-  { id: 'capture_terran', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 2.4, dur: 0.94 },
-  { id: 'capture_terran_C', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 3.55, dur: 1.228 },
-  { id: 'capture_terran_E', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 5.0, dur: 1.149 },
-  { id: 'capture_terran_H', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 6.35, dur: 1.045 },
-  { id: 'dance_terran', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 7.6, dur: 0.836 },
   // 럭셔리 (아이돌 스타 효과음 재사용)
   { id: 'transform_luxury', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },
   { id: 'move_luxury', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },

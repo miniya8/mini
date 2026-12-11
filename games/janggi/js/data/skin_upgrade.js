@@ -10,17 +10,13 @@
   const U = {
     warlord:      { fx: 'fire',     glow: '#ff7a2a', ranged: 'C',   shot: { C: 'arrow' } },
     gundam:       { fx: 'beam',     glow: '#5ad8ff', ranged: 'CR',  shot: { R: 'bullet' } },
-    idolstar:     { fx: 'petal',    glow: '#ff7ad9', ranged: 'C',   shot: { C: 'heart' } },
     wuxia:        { fx: 'slash',    glow: '#9fffd0', ranged: 'C' },
     bleach:       { fx: 'slash',    glow: '#8fd0ff', ranged: 'C' },
     kiwarriors:   { fx: 'ki',       glow: '#ffd84a', ranged: 'CR' },
-    aespa:        { fx: 'petal',    glow: '#c48bff', ranged: 'C',   shot: { C: 'heart' } },
-    terran:       { fx: 'fire',     glow: '#ffcf5a', ranged: 'CRP', shot: { C: 'rocket', R: 'bullet', P: 'bullet' } },
     luxury:       { fx: 'coin',     glow: '#ffd86a', ranged: 'C',   shot: { C: 'coin' } },
     protoss:      { fx: 'beam',     glow: '#6ad0ff', ranged: 'CR' },
     greek:        { fx: 'thunder',  glow: '#fff07a' },
     mukbang:      { fx: 'coin',     glow: '#ff9a5a', ranged: 'C',   shot: { C: 'coin' } },
-    exorcist:     { fx: 'talisman', glow: '#ff5a5a' },
     demon:        { fx: 'fire',     glow: '#5ab8ff', ranged: 'C' },
     jujutsu:      { fx: 'ki' },
   };
