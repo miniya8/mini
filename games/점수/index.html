@@ -516,10 +516,10 @@
         </div>
 
         <!-- 보조 기능 툴바 -->
-        <div class="flex gap-1.5 overflow-x-auto pb-0.5 -mx-0.5 px-0.5 text-[11px] sm:text-xs font-bold">
-          <button onclick="openResultCard()" class="flex-shrink-0 px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 border border-pink-500/40 text-pink-200 cursor-pointer">📸 결과 카드</button>
-          <button onclick="openRoulette()" class="flex-shrink-0 px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 border border-rose-500/40 text-rose-200 cursor-pointer">🎡 벌칙 룰렛</button>
-          <button onclick="openChangeLog()" class="flex-shrink-0 px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 border border-cyan-500/40 text-cyan-200 cursor-pointer">📜 변경 기록</button>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 text-[11px] sm:text-xs font-bold">
+          <button onclick="openResultCard()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-pink-500/40 text-pink-200 cursor-pointer">📸 결과 카드</button>
+          <button onclick="openRoulette()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-rose-500/40 text-rose-200 cursor-pointer">🎡 벌칙 룰렛</button>
+          <button onclick="openChangeLog()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-cyan-500/40 text-cyan-200 cursor-pointer">📜 변경 기록</button>
           <button id="btn-manage-room" onclick="openManageModal()" class="hidden flex-shrink-0 px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 border border-purple-500/40 text-purple-200 cursor-pointer">⚙️ 모임 관리</button>
         </div>
 
@@ -2559,9 +2559,15 @@
           '<div class="space-y-3">' +
             '<div>' +
               '<label class="block text-[11px] text-gray-300 mb-1">진행 방식 (토너먼트 사다리 vs 풀리그전)</label>' +
-              '<select id="sub-opt-battle-mode" class="w-full px-3 py-2 bg-gray-800 border border-pink-500/50 rounded-xl text-white text-xs font-bold">' +
-                '<option value="tournament">🪜 토너먼트 대진표 (사다리 트리 방식 - 승자 상위 라운드 자동 진출)</option>' +
-                '<option value="league">🔄 풀리그전 / 리그전 (전체 참가자 1:1 순환 매치업 & 대진 추가)</option>' +
+              '<select id="sub-opt-battle-mode" onchange="document.getElementById(\'bracket-size-wrap\').classList.toggle(\'hidden\', this.value !== \'tournament\')" class="w-full px-3 py-2 bg-gray-800 border border-pink-500/50 rounded-xl text-white text-xs font-bold">' +
+                '<option value="tournament">🪜 토너먼트 (이기면 다음 라운드 진출)</option>' +
+                '<option value="league">🔄 풀리그 (모두와 한 번씩 1:1)</option>' +
+              '</select>' +
+            '</div>' +
+            '<div id="bracket-size-wrap">' +
+              '<label class="block text-[11px] text-gray-300 mb-1">🪜 대진표 크기 (인원보다 크게 고르면 한 사람이 여러 번 출전)</label>' +
+              '<select id="sub-opt-bracket-size" class="w-full px-3 py-2 bg-gray-800 border border-amber-500/50 rounded-xl text-white text-xs font-bold">' +
+                bracketSizeOptions(((getActiveRoom() || {}).members || []).length, 'auto') +
               '</select>' +
             '</div>' +
             '<div class="grid grid-cols-2 gap-3">' +
@@ -2650,7 +2656,9 @@
         gameConfig.winPts = Number(document.getElementById('sub-opt-win-pts').value) || 5;
         gameConfig.drawPts = 0;
         gameConfig.lossPts = Number(document.getElementById('sub-opt-loss-pts').value) || 0;
-        gameConfig.tournamentRounds = buildTournamentLadder(room.members);
+        var bSizeEl = document.getElementById('sub-opt-bracket-size');
+        gameConfig.bracketSize = bSizeEl ? (bSizeEl.value === 'auto' ? 'auto' : Number(bSizeEl.value)) : 'auto';
+        regenerateBracket(gameConfig, room.members);
         gameConfig.leagueMatches = buildFullLeagueMatches(room.members);
       } else if (gameType === 'time') {
         gameConfig.order = document.getElementById('sub-opt-time-order').value;
@@ -2683,8 +2691,155 @@
       return copy;
     }
 
-    function buildTournamentLadder(members) {
-      var players = shuffleArray(members);
+    // ---- 중복 출전 지원 ----
+    // 엔트리 이름(예: "철수③") → 실제 참가자 이름("철수")
+    function entryMember(game, name) {
+      if (!name) return name;
+      return (game && game.entryOf && game.entryOf[name]) || name;
+    }
+
+    var CIRCLED_NUMS = ['', '', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩', '⑪', '⑫', '⑬', '⑭', '⑮', '⑯', '⑰', '⑱', '⑲', '⑳'];
+    function entryLabel(member, k) {
+      if (k <= 1) return member;
+      return member + (CIRCLED_NUMS[k] || ('#' + k));
+    }
+
+    function nextPow2(n) { var x = 2; while (x < n) x *= 2; return x; }
+
+    // 같은 사람의 엔트리끼리 일찍 만나지 않도록 자리 배치 (1라운드 맞대결은 최대한 피함)
+    function seedEntries(entries, ownerOf) {
+      var size = entries.length;
+      function penalty(arr) {
+        var pen = 0, w = 1000, blk = 2;
+        while (blk <= size) {
+          for (var st = 0; st < size; st += blk) {
+            var seen = {};
+            for (var i = st; i < st + blk; i++) {
+              var o = ownerOf[arr[i]];
+              if (o !== undefined && o !== null) {
+                if (seen[o]) pen += w;
+                seen[o] = 1;
+              }
+            }
+          }
+          blk *= 2;
+          w = Math.max(1, Math.floor(w / 12));
+        }
+        return pen;
+      }
+      var best = null, bestPen = Infinity;
+      for (var t = 0; t < 30; t++) {
+        var arr = shuffleArray(entries);
+        var cur = penalty(arr);
+        for (var it = 0; it < 600 && cur > 0; it++) {
+          var i1 = Math.floor(Math.random() * size), i2 = Math.floor(Math.random() * size);
+          if (i1 === i2) continue;
+          var tmp = arr[i1]; arr[i1] = arr[i2]; arr[i2] = tmp;
+          var np = penalty(arr);
+          if (np <= cur) cur = np;
+          else { tmp = arr[i1]; arr[i1] = arr[i2]; arr[i2] = tmp; }
+        }
+        if (cur < bestPen) { bestPen = cur; best = arr; }
+        if (bestPen === 0) break;
+      }
+      return best;
+    }
+
+    // size가 숫자면 그 크기(4/8/16/32/64강)로 만들고 빈 자리는 중복 출전으로 채움
+    // size가 'auto'(또는 없음)면 기존처럼 인원에 맞추고 부족한 자리는 부전승
+    function makeBracket(members, size) {
+      var n = (members || []).length;
+      if (n < 2) return { rounds: [], entryOf: {} };
+      var autoSize = nextPow2(n);
+      size = Number(size) || 0;
+      if (!size || size < n) return { rounds: buildTournamentLadder(members), entryOf: {} };
+
+      var entryOf = {};
+      var entries = [];
+      var order = shuffleArray(members);
+      var base = Math.floor(size / n), extra = size % n;
+      order.forEach(function(m, idx) {
+        var cnt = base + (idx < extra ? 1 : 0);
+        for (var k = 1; k <= cnt; k++) {
+          var label = entryLabel(m, k);
+          if (k > 1) entryOf[label] = m;
+          entries.push(label);
+        }
+      });
+      var ownerOf = {};
+      entries.forEach(function(e) { ownerOf[e] = entryOf[e] || e; });
+      var seeded = seedEntries(entries, ownerOf);
+      var rounds = buildTournamentLadder(seeded, { keepOrder: true });
+      return { rounds: rounds, entryOf: entryOf };
+    }
+
+    function regenerateBracket(game, members) {
+      var res = makeBracket(members, game.bracketSize);
+      game.tournamentRounds = res.rounds;
+      game.entryOf = res.entryOf;
+      resolveBracket(game);
+    }
+
+    // 라운드 진출자 갱신 + 같은 사람끼리 만난 경기는 자동 진출 처리
+    function resolveBracket(game) {
+      var rounds = game.tournamentRounds || [];
+      for (var r = 0; r < rounds.length; r++) {
+        var ms = rounds[r].matches || [];
+        for (var k = 0; k < ms.length; k++) {
+          var mt = ms[k];
+          if (r > 0) {
+            var prev = rounds[r - 1].matches || [];
+            var m1 = prev[k * 2], m2 = prev[k * 2 + 1];
+            mt.p1 = m1 ? m1.winner : null;
+            mt.p2 = m2 ? m2.winner : null;
+          }
+          if (mt.isBye) continue;
+          var self = Boolean(mt.p1 && mt.p2 && entryMember(game, mt.p1) === entryMember(game, mt.p2));
+          if (self) {
+            if (!mt.winner || (mt.winner !== mt.p1 && mt.winner !== mt.p2)) mt.winner = mt.p1;
+            mt.autoSelf = true;
+          } else {
+            if (mt.autoSelf) { mt.winner = null; delete mt.autoSelf; }
+            if (mt.winner && mt.winner !== mt.p1 && mt.winner !== mt.p2) mt.winner = null;
+          }
+        }
+      }
+    }
+
+    function changeBracketSize(gameId, newSize) {
+      var room = getActiveRoom();
+      if (!room || !canManageRoom(room)) return;
+      var game = (room.games || []).find(function(g) { return g.id === gameId; });
+      if (!game) return;
+      var hasResult = (game.tournamentRounds || []).some(function(r) {
+        return (r.matches || []).some(function(mt) { return mt.winner && !mt.isBye && !mt.autoSelf; });
+      });
+      if (hasResult && !confirm('대진표 크기를 바꾸면 대진표가 새로 만들어지고 지금까지의 경기 결과가 사라져요.\n계속할까요? (변경 기록에서 되돌릴 수 있어요)')) {
+        renderAll();
+        return;
+      }
+      game.bracketSize = newSize === 'auto' ? 'auto' : Number(newSize);
+      regenerateBracket(game, room.members);
+      saveData();
+      renderAll();
+    }
+
+    function bracketSizeOptions(memberCount, selected) {
+      var opts = [{ v: 'auto', t: '자동 (' + memberCount + '명 · 부족하면 부전승)' }];
+      [4, 8, 16, 32, 64].forEach(function(sz) {
+        if (sz < memberCount) return;
+        var per = sz / memberCount;
+        var label = sz + '강';
+        if (sz > memberCount) label += ' (1인 ' + (Number.isInteger(per) ? per : Math.floor(per) + '~' + Math.ceil(per)) + '회 출전)';
+        opts.push({ v: String(sz), t: label });
+      });
+      return opts.map(function(o) {
+        return '<option value="' + o.v + '"' + (String(selected || 'auto') === o.v ? ' selected' : '') + '>' + o.t + '</option>';
+      }).join('');
+    }
+
+    function buildTournamentLadder(members, opts) {
+      var players = (opts && opts.keepOrder) ? members.slice() : shuffleArray(members);
       var n = players.length;
       if (n < 2) return [];
 
@@ -2738,7 +2893,7 @@
         if (remain === 1) return '🏆 결승전 (FINAL)';
         if (remain === 2) return '🔥 4강 준결승';
         if (remain === 3) return '⚔️ 8강전';
-        return (rIndex + 1) + '라운드 (' + Math.pow(2, remain) + '강)';
+        return Math.pow(2, remain) + '강전';
       };
 
       rounds.push({
@@ -2781,26 +2936,13 @@
       if (!game || !game.tournamentRounds) return;
 
       var curMatch = game.tournamentRounds[roundIdx].matches[matchIdx];
-      if (!curMatch) return;
+      if (!curMatch || curMatch.autoSelf) return;
 
       // 토글 지원 및 다음 라운드 자동 진출 업데이트
       curMatch.winner = (curMatch.winner === winnerName) ? null : winnerName;
 
-      // 이후 라운드 연쇄 업데이트
-      for (var r = roundIdx + 1; r < game.tournamentRounds.length; r++) {
-        var prevRoundMatches = game.tournamentRounds[r - 1].matches;
-        var nextRoundMatches = game.tournamentRounds[r].matches;
-        for (var k = 0; k < nextRoundMatches.length; k++) {
-          var m1 = prevRoundMatches[k * 2];
-          var m2 = prevRoundMatches[k * 2 + 1];
-          var nextM = nextRoundMatches[k];
-          nextM.p1 = m1 ? m1.winner : null;
-          nextM.p2 = m2 ? m2.winner : null;
-          if (nextM.winner && nextM.winner !== nextM.p1 && nextM.winner !== nextM.p2) {
-            nextM.winner = null;
-          }
-        }
-      }
+      // 이후 라운드 연쇄 업데이트 (+ 같은 사람끼리 만나면 자동 진출)
+      resolveBracket(game);
 
       if (roundIdx === game.tournamentRounds.length - 1 && curMatch.winner) {
         playRandomFanfare();
@@ -2832,7 +2974,7 @@
       if (!game) return;
 
       if (game.battleMode === 'tournament') {
-        game.tournamentRounds = buildTournamentLadder(room.members);
+        regenerateBracket(game, room.members);
       } else {
         // 1:1 랜덤 매치업 섞기
         var pool = shuffleArray(room.members);
@@ -3332,13 +3474,19 @@
             game.tournamentRounds.forEach(function(rnd, rIdx) {
               (rnd.matches || []).forEach(function(mt) {
                 if (!mt.winner) return;
-                if (mt.isBye && mt.p1 === m) {
+                var o1 = entryMember(game, mt.p1), o2 = entryMember(game, mt.p2);
+                if (mt.isBye && o1 === m) {
                   tourneyStage = Math.max(tourneyStage, rIdx + 1);
                   hasAny = true;
-                } else if (mt.p1 === m) {
+                } else if (mt.autoSelf && o1 === m) {
+                  // 같은 사람끼리 만난 경기: 승패 없이 다음 라운드 진출만 반영
+                  tourneyStage = Math.max(tourneyStage, rIdx + 2);
+                  hasAny = true;
+                } else if (o1 === m) {
                   if (mt.winner === mt.p1) { wins++; tourneyStage = Math.max(tourneyStage, rIdx + 2); hasAny = true; }
                   else if (mt.winner === mt.p2) { losses++; tourneyStage = Math.max(tourneyStage, rIdx + 1); hasAny = true; }
-                } else if (mt.p2 === m) {
+                }
+                if (!mt.isBye && !mt.autoSelf && o2 === m && o1 !== m) {
                   if (mt.winner === mt.p2) { wins++; tourneyStage = Math.max(tourneyStage, rIdx + 2); hasAny = true; }
                   else if (mt.winner === mt.p1) { losses++; tourneyStage = Math.max(tourneyStage, rIdx + 1); hasAny = true; }
                 }
@@ -3391,7 +3539,7 @@
             }
           }
           validWL[w].rank = wlRank;
-          validWL[w].earnedRP = (game.rpTable && game.rpTable[wlRank] !== undefined) ? game.rpTable[wlRank] : validWL[w].matchPoints;
+          validWL[w].earnedRP = (game.rpTable && game.rpTable[wlRank] !== undefined) ? game.rpTable[wlRank] : ((game.rpTable && game.rpTable['others'] !== undefined) ? game.rpTable['others'] : validWL[w].matchPoints);
         }
 
         room.members.forEach(function(m) {
@@ -3654,7 +3802,7 @@
       if (game.type === 'winloss') {
         if (!game.battleMode) game.battleMode = 'tournament';
         if (!game.tournamentRounds || game.tournamentRounds.length === 0) {
-          game.tournamentRounds = buildTournamentLadder(room.members);
+          regenerateBracket(game, room.members);
         }
         if (!game.leagueMatches || game.leagueMatches.length === 0) {
           game.leagueMatches = buildFullLeagueMatches(room.members);
@@ -3710,6 +3858,17 @@
           });
           actionBtns.appendChild(btnShuffle);
 
+          if (game.battleMode === 'tournament') {
+            var sizeSel = document.createElement('select');
+            sizeSel.className = "px-2 py-1.5 bg-gray-950 border border-amber-500/50 rounded-xl text-amber-200 text-xs font-bold cursor-pointer";
+            sizeSel.title = '대진표 크기';
+            sizeSel.innerHTML = bracketSizeOptions(room.members.length, game.bracketSize || 'auto');
+            sizeSel.addEventListener('change', function() {
+              changeBracketSize(game.id, sizeSel.value);
+            });
+            actionBtns.appendChild(sizeSel);
+          }
+
           if (game.battleMode === 'league') {
             var btnFullLeague = document.createElement('button');
             btnFullLeague.type = 'button';
@@ -3744,7 +3903,7 @@
           var finishedPlayableMatches = 0;
           (game.tournamentRounds || []).forEach(function(rnd) {
             (rnd.matches || []).forEach(function(mt) {
-              if (!mt.isBye) {
+              if (!mt.isBye && !mt.autoSelf) {
                 totalPlayableMatches++;
                 if (mt.winner) finishedPlayableMatches++;
               }
@@ -3753,7 +3912,7 @@
 
           var lastRound = game.tournamentRounds[game.tournamentRounds.length - 1];
           var finalMatch = (lastRound && lastRound.matches && lastRound.matches[0]) ? lastRound.matches[0] : null;
-          var champName = (finalMatch && finalMatch.winner) ? finalMatch.winner : null;
+          var champName = (finalMatch && finalMatch.winner) ? escapeHtml(entryMember(game, finalMatch.winner)) : null;
 
           // 토너먼트 상단 요약 & 트리/카드 전환 컨트롤 바
           var tourneyControlBar = document.createElement('div');
@@ -3767,6 +3926,12 @@
               ? '<span class="px-2.5 py-1 rounded-lg bg-amber-400 text-gray-950 font-black">👑 최종 우승: ' + champName + '</span>'
               : '<span class="text-gray-400">승리한 선수를 터치하면 다음 라운드로 자동 진출합니다</span>');
           tourneyControlBar.appendChild(statusSummary);
+          if (game.entryOf && Object.keys(game.entryOf).length) {
+            var dupNote = document.createElement('div');
+            dupNote.className = "w-full text-[11px] text-amber-200/90";
+            dupNote.innerHTML = '🔁 <b>' + game.bracketSize + '강 · 중복 출전</b> — 철수② 처럼 번호가 붙은 이름은 같은 사람의 추가 출전이에요. 같은 사람끼리 만나면 자동으로 다음 라운드에 올라가요.';
+            tourneyControlBar.appendChild(dupNote);
+          }
 
           var viewSwitchWrap = document.createElement('div');
           viewSwitchWrap.className = "flex items-center gap-1 bg-gray-900 p-1 rounded-lg border border-gray-700 text-[11px] font-extrabold";
@@ -3809,7 +3974,7 @@
             var p2Name = mt.isBye ? '부전승 자동 진출' : (mt.p2 || p2WaitLabel);
             var p1Won = Boolean(mt.winner && mt.winner === mt.p1);
             var p2Won = Boolean(!mt.isBye && mt.winner && mt.winner === mt.p2);
-            var canPick = Boolean(editable && !mt.isBye && mt.p1 && mt.p2);
+            var canPick = Boolean(editable && !mt.isBye && !mt.autoSelf && mt.p1 && mt.p2);
 
             var mBox = document.createElement('div');
             mBox.className = "bracket-match-box " + (mt.winner ? 'match-completed ' : '') + (isFinalRound ? 'match-final' : '');
@@ -3818,14 +3983,14 @@
             metaRow.className = "bracket-match-meta";
             metaRow.innerHTML = 
               '<span class="text-pink-300">' + (isFinalRound ? '👑 FINAL 결승' : ('제 ' + mNum + '경기')) + '</span>' +
-              '<span>' + (mt.isBye ? '🎟️ 부전승' : (mt.winner ? '✅ 경기 종료' : (canPick ? '👆 승자 터치' : '🔒 대진 대기'))) + '</span>';
+              '<span>' + (mt.isBye ? '🎟️ 부전승' : (mt.autoSelf ? '🔁 같은 사람 · 자동 진출' : (mt.winner ? '✅ 경기 종료' : (canPick ? '👆 승자 터치' : '🔒 대진 대기')))) + '</span>';
             mBox.appendChild(metaRow);
 
             // 선수 1 슬롯
             var slot1 = document.createElement('div');
             slot1.className = "bracket-slot " + (!mt.p1 ? 'slot-empty' : (p1Won ? 'slot-win' : (p2Won ? 'slot-loss' : ''))) + (canPick ? ' slot-clickable' : '');
             var s1Badge = p1Won ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-gray-950 text-[10px] font-black flex-shrink-0">🏆 승</span>' : (p2Won ? '<span class="text-[10px] text-gray-500 flex-shrink-0">패</span>' : (canPick ? '<span class="text-[10px] text-pink-300 flex-shrink-0">선택</span>' : ''));
-            slot1.innerHTML = '<span class="truncate">' + p1Name + '</span>' + s1Badge;
+            slot1.innerHTML = '<span class="truncate">' + escapeHtml(p1Name) + '</span>' + s1Badge;
             if (canPick) {
               slot1.addEventListener('click', function() {
                 selectTournamentWinner(game.id, roundIndex, mIdx, mt.p1);
@@ -3838,7 +4003,7 @@
             var s2Badge = mt.isBye 
               ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 text-[10px] font-extrabold flex-shrink-0">PASS</span>' 
               : (p2Won ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-gray-950 text-[10px] font-black flex-shrink-0">🏆 승</span>' : (p1Won ? '<span class="text-[10px] text-gray-500 flex-shrink-0">패</span>' : (canPick ? '<span class="text-[10px] text-pink-300 flex-shrink-0">선택</span>' : '')));
-            slot2.innerHTML = '<span class="truncate">' + p2Name + '</span>' + s2Badge;
+            slot2.innerHTML = '<span class="truncate">' + escapeHtml(p2Name) + '</span>' + s2Badge;
             if (canPick) {
               slot2.addEventListener('click', function() {
                 selectTournamentWinner(game.id, roundIndex, mIdx, mt.p2);
@@ -4300,7 +4465,14 @@
       var podium = document.getElementById('podium-container');
       podium.innerHTML = '';
 
-      var top3 = totalStats.slice(0, 3);
+      var noScoresYet = totalStats.every(function(s) { return s.gamesPlayed === 0 && s.totalRP === 0; });
+      if (noScoresYet) {
+        podium.innerHTML = '<div class="col-span-3 rounded-2xl border-2 border-dashed border-gray-700 bg-gray-950/50 p-5 text-center">' +
+          '<div class="text-3xl mb-1">🏁</div>' +
+          '<div class="text-sm font-black text-white">아직 기록된 점수가 없어요</div>' +
+          '<div class="text-xs text-gray-400 mt-1">게임을 추가하고 첫 점수를 입력하면 순위가 나타납니다</div></div>';
+      }
+      var top3 = noScoresYet ? [] : totalStats.slice(0, 3);
       top3.forEach(function(item) {
         var card = document.createElement('div');
         var rankClass = "rank-1";
@@ -4346,12 +4518,15 @@
         row.className = "hover:bg-white/5 transition";
 
         var badgeHtml = '<span class="font-bold text-gray-400 text-xs sm:text-sm">' + item.rank + '등</span>';
-        if (item.rank === 1) badgeHtml = '<span class="px-1.5 sm:px-2.5 py-0.5 bg-amber-500/25 text-amber-300 border border-amber-500/40 rounded-md font-bold text-xs sm:text-sm">1등 👑</span>';
+        if (noScoresYet) badgeHtml = '<span class="font-bold text-gray-500 text-xs sm:text-sm">-</span>';
+        else if (item.rank === 1) badgeHtml = '<span class="px-1.5 sm:px-2.5 py-0.5 bg-amber-500/25 text-amber-300 border border-amber-500/40 rounded-md font-bold text-xs sm:text-sm">1등 👑</span>';
         else if (item.rank === 2) badgeHtml = '<span class="px-1.5 sm:px-2.5 py-0.5 bg-slate-400/25 text-slate-300 border border-slate-400/40 rounded-md font-bold text-xs sm:text-sm">2등 🥈</span>';
         else if (item.rank === 3) badgeHtml = '<span class="px-1.5 sm:px-2.5 py-0.5 bg-amber-700/25 text-amber-500 border border-amber-700/40 rounded-md font-bold text-xs sm:text-sm">3등 🥉</span>';
 
         var status = '<span class="text-gray-400">추격중 🔥</span>';
-        if (room.status === 'completed') {
+        if (noScoresYet) {
+          status = '<span class="text-gray-500">대기 중</span>';
+        } else if (room.status === 'completed') {
           status = (item.rank === 1) ? '<span class="text-amber-400 font-bold">🏆 최종우승</span>' : '<span class="text-gray-400">완주</span>';
         } else if (item.rank === 1 && item.totalRP > 0) {
           status = '<span class="text-amber-400 font-bold">종합선두 🚀</span>';
