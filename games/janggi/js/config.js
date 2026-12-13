@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.32.0',
+  version: '4.33.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -126,6 +126,10 @@ MJ.smallSheets = function () {
   const q = (MJ.Store && MJ.Store.get && (MJ.Store.get().settings || {}).sheetQuality) || 'high';
   return q === 'light';
 };
+/* v4.33 초·한 시트 합치기: 이 폴더의 스킨은 한(han) 쪽도 초(cho) 시트를 같이 씀.
+   두 진영 그림은 같고 장기알 글자 색만 달라서, 장기알 프레임(변신 첫 장·복귀 끝 장)은 코드 장기알로 그림 (pieceart.js) */
+MJ.SHARED_SIDES = new Set(['base2', 'chojin', 'demon', 'dessert', 'doll2', 'greek', 'hero2', 'jujutsu', 'kof2', 'modernwar', 'mukbang', 'origami', 'protoss', 'soccer2',
+  'bleach', 'gundam', 'kiwarriors', 'luxury', 'wuxia', 'stainedglass'].map(n => 'assets/images/pieces/' + n + '/'));
 MJ.spriteFor = (function () {
   let cache = new WeakMap(), small = null;
   return function (sp, side, type) {
@@ -139,12 +143,14 @@ MJ.spriteFor = (function () {
     if (m.has(key)) return m.get(key);
     let r = null;
     if (sp.manifest) {
-      const e = sp.manifest[key];
+      const shared = MJ.SHARED_SIDES.has(sp.base);
+      const e = (shared && side === 'han' && sp.manifest['cho_' + type]) || sp.manifest[key] || (shared && sp.manifest['cho_' + type]);
       if (e) {
         r = Object.assign({}, sp, e, { sheet: sp.base + e.file + '.webp' });
         if (!e.thumb) r.thumb = ['transform', e.anims.transform.n - 1];
         if (!e.idle) r.idle = ['revert', e.anims.revert.n - 1];
         if (e.impact == null) r.impact = Math.max(1, Math.round(e.anims.attack.n * 0.55));
+        if (shared) r.tokenCode = true;
       }
     } else {
       r = Object.assign({}, sp, { sheet: MJ.Assets ? MJ.Assets.fill(sp.sheet, { side, type }) : sp.sheet.replace('{side}', side).replace('{type}', type) });

@@ -160,6 +160,7 @@ MJ.PieceArt = (function () {
       else if (piece.t === 'K') skin = Object.assign({}, ts, { sprite: ts.kingSprite || null, image: null, isKing: true });
       else skin = ts;
     }
+    if (o.noSprite) skin = Object.assign({}, skin, { sprite: null, image: null });   // v4.33 장기알 프레임 → 코드 장기알
     const side = piece.s;
     const col = c => MJ.resolveColor(c, side);
     // 장기알 디자인을 직접 꾸몄으면: 모든 스킨의 대기 장기알을 그 디자인으로 그림
@@ -188,6 +189,7 @@ MJ.PieceArt = (function () {
         const f = Math.max(0, Math.min(A.n - 1, fi | 0));
         const TF = sp.tokenFrames || { transform: [0], revert: [2, 3, 4, 5] };
         const isToken = !!(TF[an] && TF[an].includes(f));
+        if (isToken && sp.tokenCode) { g.restore(); return draw(g, x, y, r, piece, Object.assign({}, o, { noSprite: true })); }   // v4.33 초·한 공용 시트
         // 변신한 캐릭터는 unitScale 만큼 크게 (장기알 프레임은 원래 크기 → 대기 장기알과 자연스럽게 이어짐)
         const k = (r * 2 * (o.tokenFit || 1.04)) / sp.tokenDiam * (isToken ? 1 : (MJ.CONFIG.unitScale || 1));
         const dw = sp.frameW * k, dh = sp.frameH * k;
