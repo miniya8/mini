@@ -630,3 +630,49 @@ MJ.register('king', [{
   sprite: { base: MJ.SPRITE_STAINEDGLASS.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_STAINEDGLASS.manifest.cho_K } },
   quotes: {"select": ["빛이 함께하리라.", "성당의 종을 울려라!"], "check": ["빛의 심판, 장군!", "장미창이 너를 비춘다!"], "capture": ["정화되었도다.", "빛으로 돌아가라."], "checked": ["유리가 금이 간다…!", "수호의 빛을!"], "win": ["찬란한 빛의 승리!"], "lose": ["…빛이 꺼졌도다."]},
 }]);
+
+// ===== skins_pack39.js =====
+/* =========================================================
+ * 기물 스킨 팩 39 — 스팀펑크 모험가들 (사용자 제공 시트 21장 가공, v4.34)
+ *  궁: 증기 해적 선장 · 차: 증기 중장갑병 · 포: 정비공 폭탄수 · 마: 황동 기마병 · 상: 증기 코끼리 포수 · 사: 탑햇 저격수 · 졸: 새총 소년
+ *  - 장기알 → 톱니 → 태엽 인형 → 인물 변신 · 졸 원거리 둘째 줄은 잘려 있어 공격 자세로 대신
+ *  - 초·한 공용 시트 7장 (MJ.SHARED_SIDES) · 장기알 프레임은 코드 장기알
+ * ========================================================= */
+MJ.SPRITE_STEAMPUNK = { base: 'assets/images/pieces/steampunk/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
+  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":11},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6}},"tokenFrames":{"transform":[0],"revert":[11]}}} };
+MJ.register('skin', [{
+  id: 'steampunk', name: '스팀펑크 모험가들', desc: '해적 선장·증기 중장갑병·정비공 폭탄수·황동 기마병·증기 코끼리 포수·탑햇 저격수·새총 소년 — 톱니바퀴 장기알에서 태엽 인형을 거쳐 깨어나는 증기 시대 모험가들', tags: ["모험", "스팀펑크"],
+  shape: 'octagon', face: ["#e2c48a", "#9a6a32"], rim: '#4a2c10', rimWidth: 0.08, inner: true,
+  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
+  projGlow: {"K": "#ffb040", "R": "#ffd27a", "C": "#ff9a3a", "H": "#ffd27a", "E": "#ffc060", "A": "#ffe08a", "P": "#ffb060"}, projScale: 1.15,
+  sprite: MJ.SPRITE_STEAMPUNK,
+}]);
+MJ.register('king', [{
+  id: 'steampunk-king', side: 'any', skin: 'steampunk', name: '증기 해적 선장', title: '하늘 비행선을 부리는 황동의 여선장', glyph: { cho: '楚', han: '漢' }, emoji: '⚙️',
+  colors: { face: ["#e2c48a", "#9a6a32"], rim: '#4a2c10', glyph: '#1a1a30', aura: '#ffb040' },
+  sprite: { base: MJ.SPRITE_STEAMPUNK.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_STEAMPUNK.manifest.cho_K } },
+  quotes: {"select": ["닻을 올려라!", "증기 압력 최대!"], "check": ["포격 개시, 장군!", "비행선이 널 노린다!"], "capture": ["전리품 확보!", "톱니 하나 빠졌군."], "checked": ["보일러가 새고 있어!", "방어 태세!"], "win": ["이 하늘은 내 거다!"], "lose": ["…증기가 다 빠졌어."]},
+}]);
+
+// ===== skins_pack40.js =====
+/* =========================================================
+ * 기물 스킨 팩 40 — 매직 아이돌 (사용자 제공 시트 21장 가공, v4.34)
+ *  궁: 센터 아이돌 · 차: 레드 퍼포머 · 포: 래퍼 · 마: 토끼 아이돌 · 상: 노래 요정 · 사: 부채 요정 · 졸: 하트봉 막내
+ *  - 장기알 → 별 → 리본 → 빛 그림자 → 아이돌 변신 · 가까이 찍힌 칸(궁·포 원거리, 궁·포·사 변신)은 빼고 대기·공격 자세로 채움
+ *  - 초·한 공용 시트 7장 (MJ.SHARED_SIDES) · 장기알 프레임은 코드 장기알
+ * ========================================================= */
+MJ.SPRITE_IDOLGIRLS = { base: 'assets/images/pieces/idolgirls/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
+  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":2},"death":{"row":4,"n":6},"revert":{"row":5,"n":8},"ranged":{"row":6,"n":8},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[7]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":3},"death":{"row":4,"n":6},"revert":{"row":5,"n":8},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":4},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[7]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":2},"death":{"row":4,"n":5},"revert":{"row":5,"n":8},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[7]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":4},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":8},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[11]}}} };
+MJ.register('skin', [{
+  id: 'idolgirls', name: '매직 아이돌', desc: '센터 아이돌·레드 퍼포머·부채 요정·하트봉 막내·래퍼·토끼 아이돌·노래 요정 — 반짝이는 장기알에서 무대 위로 변신하는 아이돌 그룹', tags: ["귀여움", "아이돌"],
+  shape: 'octagon', face: ["#f6dfe8", "#c98aa6"], rim: '#6a2c4a', rimWidth: 0.08, inner: true,
+  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
+  projGlow: {"K": "#ff8ac8", "R": "#ff6a6a", "C": "#b38aff", "H": "#ffe07a", "E": "#8ae8ff", "A": "#e0f4ff", "P": "#ffb0a0"}, projScale: 1.15,
+  sprite: MJ.SPRITE_IDOLGIRLS,
+}]);
+MJ.register('king', [{
+  id: 'idolgirls-king', side: 'any', skin: 'idolgirls', name: '센터 아이돌', title: '무대 한가운데서 빛나는 그룹의 얼굴', glyph: { cho: '楚', han: '漢' }, emoji: '🎤',
+  colors: { face: ["#f6dfe8", "#c98aa6"], rim: '#6a2c4a', glyph: '#1a1a30', aura: '#ff8ac8' },
+  sprite: { base: MJ.SPRITE_IDOLGIRLS.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_IDOLGIRLS.manifest.cho_K } },
+  quotes: {"select": ["무대 시작할게요!", "모두 반짝반짝!"], "check": ["하트 발사, 장군!", "센터는 나야!"], "capture": ["팬 한 명 추가!", "앵콜은 없어요~"], "checked": ["음 이탈…!?", "매니저님 도와줘요!"], "win": ["오늘 무대 대성공!"], "lose": ["…다음 콘서트에서 만나요."]},
+}]);
