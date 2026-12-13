@@ -235,7 +235,7 @@ MJ.Game = (function () {
     else {
       const m = R.legalFrom(st.board, st.turn, mv.f).find(x => x.to === mv.t);
       if (!m) return;
-      st.history.push({ m, side: st.turn, t: (st.board[m.from] || {}).t, prevLast: rd.state.lastMove, prevCheck: rd.state.checkIdx });
+      st.history.push({ m, side: st.turn, t: (st.board[m.from] || {}).t, pid: (st.board[m.from] || {}).id, prevLast: rd.state.lastMove, prevCheck: rd.state.checkIdx });
       R.make(st.board, m); rd.state.lastMove = m;
       advanceTurn(mover);
     }
@@ -497,7 +497,7 @@ MJ.Game = (function () {
     const skinId = piece.t === 'K' ? null : ((lo().skins[side] || {})[piece.t] || null);
     if (rd.spriteOf(piece)) MJ.Audio.sfx('transform', side, null, skinId, piece.t);
     if (st.mode === 'online' && !remote) MJ.Net.send({ t: 'move', f: m.from, to: m.to, ply: st.ply });
-    st.history.push({ m, side, t: piece.t, prevLast: rd.state.lastMove, prevCheck: rd.state.checkIdx });
+    st.history.push({ m, side, t: piece.t, pid: piece.id, prevLast: rd.state.lastMove, prevCheck: rd.state.checkIdx });
     R.make(st.board, m);
     clearSel();
     rd.state.lastMove = m;

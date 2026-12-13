@@ -1865,3 +1865,56 @@ body.modal-open .emo-layer, body.modal-open .crisis-edge { opacity: 0; }
 .pz-vs b { color: #bfe6ff; font-size: 13px; } .pz-vs.off { opacity: .7; background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.1); }
 .pz-card { position: relative; } .pz-fr { position: absolute; top: 2px; right: 3px; font-style: normal; font-size: 13px; }
 .modal .box p { white-space: pre-line; }
+
+/* ============ v4.35 옆 칸 무대: 결투 · 노림수 · 연속 잡기 · MVP ============ */
+.gs-close canvas { background: #0d0816; object-fit: fill !important; }
+.gs-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.gfx { position: absolute; font-weight: 900; white-space: nowrap; }
+.gfx.ko { left: 50%; top: 34%; font-size: 46px; color: #ffe14d; letter-spacing: 2px; -webkit-text-stroke: 2px #5a1200;
+  text-shadow: 0 0 18px rgba(255,120,0,.9), 0 4px 0 #8a1a00; animation: gko 1.6s cubic-bezier(.2,1.6,.4,1) forwards; }
+@keyframes gko { 0% { transform: translate(-50%,-50%) scale(3) rotate(-12deg); opacity: 0; } 15% { transform: translate(-50%,-50%) scale(1) rotate(-6deg); opacity: 1; }
+  75% { transform: translate(-50%,-50%) scale(1.05) rotate(-6deg); opacity: 1; } 100% { transform: translate(-50%,-80%) scale(.9) rotate(-6deg); opacity: 0; } }
+.gfx.pts { left: 72%; top: 52%; font-size: 22px; color: #9dff8a; -webkit-text-stroke: 1px #0a3a00; animation: gpts 1.6s ease-out forwards; }
+@keyframes gpts { 0% { transform: translate(-50%,0) scale(.5); opacity: 0; } 20% { transform: translate(-50%,-10px) scale(1.2); opacity: 1; } 100% { transform: translate(-50%,-60px) scale(1); opacity: 0; } }
+.gfx.combo { left: 50%; top: 12%; font-size: 30px; color: #fff; padding: 2px 16px; border-radius: 12px; transform: translateX(-50%);
+  background: linear-gradient(90deg, #ff3d6e, #ff9a2e, #ffe04d); -webkit-text-stroke: 1px #6a0020; box-shadow: 0 0 22px rgba(255,90,60,.8);
+  animation: gcombo 2.3s cubic-bezier(.2,1.6,.4,1) forwards; }
+@keyframes gcombo { 0% { transform: translateX(-50%) scale(.2) rotate(8deg); opacity: 0; } 12% { transform: translateX(-50%) scale(1.15) rotate(-4deg); opacity: 1; }
+  20%, 40%, 60% { transform: translateX(-50%) scale(1) rotate(-4deg); } 30%, 50% { transform: translateX(-50%) scale(1.08) rotate(-4deg); }
+  85% { opacity: 1; } 100% { transform: translateX(-50%) scale(1) translateY(-14px); opacity: 0; } }
+.gfx.say { top: 20%; max-width: 46%; white-space: normal; font-size: 12px; font-weight: 800; color: #2a1a08; background: #fff6dc; padding: 4px 8px; border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.5); animation: gsay 1.6s cubic-bezier(.2,1.6,.4,1) forwards; }
+.gfx.say.a { left: 4%; } .gfx.say.v { right: 4%; background: #ffe0e0; }
+@keyframes gsay { 0% { transform: scale(.4); opacity: 0; } 12% { transform: scale(1); opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+/* 노림수 · 위험 */
+.gs-thr { padding: 4px 8px 6px; display: flex; flex-direction: column; gap: 2px; }
+.gs-thr > div { display: flex; align-items: center; gap: 6px; min-height: 30px; }
+.gs-thr .lbl { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #ffd27a; min-width: 70px; }
+.gs-thr .pcs { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.gs-thr canvas { width: 28px; height: 28px; display: block; }
+.gs-thr .tgt { position: relative; }
+.gs-thr .tgt::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #ff4d4d;
+  background: linear-gradient(#ff4d4d,#ff4d4d) center/2px 100% no-repeat, linear-gradient(#ff4d4d,#ff4d4d) center/100% 2px no-repeat; opacity: .75;
+  animation: gaim 1.2s ease-in-out infinite; }
+.gs-thr .tgt.king::after { border-color: #ffe14d; }
+@keyframes gaim { 0%, 100% { transform: scale(1.15) rotate(0); } 50% { transform: scale(.9) rotate(45deg); } }
+.gs-thr .dng { position: relative; animation: gshake .5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.gs-thr .dng canvas { filter: drop-shadow(0 0 4px rgba(255,60,60,.9)); }
+@keyframes gshake { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-2px) rotate(-6deg); } 75% { transform: translateX(2px) rotate(6deg); } }
+.gs-thr .help { position: absolute; left: calc(100% + 2px); top: -6px; font-style: normal; font-size: 10px; font-weight: 900; white-space: nowrap;
+  color: #fff; background: #e0303c; padding: 1px 5px; border-radius: 8px; animation: ghelp 1.4s ease-in-out infinite; z-index: 2; }
+@keyframes ghelp { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15) translateY(-2px); } }
+/* MVP */
+.gs-mvp { display: flex; align-items: center; gap: 6px; padding: 4px 8px; position: relative;
+  background: linear-gradient(90deg, rgba(90,60,0,.85), rgba(14,10,22,.8)) !important; border-color: rgba(255,211,77,.5) !important; }
+.gs-mvp.none { display: none !important; }
+.gs-mvp .mv-cr { position: absolute; left: 14px; top: -6px; font-size: 16px; filter: drop-shadow(0 0 4px #ffd34d); animation: ghelp 2s ease-in-out infinite; transform-origin: center; z-index: 2; }
+.gs-mvp .mv-pc canvas { width: 36px; height: 36px; display: block; }
+.gs-mvp .mv-t { flex: 1 1 auto; min-width: 0; font-size: 12px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-mvp .mv-t em { font-style: normal; color: #ffe14d; font-weight: 900; } .gs-mvp .mv-t small { color: #bbb; }
+.gs-mvp .mv-b { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #3a2400; background: linear-gradient(#fff1a8, #ffb400); padding: 2px 7px; border-radius: 99px; }
+.gs-mvp.dead .mv-pc canvas { filter: grayscale(.8); }
+.gs-mvp.pop { animation: gmvp .7s cubic-bezier(.2,1.6,.4,1); }
+@keyframes gmvp { 0% { transform: scale(.7); box-shadow: 0 0 0 0 rgba(255,211,77,.9); } 60% { box-shadow: 0 0 0 8px rgba(255,211,77,0); } }
+.gside.h2 .gs-thr .dg { display: none !important; }
+.gs-thr .dng:has(.help) { margin-right: 46px; }
