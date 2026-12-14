@@ -102,7 +102,7 @@ MJ.Game = (function () {
    * opts : { replay: [moves] }  (재접속 동기화) */
   function start(setup, opts) {
     opts = opts || {};
-    MJ.Spectacle.stop(); MJ.SidePanel && MJ.SidePanel.reset();
+    MJ.Spectacle.stop(); MJ.SidePanel && MJ.SidePanel.reset(); MJ.Zodiac && MJ.Zodiac.reset();
     const forms = Object.keys(MJ.CONFIG.formations);
     const mySide = setup.mode === 'local' ? 'cho' : setup.mySide;
     let F = setup.forms;
@@ -509,6 +509,7 @@ MJ.Game = (function () {
     let givesCheck = false;
     if (m.cap) { const kI = st.board.findIndex(q => q && q.t === 'K' && q.s !== side); givesCheck = kI >= 0 && R.genMoves(st.board, side).some(x => x.to === kI); }
     if (MJ.Mood && m.cap) MJ.Mood.capture({ ply: st.ply + 1, side, piece, cap: m.cap, check: givesCheck });
+    if (MJ.Zodiac) MJ.Zodiac.move(rd, m, piece, side, lo());   // v4.36 별가루 꼬리
     rd.animateMove(m, piece, {
       check: givesCheck,
       vanish: () => flyCapture(m.cap, m.to),
@@ -517,6 +518,7 @@ MJ.Game = (function () {
         rd.fxAt('sparks', m.to, { color: MJ.CONFIG.sides[side].color });
         rd.fxAt('text', m.to, { text: `${MJ.pieceName(m.cap.s, m.cap.t)} 격파!`, color: '#fff36b', size: rd.cell() * 0.42 });
         rd.shake(m.cap.t === 'R' ? 12 : 6);
+        if (MJ.Zodiac) MJ.Zodiac.capture(rd, m, piece, side, lo());   // v4.36 띠 별자리 + 띠 상성 대사
         buzz(m.cap.t === 'R' ? 70 : 40);
         MJ.Audio.sfx('capture', side, voice, skinId, piece.t);
         if (MJ.Mood) MJ.Mood.hit(givesCheck && m.cap.t !== 'P' ? 3 : MJ.Mood.tierOf(m.cap.t));   // v4.26 타격음 3단계
@@ -556,6 +558,7 @@ MJ.Game = (function () {
       const k = king(mover), kIdx = R.findKing(st.board, defender);
       MJ.UI.banner('장군!', `${k.name}: "${pick(MJ.quotesOf(k, 'check'))}"`, MJ.CONFIG.sides[mover].color, 'check');
       MJ.Audio.sfx('check', mover, k.voice);
+      if (MJ.Zodiac) MJ.Zodiac.check(rd, mover, lo());   // v4.36 호랑이 별자리 포효
       if (MJ.Mood) { MJ.Mood.check(mover); if (st.mode === 'local' || defender === st.mySide) rd.slowmo && rd.slowmo(0.4, 0.5); }
       MJ.Spectacle.check(rd, { side: mover, king: kIdx, from: attackers(st.board, mover, kIdx),
         mine: st.mode !== 'local' && defender === st.mySide });
@@ -901,7 +904,8 @@ MJ.Game = (function () {
     if (st.puzzle) return puzzleEnd(winner, mate);
     st.over = true; st.winner = winner; rd.state.over = true;
     stopTimer(); clearSel(); hud();
-    saveResume(); keepAwake(false);
+    saveResume();
+    if (MJ.Zodiac) MJ.Zodiac.finale(rd, winner, lo());   // v4.36 별자리 해체 피날레 keepAwake(false);
     const wk = king(winner), lk = king(MJ.other(winner));
     const iWon = st.mode === 'local' || winner === st.mySide;
     const S = MJ.Store.get();
@@ -1177,16 +1181,17 @@ MJ.Game = (function () {
     const sx = cr.left + x, sy = cr.top + y, ex = tr.left + tr.width / 2, ey = tr.top + tr.height / 2;
     const size = Math.max(26, rd.cell() * 0.78), k = tr.width / size, dx = ex - sx, dy = ey - sy;
     const f = document.createElement('i');
-    f.className = 'cap-fly'; f.innerHTML = it.innerHTML;
+    const star = it.classList.contains('zst');   // v4.36 별이 되어 하늘로 떠올랐다가 진열대로
+    f.className = 'cap-fly' + (star ? ' zst' : ''); f.innerHTML = it.innerHTML;
     f.setAttribute('style', it.getAttribute('style') + `;width:${size}px;height:${size}px;font-size:${size * 0.55}px;left:${sx - size / 2}px;top:${sy - size / 2}px`);
     document.body.appendChild(f);
-    const lift = -Math.min(70, 30 + Math.abs(dy) * 0.15);
+    const lift = star ? -Math.min(220, 120 + Math.abs(dy) * 0.3) : -Math.min(70, 30 + Math.abs(dy) * 0.15);
     const a = f.animate([
       { transform: 'translate(0,0) scale(1.15) rotate(0deg)', opacity: 0.2 },
       { transform: 'translate(0,-8px) scale(1.25) rotate(40deg)', opacity: 1, offset: 0.12 },
       { transform: `translate(${dx * 0.5}px,${dy * 0.5 + lift}px) scale(${(1 + k) / 1.7}) rotate(300deg)`, offset: 0.55 },
       { transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(720deg)`, opacity: 1 },
-    ], { duration: 720, easing: 'cubic-bezier(.4,.0,.4,1)' });
+    ], { duration: star ? 1300 : 720, easing: 'cubic-bezier(.4,.0,.4,1)' });
     a.onfinish = () => { f.remove(); fin(); MJ.Audio.sfx('select'); };
     a.oncancel = () => { f.remove(); fin(); };
   }
@@ -1205,11 +1210,13 @@ MJ.Game = (function () {
     sb.textContent = S.short; sb.style.setProperty('--sc', S.aura || S.color);
     // 진열대: 이 진영이 잡은 상대 기물 (상대 진영색 작은 알)
     const rv = revivedIds();
-    const caps = st.history.filter(h => h.m && h.side === side && h.m.cap && !rv.has(h.m.cap.id)).map(h => h.m.cap);
+    const capH = st.history.filter(h => h.m && h.side === side && h.m.cap && !rv.has(h.m.cap.id)), caps = capH.map(h => h.m.cap);
+    const zst = capH.map(h => !!(MJ.Zodiac && MJ.Zodiac.isZ(lo(), side, h.t)));   // v4.36 12지신 스킨이 잡은 기물은 별로
     const tray = el.querySelector('.tray'), prev = +el.dataset.ncap || 0;
-    if (caps.length !== prev || tray.childElementCount !== caps.length) {
+    if (caps.length !== prev || tray.childElementCount !== caps.length || tray.dataset.z !== zst.join()) {
+      tray.dataset.z = zst.join();
       const sk = MJ.Registry.get('skin', 'classic');
-      tray.innerHTML = caps.map((p, i) => `<i class="ct${flying.has(p.id) ? ' hold' : (i >= prev && caps.length > prev ? ' new' : '')}" data-id="${p.id}" style="--c1:${O.token.face[0]};--c2:${O.token.face[1]}">${MJ.PieceArt.glyphOf(sk, p, null)}</i>`).join('');
+      tray.innerHTML = caps.map((p, i) => `<i class="ct${zst[i] ? ' zst' : ''}${flying.has(p.id) ? ' hold' : (i >= prev && caps.length > prev ? ' new' : '')}" data-id="${p.id}" style="--c1:${O.token.face[0]};--c2:${O.token.face[1]};--sv:${(MJ.CONFIG.pieceValues[p.t] || 2)}">${zst[i] ? `<span>${MJ.PieceArt.glyphOf(sk, p, null)}</span>` : MJ.PieceArt.glyphOf(sk, p, null)}</i>`).join('');
       el.dataset.ncap = caps.length;
     }
     const SS = st.skills[side];

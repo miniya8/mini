@@ -676,3 +676,27 @@ MJ.register('king', [{
   sprite: { base: MJ.SPRITE_IDOLGIRLS.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_IDOLGIRLS.manifest.cho_K } },
   quotes: {"select": ["무대 시작할게요!", "모두 반짝반짝!"], "check": ["하트 발사, 장군!", "센터는 나야!"], "capture": ["팬 한 명 추가!", "앵콜은 없어요~"], "checked": ["음 이탈…!?", "매니저님 도와줘요!"], "win": ["오늘 무대 대성공!"], "lose": ["…다음 콘서트에서 만나요."]},
 }]);
+
+// ===== skins_pack41.js =====
+/* =========================================================
+ * 기물 스킨 팩 41 — 12지신 별자리 (사용자 제공 시트 21장 가공, v4.36)
+ *  궁: 용 · 차: 소 · 포: 원숭이 · 마: 말 · 상: 호랑이 · 사: 개 · 졸: 쥐
+ *  - 장기알 → 별빛 장기알 → 은하 → 별자리 점 → 별자리 동물 변신
+ *  - 원숭이 원거리: 색이 바뀐 칸·거꾸로 뒤집힌 칸 제외 · 쥐 원거리: 누운 칸 제외 · 소 원거리는 대기 크기에 맞춤
+ *  - 전용 연출은 js/ui/zodiac.js (별자리 그리기 · 호랑이 포효 · 별가루 꼬리 · 별 진열대 · 띠 상성 대사 · 밤하늘 · 피날레)
+ * ========================================================= */
+MJ.SPRITE_ZODIAC = { base: 'assets/images/pieces/zodiac/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
+  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":8},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":4},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":11},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}}} };
+MJ.register('skin', [{
+  id: 'zodiac', name: '12지신 별자리', desc: '용·소·원숭이·말·호랑이·개·쥐 — 밤하늘 별자리에서 깨어나는 열두 띠 동물들. 잡으면 띠 별자리가 하늘에 그려지고, 장군이면 호랑이 별자리가 포효해요', tags: ["동물","별자리"],
+  shape: 'octagon', face: ["#2a3270", "#0c1030"], rim: '#c9a85a', rimWidth: 0.08, inner: true,
+  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
+  projGlow: {"K": "#b9a0ff", "R": "#ff6a5a", "C": "#ffb040", "H": "#7fe0ff", "E": "#ffd060", "A": "#e8f4ff", "P": "#ffa0c8"}, projScale: 1.15,
+  sprite: MJ.SPRITE_ZODIAC,
+}]);
+MJ.register('king', [{
+  id: 'zodiac-king', side: 'any', skin: 'zodiac', name: '별자리 청룡', title: '열두 띠를 거느리는 밤하늘의 용', glyph: { cho: '楚', han: '漢' }, emoji: '🐉',
+  colors: { face: ["#2a3270", "#0c1030"], rim: '#c9a85a', glyph: '#fff2c0', aura: '#b9a0ff' },
+  sprite: { base: MJ.SPRITE_ZODIAC.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_ZODIAC.manifest.cho_K } },
+  quotes: {"select": ["하늘의 별자리가 깨어난다!", "열두 띠의 이름으로!"], "check": ["어흥! 호랑이 별이 노린다!", "별빛 장군이다!"], "capture": ["네 별은 이제 내 하늘에!", "별 하나 접수!"], "checked": ["별자리가 흔들린다…!", "구름아 가려 다오!"], "win": ["오늘 밤하늘의 주인은 나다!"], "lose": ["…내 별자리가 흩어지는구나."]},
+}]);
