@@ -101,6 +101,164 @@
       border: 1.5px solid #d97706;
       box-shadow: 0 0 15px rgba(217, 119, 6, 0.2);
     }
+    /* ===================== 🎨 축제 꾸미기 패키지 ===================== */
+    :root { --t1:#ec4899; --t2:#8b5cf6; --t3:#06b6d4; }
+    .app-main-shell { position:relative; z-index:1; }
+    .tabular-nums, .font-game { font-variant-numeric: tabular-nums; }
+
+    /* 배경: 오로라 + 보케 + 파티클 */
+    #festive-bg { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+    .fb-aurora { position:absolute; inset:-20%; opacity:.55;
+      background: radial-gradient(40% 35% at 20% 15%, color-mix(in srgb, var(--t1) 55%, transparent), transparent 70%),
+                  radial-gradient(35% 30% at 85% 25%, color-mix(in srgb, var(--t2) 50%, transparent), transparent 70%),
+                  radial-gradient(45% 35% at 60% 95%, color-mix(in srgb, var(--t3) 40%, transparent), transparent 70%);
+      filter: blur(30px); animation: aurora 24s ease-in-out infinite alternate; }
+    @keyframes aurora { 0% { transform: translate3d(0,0,0) rotate(0deg) scale(1); } 50% { transform: translate3d(3%,-2%,0) rotate(6deg) scale(1.08); } 100% { transform: translate3d(-3%,2%,0) rotate(-4deg) scale(1.02); } }
+    .fb-bokeh span { position:absolute; border-radius:50%; filter: blur(14px); opacity:.28; animation: bokeh 18s ease-in-out infinite alternate; }
+    .fb-bokeh span:nth-child(1) { width:160px; height:160px; left:6%; top:30%; background:var(--t1); }
+    .fb-bokeh span:nth-child(2) { width:110px; height:110px; left:78%; top:12%; background:var(--t3); animation-duration:22s; }
+    .fb-bokeh span:nth-child(3) { width:200px; height:200px; left:65%; top:62%; background:var(--t2); animation-duration:26s; }
+    .fb-bokeh span:nth-child(4) { width:90px; height:90px; left:30%; top:80%; background:var(--t3); animation-duration:20s; }
+    .fb-bokeh span:nth-child(5) { width:120px; height:120px; left:40%; top:4%; background:var(--t1); animation-duration:30s; }
+    @keyframes bokeh { from { transform: translate(0,0) scale(1); } to { transform: translate(40px,-60px) scale(1.25); } }
+    #fx-canvas { position:absolute; inset:0; width:100%; height:100%; }
+    body.fx-low .fb-aurora, body.fx-low .fb-bokeh span { animation:none; }
+    body.fx-low .fb-bokeh { display:none; }
+    body.fx-high .fb-aurora { opacity:.75; }
+    body.fx-high .fb-bokeh span { opacity:.4; }
+
+    /* 전구 줄 */
+    .garland { position:relative; height:26px; width:100%; margin-bottom:2px; pointer-events:none; }
+    .garland-wire { position:absolute; left:0; top:0; width:100%; height:16px; }
+    .bulb { position:absolute; width:8px; height:12px; margin-left:-4px; border-radius:50% 50% 45% 45%; background:var(--bc);
+      box-shadow:0 0 8px var(--bc), 0 0 18px var(--bc); animation: twinkle 2.2s ease-in-out infinite; }
+    .bulb::before { content:''; position:absolute; top:-3px; left:2px; width:4px; height:4px; background:#475569; border-radius:1px; }
+    @keyframes twinkle { 0%,100% { opacity:1; filter:brightness(1.1); } 50% { opacity:.35; filter:brightness(.7); } }
+    body.fx-high .bulb { animation-duration:1.3s; }
+    body.fx-low .bulb { animation:none; opacity:.85; }
+
+    /* 패널 (정리된 카드) */
+    .fest-panel { position:relative; background:rgba(12,9,22,.82); border:1px solid rgba(255,255,255,.08); box-shadow:0 10px 40px rgba(0,0,0,.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); overflow:hidden; }
+    .fest-panel::before { content:''; position:absolute; left:0; right:0; top:0; height:3px; background:linear-gradient(90deg,var(--t1),var(--t2),var(--t3)); }
+    .sec-title { font-size:1.15rem; font-weight:900; color:#fff; letter-spacing:-.01em; }
+    @media (min-width:640px) { .sec-title { font-size:1.5rem; } }
+    .live-chip { font-size:10px; font-weight:900; padding:3px 8px; border-radius:99px; background:rgba(225,29,72,.18); color:#fda4af; border:1px solid rgba(244,63,94,.4); }
+    .live-chip.final { background:rgba(245,158,11,.18); color:#fde68a; border-color:rgba(245,158,11,.45); }
+
+    /* 아바타 */
+    .avatar { display:inline-flex; align-items:center; justify-content:center; border-radius:50%; color:#fff; font-weight:900; flex-shrink:0;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.25), 0 0 0 2px rgba(255,255,255,.15); text-shadow:0 1px 2px rgba(0,0,0,.35); vertical-align:middle; }
+
+    /* 10) 1위 강조: 회전 금빛 테두리 + 왕관 */
+    .leader-glow { position:relative; isolation:isolate; border-color:transparent !important; }
+    .leader-glow::before { content:''; position:absolute; inset:-60%; z-index:-2;
+      background: conic-gradient(from 0deg, transparent 0 55%, #fde68a 68%, #f59e0b 78%, #fff7cc 84%, transparent 92%);
+      animation: spin-glow 3.2s linear infinite; }
+    .leader-glow::after { content:''; position:absolute; inset:2px; z-index:-1; border-radius:inherit;
+      background: linear-gradient(160deg, rgba(120,80,10,.85), rgba(20,14,6,.96) 60%); }
+    @keyframes spin-glow { to { transform: rotate(360deg); } }
+    body.fx-low .leader-glow::before { animation:none; background:linear-gradient(135deg,#fde68a,#f59e0b); }
+    .leader-crown { position:absolute; top:-2px; left:50%; transform:translateX(-50%); font-size:20px; z-index:2; animation: crown-sway 2.4s ease-in-out infinite; filter:drop-shadow(0 2px 6px rgba(250,204,21,.7)); }
+    @keyframes crown-sway { 0%,100% { transform:translateX(-50%) rotate(-8deg); } 50% { transform:translateX(-50%) rotate(8deg) translateY(-2px); } }
+    .leader-sparkles { position:absolute; inset:0; z-index:0; pointer-events:none;
+      background-image: radial-gradient(2px 2px at 20% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 75% 20%, #fde68a, transparent), radial-gradient(2px 2px at 60% 75%, #fff, transparent), radial-gradient(1.5px 1.5px at 30% 85%, #fde68a, transparent);
+      animation: sparkle-blink 1.8s ease-in-out infinite; }
+    @keyframes sparkle-blink { 50% { opacity:.2; } }
+    body.fx-low .leader-crown, body.fx-low .leader-sparkles { animation:none; }
+
+    /* 6) 내 이름 강조 */
+    tr.me-row td { background: rgba(34,211,238,.08); }
+    tr.me-row td:first-child { box-shadow: inset 3px 0 0 #22d3ee; }
+    .me-tag { display:inline-block; font-size:9px; font-weight:900; padding:1px 5px; margin-left:4px; border-radius:6px; background:#22d3ee; color:#05202a; vertical-align:middle; }
+    .me-card { outline: 2px solid #22d3ee; outline-offset: 2px; }
+
+    /* 4) 폰용 순위 카드 */
+    .mrank { position:relative; border-radius:16px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .mrank.mr-2 { border-color: rgba(203,213,225,.45); }
+    .mrank.mr-3 { border-color: rgba(217,119,6,.5); }
+    .mrank.me { box-shadow: 0 0 0 2px #22d3ee; }
+    .mr-main { display:flex; align-items:center; gap:10px; padding:10px 12px; }
+    .mr-rank { width:28px; text-align:center; font-size:20px; font-weight:900; color:#cbd5e1; font-variant-numeric: tabular-nums; }
+    .mr-name { font-size:15px; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .mr-rp { font-family:'Black Han Sans',sans-serif; font-size:24px; color:#f9a8d4; line-height:1; font-variant-numeric: tabular-nums; }
+    .mrank.leader-glow .mr-rp { color:#fde68a; }
+    .mr-rp small { font-family:'Pretendard',sans-serif; font-size:10px; color:#9ca3af; margin-left:2px; }
+    .mr-detail { padding:4px 12px 10px; border-top:1px dashed rgba(255,255,255,.1); }
+    .mr-drow { display:grid; grid-template-columns: 1.3fr 1fr auto; gap:8px; font-size:12px; padding:5px 0; color:#e5e7eb; border-bottom:1px solid rgba(255,255,255,.05); }
+
+    /* 5) 하단 고정 바 */
+    #bottom-bar { position:fixed; left:0; right:0; bottom:0; z-index:45; padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); background: rgba(10,8,20,.92); border-top:1px solid rgba(255,255,255,.08); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    #bottom-bar.hidden { display:none; }
+    @media (min-width:640px) { #bottom-bar { display:none !important; } }
+    .bb-btn { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 0; font-size:10.5px; font-weight:800; color:#9ca3af; cursor:pointer; }
+    .bb-btn .bb-ico { font-size:20px; line-height:1; filter: grayscale(.4); }
+    .bb-btn.active { color:#fff; } .bb-btn.active .bb-ico { filter:none; transform: translateY(-1px); }
+    .bb-main { flex:1.2; margin-top:-22px; }
+    .bb-main .bb-ico { width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; filter:none;
+      background: linear-gradient(135deg, var(--t1), var(--t2)); box-shadow: 0 6px 20px color-mix(in srgb, var(--t1) 55%, transparent), 0 0 0 4px rgba(10,8,20,.95); }
+    .bb-main span:last-child { color:#fff; }
+
+    /* 시트 (더보기 / 게임 고르기) */
+    #sheet-overlay { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,0); transition: background .2s; }
+    #sheet-overlay.hidden { display:none; }
+    #sheet-overlay.open { background:rgba(0,0,0,.6); }
+    .sheet-panel { position:absolute; left:0; right:0; bottom:0; max-width:560px; margin:0 auto; max-height:82vh; overflow-y:auto; background:#0f0b1c; border:1px solid rgba(255,255,255,.1); border-bottom:none;
+      border-radius:24px 24px 0 0; padding:10px 14px calc(18px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .22s cubic-bezier(.2,.9,.3,1); }
+    #sheet-overlay.open .sheet-panel { transform:none; }
+    .sheet-handle { width:40px; height:4px; border-radius:4px; background:rgba(255,255,255,.25); margin:0 auto 10px; }
+    .sheet-group { font-size:11px; font-weight:900; color:#9ca3af; margin:12px 4px 6px; }
+    .sheet-item { width:100%; display:flex; align-items:center; gap:12px; padding:12px; border-radius:14px; color:#f3f4f6; font-weight:800; font-size:14px; background:rgba(255,255,255,.04); margin-bottom:6px; cursor:pointer; }
+    .sheet-item:active { transform:scale(.98); } .sheet-item:hover { background:rgba(255,255,255,.08); }
+    .sheet-item.danger { color:#fda4af; background:rgba(225,29,72,.12); }
+    .sheet-ico { width:32px; height:32px; border-radius:10px; background:rgba(255,255,255,.07); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+    .sheet-badge { font-size:10px; font-weight:900; padding:2px 8px; border-radius:99px; background:color-mix(in srgb, var(--t1) 25%, transparent); color:#fbcfe8; }
+
+    /* 상단 액션 버튼 */
+    .act-btn { flex:1; display:flex; align-items:center; justify-content:center; gap:5px; padding:9px 8px; border-radius:12px; font-size:12px; font-weight:900; cursor:pointer; white-space:nowrap; transition: transform .1s, filter .15s; }
+    .act-btn.hidden, .sheet-item.hidden, .bb-btn.hidden { display:none !important; }
+    .act-btn:active { transform:scale(.96); } .act-btn:hover { filter:brightness(1.1); }
+    .act-yellow { background:#facc15; color:#1a1505; }
+    .act-gold { background:linear-gradient(135deg,#f59e0b,#ec4899); color:#fff; }
+    .act-cyan { background:#0891b2; color:#fff; }
+    .act-ghost { background:rgba(255,255,255,.08); color:#e5e7eb; border:1px solid rgba(255,255,255,.12); }
+
+    /* 12) 게임 탭 진행률 */
+    .pring { flex-shrink:0; }
+    .tab-done { font-size:10px; font-weight:900; padding:1px 6px; border-radius:6px; background:rgba(52,211,153,.18); color:#6ee7b7; }
+
+    /* 9) 점수 입력 연출 */
+    .score-pop { animation: score-pop .45s cubic-bezier(.2,1.8,.4,1); }
+    @keyframes score-pop { 0% { transform:scale(1); } 40% { transform:scale(1.28); box-shadow:0 0 0 3px var(--t3); } 100% { transform:scale(1); } }
+    .score-sticker { position:fixed; z-index:10046; width:100px; text-align:center; padding:5px 0; border-radius:12px; font-size:13px; font-weight:900; color:#1a1505;
+      background:linear-gradient(135deg,#fde68a,#f59e0b); box-shadow:0 6px 20px rgba(245,158,11,.55); pointer-events:none; animation: sticker 1.9s ease forwards; }
+    @keyframes sticker { 0% { opacity:0; transform:translateY(10px) scale(.5) rotate(-12deg); } 15% { opacity:1; transform:translateY(-6px) scale(1.15) rotate(4deg); } 25% { transform:translateY(0) scale(1) rotate(-3deg); } 80% { opacity:1; } 100% { opacity:0; transform:translateY(-30px) scale(.95) rotate(-3deg); } }
+    #edge-flash { position:fixed; inset:0; z-index:10039; pointer-events:none; opacity:0; box-shadow: inset 0 0 0 4px #fde68a, inset 0 0 80px rgba(250,204,21,.65); }
+    #edge-flash.go { animation: edge-flash 1.4s ease-out; }
+    @keyframes edge-flash { 0% { opacity:0; } 15% { opacity:1; } 40% { opacity:.4; } 55% { opacity:.9; } 100% { opacity:0; } }
+
+    /* 13) 오프닝 */
+    #opening-overlay { position:fixed; inset:0; z-index:10060; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; }
+    #opening-overlay.hidden { display:none; }
+    .op-bg { position:absolute; inset:0; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--t2) 45%, #05020a), #05020a 70%); animation: op-bg 2.3s ease forwards; }
+    @keyframes op-bg { 0%,80% { opacity:1; } 100% { opacity:0; } }
+    .op-num { position:absolute; font-family:'Black Han Sans',sans-serif; font-size:38vmin; color:#fff; opacity:0; text-shadow:0 0 40px var(--t1); animation: op-num .42s ease-out forwards; }
+    @keyframes op-num { 0% { opacity:0; transform:scale(2.2); } 30% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:scale(.7); } }
+    .op-title { position:absolute; text-align:center; font-family:'Black Han Sans',sans-serif; font-size:13vmin; line-height:1; opacity:0;
+      background:linear-gradient(90deg,var(--t1),#fde68a,var(--t3)); -webkit-background-clip:text; background-clip:text; color:transparent; animation: op-title 1.1s cubic-bezier(.2,1.5,.4,1) 1.26s forwards; }
+    .op-emo { font-size:14vmin; -webkit-text-fill-color:initial; color:initial; }
+    .op-room { font-family:'Pretendard',sans-serif; font-size:4vmin; font-weight:800; color:#e5e7eb; -webkit-text-fill-color:#e5e7eb; margin-top:2vmin; }
+    @keyframes op-title { 0% { opacity:0; transform:scale(.3) rotate(-6deg); } 60% { opacity:1; transform:scale(1.08) rotate(1deg); } 85% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:scale(1.05); } }
+
+    /* 화면 꾸미기 모달 */
+    .fx-h { font-size:12px; font-weight:900; color:#f9a8d4; }
+    .fx-opt { padding:9px 6px; border-radius:12px; font-size:12px; font-weight:800; background:rgba(255,255,255,.05); color:#d1d5db; border:1px solid rgba(255,255,255,.08); cursor:pointer; }
+    .fx-opt.on { background:linear-gradient(135deg, var(--t1), var(--t2)); color:#fff; border-color:transparent; box-shadow:0 4px 14px color-mix(in srgb, var(--t1) 45%, transparent); }
+    .fx-opt:disabled { cursor:default; opacity:.75; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fb-aurora, .fb-bokeh span, .bulb, .leader-glow::before, .leader-crown, .leader-sparkles { animation:none !important; }
+    }
+
     #ceremony-overlay.hidden, #tv-overlay.hidden { display:none !important; }
     /* ===== 순위 변동 ===== */
     .rank-arrow { display:inline-block; font-size:10px; font-weight:900; padding:0 4px; border-radius:6px; margin-left:4px; vertical-align:middle; font-family: 'Pretendard', sans-serif; }
@@ -377,7 +535,49 @@
     }
   </style>
 </head>
-<body class="selection:bg-pink-500 selection:text-white">
+<body class="selection:bg-pink-500 selection:text-white fx-normal">
+  <div id="festive-bg" aria-hidden="true">
+    <div class="fb-aurora"></div>
+    <div class="fb-bokeh"><span></span><span></span><span></span><span></span><span></span></div>
+    <canvas id="fx-canvas"></canvas>
+  </div>
+  <div id="edge-flash"></div>
+  <div id="opening-overlay" class="hidden"></div>
+
+  <!-- 하단 시트 (더보기 / 게임 고르기) -->
+  <div id="sheet-overlay" class="hidden" onclick="if(event.target===this) closeSheet()">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="flex items-center justify-between px-1 mb-1">
+        <h3 id="sheet-title" class="text-base font-black text-white">더보기</h3>
+        <button type="button" onclick="closeSheet()" class="text-gray-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
+      </div>
+      <div id="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- 하단 고정 바 (폰) -->
+  <nav id="bottom-bar" class="hidden">
+    <div class="flex items-end max-w-md mx-auto">
+      <button type="button" data-bb="rank" onclick="bottomBarAction('rank')" class="bb-btn"><span class="bb-ico">🏆</span><span>순위</span></button>
+      <button type="button" data-bb="games" onclick="bottomBarAction('games')" class="bb-btn"><span class="bb-ico">🎮</span><span>게임</span></button>
+      <button type="button" data-bb="input" onclick="bottomBarAction('input')" class="bb-btn bb-main"><span id="bb-input-ico" class="bb-ico">✏️</span><span id="bb-input-label">점수 입력</span></button>
+      <button type="button" data-bb="share" onclick="shareActiveRoom()" class="bb-btn"><span class="bb-ico">💬</span><span>공유</span></button>
+      <button type="button" data-bb="more" onclick="bottomBarAction('more')" class="bb-btn"><span class="bb-ico">⋯</span><span>더보기</span></button>
+    </div>
+  </nav>
+
+  <!-- MODAL: 화면 꾸미기 -->
+  <div id="modal-fx" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-gray-900 border border-pink-500/50 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+        <h3 class="text-lg font-bold text-white">🎨 화면 꾸미기</h3>
+        <button onclick="hideModal('modal-fx')" class="text-gray-400 hover:text-white p-1 cursor-pointer text-lg">✕</button>
+      </div>
+      <div id="fx-body" class="space-y-4"></div>
+    </div>
+  </div>
+
   <div class="app-main-shell flex flex-col items-center">
 
   <!-- Floating Festival Toast Banner with Winner Name (Ultra-High Contrast & Radiant Gold) -->
@@ -403,12 +603,14 @@
 
     <!-- HEADER / LOGO (일반 스마트폰 화면 최적화) -->
     <header class="text-center mb-4 md:mb-6 relative pt-1">
+      <div id="garland" class="garland"></div>
+      <button type="button" onclick="openFxModal()" title="화면 꾸미기" class="absolute right-1 top-7 w-9 h-9 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-base cursor-pointer">🎨</button>
       <div class="inline-flex items-center justify-center gap-1.5 sm:gap-3">
-        <span class="text-2xl sm:text-4xl animate-bounce">👑</span>
+        <span id="hdr-emo-l" class="text-2xl sm:text-4xl animate-bounce">👑</span>
         <h1 class="text-2xl sm:text-4xl md:text-6xl font-game tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-amber-400 via-pink-500 to-cyan-400 drop-shadow-xl leading-tight">
           GAME NIGHT
         </h1>
-        <span class="text-2xl sm:text-4xl animate-bounce" style="animation-delay: 0.25s;">🔥</span>
+        <span id="hdr-emo-r" class="text-2xl sm:text-4xl animate-bounce" style="animation-delay: 0.25s;">🔥</span>
       </div>
       <p class="text-gray-400 mt-1 text-xs sm:text-sm md:text-base font-medium flex items-center justify-center gap-1.5">
         <i data-lucide="sparkles" class="w-3.5 h-3.5 text-pink-400 flex-shrink-0"></i>
@@ -562,7 +764,7 @@
     <section id="view-dashboard" class="hidden space-y-6">
       
       <!-- 상단 방 정보 & 호스트 권한 & 액션 바 (일반 스마트폰 컴팩트 레이아웃) -->
-      <div class="bg-gray-900/95 p-3.5 sm:p-5 rounded-2xl border border-gray-800 shadow-xl space-y-3">
+      <div class="fest-panel p-3.5 sm:p-5 rounded-2xl space-y-3">
         
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-start gap-2.5 min-w-0">
@@ -578,50 +780,27 @@
               <div class="flex items-center gap-1.5 text-[11px] text-gray-400 mt-0.5 flex-wrap font-medium">
                 <span id="active-room-members-count" class="truncate max-w-[230px] sm:max-w-none">참여자 0명</span>
                 <span class="text-gray-600">•</span>
-                <span id="active-room-created-at" class="text-amber-300 font-mono flex items-center gap-1">
+                <span id="active-room-created-at" class="text-amber-300 tabular-nums flex items-center gap-1">
                   개설일: -
                 </span>
               </div>
             </div>
           </div>
 
-          <!-- 모바일에서 한눈에 들어오는 정렬형 액션 버튼 바 -->
-          <div class="grid grid-cols-2 sm:flex sm:items-center gap-1.5 sm:gap-2 flex-wrap pt-2 sm:pt-0 border-t border-gray-800/80 sm:border-none">
-            <button onclick="shareActiveRoom()" 
-                    class="px-3 py-2 bg-yellow-400 hover:bg-yellow-300 text-gray-950 rounded-xl text-xs font-extrabold shadow active:scale-95 transition flex items-center justify-center gap-1 cursor-pointer">
-              <i data-lucide="share-2" class="w-3.5 h-3.5"></i> 카톡 초대/공유
-            </button>
-
-            <button onclick="triggerRandomCelebration()" 
-                    class="px-3 py-2 bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 text-white rounded-xl text-xs font-black shadow-lg hover:brightness-110 active:scale-95 transition flex items-center justify-center gap-1 cursor-pointer">
-              <span>🎪 축제 쇼!</span>
-            </button>
-
-            <button id="btn-add-game-host" onclick="openAddGameModal()" 
-                    class="px-3 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-bold shadow hover:opacity-90 active:scale-95 transition flex items-center justify-center gap-1 cursor-pointer">
-              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> 게임 추가
-            </button>
-
-            <button id="btn-finish-room-host" onclick="finishRoomPrompt()" 
-                    class="px-3 py-2 bg-gradient-to-r from-red-600 to-pink-600 hover:opacity-90 text-white rounded-xl text-xs font-black shadow hover:brightness-110 active:scale-95 transition flex items-center justify-center gap-1 cursor-pointer">
-              <i data-lucide="flag" class="w-3.5 h-3.5"></i> 모임 종료 🏁
-            </button>
-
-            <button id="btn-toggle-host-role" onclick="promptSwitchToHost()" 
-                    class="hidden col-span-2 sm:col-span-1 px-3 py-2 bg-gray-800 hover:bg-gray-700 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
-              <i data-lucide="key" class="w-3.5 h-3.5"></i> 권한 전환
-            </button>
+          <!-- 핵심 버튼만: 공유 · 시상식 · 게임 추가 · 더보기 -->
+          <div class="flex gap-1.5 pt-2 sm:pt-0 border-t border-gray-800/80 sm:border-none sm:w-auto">
+            <button type="button" onclick="shareActiveRoom()" class="act-btn act-yellow">💬 공유</button>
+            <button type="button" onclick="playChampionCeremony()" class="act-btn act-gold">🏆 시상식</button>
+            <button type="button" id="btn-add-game-host" onclick="openAddGameModal()" class="act-btn act-cyan">＋ 게임</button>
+            <button type="button" onclick="openMoreSheet()" class="act-btn act-ghost">⋯ 더보기</button>
           </div>
         </div>
 
-        <!-- 보조 기능 툴바 -->
-        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 text-[11px] sm:text-xs font-bold">
-          <button onclick="openResultCard()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-pink-500/40 text-pink-200 cursor-pointer">📸 결과 카드</button>
-          <button onclick="openRoulette()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-rose-500/40 text-rose-200 cursor-pointer">🎡 벌칙 룰렛</button>
-          <button onclick="openTVMode()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-emerald-500/40 text-emerald-200 cursor-pointer">📺 TV 전광판</button>
-          <button onclick="playChampionCeremony()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-amber-500/40 text-amber-200 cursor-pointer">🏆 시상식</button>
-          <button onclick="openChangeLog()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-cyan-500/40 text-cyan-200 cursor-pointer">📜 변경 기록</button>
-          <button id="btn-manage-room" onclick="openManageModal()" class="hidden flex-shrink-0 px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 border border-purple-500/40 text-purple-200 cursor-pointer">⚙️ 모임 관리</button>
+        <!-- 더보기 메뉴로 옮긴 버튼들 (권한 표시용으로만 유지) -->
+        <div id="more-proxies" class="hidden">
+          <button id="btn-finish-room-host" onclick="finishRoomPrompt()"><i data-lucide="flag" class="w-3.5 h-3.5"></i> 모임 종료 🏁</button>
+          <button id="btn-toggle-host-role" onclick="promptSwitchToHost()" class="hidden"><i data-lucide="key" class="w-3.5 h-3.5"></i> 권한 전환</button>
+          <button id="btn-manage-room" onclick="openManageModal()" class="hidden">⚙️ 모임 관리</button>
         </div>
 
         <!-- 종료된 모임 안내 바 -->
@@ -660,7 +839,7 @@
       </div>
 
       <!-- DYNAMIC TABS: [🏆 종합 순위표 (전체 합산)] vs [🎮 게임별 개별 탭] 명확한 시각 분리 -->
-      <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-2 sm:p-2.5 shadow-lg">
+      <div class="fest-panel rounded-2xl p-2 sm:p-2.5">
         <div id="dashboard-tabs-container" class="flex items-center gap-2 overflow-x-auto pb-0.5 text-sm md:text-base font-bold">
           <!-- JS로 동적 탭 렌더링: [🏆 종합 순위표] | [🎮 게임별 탭...] -->
         </div>
@@ -670,15 +849,13 @@
       <div id="tab-content-leaderboard" class="space-y-6 sm:space-y-8">
         
         <!-- 구역 1: 🏆 전체 종합 점수 (모든 게임 합산 랭킹) -->
-        <div class="bg-gradient-to-b from-pink-950/25 via-gray-900/95 to-gray-900/95 rounded-2xl sm:rounded-3xl border-2 border-pink-500/40 p-4 sm:p-6 shadow-xl space-y-4 sm:space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-500/25 pb-3">
-            <div class="flex items-center gap-2.5">
-              <span class="px-2.5 py-1 rounded-lg bg-pink-500/20 border border-pink-500/40 text-pink-300 text-[11px] font-black tracking-wider">TOTAL RANKING</span>
-              <h3 class="text-base sm:text-xl font-black text-white flex items-center gap-1.5">
-                🏆 전체 종합 점수 & 순위
-              </h3>
+        <div class="fest-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4 sm:space-y-5">
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <h3 class="sec-title">🏆 종합 순위</h3>
+              <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">모든 게임 승점(RP) 합산</p>
             </div>
-            <span class="text-xs text-pink-200 bg-pink-950/70 border border-pink-500/30 px-2.5 py-1 rounded-full font-bold">모든 게임 승점(RP) 합산</span>
+            <span id="lb-live-chip" class="live-chip">● LIVE</span>
           </div>
 
           <!-- 포디움 (모바일에서도 3명이 한 줄에 한눈에 들어오는 3열 포디움!) -->
@@ -689,12 +866,13 @@
           <!-- 팀 순위 (팀전 모드일 때만) -->
           <div id="team-ranking-container" class="hidden bg-gray-950/70 rounded-2xl border border-gray-800/90 p-3 sm:p-5"></div>
 
-          <!-- 전체 종합 랭킹 테이블 -->
-          <div class="bg-gray-950/70 rounded-2xl border border-gray-800/90 p-3 sm:p-5">
+          <!-- 폰: 한 사람당 한 줄 카드 (누르면 게임별 점수 펼침) -->
+          <div id="rank-cards-mobile" class="sm:hidden space-y-2"></div>
+
+          <!-- PC: 전체 순위 표 -->
+          <div class="hidden sm:block bg-black/25 rounded-2xl border border-white/5 p-3 sm:p-5">
             <div class="flex items-center justify-between mb-2.5">
-              <h4 class="text-xs sm:text-base font-bold text-gray-200 flex items-center gap-1.5">
-                <i data-lucide="medal" class="w-4 h-4 text-amber-400"></i> 참가자 종합 승점 합계표
-              </h4>
+              <h4 class="text-xs sm:text-base font-bold text-gray-200">전체 순위</h4>
               <span class="text-[11px] text-gray-400">총 승점(RP) 기준</span>
             </div>
             <div class="overflow-x-auto">
@@ -717,15 +895,10 @@
         </div>
 
         <!-- 구역 2: 🎮 게임별 점수 & 순위 한눈에 구분하기 -->
-        <div id="game-breakdown-section" class="bg-gradient-to-b from-cyan-950/25 via-gray-900/95 to-gray-900/95 rounded-2xl sm:rounded-3xl border-2 border-cyan-500/40 p-4 sm:p-6 shadow-xl space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-500/25 pb-3">
-            <div class="flex items-center gap-2.5">
-              <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-[11px] font-black tracking-wider">BY GAME</span>
-              <h3 class="text-base sm:text-xl font-black text-white flex items-center gap-1.5">
-                🎮 게임별 점수 및 순위 구분표
-              </h3>
-            </div>
-            <span class="text-xs text-cyan-200 bg-cyan-950/70 border border-cyan-500/30 px-2.5 py-1 rounded-full font-bold">종목별 획득 RP · 순위 · 상세 기록</span>
+        <div id="game-breakdown-section" class="fest-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-5">
+          <div>
+            <h3 class="sec-title">🎮 게임별 결과</h3>
+            <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">게임마다 받은 순위와 승점 · 카드를 누르면 상세로 이동</p>
           </div>
 
           <!-- 2-1. 참가자 × 게임별 점수 비교 매트릭스 테이블 -->
@@ -806,7 +979,7 @@
           <label class="block text-xs font-semibold text-gray-300">
             🏆 종합 반영 승점 배분 기준 (Rank Points)
           </label>
-          <span class="text-[11px] text-pink-400 font-mono">순위별 승점 배분</span>
+          <span class="text-[11px] text-pink-400 tabular-nums">순위별 승점 배분</span>
         </div>
         <div class="grid grid-cols-4 gap-2 text-center text-xs">
           <div>
@@ -1060,7 +1233,7 @@
   <div id="ceremony-overlay" class="hidden"></div>
   <!-- FOOTER -->
   <footer class="mt-12 text-center text-xs text-gray-500 pb-4">
-    Ultimate Game Night Scoreboard • Built for Gathering Hosts & Champions<br><span class="text-gray-500">버전 v5.1 · 2026-12-15</span>
+    Ultimate Game Night Scoreboard • Built for Gathering Hosts & Champions<br><span class="text-gray-500">버전 v6 · 2026-12-15</span>
   </footer>
   </div><!-- /.app-main-shell -->
 
@@ -2267,6 +2440,7 @@
       isHost = checkIsHost(room.id);
       if (!roomBaselines[room.id]) rebaseline(room);
       hideUndoToast();
+      try { syncThemeForView(); maybePlayOpening(room); setTimeout(updateBottomBar, 0); } catch (e) {}
 
       document.getElementById('view-home').classList.add('hidden');
       document.getElementById('view-dashboard').classList.remove('hidden');
@@ -2297,7 +2471,7 @@
     }
 
     function goHome() {
-      try { hideUndoToast(); closeCeremony(); if (tvOpen) closeTVMode(); } catch (e) {}
+      try { hideUndoToast(); closeCeremony(); if (tvOpen) closeTVMode(); setTimeout(function() { syncThemeForView(); updateBottomBar(); }, 0); } catch (e) {}
       activeRoomId = null;
       document.getElementById('view-dashboard').classList.add('hidden');
       document.getElementById('view-home').classList.remove('hidden');
@@ -2565,6 +2739,7 @@
       var room = getActiveRoom();
       var container = document.getElementById('dashboard-tabs-container');
       if (!container || !room) return;
+      var keepScroll = container.scrollLeft;
       container.innerHTML = '';
 
       // 1. [🏆 전체 종합 순위표] 고정 구역
@@ -2574,7 +2749,7 @@
         (isLeadActive 
           ? 'bg-gradient-to-r from-pink-600 to-purple-600 text-white border-2 border-pink-300 shadow-[0_0_16px_rgba(236,72,153,0.45)]' 
           : 'text-pink-200 hover:text-white border border-pink-500/40 bg-pink-950/40');
-      leadTabBtn.innerHTML = '<span>🏆 종합 순위표</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-black/35 text-amber-300 font-extrabold">전체합산</span>';
+      leadTabBtn.innerHTML = '<span>🏆 종합 순위</span>';
       leadTabBtn.addEventListener('click', function() {
         switchTab('leaderboard');
       });
@@ -2583,7 +2758,7 @@
       // 시각적 구분선 (종합 점수 vs 게임별 탭)
       var divider = document.createElement('div');
       divider.className = "flex items-center gap-1.5 px-1 flex-shrink-0 select-none";
-      divider.innerHTML = '<span class="h-6 w-[2px] bg-gray-700 rounded-full"></span><span class="text-[10px] font-black text-cyan-400 tracking-wider">게임별 ▶</span>';
+      divider.innerHTML = '<span class="h-6 w-[2px] bg-gray-700 rounded-full"></span>';
       container.appendChild(divider);
 
       // 2. Dynamic tabs for each game
@@ -2604,9 +2779,12 @@
               ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white border-2 border-cyan-300 shadow-[0_0_16px_rgba(6,182,212,0.45)] font-black' 
               : 'text-gray-300 hover:text-white border border-gray-700/80 hover:border-cyan-500/50 bg-gray-800/80');
           var badgeSub = (game.type === 'winloss') ? ((game.battleMode === 'league') ? '리그전' : '토너먼트') : (setCount + '세트');
-          gameTabBtn.innerHTML = 
+          var prg = gameProgress(room, game);
+          gameTabBtn.innerHTML = progressRing(prg, 18) +
             '<span>' + (game.icon ? game.icon + ' ' : typePrefix) + escapeHtml(game.name) + (game.excluded ? ' 🧪' : '') + '</span>' +
-            '<span class="text-[10px] px-1.5 py-0.5 rounded-md font-mono ' + (isGameActive ? 'bg-black/35 text-cyan-200' : 'bg-gray-900 text-gray-400') + '">' + badgeSub + '</span>';
+            (prg.complete
+              ? '<span class="tab-done">✅ ' + escapeHtml(prg.winners.slice(0, 2).join('·')) + '</span>'
+              : '<span class="text-[10px] px-1.5 py-0.5 rounded-md tabular-nums ' + (isGameActive ? 'bg-black/35 text-cyan-200' : 'bg-gray-900 text-gray-400') + '">' + (prg.total ? prg.done + '/' + prg.total : badgeSub) + '</span>');
 
           gameTabBtn.addEventListener('click', function() {
             switchTab(game.id);
@@ -2619,7 +2797,7 @@
       if (canManageRoom(room)) {
         var addTabBtn = document.createElement('button');
         addTabBtn.className = "py-2 px-3 rounded-xl text-gray-300 hover:text-white border border-dashed border-gray-600 hover:border-cyan-400 transition flex items-center gap-1 whitespace-nowrap text-xs cursor-pointer flex-shrink-0";
-        addTabBtn.innerHTML = '<i data-lucide="plus" class="w-3.5 h-3.5"></i> 새 게임 추가';
+        addTabBtn.innerHTML = '<i data-lucide="plus" class="w-3.5 h-3.5"></i> 게임 추가';
         addTabBtn.addEventListener('click', function() {
           openAddGameModal();
         });
@@ -2627,6 +2805,8 @@
       }
 
       if (window.lucide) lucide.createIcons();
+      container.scrollLeft = keepScroll;
+      try { syncThemeForView(); updateBottomBar(); } catch (e) {}
     }
 
     function switchTab(tabId) {
@@ -3460,7 +3640,7 @@
               '<span class="font-bold text-white">' + escapeHtml(req.member) + '</span>' +
               '<span class="text-xs px-2 py-0.5 bg-purple-500/20 text-purple-300 rounded font-semibold">' + escapeHtml(req.gameName) + '</span>' +
             '</div>' +
-            '<span class="text-xs text-gray-500 font-mono">' + escapeHtml(req.createdAt) + '</span>' +
+            '<span class="text-xs text-gray-500 tabular-nums">' + escapeHtml(req.createdAt) + '</span>' +
           '</div>' +
           '<div class="text-sm text-pink-300 font-bold bg-gray-900/60 p-2 rounded-lg">' +
             '요청 내용: <span class="text-white">' + escapeHtml(describeRequest(req)) + '</span>' +
@@ -3750,7 +3930,7 @@
       renderLeaderboard(room);
       renderSingleGameTab(room);
       updateRoleUI();
-      if (window.lucide) lucide.createIcons();
+      renderTabs(); // 게임 탭 진행률·완료 배지 갱신
     }
 
     // --- 스톱워치 타이머 상태 (타임어택 전용) ---
@@ -4334,7 +4514,7 @@
             '<div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-2xl">⏱️</div>' +
             '<div>' +
               '<div class="text-xs font-bold text-emerald-300">타임어택 실시간 스톱워치 측정기</div>' +
-              '<div id="sw-display" class="text-2xl md:text-3xl font-black font-mono text-white tracking-wider">' + (stopwatchElapsed / 1000).toFixed(2) + '초</div>' +
+              '<div id="sw-display" class="text-2xl md:text-3xl font-black tabular-nums text-white tracking-wider">' + (stopwatchElapsed / 1000).toFixed(2) + '초</div>' +
             '</div>' +
           '</div>' +
           '<div class="flex items-center gap-2">' +
@@ -4374,7 +4554,7 @@
           setHeader.className = "flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-gray-300 pb-2 border-b border-gray-700/60";
           setHeader.innerHTML = 
             '<div class="flex items-center gap-2">' +
-              '<span class="px-2.5 py-1 bg-gray-700 rounded-lg text-pink-300 font-mono font-bold">' + (sIndex + 1) + ' SET</span>' +
+              '<span class="px-2.5 py-1 bg-gray-700 rounded-lg text-pink-300 tabular-nums font-bold">' + (sIndex + 1) + ' SET</span>' +
               '<span class="text-white text-sm">' + setObj.name + (game.type === 'elimination' ? ' (탈락한 순서대로 터치하면 순위 자동 부여!)' : '') + '</span>' +
             '</div>';
 
@@ -4432,9 +4612,10 @@
                 inputWidget.className = "flex items-center gap-1";
                 var inPts = document.createElement('input');
                 inPts.type = 'number';
+                inPts.setAttribute('data-cell', game.id + '|' + setObj.id + '|' + member);
                 inPts.value = curVal;
                 inPts.placeholder = '0';
-                inPts.className = "w-20 px-2 py-1 bg-gray-800 border border-gray-700 rounded-lg text-amber-300 text-sm text-center font-black font-mono focus:border-pink-500 focus:outline-none";
+                inPts.className = "w-20 px-2 py-1 bg-gray-800 border border-gray-700 rounded-lg text-amber-300 text-sm text-center font-black tabular-nums focus:border-pink-500 focus:outline-none";
                 inPts.addEventListener('change', function() {
                   updateSetScore(game.id, setObj.id, member, this.value);
                 });
@@ -4502,10 +4683,11 @@
                 inputWidget.className = "flex items-center gap-1";
                 var inTime = document.createElement('input');
                 inTime.type = 'number';
+                inTime.setAttribute('data-cell', game.id + '|' + setObj.id + '|' + member);
                 inTime.step = '0.01';
                 inTime.value = curVal;
                 inTime.placeholder = '0.00';
-                inTime.className = "w-20 px-2 py-1 bg-gray-800 border border-gray-700 rounded-lg text-emerald-300 text-sm text-center font-black font-mono focus:border-emerald-500 focus:outline-none";
+                inTime.className = "w-20 px-2 py-1 bg-gray-800 border border-gray-700 rounded-lg text-emerald-300 text-sm text-center font-black tabular-nums focus:border-emerald-500 focus:outline-none";
                 inTime.addEventListener('change', function() {
                   updateSetScore(game.id, setObj.id, member, this.value);
                 });
@@ -4535,7 +4717,7 @@
                 else if (game.type === 'elimination') valDisplay = (Number(curVal) === 1 ? '👑 1위 (생존)' : curVal + '위');
                 else if (game.type === 'time') valDisplay = curVal + '초';
               }
-              inputWidget.className = "text-sm font-mono font-bold text-cyan-300";
+              inputWidget.className = "text-sm tabular-nums font-bold text-cyan-300";
               inputWidget.innerText = valDisplay;
               topRow.appendChild(inputWidget);
               memItem.appendChild(topRow);
@@ -4571,8 +4753,8 @@
         badgeItem.className = "px-3 py-1.5 bg-gray-900/90 border border-gray-700/80 rounded-xl flex items-center gap-2 shadow";
         badgeItem.innerHTML = 
           '<span class="font-bold text-white">' + m + ':</span>' +
-          '<span class="text-cyan-300 font-mono font-semibold">' + (res ? res.displayVal : '-') + '</span>' +
-          '<span class="text-pink-400 font-bold font-mono">(' + rpText + ')</span>';
+          '<span class="text-cyan-300 tabular-nums font-semibold">' + (res ? res.displayVal : '-') + '</span>' +
+          '<span class="text-pink-400 font-bold tabular-nums">(' + rpText + ')</span>';
         sumScoresList.appendChild(badgeItem);
       });
 
@@ -4654,7 +4836,7 @@
             '</span>' +
           '</div>' +
           '<div>' +
-            '<div class="text-sm sm:text-2xl font-black text-white truncate">' + teamChip(room, item.member) + escapeHtml(item.member) + rankArrow(rankDelta[item.member]) + '</div>' +
+            '<div class="text-sm sm:text-2xl font-black text-white truncate">' + avatarHtml(item.member, 22, 'mr-1 hidden sm:inline-flex') + teamChip(room, item.member) + escapeHtml(item.member) + rankArrow(rankDelta[item.member]) + '</div>' +
             '<div class="hidden sm:block">' + badgeChips(roomBadges[item.member], 2) + '</div>' +
             '<div class="sm:hidden">' + badgeChips(roomBadges[item.member], 1) + '</div>' +
             '<div class="text-[10px] sm:text-xs text-gray-400 mt-0.5 hidden sm:block">' + item.gamesPlayed + '개 게임 점수 반영됨</div>' +
@@ -4663,6 +4845,11 @@
             '<span class="text-[10px] sm:text-xs text-pink-300 font-bold hidden sm:inline">종합 합계</span>' +
             '<span class="text-lg sm:text-3xl font-game ' + rankColor + ' leading-tight">' + fmtNum(item.totalRP) + ' <span class="text-[10px] sm:text-xs font-sans text-gray-300">RP</span></span>' +
           '</div>';
+        if (item.rank === 1) {
+          card.classList.add('leader-glow');
+          card.insertAdjacentHTML('afterbegin', '<div class="leader-sparkles"></div><div class="leader-crown">👑</div>');
+        }
+        if (getMyName(room) === item.member) card.classList.add('me-card');
         podium.appendChild(card);
       });
 
@@ -4674,6 +4861,7 @@
         var row = document.createElement('tr');
         row.className = "hover:bg-white/5 transition";
         row.setAttribute('data-member', item.member);
+        if (getMyName(room) === item.member) row.classList.add('me-row');
 
         var badgeHtml = '<span class="font-bold text-gray-400 text-xs sm:text-sm">' + item.rank + '등</span>';
         if (noScoresYet) badgeHtml = '<span class="font-bold text-gray-500 text-xs sm:text-sm">-</span>';
@@ -4694,7 +4882,7 @@
 
         row.innerHTML = 
           '<td class="py-2.5 sm:py-3 px-2 sm:px-4 whitespace-nowrap">' + badgeHtml + '</td>' +
-          '<td class="py-2.5 sm:py-3 px-2 sm:px-4 font-bold text-white text-sm sm:text-base max-w-[130px] sm:max-w-none"><div class="truncate">' + teamChip(room, item.member) + escapeHtml(item.member) + rankArrow(rankDelta[item.member]) + '</div>' + badgeChips(roomBadges[item.member], 2) + '</td>' +
+          '<td class="py-2.5 sm:py-3 px-2 sm:px-4 font-bold text-white text-sm sm:text-base max-w-[130px] sm:max-w-none"><div class="truncate flex items-center gap-1.5">' + avatarHtml(item.member, 26) + '<span class="truncate">' + teamChip(room, item.member) + escapeHtml(item.member) + '</span>' + (getMyName(room) === item.member ? '<span class="me-tag">나</span>' : '') + rankArrow(rankDelta[item.member]) + '</div>' + badgeChips(roomBadges[item.member], 2) + '</td>' +
           '<td class="py-2.5 sm:py-3 px-2 sm:px-4 text-pink-400 font-game text-lg sm:text-2xl text-right sm:text-left whitespace-nowrap">' + fmtNum(item.totalRP) + ' <span class="text-[10px] sm:text-xs font-sans text-gray-400">RP</span>' +
             (adjustmentLabel(item.adj) ? '<div class="text-[10px] font-sans text-purple-300 font-bold" title="' + escapeHtml(item.adj.memo) + '">기본 ' + fmtNum(item.baseRP) + ' · ' + adjustmentLabel(item.adj) + '</div>' : '') + '</td>' +
           '<td class="py-2.5 sm:py-3 px-3 text-gray-400 text-xs sm:text-sm hidden sm:table-cell">' + item.gamesPlayed + ' / ' + gamesList.length + ' 종목</td>' +
@@ -4703,6 +4891,12 @@
         tbody.appendChild(row);
       });
       playFlip(tbody, 'data-member', lbPrevPos, rankDelta);
+      renderMobileRankCards(room, totalStats, gameResultsMap, rankDelta, roomBadges, noScoresForDelta);
+      var liveChip = document.getElementById('lb-live-chip');
+      if (liveChip) {
+        liveChip.className = 'live-chip' + (room.status === 'completed' ? ' final' : '');
+        liveChip.textContent = room.status === 'completed' ? '🏁 최종 결과' : '● LIVE';
+      }
       playFlip(podium, 'data-pod', podPrevPos, rankDelta);
       if (tvOpen) renderTV();
 
@@ -4737,7 +4931,7 @@
           return '<td class="py-2.5 px-3 text-center border-l border-gray-800/80 whitespace-nowrap">' +
             '<div class="inline-flex flex-col items-center gap-0.5">' +
               '<span class="px-1.5 py-0.2 rounded text-[10px] font-extrabold ' + rankPillClass + '">' + (res.rank !== '-' ? (res.rank + '위') : '참여') + ' · +' + res.earnedRP + 'RP</span>' +
-              '<span class="text-[11px] font-mono text-gray-300">' + res.displayVal + '</span>' +
+              '<span class="text-[11px] tabular-nums text-gray-300">' + res.displayVal + '</span>' +
             '</div>' +
           '</td>';
         }).join('');
@@ -4813,7 +5007,7 @@
             return '<span class="px-2 py-1 rounded-lg bg-gray-900 border border-gray-800 text-xs flex items-center gap-1">' +
               '<span>' + medal + '</span>' +
               '<b class="text-white">' + rm.member + '</b>' +
-              '<span class="text-cyan-300 font-mono text-[11px]">(' + rm.info.displayVal + ')</span>' +
+              '<span class="text-cyan-300 tabular-nums text-[11px]">(' + rm.info.displayVal + ')</span>' +
             '</span>';
           }).join('') + '</div>';
         }
@@ -4825,7 +5019,7 @@
           '<div class="flex items-start justify-between gap-2">' +
             '<div>' +
               '<div class="flex items-center gap-1.5 flex-wrap">' +
-                '<span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-gray-800 text-gray-300">GAME ' + (idx + 1) + '</span>' +
+                '<span class="text-[10px] tabular-nums font-extrabold px-2 py-0.5 rounded bg-gray-800 text-gray-300">GAME ' + (idx + 1) + '</span>' +
                 '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded ' + badgeTheme + '">' + typeName + '</span>' +
               '</div>' +
               '<h4 class="text-base sm:text-lg font-black text-white mt-1.5">' + (g.icon || icon) + ' ' + escapeHtml(g.name) + '</h4>' +
@@ -5059,7 +5253,7 @@
     var pendingChangeNote = '';  // 다음 저장의 로그 앞에 붙일 설명 (예: 요청 승인)
     var isApplyingUndo = false;
 
-    var TRACKED_FIELDS = ['adjustments', 'teams', 'teamMode', 'teamScoreMode', 'coHosts', 'penaltyResults', 'penaltyList'];
+    var TRACKED_FIELDS = ['adjustments', 'teams', 'teamMode', 'teamScoreMode', 'coHosts', 'penaltyResults', 'penaltyList', 'theme'];
 
     function snapshotRoom(room) {
       var snap = { games: deepClone(room.games || []), scores: deepClone(room.scores || {}), status: room.status };
@@ -5224,6 +5418,8 @@
           else texts.push('🎡 벌칙 기록 변경');
         } else if (f === 'penaltyList') {
           texts.push('🎡 벌칙 목록 수정');
+        } else if (f === 'theme') {
+          texts.push('🎨 테마 변경: ' + (cur.theme && THEMES[cur.theme] ? THEMES[cur.theme].name : '자동'));
         }
       });
       if (base.status !== cur.status && cur.status === 'completed') texts.push('🏁 모임 종료 (최종 확정)');
@@ -5343,7 +5539,7 @@
         return '<div class="bg-gray-800/80 border border-gray-700 rounded-xl px-3 py-2">' +
           '<div class="flex items-center justify-between gap-2 text-[11px]">' +
             '<span class="font-bold text-cyan-300">' + escapeHtml(l.by) + '</span>' +
-            '<span class="text-gray-500 font-mono">' + fmtTime(l.ts) + '</span>' +
+            '<span class="text-gray-500 tabular-nums">' + fmtTime(l.ts) + '</span>' +
           '</div>' +
           '<div class="text-xs sm:text-sm text-gray-100 mt-0.5 break-words">' + escapeHtml(l.text) + '</div>' +
         '</div>';
@@ -5699,7 +5895,7 @@
         '<div class="space-y-1.5">' + d.champions.map(function(c) {
           var dt = new Date(c.date);
           return '<div class="flex items-center justify-between bg-gray-800/50 rounded-lg px-3 py-1.5 text-xs">' +
-            '<span class="text-gray-300 truncate"><span class="text-gray-500 font-mono mr-1.5">' + dt.getFullYear() + '.' + (dt.getMonth() + 1) + '.' + dt.getDate() + '</span>' + escapeHtml(c.room) + '</span>' +
+            '<span class="text-gray-300 truncate"><span class="text-gray-500 tabular-nums mr-1.5">' + dt.getFullYear() + '.' + (dt.getMonth() + 1) + '.' + dt.getDate() + '</span>' + escapeHtml(c.room) + '</span>' +
             '<span class="text-amber-300 font-black whitespace-nowrap">👑 ' + c.winners.map(escapeHtml).join(', ') + '</span>' +
           '</div>';
         }).join('') + '</div>';
@@ -6097,7 +6293,7 @@
       if (!box) return;
       var list = ((room && room.penaltyResults) || []).slice(-5).reverse();
       box.innerHTML = list.length ? '<div class="text-[11px] text-gray-400 font-bold mb-1">최근 벌칙 기록</div>' + list.map(function(p) {
-        return '<div class="text-xs text-gray-300 bg-gray-800/60 rounded-lg px-2 py-1 mb-1">💀 <b class="text-white">' + escapeHtml(p.member) + '</b> → ' + escapeHtml(p.penalty) + ' <span class="text-gray-500 font-mono text-[10px]">' + fmtTime(p.ts) + '</span></div>';
+        return '<div class="text-xs text-gray-300 bg-gray-800/60 rounded-lg px-2 py-1 mb-1">💀 <b class="text-white">' + escapeHtml(p.member) + '</b> → ' + escapeHtml(p.penalty) + ' <span class="text-gray-500 tabular-nums text-[10px]">' + fmtTime(p.ts) + '</span></div>';
       }).join('') : '';
     }
 
@@ -6546,6 +6742,7 @@
       el.innerHTML = '<div class="text-[11px] font-bold opacity-80">👑 1위 교체!</div><div class="text-base sm:text-lg font-black">' +
         (prev ? '<span class="line-through opacity-60">' + escapeHtml(prev) + '</span> → ' : '') + '<span class="text-amber-200">' + escapeHtml(cur) + '</span></div>';
       document.body.appendChild(el);
+      try { flashEdges(); } catch (e) {}
       setTimeout(function() { el.classList.add('out'); }, 2600);
       setTimeout(function() { el.remove(); }, 3200);
     }
@@ -6635,7 +6832,7 @@
                 return '<div class="tv-row ' + rowH + ' tv-r' + Math.min(s.rank, 4) + '" data-tv-member="' + escapeHtml(s.member) + '">' +
                   '<div class="tv-bar" style="width:' + pct + '%"></div>' +
                   '<div class="tv-rank">' + (medal[s.rank] || s.rank) + '</div>' +
-                  '<div class="tv-name">' + (t ? '<i class="tv-team" style="background:' + t.color + '"></i>' : '') + escapeHtml(s.member) +
+                  '<div class="tv-name">' + avatarHtml(s.member, Math.round(Math.min(window.innerWidth, window.innerHeight) * (stats.length > 8 ? 0.045 : 0.06)), 'mr-2') + (t ? '<i class="tv-team" style="background:' + t.color + '"></i>' : '') + escapeHtml(s.member) +
                     (rankArrow(delta[s.member]) ? ' <span class="tv-arrow">' + rankArrow(delta[s.member]) + '</span>' : '') +
                     '<div class="tv-badges">' + (badges[s.member] || []).slice(0, 3).map(function(x) { return '<span>' + x.icon + ' ' + escapeHtml(x.label) + '</span>'; }).join('') + '</div>' +
                   '</div>' +
@@ -7028,6 +7225,515 @@
       var all = Promise.all(list.map(function(f) { return document.fonts.load(f, '가A1').catch(function() {}); }));
       return Promise.race([all, new Promise(function(r) { setTimeout(r, 2500); })]);
     }
+
+    // =====================================================================
+    // 🎨 축제 꾸미기 패키지 (테마 / 배경 / 효과 강도 / 오프닝 / 하단 바 / 더보기 / 폰 순위 카드 ...)
+    // =====================================================================
+
+    // ---------- 11) 사람별 고유 색 + 아바타 ----------
+    function nameHue(name) {
+      var h = 0;
+      String(name).split('').forEach(function(ch) { h = (h * 31 + ch.charCodeAt(0)) % 360; });
+      return h;
+    }
+    function avatarHtml(name, size, extraCls) {
+      var h = nameHue(name);
+      size = size || 28;
+      var ch = String(name || '?').trim().charAt(0) || '?';
+      return '<span class="avatar ' + (extraCls || '') + '" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.48) + 'px;' +
+        'background:linear-gradient(135deg,hsl(' + h + ',85%,62%),hsl(' + ((h + 40) % 360) + ',80%,45%));">' + escapeHtml(ch) + '</span>';
+    }
+
+    // ---------- 8) 시즌 테마 ----------
+    var THEMES = {
+      neon:      { name: '🌈 네온 파티', emo: ['👑', '🔥'], c: ['#ec4899', '#8b5cf6', '#06b6d4'], bulbs: ['#f472b6', '#a78bfa', '#22d3ee', '#facc15'], particle: 'sparkle' },
+      xmas:      { name: '🎄 크리스마스', emo: ['🎄', '🎅'], c: ['#ef4444', '#22c55e', '#facc15'], bulbs: ['#ef4444', '#22c55e', '#facc15', '#f8fafc'], particle: 'snow' },
+      newyear:   { name: '🧧 설날', emo: ['🧧', '🐉'], c: ['#dc2626', '#f59e0b', '#fde68a'], bulbs: ['#dc2626', '#f59e0b', '#fde68a', '#fb7185'], particle: 'gold' },
+      spring:    { name: '🌸 봄 소풍', emo: ['🌸', '🌷'], c: ['#f9a8d4', '#a3e635', '#fef08a'], bulbs: ['#f9a8d4', '#fbcfe8', '#a3e635', '#fef08a'], particle: 'petal' },
+      summer:    { name: '🏖️ 여름 밤', emo: ['🏖️', '🍉'], c: ['#06b6d4', '#fb7185', '#facc15'], bulbs: ['#22d3ee', '#fb7185', '#facc15', '#4ade80'], particle: 'firefly' },
+      chuseok:   { name: '🌕 추석', emo: ['🌕', '🍂'], c: ['#f59e0b', '#6366f1', '#fde68a'], bulbs: ['#f59e0b', '#fde68a', '#818cf8', '#fb923c'], particle: 'leaf' },
+      halloween: { name: '🎃 할로윈', emo: ['🎃', '👻'], c: ['#f97316', '#a855f7', '#84cc16'], bulbs: ['#f97316', '#a855f7', '#84cc16', '#facc15'], particle: 'bat' }
+    };
+    function autoThemeId(d) {
+      d = d || new Date();
+      var m = d.getMonth() + 1;
+      if (m === 12) return 'xmas';
+      if (m <= 2) return 'newyear';
+      if (m <= 4) return 'spring';
+      if (m <= 8 && m >= 7) return 'summer';
+      if (m === 9) return 'chuseok';
+      if (m === 10) return 'halloween';
+      return 'neon';
+    }
+    function roomThemeId(room) {
+      var t = room && room.theme;
+      return (t && THEMES[t]) ? t : autoThemeId();
+    }
+    var appliedTheme = null;
+    function applyTheme(id) {
+      if (!THEMES[id]) id = 'neon';
+      if (appliedTheme === id) return;
+      appliedTheme = id;
+      var t = THEMES[id];
+      var root = document.documentElement;
+      root.setAttribute('data-theme', id);
+      root.style.setProperty('--t1', t.c[0]);
+      root.style.setProperty('--t2', t.c[1]);
+      root.style.setProperty('--t3', t.c[2]);
+      var l = document.getElementById('hdr-emo-l'), r = document.getElementById('hdr-emo-r');
+      if (l) l.textContent = t.emo[0];
+      if (r) r.textContent = t.emo[1];
+      buildGarland(t);
+      startParticles();
+    }
+    function syncThemeForView() {
+      var room = activeRoomId ? getActiveRoom() : null;
+      applyTheme(room ? roomThemeId(room) : autoThemeId());
+    }
+
+    // ---------- 7) 전구 줄 ----------
+    function buildGarland(t) {
+      var g = document.getElementById('garland');
+      if (!g) return;
+      var n = Math.max(14, Math.min(34, Math.round(window.innerWidth / 34)));
+      var html = '<svg class="garland-wire" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0,2 Q12.5,9 25,2 T50,2 T75,2 T100,2" fill="none" stroke="rgba(255,255,255,.25)" stroke-width=".5"/></svg>';
+      for (var i = 0; i < n; i++) {
+        var x = (i + 0.5) / n * 100;
+        var sag = Math.abs(Math.sin((x / 25) * Math.PI)) * 7;
+        var col = t.bulbs[i % t.bulbs.length];
+        html += '<span class="bulb" style="left:' + x + '%;top:' + (2 + sag) + 'px;--bc:' + col + ';animation-delay:' + ((i % 5) * 0.37).toFixed(2) + 's"></span>';
+      }
+      g.innerHTML = html;
+    }
+    window.addEventListener('resize', function() { if (appliedTheme) buildGarland(THEMES[appliedTheme]); });
+
+    // ---------- 14) 효과 강도 ----------
+    function getFxLevel() {
+      try { var v = localStorage.getItem('GAME_NIGHT_FX'); return (v === 'high' || v === 'low') ? v : 'normal'; } catch (e) { return 'normal'; }
+    }
+    function setFxLevel(v) {
+      try { localStorage.setItem('GAME_NIGHT_FX', v); } catch (e) {}
+      applyFxLevel();
+      renderFxModal();
+    }
+    function applyFxLevel() {
+      var lv = getFxLevel();
+      document.body.classList.remove('fx-high', 'fx-normal', 'fx-low');
+      document.body.classList.add('fx-' + lv);
+      startParticles();
+    }
+
+    // ---------- 7) 파티클 (눈/꽃잎/반딧불 ...) ----------
+    var fxParticles = [], fxRaf = null, fxCtx = null, fxLast = 0;
+    function startParticles() {
+      var cv = document.getElementById('fx-canvas');
+      if (!cv) return;
+      var lv = getFxLevel();
+      var count = lv === 'high' ? 70 : (lv === 'normal' ? 34 : 0);
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) count = Math.min(count, 10);
+      fxCtx = cv.getContext('2d');
+      resizeFxCanvas();
+      var type = THEMES[appliedTheme || 'neon'].particle;
+      fxParticles = [];
+      for (var i = 0; i < count; i++) fxParticles.push(newParticle(type, true));
+      if (count === 0) {
+        if (fxRaf) cancelAnimationFrame(fxRaf);
+        fxRaf = null;
+        fxCtx.clearRect(0, 0, cv.width, cv.height);
+        return;
+      }
+      if (!fxRaf) fxRaf = requestAnimationFrame(tickParticles);
+    }
+    function resizeFxCanvas() {
+      var cv = document.getElementById('fx-canvas');
+      if (!cv) return;
+      cv.width = window.innerWidth;
+      cv.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFxCanvas);
+    function newParticle(type, anywhere) {
+      var W = window.innerWidth, H = window.innerHeight;
+      var t = THEMES[appliedTheme || 'neon'];
+      var p = { type: type, x: Math.random() * W, y: anywhere ? Math.random() * H : -20, r: 1 + Math.random() * 2.5, a: Math.random() * Math.PI * 2,
+        vx: (Math.random() - 0.5) * 0.3, vy: 0.3 + Math.random() * 0.7, col: t.bulbs[Math.floor(Math.random() * t.bulbs.length)], tw: Math.random() * Math.PI * 2 };
+      if (type === 'sparkle' || type === 'firefly') { p.vy = -(0.1 + Math.random() * 0.3); if (!anywhere) p.y = H + 20; }
+      if (type === 'petal' || type === 'leaf' || type === 'gold') { p.r = 3 + Math.random() * 3; p.vy = 0.5 + Math.random() * 0.8; }
+      if (type === 'bat') { p.r = 10 + Math.random() * 8; p.vx = 0.4 + Math.random() * 0.6; p.vy = (Math.random() - 0.5) * 0.3; p.x = anywhere ? Math.random() * W : -30; p.y = Math.random() * H * 0.6; }
+      return p;
+    }
+    function tickParticles(ts) {
+      fxRaf = requestAnimationFrame(tickParticles);
+      if (document.hidden) return;
+      if (ts - fxLast < 30) return; // ~33fps면 충분
+      fxLast = ts;
+      var c = fxCtx, W = window.innerWidth, H = window.innerHeight;
+      c.clearRect(0, 0, W, H);
+      fxParticles.forEach(function(p, i) {
+        p.a += 0.02; p.tw += 0.05;
+        p.x += p.vx + Math.sin(p.a) * (p.type === 'snow' || p.type === 'petal' || p.type === 'leaf' ? 0.5 : 0.25);
+        p.y += p.vy;
+        var out = p.y > H + 30 || p.y < -40 || p.x < -60 || p.x > W + 60;
+        if (out) { fxParticles[i] = newParticle(p.type, false); return; }
+        var alpha = 0.55 + Math.sin(p.tw) * 0.35;
+        c.globalAlpha = Math.max(0.1, alpha);
+        if (p.type === 'snow') {
+          c.fillStyle = '#ffffff'; c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill();
+        } else if (p.type === 'sparkle' || p.type === 'firefly') {
+          var g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+          g.addColorStop(0, p.type === 'firefly' ? '#f7fe90' : p.col); g.addColorStop(1, 'rgba(0,0,0,0)');
+          c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2); c.fill();
+        } else if (p.type === 'petal' || p.type === 'leaf') {
+          c.save(); c.translate(p.x, p.y); c.rotate(p.a * 2);
+          c.fillStyle = p.type === 'petal' ? '#fbcfe8' : (['#f59e0b', '#ea580c', '#facc15'][i % 3]);
+          c.beginPath(); c.ellipse(0, 0, p.r * 1.6, p.r * 0.8, 0, 0, Math.PI * 2); c.fill(); c.restore();
+        } else if (p.type === 'gold') {
+          c.save(); c.translate(p.x, p.y); c.scale(Math.cos(p.a * 3), 1);
+          c.fillStyle = '#fbbf24'; c.beginPath(); c.arc(0, 0, p.r, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#b45309'; c.fillRect(-p.r * 0.3, -p.r * 0.3, p.r * 0.6, p.r * 0.6); c.restore();
+        } else if (p.type === 'bat') {
+          c.font = p.r + 'px sans-serif'; c.fillText(i % 4 === 0 ? '🦇' : '·', p.x, p.y);
+        }
+      });
+      c.globalAlpha = 1;
+    }
+
+    // ---------- 13) 오프닝 카운트다운 ----------
+    function openingEnabled() { try { return localStorage.getItem('GAME_NIGHT_OPENING') !== '0'; } catch (e) { return true; } }
+    function setOpening(on) { try { localStorage.setItem('GAME_NIGHT_OPENING', on ? '1' : '0'); } catch (e) {} renderFxModal(); }
+    function maybePlayOpening(room) {
+      if (!room || !openingEnabled() || getFxLevel() === 'low') return;
+      var key = 'GAME_NIGHT_OPENED_' + room.id;
+      try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
+      var ov = document.getElementById('opening-overlay');
+      if (!ov) return;
+      var t = THEMES[roomThemeId(room)];
+      ov.innerHTML = '<div class="op-bg"></div><div class="op-num">3</div><div class="op-num" style="animation-delay:.42s">2</div><div class="op-num" style="animation-delay:.84s">1</div>' +
+        '<div class="op-title"><div class="op-emo">' + t.emo[0] + '</div>GAME NIGHT!<div class="op-room">' + escapeHtml(room.name) + '</div></div>';
+      ov.classList.remove('hidden');
+      ov.onclick = function() { ov.classList.add('hidden'); ov.innerHTML = ''; };
+      setTimeout(function() { ov.classList.add('hidden'); ov.innerHTML = ''; }, 2300);
+    }
+
+    // ---------- 하단 시트 (더보기 / 게임 고르기) ----------
+    function openSheet(title, html) {
+      var ov = document.getElementById('sheet-overlay');
+      document.getElementById('sheet-title').textContent = title;
+      document.getElementById('sheet-body').innerHTML = html;
+      ov.classList.remove('hidden');
+      requestAnimationFrame(function() { ov.classList.add('open'); });
+    }
+    function closeSheet() {
+      var ov = document.getElementById('sheet-overlay');
+      ov.classList.remove('open');
+      setTimeout(function() { ov.classList.add('hidden'); }, 220);
+    }
+    function sheetItem(icon, label, action, opts) {
+      opts = opts || {};
+      return '<button type="button" data-sheet-act="' + action + '" class="sheet-item' + (opts.danger ? ' danger' : '') + '">' +
+        '<span class="sheet-ico">' + icon + '</span><span class="flex-1 text-left">' + label + '</span>' +
+        (opts.badge ? '<span class="sheet-badge">' + opts.badge + '</span>' : '') + '</button>';
+    }
+    var SHEET_ACTIONS = {
+      card: function() { openResultCard(); },
+      roulette: function() { openRoulette(); },
+      tv: function() { openTVMode(); },
+      fiesta: function() { triggerRandomCelebration(); },
+      log: function() { openChangeLog(); },
+      fx: function() { openFxModal(); },
+      manage: function() { openManageModal(); },
+      finish: function() { finishRoomPrompt(); },
+      role: function() { promptSwitchToHost(); },
+      requests: function() { openRequestsModal(); },
+      reqscore: function() { openScoreRequestModal(); },
+      addgame: function() { openAddGameModal(); },
+      ceremony: function() { playChampionCeremony(); },
+      share: function() { shareActiveRoom(); }
+    };
+    document.addEventListener('click', function(e) {
+      var b = e.target.closest && e.target.closest('[data-sheet-act]');
+      if (!b) return;
+      var act = b.getAttribute('data-sheet-act');
+      closeSheet();
+      if (act.indexOf('game:') === 0) { switchTab(act.slice(5)); scrollToTabs(); return; }
+      if (act.indexOf('input:') === 0) { switchTab(act.slice(6)); setTimeout(focusFirstEmptyInput, 120); return; }
+      if (SHEET_ACTIONS[act]) setTimeout(SHEET_ACTIONS[act], 60);
+    });
+    function proxyVisible(id) { var el = document.getElementById(id); return el && !el.classList.contains('hidden'); }
+    function proxyLabel(id) { var el = document.getElementById(id); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+
+    function openMoreSheet() {
+      var room = getActiveRoom();
+      if (!room) return;
+      var pending = (isHost && room.status !== 'completed') ? getPendingRequests(room).length : 0;
+      var html = '<div class="sheet-group">놀거리</div>' +
+        sheetItem('📸', '결과 카드 만들기', 'card') +
+        sheetItem('🎡', '벌칙 룰렛', 'roulette') +
+        sheetItem('📺', 'TV 전광판 모드', 'tv') +
+        sheetItem('🎪', '축제 쇼 (폭죽·효과)', 'fiesta') +
+        '<div class="sheet-group">기록 · 설정</div>' +
+        (pending ? sheetItem('📨', '수정 요청 검토', 'requests', { badge: pending + '건' }) : '') +
+        (!isHost && room.status !== 'completed' ? sheetItem('📝', '내 점수 수정 요청', 'reqscore') : '') +
+        sheetItem('📜', '변경 기록', 'log') +
+        sheetItem('🎨', '화면 꾸미기 · 내 이름', 'fx', { badge: THEMES[roomThemeId(room)].name }) +
+        (proxyVisible('btn-manage-room') ? sheetItem('⚙️', '모임 관리 (팀·공동호스트·핸디캡)', 'manage') : '') +
+        (proxyVisible('btn-toggle-host-role') ? sheetItem('🔑', proxyLabel('btn-toggle-host-role') || '권한 전환', 'role') : '') +
+        (proxyVisible('btn-finish-room-host') ? sheetItem('🏁', '모임 종료 (우승 확정)', 'finish', { danger: true }) : '');
+      openSheet('⋯ 더보기', html);
+    }
+
+    function openGamePicker(forInput) {
+      var room = getActiveRoom();
+      if (!room) return;
+      var games = room.games || [];
+      var html = games.length ? games.map(function(g) {
+        var pr = gameProgress(room, g);
+        return '<button type="button" data-sheet-act="' + (forInput ? 'input:' : 'game:') + g.id + '" class="sheet-item">' +
+          '<span class="sheet-ico">' + gameIcon(g) + '</span><span class="flex-1 text-left truncate">' + escapeHtml(g.name) + '</span>' +
+          progressRing(pr, 22) + '<span class="text-[11px] text-gray-400 w-16 text-right">' + (pr.complete ? '완료 ✅' : pr.done + '/' + pr.total) + '</span></button>';
+      }).join('') : '<div class="text-center text-gray-400 text-sm py-6">아직 게임이 없어요</div>';
+      if (canManageRoom(room)) html += sheetItem('➕', '새 게임 추가', 'addgame');
+      openSheet(forInput ? '✏️ 점수 넣을 게임 고르기' : '🎮 게임', html);
+    }
+
+    function scrollToTabs() {
+      var el = document.getElementById('dashboard-tabs-container');
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' });
+    }
+    function focusFirstEmptyInput() {
+      var area = document.getElementById('tab-content-game');
+      if (!area) return;
+      var ins = Array.prototype.slice.call(area.querySelectorAll('input[data-cell]'));
+      var target = ins.find(function(i) { return i.value === ''; }) || ins[0];
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(function() { try { target.focus({ preventScroll: true }); } catch (e) {} }, 350);
+      } else {
+        scrollToTabs();
+      }
+    }
+
+    // ---------- 5) 하단 고정 바 (폰) ----------
+    function bottomBarAction(which) {
+      var room = getActiveRoom();
+      if (!room) return;
+      if (which === 'rank') { switchTab('leaderboard'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      else if (which === 'games') openGamePicker(false);
+      else if (which === 'more') openMoreSheet();
+      else if (which === 'input') {
+        if (room.status === 'completed') { openResultCard(); return; }
+        if (!canManageRoom(room)) { openScoreRequestModal(); return; }
+        if (!(room.games || []).length) { openAddGameModal(); return; }
+        if (activeTab !== 'leaderboard' && (room.games || []).some(function(g) { return g.id === activeTab; })) focusFirstEmptyInput();
+        else openGamePicker(true);
+      }
+    }
+    function updateBottomBar() {
+      var bar = document.getElementById('bottom-bar');
+      if (!bar) return;
+      var room = activeRoomId ? getActiveRoom() : null;
+      var dashVisible = room && !document.getElementById('view-dashboard').classList.contains('hidden');
+      bar.classList.toggle('hidden', !dashVisible);
+      document.body.classList.toggle('has-bottom-bar', Boolean(dashVisible));
+      if (!dashVisible) return;
+      var mid = document.getElementById('bb-input-label');
+      var midIco = document.getElementById('bb-input-ico');
+      if (room.status === 'completed') { mid.textContent = '결과'; midIco.textContent = '📸'; }
+      else if (canManageRoom(room)) { mid.textContent = '점수 입력'; midIco.textContent = '✏️'; }
+      else { mid.textContent = '수정 요청'; midIco.textContent = '📝'; }
+      bar.querySelectorAll('[data-bb]').forEach(function(b) {
+        var k = b.getAttribute('data-bb');
+        b.classList.toggle('active', (k === 'rank' && activeTab === 'leaderboard') || (k === 'games' && activeTab !== 'leaderboard'));
+      });
+    }
+
+    // ---------- 12) 게임 진행률 ----------
+    function gameProgress(room, g) {
+      var done = 0, total = 0, complete = false;
+      if (g.type === 'winloss') {
+        if ((g.battleMode || 'tournament') === 'league') {
+          (g.leagueMatches || []).forEach(function(m) { total++; if (m.winner) done++; });
+          complete = total > 0 && done === total;
+        } else {
+          var rounds = g.tournamentRounds || [];
+          rounds.forEach(function(r) { (r.matches || []).forEach(function(m) { if (m.isBye || m.autoSelf) return; total++; if (m.winner) done++; }); });
+          var fin = rounds.length ? (rounds[rounds.length - 1].matches || [])[0] : null;
+          complete = Boolean(fin && fin.winner);
+          if (complete) done = total;
+        }
+      } else {
+        var sc = (room.scores || {})[g.id] || {};
+        (g.sets || [{ id: 's1' }]).forEach(function(s) {
+          room.members.forEach(function(m) {
+            total++;
+            var v = sc[s.id] ? sc[s.id][m] : undefined;
+            if (v !== undefined && v !== null && v !== '') done++;
+          });
+        });
+        complete = total > 0 && done === total;
+      }
+      var winners = [];
+      if (complete) {
+        var res = calculateGamePoints(room, g);
+        winners = Object.keys(res).filter(function(m) { return res[m].rank === 1; });
+      }
+      return { done: done, total: total, complete: complete, pct: total ? done / total : 0, winners: winners };
+    }
+    function progressRing(pr, size) {
+      size = size || 18;
+      var C = 94.25, v = pr.complete ? 1 : pr.pct;
+      return '<svg class="pring" width="' + size + '" height="' + size + '" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="5"/>' +
+        '<circle cx="18" cy="18" r="15" fill="none" stroke="' + (pr.complete ? '#34d399' : 'var(--t3)') + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + (v * C).toFixed(1) + ' ' + C + '" transform="rotate(-90 18 18)"/></svg>';
+    }
+
+    // ---------- 4) 폰용 순위 카드 ----------
+    var mobileExpanded = {};
+    function renderMobileRankCards(room, stats, gm, delta, badges, noScores) {
+      var box = document.getElementById('rank-cards-mobile');
+      if (!box) return;
+      var prev = capturePositions(box, 'data-mcard');
+      var me = getMyName(room);
+      var medal = { 1: '🥇', 2: '🥈', 3: '🥉' };
+      var games = room.games || [];
+      box.innerHTML = stats.map(function(s) {
+        var isMe = me && s.member === me;
+        var open = mobileExpanded[s.member];
+        var detail = '';
+        if (open) {
+          detail = '<div class="mr-detail">' + (games.length ? games.map(function(g) {
+            var r = (gm[g.id] || {})[s.member] || { rank: '-', earnedRP: 0, displayVal: '-' };
+            return '<div class="mr-drow"><span class="truncate">' + gameIcon(g) + ' ' + escapeHtml(g.name) + '</span>' +
+              '<span class="text-gray-400 truncate">' + escapeHtml(r.displayVal) + '</span>' +
+              '<b class="' + (r.rank === 1 ? 'text-amber-300' : 'text-gray-200') + '">' + (r.rank === '-' ? '-' : r.rank + '위') + ' · ' + (r.excluded ? '제외' : '+' + fmtNum(r.earnedRP)) + '</b></div>';
+          }).join('') : '<div class="text-gray-500 text-xs">게임이 없어요</div>') +
+          (adjustmentLabel(s.adj) ? '<div class="mr-drow"><span>⚖️ 핸디캡/보너스</span><span></span><b class="text-purple-300">' + adjustmentLabel(s.adj) + '</b></div>' : '') + '</div>';
+        }
+        return '<div class="mrank' + (!noScores && s.rank <= 3 ? ' mr-' + s.rank : '') + (!noScores && s.rank === 1 ? ' leader-glow' : '') + (isMe ? ' me' : '') + '" data-mcard="' + escapeHtml(s.member) + '">' +
+          '<div class="mr-main">' +
+            '<div class="mr-rank">' + (noScores ? '-' : (medal[s.rank] || s.rank)) + '</div>' +
+            avatarHtml(s.member, 38) +
+            '<div class="flex-1 min-w-0">' +
+              '<div class="mr-name">' + teamChip(room, s.member) + escapeHtml(s.member) + (isMe ? '<span class="me-tag">나</span>' : '') + rankArrow(delta[s.member]) + '</div>' +
+              badgeChips(badges[s.member], 2) +
+            '</div>' +
+            '<div class="text-right">' +
+              '<div class="mr-rp">' + (noScores ? '0' : fmtNum(s.totalRP)) + '<small>RP</small></div>' +
+              '<div class="text-[10px] text-gray-400">' + s.gamesPlayed + '/' + games.length + '게임 ' + (open ? '▲' : '▼') + '</div>' +
+            '</div>' +
+          '</div>' + detail +
+        '</div>';
+      }).join('');
+      playFlip(box, 'data-mcard', prev, delta);
+    }
+    document.addEventListener('click', function(e) {
+      var c = e.target.closest && e.target.closest('#rank-cards-mobile [data-mcard]');
+      if (!c) return;
+      var m = c.getAttribute('data-mcard');
+      mobileExpanded[m] = !mobileExpanded[m];
+      renderAll();
+    });
+
+    // ---------- 9) 점수 입력 연출 ----------
+    function cellNumValues(room, gameId, exceptSet, exceptMember, onlyMember) {
+      var out = [];
+      var sc = (room.scores || {})[gameId] || {};
+      Object.keys(sc).forEach(function(sid) {
+        Object.keys(sc[sid] || {}).forEach(function(m) {
+          if (sid === exceptSet && m === exceptMember) return;
+          if (onlyMember && m !== onlyMember) return;
+          var v = sc[sid][m];
+          if (v === '' || v === null || v === undefined || isNaN(Number(v))) return;
+          out.push(Number(v));
+        });
+      });
+      return out;
+    }
+    var _origUpdateSetScore = updateSetScore;
+    updateSetScore = function(gameId, setId, member, value) {
+      var room = getActiveRoom();
+      var game = room && (room.games || []).find(function(g) { return g.id === gameId; });
+      var canEdit = room && canManageRoom(room);
+      var others = [], own = [];
+      if (canEdit && game && (game.type === 'points' || game.type === 'time')) {
+        others = cellNumValues(room, gameId, setId, member);
+        own = cellNumValues(room, gameId, setId, member, member);
+      }
+      _origUpdateSetScore(gameId, setId, member, value);
+      if (!canEdit || value === '' || value === null) return;
+      var key = gameId + '|' + setId + '|' + member;
+      var el = document.querySelector('input[data-cell="' + key.replace(/"/g, '\\"') + '"]');
+      if (el) { el.classList.remove('score-pop'); void el.offsetWidth; el.classList.add('score-pop'); }
+      if (!game) return;
+      var label = null;
+      if (game.type === 'points' || game.type === 'time') {
+        var v = Number(value);
+        if (!isNaN(v)) {
+          var better = function(a, b) { return game.order === 'asc' ? a < b : a > b; };
+          if (others.length >= 2 && others.every(function(o) { return better(v, o); })) label = '🔥 신기록!';
+          else if (own.length >= 1 && own.every(function(o) { return better(v, o); })) label = '⭐ 개인 최고!';
+        }
+      } else if (game.type === 'elimination' && String(value) === '1') label = '👑 최종 생존!';
+      if (label) showScoreSticker(el, label);
+    };
+    function showScoreSticker(anchor, text) {
+      var s = document.createElement('div');
+      s.className = 'score-sticker';
+      s.textContent = text;
+      var r = anchor ? anchor.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0 };
+      s.style.left = Math.min(window.innerWidth - 90, Math.max(10, r.left + r.width / 2 - 50)) + 'px';
+      s.style.top = Math.max(10, r.top - 34) + 'px';
+      document.body.appendChild(s);
+      try { if (window.confetti && getFxLevel() !== 'low') confetti({ particleCount: 40, spread: 60, startVelocity: 25, origin: { x: (r.left + r.width / 2) / window.innerWidth, y: r.top / window.innerHeight }, zIndex: 10045 }); } catch (e) {}
+      setTimeout(function() { s.remove(); }, 1900);
+    }
+    function flashEdges() {
+      var f = document.getElementById('edge-flash');
+      if (!f || getFxLevel() === 'low') return;
+      f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    }
+
+    // ---------- 🎨 화면 꾸미기 모달 (테마 / 효과 강도 / 오프닝 / 내 이름) ----------
+    function openFxModal() { renderFxModal(); showModal('modal-fx'); }
+    function renderFxModal() {
+      var body = document.getElementById('fx-body');
+      if (!body) return;
+      var room = activeRoomId ? getActiveRoom() : null;
+      var canTheme = room && canManageRoom(room);
+      var curTheme = room ? (room.theme && THEMES[room.theme] ? room.theme : 'auto') : 'auto';
+      var lv = getFxLevel();
+      var opts = [['auto', '📅 자동 (' + THEMES[autoThemeId()].name.split(' ').slice(1).join(' ') + ')']].concat(Object.keys(THEMES).map(function(k) { return [k, THEMES[k].name]; }));
+      body.innerHTML =
+        '<div class="space-y-2"><div class="fx-h">🎨 모임 테마 ' + (room ? '' : '<span class="text-gray-500 font-normal">(모임 안에서 바꿀 수 있어요)</span>') + '</div>' +
+        '<div class="grid grid-cols-2 gap-1.5">' + opts.map(function(o) {
+          var on = curTheme === o[0];
+          return '<button type="button" ' + (canTheme ? 'onclick="setRoomTheme(\'' + o[0] + '\')"' : 'disabled') + ' class="fx-opt' + (on ? ' on' : '') + '">' + o[1] + '</button>';
+        }).join('') + '</div>' +
+        (room && !canTheme ? '<p class="text-[11px] text-gray-500">테마는 호스트만 바꿀 수 있어요. 바꾸면 모두의 화면에 적용돼요.</p>' : '') + '</div>' +
+        '<div class="space-y-2"><div class="fx-h">✨ 효과 강도 <span class="text-gray-500 font-normal">(이 기기만)</span></div><div class="grid grid-cols-3 gap-1.5">' +
+          [['high', '✨ 화려하게'], ['normal', '🙂 보통'], ['low', '🔋 차분하게']].map(function(o) {
+            return '<button type="button" onclick="setFxLevel(\'' + o[0] + '\')" class="fx-opt' + (lv === o[0] ? ' on' : '') + '">' + o[1] + '</button>';
+          }).join('') + '</div><p class="text-[11px] text-gray-500">차분하게: 배경 움직임·파티클·오프닝을 꺼서 배터리를 아껴요.</p></div>' +
+        '<label class="flex items-center justify-between gap-2 bg-gray-800/60 rounded-xl px-3 py-2.5 cursor-pointer"><span class="text-sm font-bold text-white">🎬 입장 오프닝 (3·2·1 GAME NIGHT!)</span>' +
+          '<input type="checkbox" ' + (openingEnabled() ? 'checked' : '') + ' onchange="setOpening(this.checked)" class="w-5 h-5"></label>' +
+        (room ? '<div class="space-y-2"><div class="fx-h">👤 나는 누구? <span class="text-gray-500 font-normal">(내 줄을 하늘색으로 표시)</span></div>' +
+          '<select onchange="setMyName(getActiveRoom(), this.value); renderAll();" class="w-full px-2 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm">' +
+          '<option value="">(선택 안 함)</option>' + room.members.map(function(m) { return '<option value="' + escapeHtml(m) + '"' + (getMyName(room) === m ? ' selected' : '') + '>' + escapeHtml(m) + '</option>'; }).join('') +
+          '</select></div>' : '');
+    }
+    function setRoomTheme(id) {
+      var room = getActiveRoom();
+      if (!room || !canManageRoom(room)) return;
+      if (id === 'auto') delete room.theme; else room.theme = id;
+      saveData();
+      syncThemeForView();
+      renderAll();
+      renderFxModal();
+    }
+
+    // ---------- 초기화 ----------
+    window.addEventListener('DOMContentLoaded', function() {
+      applyFxLevel();
+      syncThemeForView();
+    });
   </script>
 </body>
 </html>
