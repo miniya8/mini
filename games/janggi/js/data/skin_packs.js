@@ -200,90 +200,6 @@ MJ.register('king', [
   },
 ]);
 
-// ===== skins_pack14.js =====
-/* =========================================================
- * 기물 스킨 팩 14 — 기 워리어즈 Z (사용자 제공 시트 가공)
- *  - 가공: tools/sheet_extract/dbz_seg.py → build_kiwarriors.py
- *  - 궁 우주 무신 · 차 뿔 광전사 · 포 에너지파 달인 · 마 번개 질주자 · 상 늑대 수인 · 사 안드로이드 수호자 · 졸 꼬마 용꼬리
- *  - 원거리: 포(에너지파)·마(번개 기탄)·상(늑대 기공탄)
- * ========================================================= */
-MJ.SPRITE_KIWARRIORS = { base: 'assets/images/pieces/kiwarriors/', frameW: 240, frameH: 200, tokenDiam: 66, fps: 11, face: 1,
-  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":10},"attack":{"row":2,"n":10},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":4},"dance":{"row":6,"n":10}},"tokenFrames":{"transform":[0],"revert":[3]}},"han_K":{"file":"han_K","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":10},"attack":{"row":2,"n":10},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":4},"dance":{"row":6,"n":10}},"tokenFrames":{"transform":[0],"revert":[3]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":10},"attack":{"row":2,"n":8},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":4},"dance":{"row":6,"n":10}},"tokenFrames":{"transform":[0],"revert":[3]}},"han_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":10},"attack":{"row":2,"n":8},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":4},"dance":{"row":6,"n":10}},"tokenFrames":{"transform":[0],"revert":[3]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":4},"move":{"row":1,"n":10},"attack":{"row":2,"n":10},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":4},"ranged":{"row":6,"n":9},"proj":{"row":7,"n":1},"dance":{"row":8,"n":9}},"tokenFrames":{"transform":[0],"revert":[3]}},"han_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":4},"move":{"row":1,"n":10},"attack":{"row":2,"n":10},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":4},"ranged":{"row":6,"n":9},"proj":{"row":7,"n":1},"dance":{"row":8,"n":9}},"tokenFrames":{"transform":[0],"revert":[3]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":5},"move":{"row":1,"n":10},"attack":{"row":2,"n":10},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":4},"ranged":{"row":6,"n":9},"proj":{"row":7,"n":1},"dance":{"row":8,"n":5}},"tokenFrames":{"transform":[0],"revert":[3]}},"han_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":5},"move":{"row":1,"n":10},"attack":{"row":2,"n":10},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":4},"ranged":{"row":6,"n":9},"proj":{"row":7,"n":1},"dance":{"row":8,"n":5}},"tokenFrames":{"transform":[0],"revert":[3]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":4},"move":{"row":1,"n":10},"attack":{"row":2,"n":10},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":3},"ranged":{"row":6,"n":9},"proj":{"row":7,"n":1},"dance":{"row":8,"n":10}},"tokenFrames":{"transform":[0],"revert":[2]}},"han_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":4},"move":{"row":1,"n":10},"attack":{"row":2,"n":10},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":3},"ranged":{"row":6,"n":9},"proj":{"row":7,"n":1},"dance":{"row":8,"n":10}},"tokenFrames":{"transform":[0],"revert":[2]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":9},"attack":{"row":2,"n":9},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":4},"dance":{"row":6,"n":9}},"tokenFrames":{"transform":[0],"revert":[3]}},"han_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":9},"attack":{"row":2,"n":9},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":4},"dance":{"row":6,"n":9}},"tokenFrames":{"transform":[0],"revert":[3]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":10},"attack":{"row":2,"n":10},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":4},"dance":{"row":6,"n":10}},"tokenFrames":{"transform":[0],"revert":[3]}},"han_P":{"file":"han_P","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":10},"attack":{"row":2,"n":10},"hit":{"row":3,"n":6},"death":{"row":4,"n":5},"revert":{"row":5,"n":4},"dance":{"row":6,"n":10}},"tokenFrames":{"transform":[0],"revert":[3]}}} };
-MJ.register('skin', [
-  {
-    id: 'kiwarriors', name: '기 워리어즈 Z', desc: '뿔 광전사·에너지파 달인·번개 질주자·늑대 수인·안드로이드 수호자·꼬마 용꼬리 — 기를 모아 변신하는 무도가들', tags: ['멋짐', '애니'],
-    shape: 'octagon', face: ['#f6dfae', '#c8955a'], rim: '#6b4220', rimWidth: 0.08, inner: true,
-    glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
-    sprite: MJ.SPRITE_KIWARRIORS,
-  },
-]);
-MJ.register('king', [
-  {
-    id: 'kiwarriors-king', side: 'any', name: '우주 무신', title: '별을 가르는 궁극의 무도가', glyph: { cho: '楚', han: '漢' }, emoji: '🌌',
-    colors: { face: ['#f6dfae', '#c8955a'], rim: '#6b4220', glyph: '#3a2410', aura: '#c9a2ff' },
-    sprite: { base: MJ.SPRITE_KIWARRIORS.base, frameW: 240, frameH: 200, tokenDiam: 66, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_KIWARRIORS.manifest.cho_K, han_K: MJ.SPRITE_KIWARRIORS.manifest.han_K } },
-    quotes: {
-      select: ['기가… 넘쳐흐른다!', '한계는 넘으라고 있는 거다.'], check: ['전력 해방! 장군이다!', '이 기를 받아 봐라!'],
-      capture: ['한 방이면 충분해.', '더 강한 녀석은 없나?'], checked: ['크윽… 제법인데!', '아직 변신이 남았다!'],
-      win: ['이게 바로 궁극의 힘이다!'], lose: ['다음엔… 더 강해져서 온다.'],
-    },
-  },
-]);
-
-// ===== skins_pack19.js =====
-/* =========================================================
- * 기물 스킨 팩 19 — 럭셔리 (사용자 제공 시트 14장 가공)
- *  궁: 런웨이의 여제 · 차: 트렁크 신사 · 포: 향수 공주 · 마: 승마 소녀
- *  상: 보석 귀부인 · 사: 시계 집사 · 졸: 스니커즈 소년
- *  - 시트에 없던 '장기알로 돌아가기'는 변신 거꾸로, 발사체(향수병·말굽·다이아)는 칸에서 잘라 만듦
- *  - 초 궁 '楚', 한 졸 '兵' 장기알 글자를 새로 써 넣음
- * ========================================================= */
-MJ.SPRITE_LUXURY = { base: 'assets/images/pieces/luxury/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
-  manifest: {"han_K":{"file":"han_K","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":6},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"dance":{"row":7,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":6},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"dance":{"row":7,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":4},"attack":{"row":2,"n":14},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":4},"attack":{"row":2,"n":14},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":6},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":1},"dance":{"row":8,"n":7}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":6},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":1},"dance":{"row":8,"n":7}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":6},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":1},"dance":{"row":8,"n":4}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":6},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":1},"dance":{"row":8,"n":4}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":6},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":6},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":12},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":12},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":12},"hit":{"row":3,"n":3},"death":{"row":4,"n":2},"revert":{"row":5,"n":6},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_P":{"file":"han_P","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":12},"hit":{"row":3,"n":3},"death":{"row":4,"n":2},"revert":{"row":5,"n":6},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}}} };
-MJ.register('skin', [{
-  id: 'luxury', name: '럭셔리', desc: '런웨이 여제·트렁크 신사·향수 공주·승마 소녀·보석 귀부인·시계 집사·스니커즈 소년 — 명품으로 차려입은 패션 군단', tags: ['귀여움', '패션'],
-  shape: 'octagon', face: ['#f6dfae', '#c8955a'], rim: '#6b4220', rimWidth: 0.08, inner: true,
-  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
-  sprite: MJ.SPRITE_LUXURY,
-}]);
-MJ.register('king', [{
-  id: 'luxury-king', side: 'any', name: '런웨이의 여제', title: '다이아 지팡이로 무대를 지배하는 패션 여왕', glyph: { cho: '楚', han: '漢' }, emoji: '💎',
-  colors: { face: ['#f6dfae', '#c8955a'], rim: '#6b4220', glyph: '#3a2410', aura: '#ffd76a' },
-  sprite: { base: MJ.SPRITE_LUXURY.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_LUXURY.manifest.cho_K, han_K: MJ.SPRITE_LUXURY.manifest.han_K } },
-  quotes: {
-    select: ['런웨이에 오를 시간이야.', '오늘의 룩은 승리.'], check: ['시선 집중! 장군이야.', '다이아처럼 빛나는 한 수!'],
-    capture: ['유행 지났네.', '그 옷은 탈락~'], checked: ['어머, 드레스 구겨지겠어!', '포즈 다시 잡을게.'],
-    win: ['완벽한 피날레!'], lose: ['다음 시즌엔… 내가 주인공.'],
-  },
-}]);
-
-// ===== skins_pack20.js =====
-/* =========================================================
- * 기물 스킨 팩 20 — 스타 프로토스 (사용자 제공 시트 14장 가공)
- *  궁: 별빛 집정관 · 차: 광휘의 창기사 · 포: 프리즘 거신 · 마: 하늘달림 비룡기수
- *  상: 공허의 예언자 · 사: 수호 방패 집행관 · 졸: 꼬마 수정 수련사
- *  - 시트의 장기알이 빈 나무판이라 초(녹색)·한(붉은색) 글자를 새겨 넣음
- *  - 원거리: 궁(수정 파편), 포(프리즘 보석탄), 마(수정 깃털), 상(공허 구슬)
- * ========================================================= */
-MJ.SPRITE_PROTOSS = { base: 'assets/images/pieces/protoss/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
-  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":6},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":7},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_K":{"file":"han_K","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":6},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":7},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":12},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":5},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[4]}},"han_R":{"file":"han_R","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":12},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":5},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[4]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":4},"attack":{"row":2,"n":8},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":5},"ranged":{"row":6,"n":8},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[4]}},"han_C":{"file":"han_C","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":4},"attack":{"row":2,"n":8},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":5},"ranged":{"row":6,"n":8},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[4]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":5},"move":{"row":1,"n":5},"attack":{"row":2,"n":8},"hit":{"row":3,"n":2},"death":{"row":4,"n":3},"revert":{"row":5,"n":4},"ranged":{"row":6,"n":8},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[3]}},"han_H":{"file":"han_H","anims":{"transform":{"row":0,"n":5},"move":{"row":1,"n":5},"attack":{"row":2,"n":8},"hit":{"row":3,"n":2},"death":{"row":4,"n":3},"revert":{"row":5,"n":4},"ranged":{"row":6,"n":8},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[3]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":6},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_E":{"file":"han_E","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":6},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":1},"dance":{"row":8,"n":6}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":14},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":5},"dance":{"row":6,"n":5}},"tokenFrames":{"transform":[0],"revert":[4]}},"han_A":{"file":"han_A","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":14},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":5},"dance":{"row":6,"n":5}},"tokenFrames":{"transform":[0],"revert":[4]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":10},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":5},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[4]}},"han_P":{"file":"han_P","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":3},"attack":{"row":2,"n":10},"hit":{"row":3,"n":3},"death":{"row":4,"n":3},"revert":{"row":5,"n":5},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[4]}}} };
-MJ.register('skin', [{
-  id: 'protoss', name: '스타 프로토스', desc: '집정관·창기사·프리즘 거신·비룡기수·예언자·방패 집행관·수련사 — 나무 장기알이 깨지며 수정 전사로 소환되는 프로토스 군단', tags: ['멋짐', 'SF'],
-  shape: 'octagon', face: ['#e8c48e', '#a8743e'], rim: '#5a3818', rimWidth: 0.08, inner: true,
-  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
-  sprite: MJ.SPRITE_PROTOSS,
-}]);
-MJ.register('king', [{
-  id: 'protoss-king', side: 'any', name: '별빛 집정관', title: '수정 왕관 아래 사이오닉 고리를 두른 집정관', glyph: { cho: '楚', han: '漢' }, emoji: '💠',
-  colors: { face: ['#e8c48e', '#a8743e'], rim: '#5a3818', glyph: '#2a1a40', aura: '#4fd8ff' },
-  sprite: { base: MJ.SPRITE_PROTOSS.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_PROTOSS.manifest.cho_K, han_K: MJ.SPRITE_PROTOSS.manifest.han_K } },
-  quotes: {
-    select: ['엔 타로 아둔!', '나의 의지가 곧 칼날이다.'], check: ['사이오닉 폭풍이 너를 덮친다, 장군!', '빛의 심판을 받아라!'],
-    capture: ['공허로 돌아가라.', '수정의 빛이 길을 밝힌다.'], checked: ['보호막이 흔들린다!', '수호자들이여, 나를 지켜라!'],
-    win: ['아이어를 위하여!'], lose: ['…빛은 다시 떠오른다.'],
-  },
-}]);
-
 // ===== skins_pack22.js =====
 /* =========================================================
  * 기물 스킨 팩 22 — 그리스 신화 (사용자 제공 시트 18장 가공)
@@ -391,34 +307,6 @@ MJ.register('king', [{
     select: ['결계를 펼친다.', '저주는 내가 거둔다.'], check: ['영역 전개, 장군!', '황금 연꽃이 너를 감싼다!'],
     capture: ['제령 완료.', '저주는 남기지 않는다.'], checked: ['결계가 깨진다!', '술식을 다시 짜라!'],
     win: ['이 땅의 저주가 걷혔다.'], lose: ['…술식이 다했구나.'],
-  },
-}]);
-
-// ===== skins_pack29.js =====
-/* =========================================================
- * 기물 스킨 팩 29 — 초인 (사용자 제공 혼합 방식: 시트 14장 + 공격 영상 GIF 9개)
- *  궁: 불사조 초인 · 차: 붉은 귀신 초인 · 포: 번개 초인 · 마: 푸른 불꽃 소년
- *  상: 화룡 초인 · 사: 분홍 기갑 소녀 · 졸: 불꽃 권법가
- *  - 시트: 대기·돌진·장기알→변신·피격·쓰러짐·발사체·폭발 / 영상: 궁·차·사·졸 근접 연타, 마·상·포 기 모으기 원거리
- *  - 'Meta AI' 표시는 지움, 칸 선은 옅은 선을 찾아 나눔, 영상은 초록 배경을 빼고 시트 캐릭터 크기·발 위치에 맞춤
- * ========================================================= */
-MJ.SPRITE_CHOJIN = { base: 'assets/images/pieces/chojin/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
-  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":7},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":8},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6}},"tokenFrames":{"transform":[0],"revert":[7]},"impact":1},"han_K":{"file":"han_K","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":7},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":8},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6}},"tokenFrames":{"transform":[0],"revert":[7]},"impact":1},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":6},"attack":{"row":2,"n":7},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":8},"ranged":{"row":6,"n":7},"proj":{"row":7,"n":6},"dance":{"row":8,"n":7},"boom":{"row":9,"n":6}},"tokenFrames":{"transform":[0],"revert":[7]},"impact":2},"han_P":{"file":"han_P","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":6},"attack":{"row":2,"n":7},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":8},"ranged":{"row":6,"n":7},"proj":{"row":7,"n":6},"dance":{"row":8,"n":7},"boom":{"row":9,"n":6}},"tokenFrames":{"transform":[0],"revert":[7]},"impact":2},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":6},"attack":{"row":2,"n":6},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":8},"ranged":{"row":6,"n":14},"proj":{"row":7,"n":2},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6}},"tokenFrames":{"transform":[0],"revert":[7]}},"han_H":{"file":"han_H","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":6},"attack":{"row":2,"n":6},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":8},"ranged":{"row":6,"n":14},"proj":{"row":7,"n":2},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6}},"tokenFrames":{"transform":[0],"revert":[7]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":7},"move":{"row":1,"n":6},"attack":{"row":2,"n":6},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":7},"ranged":{"row":6,"n":16},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[6]}},"han_E":{"file":"han_E","anims":{"transform":{"row":0,"n":7},"move":{"row":1,"n":6},"attack":{"row":2,"n":6},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":7},"ranged":{"row":6,"n":16},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[6]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":10},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":10},"ranged":{"row":6,"n":8},"proj":{"row":7,"n":2},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[9]},"impact":2},"han_A":{"file":"han_A","anims":{"transform":{"row":0,"n":10},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":10},"ranged":{"row":6,"n":8},"proj":{"row":7,"n":2},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[9]},"impact":2},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":6},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":16},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[5]}},"han_C":{"file":"han_C","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":6},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":6},"ranged":{"row":6,"n":16},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":8},"revert":{"row":5,"n":8},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[7]},"impact":1},"han_R":{"file":"han_R","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":8},"revert":{"row":5,"n":8},"dance":{"row":6,"n":6}},"tokenFrames":{"transform":[0],"revert":[7]},"impact":1}} };
-MJ.register('skin', [{
-  id: 'chojin', name: '초인', desc: '불사조·귀신·번개·푸른 불꽃·화룡·기갑 소녀·불꽃 권법가 — 장기알이 깨지며 각성하는 초인 군단, 영상으로 만든 연타·기공파', tags: ["멋짐", "격투", "초능력"],
-  shape: 'octagon', face: ['#e2bd88', '#a8763f'], rim: '#5a3818', rimWidth: 0.08, inner: true,
-  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
-  projGlow: {"K": "#ff7a2a", "R": "#ff3a3a", "C": "#ffe84a", "H": "#4aa8ff", "E": "#ff4a2a", "A": "#ff6ad0", "P": "#ffa02a"}, projScale: 1.15,
-  sprite: MJ.SPRITE_CHOJIN,
-}]);
-MJ.register('king', [{
-  id: 'chojin-king', side: 'any', name: '불사조 초인', title: '불꽃 날개로 각성하는 초인 군단의 우두머리', glyph: { cho: '楚', han: '漢' }, emoji: '🔥',
-  colors: { face: ['#e2bd88', '#a8763f'], rim: '#5a3818', glyph: '#1a1a30', aura: '#ff7a2a' },
-  sprite: { base: MJ.SPRITE_CHOJIN.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_CHOJIN.manifest.cho_K, han_K: MJ.SPRITE_CHOJIN.manifest.han_K } },
-  quotes: {
-    select: ['각성할 시간이다!', '불사조여, 날아올라라!'], check: ['불사조 권, 장군!', '한계를 넘어라!'],
-    capture: ['일격 필살!', '이게 초인의 힘이다!'], checked: ['아직 끝나지 않았다!', '기를 모아라!'],
-    win: ['초인 군단의 승리다!'], lose: ['…불꽃이 꺼졌다.'],
   },
 }]);
 
@@ -608,29 +496,6 @@ MJ.register('king', [{
   quotes: {"select": ["작전 개시!", "전 부대, 위치로!"], "check": ["포격 지원 요청, 장군!", "목표 확인, 사격!"], "capture": ["목표 제거!", "적 하나 정리!"], "checked": ["엄호해!", "사령부가 위험하다!"], "win": ["작전 성공!"], "lose": ["…후퇴한다."]},
 }]);
 
-// ===== skins_pack38.js =====
-/* =========================================================
- * 기물 스킨 팩 38 — 스테인드글라스 성인 (사용자 제공 시트 21장 가공, v4.33)
- *  궁: 장미창 대주교 · 차: 장미 방패 기사 · 포: 성종 현자 · 마: 등불 기사 · 상: 빛의 궁수 · 사: 성화 수녀 · 졸: 철퇴 수호병
- *  - 초·한 공용 시트 7장 (MJ.SHARED_SIDES) · 장기알 프레임은 코드 장기알 · 장기알 → 갈라짐 → 유리 틀 → 성인 변신
- *  - 시트에 없던 줄 보정: 궁·포 이동 = 걷는 공격 준비 자세 재사용, 졸·사·차 변신 = 장기알 줄 + 대기 자세, 졸은 원거리 없음(코드 빛 탄환)
- * ========================================================= */
-MJ.SPRITE_STAINEDGLASS = { base: 'assets/images/pieces/stainedglass/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
-  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":5},"move":{"row":1,"n":3},"attack":{"row":2,"n":9},"hit":{"row":3,"n":2},"death":{"row":4,"n":3},"revert":{"row":5,"n":5},"ranged":{"row":6,"n":9},"proj":{"row":7,"n":3},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[4]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":4},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":2},"death":{"row":4,"n":3},"revert":{"row":5,"n":4},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":4},"dance":{"row":8,"n":8},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[3]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":10},"move":{"row":1,"n":3},"attack":{"row":2,"n":9},"hit":{"row":3,"n":2},"death":{"row":4,"n":4},"revert":{"row":5,"n":10},"ranged":{"row":6,"n":10},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[9]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":11},"move":{"row":1,"n":6},"attack":{"row":2,"n":10},"hit":{"row":3,"n":2},"death":{"row":4,"n":3},"revert":{"row":5,"n":11},"ranged":{"row":6,"n":5},"proj":{"row":7,"n":3},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[10]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":10},"move":{"row":1,"n":4},"attack":{"row":2,"n":7},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":10},"ranged":{"row":6,"n":9},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[9]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":7},"move":{"row":1,"n":4},"attack":{"row":2,"n":12},"hit":{"row":3,"n":2},"death":{"row":4,"n":3},"revert":{"row":5,"n":7},"ranged":{"row":6,"n":12},"dance":{"row":7,"n":7},"boom":{"row":8,"n":5}},"tokenFrames":{"transform":[0],"revert":[6]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":7},"move":{"row":1,"n":4},"attack":{"row":2,"n":13},"hit":{"row":3,"n":2},"death":{"row":4,"n":3},"revert":{"row":5,"n":7},"dance":{"row":6,"n":8}},"tokenFrames":{"transform":[0],"revert":[6]}}} };
-MJ.register('skin', [{
-  id: 'stainedglass', name: '스테인드글라스 성인', desc: '장미창 대주교·장미 방패 기사·성종 현자·등불 기사·빛의 궁수·성화 수녀·철퇴 수호병 — 성당 유리창에서 빛과 함께 걸어 나오는 성인들', tags: ["판타지","스테인드글라스"],
-  shape: 'octagon', face: ["#e9d3a4","#a77d48"], rim: '#4a2e14', rimWidth: 0.08, inner: true,
-  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
-  projGlow: {"K":"#ffe08a","R":"#9fd0ff","C":"#ffd24a","H":"#ffb04a","E":"#fff0a0","A":"#ffd27a","P":"#9fd0ff"}, projScale: 1.15,
-  sprite: MJ.SPRITE_STAINEDGLASS,
-}]);
-MJ.register('king', [{
-  id: 'stainedglass-king', side: 'any', skin: 'stainedglass', name: '장미창 대주교', title: '빛의 장미창을 부르는 성당의 주인', glyph: { cho: '楚', han: '漢' }, emoji: '⛪',
-  colors: { face: ["#e9d3a4","#a77d48"], rim: '#4a2e14', glyph: '#1a1a30', aura: '#ffe08a' },
-  sprite: { base: MJ.SPRITE_STAINEDGLASS.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_STAINEDGLASS.manifest.cho_K } },
-  quotes: {"select": ["빛이 함께하리라.", "성당의 종을 울려라!"], "check": ["빛의 심판, 장군!", "장미창이 너를 비춘다!"], "capture": ["정화되었도다.", "빛으로 돌아가라."], "checked": ["유리가 금이 간다…!", "수호의 빛을!"], "win": ["찬란한 빛의 승리!"], "lose": ["…빛이 꺼졌도다."]},
-}]);
-
 // ===== skins_pack39.js =====
 /* =========================================================
  * 기물 스킨 팩 39 — 스팀펑크 모험가들 (사용자 제공 시트 21장 가공, v4.34)
@@ -652,29 +517,6 @@ MJ.register('king', [{
   colors: { face: ["#e2c48a", "#9a6a32"], rim: '#4a2c10', glyph: '#1a1a30', aura: '#ffb040' },
   sprite: { base: MJ.SPRITE_STEAMPUNK.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_STEAMPUNK.manifest.cho_K } },
   quotes: {"select": ["닻을 올려라!", "증기 압력 최대!"], "check": ["포격 개시, 장군!", "비행선이 널 노린다!"], "capture": ["전리품 확보!", "톱니 하나 빠졌군."], "checked": ["보일러가 새고 있어!", "방어 태세!"], "win": ["이 하늘은 내 거다!"], "lose": ["…증기가 다 빠졌어."]},
-}]);
-
-// ===== skins_pack40.js =====
-/* =========================================================
- * 기물 스킨 팩 40 — 매직 아이돌 (사용자 제공 시트 21장 가공, v4.34)
- *  궁: 센터 아이돌 · 차: 레드 퍼포머 · 포: 래퍼 · 마: 토끼 아이돌 · 상: 노래 요정 · 사: 부채 요정 · 졸: 하트봉 막내
- *  - 장기알 → 별 → 리본 → 빛 그림자 → 아이돌 변신 · 가까이 찍힌 칸(궁·포 원거리, 궁·포·사 변신)은 빼고 대기·공격 자세로 채움
- *  - 초·한 공용 시트 7장 (MJ.SHARED_SIDES) · 장기알 프레임은 코드 장기알
- * ========================================================= */
-MJ.SPRITE_IDOLGIRLS = { base: 'assets/images/pieces/idolgirls/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
-  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":2},"death":{"row":4,"n":6},"revert":{"row":5,"n":8},"ranged":{"row":6,"n":8},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[7]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":3},"death":{"row":4,"n":6},"revert":{"row":5,"n":8},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":4},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[7]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":8},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":2},"death":{"row":4,"n":5},"revert":{"row":5,"n":8},"ranged":{"row":6,"n":6},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[7]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":4},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":8},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":4}},"tokenFrames":{"transform":[0],"revert":[11]}}} };
-MJ.register('skin', [{
-  id: 'idolgirls', name: '매직 아이돌', desc: '센터 아이돌·레드 퍼포머·부채 요정·하트봉 막내·래퍼·토끼 아이돌·노래 요정 — 반짝이는 장기알에서 무대 위로 변신하는 아이돌 그룹', tags: ["귀여움", "아이돌"],
-  shape: 'octagon', face: ["#f6dfe8", "#c98aa6"], rim: '#6a2c4a', rimWidth: 0.08, inner: true,
-  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
-  projGlow: {"K": "#ff8ac8", "R": "#ff6a6a", "C": "#b38aff", "H": "#ffe07a", "E": "#8ae8ff", "A": "#e0f4ff", "P": "#ffb0a0"}, projScale: 1.15,
-  sprite: MJ.SPRITE_IDOLGIRLS,
-}]);
-MJ.register('king', [{
-  id: 'idolgirls-king', side: 'any', skin: 'idolgirls', name: '센터 아이돌', title: '무대 한가운데서 빛나는 그룹의 얼굴', glyph: { cho: '楚', han: '漢' }, emoji: '🎤',
-  colors: { face: ["#f6dfe8", "#c98aa6"], rim: '#6a2c4a', glyph: '#1a1a30', aura: '#ff8ac8' },
-  sprite: { base: MJ.SPRITE_IDOLGIRLS.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_IDOLGIRLS.manifest.cho_K } },
-  quotes: {"select": ["무대 시작할게요!", "모두 반짝반짝!"], "check": ["하트 발사, 장군!", "센터는 나야!"], "capture": ["팬 한 명 추가!", "앵콜은 없어요~"], "checked": ["음 이탈…!?", "매니저님 도와줘요!"], "win": ["오늘 무대 대성공!"], "lose": ["…다음 콘서트에서 만나요."]},
 }]);
 
 // ===== skins_pack41.js =====

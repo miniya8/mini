@@ -81,19 +81,8 @@ MJ.register('sfx', [
   { id: 'capture_bleach_C', buf: true, sprite: 'assets/audio/sfx/pack_bleach.mp3', start: 4.5, dur: 1.045 },
   { id: 'capture_bleach_E', buf: true, sprite: 'assets/audio/sfx/pack_bleach.mp3', start: 5.75, dur: 1.149 },
   { id: 'capture_bleach_H', buf: true, sprite: 'assets/audio/sfx/pack_bleach.mp3', start: 7.1, dur: 1.045 },
-  { id: 'transform_kiwarriors', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 0.0, dur: 1.437 },
-  { id: 'move_kiwarriors', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 1.65, dur: 0.549 },
-  { id: 'capture_kiwarriors', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 2.4, dur: 0.836 },
-  { id: 'dance_kiwarriors', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 3.45, dur: 0.94 },
-  { id: 'capture_kiwarriors_C', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 4.6, dur: 1.071 },
-  { id: 'capture_kiwarriors_E', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 5.873, dur: 1.149 },
-  { id: 'capture_kiwarriors_H', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 7.223, dur: 1.045 },
   // 에스파 (아이돌 스타 효과음 재사용)
   // 트랜스포머 (건담 효과음 재사용)
-  { id: 'transform_chojin', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 0.0, dur: 1.437 },   // v4.21 초인: 기 워리어즈 팩 재사용
-  { id: 'move_chojin', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 1.65, dur: 0.549 },
-  { id: 'capture_chojin', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 2.4, dur: 0.836 },
-  { id: 'dance_chojin', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 3.45, dur: 0.94 },
   { id: 'transform_soccer2', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 0.0, dur: 0.94 },   // v4.23 축구선수: 축구 팩 재사용
   { id: 'move_soccer2', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 1.15, dur: 0.627 },
   { id: 'capture_soccer2', buf: true, sprite: 'assets/audio/sfx/pack_soccer.mp3', start: 2.0, dur: 0.836 },
@@ -133,14 +122,6 @@ MJ.register('sfx', [
   { id: 'move_steampunk', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 1.45, dur: 0.731 },
   { id: 'capture_steampunk', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 2.4, dur: 0.94 },
   { id: 'dance_steampunk', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 7.6, dur: 0.836 },
-  { id: 'transform_idolgirls', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },   // v4.34 매직 아이돌: 아이돌 팩
-  { id: 'move_idolgirls', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
-  { id: 'capture_idolgirls', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
-  { id: 'dance_idolgirls', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 3.75, dur: 2.247 },
-  { id: 'transform_stainedglass', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 0.0, dur: 1.437 },   // v4.33 스테인드글라스: 무협 팩 재사용
-  { id: 'move_stainedglass', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 1.65, dur: 0.549 },
-  { id: 'capture_stainedglass', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 2.4, dur: 0.836 },
-  { id: 'dance_stainedglass', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 3.45, dur: 0.94 },
   { id: 'transform_modernwar', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 0.0, dur: 1.228 },   // v4.32 현대전: 건담 팩 재사용
   { id: 'move_modernwar', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 1.45, dur: 0.731 },
   { id: 'capture_modernwar', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 2.4, dur: 0.94 },
@@ -154,8 +135,6 @@ MJ.register('sfx', [
   { id: 'capture_origami', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 2.4, dur: 0.836 },
   { id: 'dance_origami', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 3.45, dur: 0.94 },
   { id: 'dance_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 3.75, dur: 2.247 },
-  { id: 'capture_chojin_C', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 4.6, dur: 1.071 },
-  { id: 'capture_chojin_E', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 5.873, dur: 1.149 },
   // 사무라이 (무협 효과음 재사용)
   { id: 'transform_greek', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 0.0, dur: 1.437 },
   { id: 'move_greek', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 1.65, dur: 0.549 },
@@ -164,24 +143,10 @@ MJ.register('sfx', [
   // 해군 (모던 효과음 재사용)
   // 스타 테란 (건담 효과음 재사용)
   // 럭셔리 (아이돌 스타 효과음 재사용)
-  { id: 'transform_luxury', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },
-  { id: 'move_luxury', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
-  { id: 'capture_luxury', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
-  { id: 'dance_luxury', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 3.75, dur: 2.247 },
   { id: 'transform_mukbang', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },
   { id: 'move_mukbang', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
   { id: 'capture_mukbang', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
   { id: 'dance_mukbang', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 3.75, dur: 2.247 },
-  { id: 'capture_luxury_C', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 6.2, dur: 1.228 },
-  { id: 'capture_luxury_E', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 7.65, dur: 1.045 },
-  { id: 'capture_luxury_H', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 8.9, dur: 1.045 },
-  { id: 'transform_protoss', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },
-  { id: 'move_protoss', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
-  { id: 'capture_protoss', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
-  { id: 'dance_protoss', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 3.75, dur: 2.247 },
-  { id: 'capture_protoss_C', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 6.2, dur: 1.228 },
-  { id: 'capture_protoss_E', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 7.65, dur: 1.045 },
-  { id: 'capture_protoss_H', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 8.9, dur: 1.045 },
   // 건담
   { id: 'transform_gundam', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 0.0, dur: 1.228 },
   { id: 'move_gundam', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 1.45, dur: 0.731 },
