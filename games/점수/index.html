@@ -500,7 +500,10 @@
               </div>
             </div>
 
-            <button onclick="openHallOfFame()" class="w-full mb-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/25 via-yellow-500/20 to-amber-500/25 border border-amber-400/50 text-amber-200 font-black text-sm hover:brightness-125 transition cursor-pointer">🏅 명예의 전당 · 통산 전적 보기</button>
+            <div class="grid grid-cols-[1fr_auto] gap-2 mb-3">
+              <button onclick="openHallOfFame()" class="py-2.5 rounded-xl bg-gradient-to-r from-amber-500/25 via-yellow-500/20 to-amber-500/25 border border-amber-400/50 text-amber-200 font-black text-sm hover:brightness-125 transition cursor-pointer">🏅 명예의 전당 · 통산 전적</button>
+              <button onclick="openMergePeople()" class="px-3 py-2.5 rounded-xl bg-gray-800 border border-amber-400/40 text-amber-200 font-bold text-xs hover:bg-gray-700 transition cursor-pointer whitespace-nowrap">👥 동일인 합치기</button>
+            </div>
 
             <!-- 진행 중 vs 종료된 모임 탭 -->
             <div class="grid grid-cols-2 p-1 bg-gray-800 rounded-xl mb-4 font-bold text-xs md:text-sm">
@@ -1057,7 +1060,7 @@
   <div id="ceremony-overlay" class="hidden"></div>
   <!-- FOOTER -->
   <footer class="mt-12 text-center text-xs text-gray-500 pb-4">
-    Ultimate Game Night Scoreboard • Built for Gathering Hosts & Champions
+    Ultimate Game Night Scoreboard • Built for Gathering Hosts & Champions<br><span class="text-gray-500">버전 v5.1 · 2026-12-15</span>
   </footer>
   </div><!-- /.app-main-shell -->
 
