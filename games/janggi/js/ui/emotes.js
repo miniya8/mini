@@ -223,12 +223,13 @@ MJ.Emotes = (function () {
     let [x, y] = clampXY(me.x, me.y + (mine ? -me.cell * 1.6 : me.cell * 1.6), big * 0.6);
     try { MJ.Audio.sfx(SFX[e.fx] || 'chat'); } catch (er) {}
     if (e.text && e.fx === 'stamp' && opp) { stampAt(opp, e.text, big); }
-    else if (e.text) textSticker(x, y, e.text, mine, e.fx);
+    else if (e.text) textAct(e, x, y, big, mine);   // v4.37 말풍선·네온·현수막·타자기 중 랜덤
     else if (e.fx === 'throw' && opp) {   // v4.31 한 발로 끝내지 않고 3연타 (마지막은 크게)
       throwIt(e, me, opp, big, 0.8, true);
       setTimeout(() => throwIt(e, me, opp, big, 0.9, true), 330);
       setTimeout(() => throwIt(Object.assign({}, e, { boom: e.boom || true }), me, opp, big, 1.35, false), 760);
     }
+    else if (ACTS[e.fx]) ACTS[e.fx](e, x, y, big, mine, opp || me, me);   // v4.37 fx 마다 다른 무대
     else if (NEW[e.fx]) { main(e, x, y, big, mine, null); NEW[e.fx](e, x, y, big, mine, opp || me); }
     else main(e, x, y, big, mine, opp);
     if (e.say && e.fx !== 'throw') setTimeout(() => sayLine(x, y + big * 0.62, e.say, mine), 120);
@@ -394,14 +395,12 @@ MJ.Emotes = (function () {
   function encore(e, x, y, big, mine, opp) {
     const fx = e.fx;
     // 1단: 시작과 함께 집중선 + 효과음 글자
-    burstLines(x, y, big, mine ? 'rgba(255,220,120,.5)' : 'rgba(150,200,255,.5)');
-    if (fx !== 'throw') setTimeout(() => comic(x + rnd(-big * 0.5, big * 0.5), y - big * 0.75, pick(WORDS[fx] || ['뿅!', '두둥!']), big), 180);
+    if (!ACTS[fx]) burstLines(x, y, big, mine ? 'rgba(255,220,120,.5)' : 'rgba(150,200,255,.5)');
+    if (fx !== 'throw' && !ACTS[fx] && !e.text) setTimeout(() => comic(x + rnd(-big * 0.5, big * 0.5), y - big * 0.75, pick(WORDS[fx] || ['뿅!', '두둥!']), big), 180);
     if (fx === 'throw') return;   // 던지기는 3연타로 따로 처리
-    // 2단: 조롱·도발·저격·분노는 상대 궁 직격 / 그 밖은 한 번 더 크게 튀어나옴
-    if (opp && BONK.has(e.cat)) setTimeout(() => bonk(e, x, y, opp, big, mine), 1500);
-    else if (!e.text) setTimeout(() => { const d = span('emo-pt emo-again', e.id, x, y, `font-size:${big * 0.9}px`); kill(d, 1300); burstLines(x, y, big * 1.2); comic(x, y + big * 0.7, pick(WORDS[fx] || ['한 번 더!']), big * 0.9, '#9fe0ff'); }, 1700);
-    // 3단: 마무리 웃음 폭풍 (조롱 계열)
-    if (BONK.has(e.cat) && !MJ.LITE) setTimeout(() => { for (let i = 0; i < 10; i++) setTimeout(() => particle('laugh', pick(['ㅋ', 'ㅋ', '😂', '🤣', 'ㅎ']), x, y, big), i * 45); }, 2900);
+    // 2단 (v4.37): 조롱·도발 계열은 마무리 공격 4종 중 랜덤 · 스스로 궁을 노리는 연출이면 생략
+    const selfHit = ACT_HITS.has(fx) || ['stamp', 'crack', 'photo', 'meter', 'gas', 'spotlight', 'stampede'].includes(fx);
+    if (opp && BONK.has(e.cat) && !selfHit) { const f = pick(Object.keys(FINISH)); setTimeout(() => FINISH[f](e, x, y, opp, big, mine), e.text ? 1700 : 2100); }
   }
 
   /* ---------- v4.28 새 이펙트 ---------- */
@@ -471,6 +470,309 @@ MJ.Emotes = (function () {
     },
     clap(e, x, y, big) {   // 느린 박수
       for (let i = 0; i < 5; i++) setTimeout(() => { burstAt(x + rnd(-big * 0.6, big * 0.6), y + rnd(-big * 0.5, big * 0.2), '👏', big * 0.45); try { MJ.Audio.sfx('button'); } catch (er) {} }, 300 + i * 380);
+    },
+  };
+
+
+  /* =========================================================
+   * v4.37 이모트 무대 개편 — fx 마다 완전히 다른 연출(입장·움직임·배경·마무리)
+   *  예전: 모두 '가운데 큰 이모지 + 사방 파티클 + 궁 퍽' 으로 비슷했음
+   * ========================================================= */
+  const W0 = () => innerWidth, H0 = () => innerHeight;
+  const em = (ch, x, y, sz, cls, extra) => span('emo-pt' + (cls ? ' ' + cls : ''), ch, x, y, `font-size:${sz}px;${extra || ''}`);
+  const ov = (cls, extra, ms) => { const d = span('emo-ov ' + cls, null, 0, 0, extra || ''); kill(d, ms || 4000); return d; };
+  const COLS = ['#ff4d9a', '#ffb43a', '#ffe14a', '#5ce0a0', '#4dc3ff', '#a77bff', '#ff6b6b'];
+  function hopTo(d, pts, dur, ease) { return anim(d, pts.map((p, i) => Object.assign({ transform: p }, { offset: i / (pts.length - 1) })), { duration: dur, easing: ease || 'ease-in-out', fill: 'forwards' }); }
+  function gravity(ch, x, y, vx, vy, sz, dur, cls, col) {   // 위로 튀었다가 떨어짐
+    const d = em(ch, x, y, sz, cls, col ? `color:${col}` : '');
+    const k = []; for (let i = 0; i <= 10; i++) { const t = i / 10; k.push({ transform: `translate(${vx * t}px,${vy * t + 900 * t * t}px) rotate(${vx * t * 0.8}deg)`, opacity: t > 0.85 ? (1 - t) / 0.15 : 1 }); }
+    anim(d, k, { duration: dur, easing: 'linear', fill: 'forwards' }); kill(d, dur + 40); return d;
+  }
+  function popIn(d, dur, hold) {
+    return anim(d, [{ transform: 'scale(0) rotate(-30deg)', opacity: 0 }, { transform: 'scale(1.25) rotate(8deg)', opacity: 1, offset: 0.08 }, { transform: 'scale(1) rotate(0)', opacity: 1, offset: 0.14 },
+      { transform: 'scale(1)', opacity: 1, offset: hold || 0.85 }, { transform: 'scale(.4) rotate(20deg)', opacity: 0 }], { duration: dur, easing: 'ease-out', fill: 'forwards' });
+  }
+  function confettiAt(x, y, n, spread, up) {
+    for (let i = 0; i < n; i++) {
+      const c = span('emo-cf', null, x, y, `background:${pick(COLS)};width:${rnd(6, 12)}px;height:${rnd(10, 18)}px`);
+      const vx = rnd(-spread, spread), vy = -rnd(up * 0.6, up), dur = rnd(1400, 2200);
+      const k = []; for (let j = 0; j <= 10; j++) { const t = j / 10; k.push({ transform: `translate(${vx * t}px,${vy * t + 700 * t * t}px) rotate(${720 * t * (vx > 0 ? 1 : -1)}deg) rotateX(${900 * t}deg)`, opacity: t > 0.8 ? (1 - t) / 0.2 : 1 }); }
+      anim(c, k, { duration: dur, easing: 'linear', fill: 'forwards' }); kill(c, dur + 40);
+    }
+  }
+  function rings(x, y, n, col, size) {
+    for (let i = 0; i < n; i++) setTimeout(() => { const r = span('emo-ring', null, x, y, `width:${size}px;height:${size}px;border-color:${col};box-shadow:0 0 24px ${col}`); kill(r, 900); }, i * 160);
+  }
+  const ACTS = {
+    laugh(e, x, y, big) {   // 바닥 데굴데굴 + 팝콘처럼 튀는 ㅋ + 화면 가로 ㅋ 파도
+      const d = em(e.id, x, y, big, 'emo-shadow'); kill(d, 3600);
+      const k = []; for (let i = 0; i <= 12; i++) k.push({ transform: `translate(${Math.sin(i * 1.3) * big * 0.35}px,${-Math.abs(Math.sin(i * 1.6)) * big * 0.35}px) rotate(${(i % 2 ? 1 : -1) * 28}deg)`, offset: i / 12 });
+      k[0].opacity = 0; k[1].opacity = 1; k[12].opacity = 0; anim(d, k, { duration: 3500, easing: 'ease-in-out', fill: 'forwards' });
+      for (let i = 0; i < (MJ.LITE ? 10 : 18); i++) setTimeout(() => gravity(pick(['ㅋ', 'ㅋ', 'ㅎ', '😂']), x + rnd(-30, 30), y, rnd(-260, 260), -rnd(500, 820), rnd(28, 52), rnd(1500, 2000), 'ko', pick(COLS)), 200 + i * 90);
+      const W = W0(), n = 7; for (let i = 0; i < n; i++) { const c = em('ㅋ', W * (i + 0.5) / n, H0() * 0.2, Math.min(70, W / 8), 'ko', `color:${COLS[i % COLS.length]}`);
+        anim(c, [{ transform: 'translateY(40px) scale(0)', opacity: 0 }, { transform: 'translateY(-30px) scale(1.2)', opacity: 1, offset: 0.25 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: 0.5 }, { transform: 'translateY(-20px) scale(1)', opacity: 1, offset: 0.75 }, { transform: 'translateY(0) scale(.6)', opacity: 0 }], { duration: 1900, delay: 600 + i * 90, easing: 'ease-in-out', fill: 'both' }); kill(c, 2700 + i * 90); }
+    },
+    circus(e, x, y, big) {   // 빨간 줄무늬 막이 열리고 저글링 + 풍선
+      const L1 = ov('emo-curtain l', '', 3200), R1 = ov('emo-curtain r', '', 3200);
+      anim(L1, [{ transform: 'translateX(0)' }, { transform: 'translateX(0)', offset: 0.15 }, { transform: 'translateX(-100%)', offset: 0.4 }, { transform: 'translateX(-100%)' }], { duration: 3200, easing: 'ease-in-out', fill: 'forwards' });
+      anim(R1, [{ transform: 'translateX(0)' }, { transform: 'translateX(0)', offset: 0.15 }, { transform: 'translateX(100%)', offset: 0.4 }, { transform: 'translateX(100%)' }], { duration: 3200, easing: 'ease-in-out', fill: 'forwards' });
+      setTimeout(() => {
+        const d = em(e.id, x, y, big * 0.9, 'emo-shadow'); popIn(d, 2600); kill(d, 2650);
+        ['🔴', '🟡', '🔵'].forEach((b, i) => { const o = em(b, x, y - big * 0.55, big * 0.22, 'emo-juggle', `--jr:${big * 0.45}px;animation-delay:${-i * 0.33}s`); kill(o, 2400); });
+        for (let i = 0; i < 9; i++) { const bx = rnd(0.05, 0.95) * W0(), b = em(pick(['🎈', '🎈', '🎉', '⭐']), bx, H0() + 40, rnd(34, 56));
+          anim(b, [{ transform: 'translate(0,0)' }, { transform: `translate(${rnd(-40, 40)}px,${-H0() * 0.55}px) rotate(${rnd(-15, 15)}deg)`, offset: 0.5 }, { transform: `translate(${rnd(-40, 40)}px,${-H0() - 80}px)` }], { duration: rnd(2400, 3200), delay: i * 120, easing: 'ease-in', fill: 'both' }); kill(b, 3600); }
+      }, 500);
+    },
+    wiggle(e, x, y, big) {   // 젤리처럼 출렁 → 화면 가장자리에서 빼꼼빼꼼
+      const d = em(e.id, x, y, big, 'emo-shadow'); kill(d, 1700);
+      anim(d, [{ transform: 'scale(0)' }, { transform: 'scale(1.3,.7)', offset: 0.15 }, { transform: 'scale(.8,1.25)', offset: 0.3 }, { transform: 'scale(1.15,.9)', offset: 0.45 }, { transform: 'scale(.95,1.08)', offset: 0.6 }, { transform: 'scale(1)', offset: 0.8 }, { transform: 'scale(0) rotate(90deg)', opacity: 0 }], { duration: 1650, fill: 'forwards' });
+      const W = W0(), H = H0(), sz = big * 0.75;
+      [[-sz * 0.15, H * 0.35, 90, 'translateX(-100%)', 'translateX(0)'], [W + sz * 0.15, H * 0.55, -90, 'translateX(100%)', 'translateX(0)'], [W * 0.5, H + sz * 0.15, 0, 'translateY(100%)', 'translateY(0)']].forEach(([px, py, rot, a, b], i) => setTimeout(() => {
+        const p = em(e.id, px, py, sz, '', `rotate:${rot}deg`);
+        anim(p, [{ transform: a }, { transform: b, offset: 0.25 }, { transform: b + ' rotate(-12deg)', offset: 0.45 }, { transform: b + ' rotate(12deg)', offset: 0.65 }, { transform: a }], { duration: 1100, easing: 'ease-in-out', fill: 'forwards' }); kill(p, 1150);
+        const [tx, ty] = clampXY(px, py, 90); const t = span('emo-say', pick(['메롱~', '약오르지?', '빼꼼!', '여기야~']), tx + (i === 0 ? 60 : i === 1 ? -60 : 0), ty - (i === 2 ? 90 : 50)); kill(t, 1000);
+      }, 1500 + i * 700));
+    },
+    spin(e, x, y, big, mine, opp) {   // 회오리가 되어 상대 궁 둘레를 소용돌이치며 감쌈
+      const d = em(e.id, x, y, big * 0.7, 'emo-shadow'); kill(d, 3000);
+      const k = [], N = 24; for (let i = 0; i <= N; i++) { const t = i / N, a = t * Math.PI * 5, r = (1 - t) * big * 1.1 + big * 0.25 * t, tx = (opp.x - x) * Math.min(1, t * 1.6), ty = (opp.y - y) * Math.min(1, t * 1.6);
+        k.push({ transform: `translate(${tx + Math.cos(a) * r * Math.min(1, t * 3)}px,${ty + Math.sin(a) * r * 0.6 * Math.min(1, t * 3)}px) rotate(${t * 1800}deg) scale(${1 - t * 0.5})`, opacity: t > 0.92 ? 0 : 1 }); }
+      anim(d, k, { duration: 2900, easing: 'ease-in-out', fill: 'forwards' });
+      for (let i = 0; i < 6; i++) setTimeout(() => { const s = em('🌀', opp.x + rnd(-30, 30), opp.y + rnd(-20, 20), rnd(40, 80)); anim(s, [{ transform: 'scale(.2) rotate(0)', opacity: 0.9 }, { transform: 'scale(1.6) rotate(-540deg)', opacity: 0 }], { duration: 900, fill: 'forwards' }); kill(s, 950); }, 1300 + i * 180);
+      setTimeout(() => dizzy(opp, big), 2600);
+    },
+    point(e, x, y, big, mine, opp) {   // 화면 밖에서 거대 손가락 + 조준경이 궁에 '삐빅' 고정
+      const fromL = opp.x > W0() / 2, sx = fromL ? -big : W0() + big, ang = fromL ? 0 : 180;
+      const f = em('👉', sx, opp.y, big * 1.2, 'emo-shadow', `rotate:${ang}deg`); kill(f, 3300);
+      anim(f, [{ transform: 'translateX(0)' }, { transform: `translateX(${(opp.x - sx) * 0.72}px)`, offset: 0.3 }, { transform: `translateX(${(opp.x - sx) * 0.68}px)`, offset: 0.4 }, { transform: `translateX(${(opp.x - sx) * 0.72}px)`, offset: 0.5 }, { transform: `translateX(${(opp.x - sx) * 0.72}px)`, offset: 0.85 }, { transform: 'translateX(0)' }], { duration: 3200, easing: 'ease-in-out', fill: 'forwards' });
+      const a = span('emo-aim', null, opp.x, opp.y, `width:${big * 2.4}px;height:${big * 2.4}px`); kill(a, 2600);
+      anim(a, [{ transform: 'scale(1.6) rotate(0)', opacity: 0 }, { transform: 'scale(.45) rotate(180deg)', opacity: 1, offset: 0.4 }, { transform: 'scale(.5) rotate(180deg)', opacity: 1, offset: 0.48 }, { transform: 'scale(.45) rotate(180deg)', opacity: 1, offset: 0.56 }, { transform: 'scale(.45) rotate(180deg)', opacity: 1, offset: 0.9 }, { transform: 'scale(.3)', opacity: 0 }], { duration: 2600, easing: 'ease-out', fill: 'forwards' });
+      setTimeout(() => { comic(opp.x, opp.y - big * 0.7, '딱 걸렸어!', big, '#ff4d4d'); try { MJ.Audio.sfx('check'); } catch (er) {} }, 1100);
+    },
+    zzz(e, x, y, big) {   // 밤이 되고 콧방울이 부풀다 '펑'
+      const n = ov('emo-night', '', 3800); anim(n, [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 3800, fill: 'forwards' });
+      const m = em('🌙', W0() * 0.8, H0() * 0.14, 64); anim(m, [{ transform: 'translateY(-40px) rotate(-20deg)', opacity: 0 }, { transform: 'translateY(0) rotate(0)', opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 3700, fill: 'forwards' }); kill(m, 3750);
+      const d = em(e.id, x, y, big, 'emo-shadow'); kill(d, 3700);
+      anim(d, [{ transform: 'scale(0)' }, { transform: 'scale(1) rotate(-8deg)', offset: 0.1 }, { transform: 'scale(1) rotate(8deg)', offset: 0.35 }, { transform: 'scale(1) rotate(-8deg)', offset: 0.6 }, { transform: 'scale(1) rotate(8deg)', offset: 0.85 }, { transform: 'scale(0)', opacity: 0 }], { duration: 3600, easing: 'ease-in-out', fill: 'forwards' });
+      for (let i = 0; i < 3; i++) setTimeout(() => { const b = span('emo-bub', null, x + big * 0.35, y + big * 0.05, `width:${big * 0.5}px;height:${big * 0.5}px`);
+        anim(b, [{ transform: 'scale(.1)' }, { transform: `scale(${0.8 + i * 0.35})`, offset: 0.85 }, { transform: `scale(${1 + i * 0.4})`, opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }); kill(b, 920);
+        setTimeout(() => comic(x + big * 0.45, y - big * 0.1, i === 2 ? '펑!' : '뽀옹~', big * 0.7, '#bfe6ff'), 880); }, 400 + i * 1000);
+      for (let i = 0; i < 6; i++) setTimeout(() => particle('zzz', 'Z', x, y, big), 300 + i * 450);
+    },
+    slow(e, x, y, big) {   // 바닥을 아주 느리게 기어가며 끈적한 자국
+      const W = W0(), yy = H0() * 0.72, d = em(e.id, -big * 0.3, yy, big * 0.6, 'emo-shadow', 'scale:-1 1'); kill(d, 3900);
+      d.style.left = '-80px'; anim(d, [{ left: '-80px' }, { left: W * 0.55 + 'px' }], { duration: 3800, easing: 'linear', fill: 'forwards' });
+      for (let i = 0; i < 14; i++) setTimeout(() => { const s = span('emo-drop', null, -80 + (W * 0.55 + 80) * i / 14, yy + big * 0.22, `--c:rgba(180,255,160,.7);width:${rnd(10, 18)}px;height:6px`); anim(s, [{ opacity: 0.9 }, { opacity: 0 }], { duration: 2000, fill: 'forwards' }); kill(s, 2050); }, i * 270);
+      const t = em('⏳', W * 0.5, H0() * 0.3, 70); anim(t, [{ transform: 'rotate(0)', opacity: 0 }, { transform: 'rotate(180deg)', opacity: 1, offset: 0.3 }, { transform: 'rotate(180deg)', offset: 0.55 }, { transform: 'rotate(360deg)', opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 3600, fill: 'forwards' }); kill(t, 3650);
+      setTimeout(() => comic(W * 0.5, H0() * 0.42, '느 릿 느 릿 …', big, '#b8ff9a'), 900);
+    },
+    feather(e, x, y, big) {   // 파닥파닥 뛰며 깃털이 지그재그로 + 알이 톡 → 병아리
+      const d = em(e.id, x, y, big, 'emo-shadow'); kill(d, 2600);
+      const k = []; for (let i = 0; i <= 8; i++) k.push({ transform: `translateY(${i % 2 ? -big * 0.35 : 0}px) scale(${i % 2 ? '1.05,.95' : '.95,1.05'})`, offset: i / 8 }); k[8].opacity = 0; anim(d, k, { duration: 2500, fill: 'forwards' });
+      for (let i = 0; i < 12; i++) setTimeout(() => { const f = em('🪶', x + rnd(-big, big), y - big * 0.4, rnd(26, 40));
+        const kk = []; for (let j = 0; j <= 8; j++) kk.push({ transform: `translate(${Math.sin(j * 1.2) * 40}px,${j * 40}px) rotate(${Math.sin(j * 1.2) * 50}deg)`, opacity: j === 8 ? 0 : 1 }); anim(f, kk, { duration: 2200, easing: 'linear', fill: 'forwards' }); kill(f, 2250); }, i * 110);
+      setTimeout(() => { const g = em('🥚', x, y - big, big * 0.45); anim(g, [{ transform: 'translateY(-200px)' }, { transform: `translateY(${big * 0.9}px)`, offset: 0.5 }, { transform: `translateY(${big * 0.7}px)`, offset: 0.65 }, { transform: `translateY(${big * 0.9}px)` }], { duration: 700, easing: 'ease-in', fill: 'forwards' });
+        setTimeout(() => { g.textContent = '🐣'; comic(x, y, '삐약!', big * 0.8, '#ffe14a'); }, 900); kill(g, 2200); }, 1800);
+    },
+    rain(e, x, y, big, mine, opp) {   // 상대 궁 머리 위에만 먹구름 → 그 자리에만 쏟아짐
+      const c = em('☁️', opp.x, opp.y - big * 0.9, big * 0.9, 'emo-shadow'); kill(c, 3500);
+      anim(c, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: 0.12 }, { transform: 'scale(1) translateX(-6px)', offset: 0.4 }, { transform: 'scale(1) translateX(6px)', offset: 0.7 }, { transform: 'scale(1.2)', opacity: 0 }], { duration: 3400, fill: 'forwards' });
+      for (let i = 0; i < (MJ.LITE ? 10 : 18); i++) setTimeout(() => { const r = em(e.id, opp.x + rnd(-big * 0.4, big * 0.4), opp.y - big * 0.7, rnd(22, 36));
+        anim(r, [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${big * 0.75}px) rotate(${rnd(-90, 90)}deg)`, opacity: 1, offset: 0.85 }, { transform: `translateY(${big * 0.8}px) scale(1.4,.4)`, opacity: 0 }], { duration: 700, easing: 'ease-in', fill: 'forwards' }); kill(r, 720); }, 400 + i * 120);
+      setTimeout(() => { const z = em('⚡', opp.x + 10, opp.y - big * 0.4, big * 0.5); anim(z, [{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 500, fill: 'forwards' }); kill(z, 520); flash('rgba(200,220,255,.4)'); }, 1700);
+      setTimeout(() => { const p = span('emo-puddle', null, opp.x, opp.y + (opp.cell || 40) * 0.6, `width:${big}px;height:${big * 0.25}px`); kill(p, 1800); }, 800);
+    },
+    drop(e, x, y, big) {   // 하늘에서 휘파람 소리와 함께 '쿵' + 통통 3번
+      const d = em(e.id, x, -big, big * 0.85, 'emo-shadow'); kill(d, 3000);
+      const dy = y + big; anim(d, [{ transform: 'translateY(0) rotate(0)' }, { transform: `translateY(${dy}px) rotate(360deg) scale(1.3,.7)`, offset: 0.3 }, { transform: `translateY(${dy - 120}px) scale(.9,1.1)`, offset: 0.42 }, { transform: `translateY(${dy}px) scale(1.2,.8)`, offset: 0.54 },
+        { transform: `translateY(${dy - 50}px)`, offset: 0.63 }, { transform: `translateY(${dy}px) scale(1.1,.9)`, offset: 0.72 }, { transform: `translateY(${dy}px)`, offset: 0.9 }, { transform: `translateY(${dy + 40}px)`, opacity: 0 }], { duration: 2900, easing: 'ease-in', fill: 'forwards' });
+      setTimeout(() => { shakeScreen(14); comic(x, y + big * 0.6, '쿵!!', big, '#ffd27a'); for (let i = 0; i < 6; i++) { const p = em('💨', x + (i < 3 ? -1 : 1) * rnd(20, 60), y + big * 0.3, rnd(28, 44)); anim(p, [{ transform: 'translateX(0) scale(.4)', opacity: 1 }, { transform: `translateX(${(i < 3 ? -1 : 1) * 90}px) scale(1.2)`, opacity: 0 }], { duration: 800, fill: 'forwards' }); kill(p, 820); } }, 870);
+    },
+    melt(e, x, y, big) {   // 주르륵 녹아내리고 웅덩이 + 김
+      const d = em(e.id, x, y, big, 'emo-shadow'); kill(d, 3600);
+      anim(d, [{ transform: 'scale(0)' }, { transform: 'scale(1)', offset: 0.1 }, { transform: 'scale(1)', offset: 0.3, filter: 'none' }, { transform: `translateY(${big * 0.35}px) scale(1.5,.35)`, offset: 0.85 }, { transform: `translateY(${big * 0.42}px) scale(1.8,.1)`, opacity: 0 }], { duration: 3500, easing: 'ease-in', fill: 'forwards' });
+      setTimeout(() => { const p = span('emo-puddle', null, x, y + big * 0.45, `width:${big * 1.5}px;height:${big * 0.3}px;--pc:rgba(255,210,90,.75)`); kill(p, 2400); }, 1600);
+      for (let i = 0; i < 8; i++) setTimeout(() => { const s = span('emo-drop', null, x + rnd(-big * 0.4, big * 0.4), y + big * 0.2, `--c:#ffd34d;width:10px;height:16px`); anim(s, [{ transform: 'translateY(0)' }, { transform: `translateY(${big * 0.6}px)`, opacity: 0 }], { duration: 700, easing: 'ease-in', fill: 'forwards' }); kill(s, 720); }, 1000 + i * 180);
+      for (let i = 0; i < 5; i++) setTimeout(() => { const s = em('♨️', x + rnd(-big * 0.5, big * 0.5), y + big * 0.3, 30); anim(s, [{ transform: 'translateY(0)', opacity: 0.8 }, { transform: 'translateY(-90px)', opacity: 0 }], { duration: 1200, fill: 'forwards' }); kill(s, 1220); }, 1800 + i * 250);
+    },
+    shrink(e, x, y, big) {   // 쪼그라들고 돋보기로 확대해 봐도 요만큼
+      const d = em(e.id, x, y, big, 'emo-shadow'); kill(d, 3600);
+      anim(d, [{ transform: 'scale(0)' }, { transform: 'scale(1.1)', offset: 0.1 }, { transform: 'scale(1)', offset: 0.2 }, { transform: 'scale(.12)', offset: 0.45 }, { transform: 'scale(.12)', offset: 0.9 }, { transform: 'scale(0)', opacity: 0 }], { duration: 3500, easing: 'ease-in-out', fill: 'forwards' });
+      setTimeout(() => { const m = em('🔍', x + big, y + big * 0.4, big * 0.8, 'emo-shadow'); anim(m, [{ transform: 'translate(0,0)', opacity: 0 }, { transform: `translate(${-big * 0.85}px,${-big * 0.35}px)`, opacity: 1, offset: 0.4 }, { transform: `translate(${-big * 0.95}px,${-big * 0.3}px)`, offset: 0.6 }, { transform: `translate(${-big * 0.85}px,${-big * 0.35}px)`, opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 2000, fill: 'forwards' }); kill(m, 2050);
+        comic(x, y - big * 0.5, '요만큼…?', big * 0.8, '#9fe0ff'); }, 1500);
+    },
+    skull(e, x, y, big, mine, opp) {   // 보랏빛 어둠 + 유령 셋이 상대 궁 둘레를 맴돌고 비석 솟음
+      const n = ov('emo-night purple', '', 3600); anim(n, [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 3600, fill: 'forwards' });
+      const d = em(e.id, x, y, big * 0.9, 'emo-glow-p'); popIn(d, 1500); kill(d, 1550);
+      for (let i = 0; i < 3; i++) { const g = em('👻', opp.x, opp.y, big * 0.42); const k = []; for (let j = 0; j <= 16; j++) { const a = j / 16 * Math.PI * 2 * 1.5 + i * 2.1, r = big * 0.75; k.push({ transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r * 0.55 - Math.abs(Math.sin(j)) * 12}px) scale(${Math.cos(a) > 0 ? 1.05 : 0.85}) rotate(${Math.sin(j) * 12}deg)`, opacity: j === 0 || j === 16 ? 0 : 0.85 }); }
+        anim(g, k, { duration: 3000, delay: 400 + i * 150, easing: 'linear', fill: 'both' }); kill(g, 3600 + i * 150); }
+      setTimeout(() => { const t = em('🪦', opp.x, opp.y + (opp.cell || 40) * 0.2, big * 0.55, 'emo-shadow'); anim(t, [{ transform: 'translateY(40px) scaleY(0)', opacity: 0 }, { transform: 'translateY(0) scaleY(1.15)', opacity: 1, offset: 0.2 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 2000, fill: 'forwards' }); kill(t, 2050);
+        comic(opp.x, opp.y - big * 0.8, 'R.I.P…', big * 0.8, '#c9a2ff'); }, 1500);
+    },
+    shine(e, x, y, big) {   // 화면을 가로지르는 빛줄기 + 네 귀퉁이 반짝
+      const s = ov('emo-sweep', '', 1400); anim(s, [{ transform: 'translateX(-120%) skewX(-20deg)' }, { transform: 'translateX(120%) skewX(-20deg)' }], { duration: 1100, delay: 300, easing: 'ease-in-out', fill: 'both' });
+      const d = em(e.id, x, y, big, 'emo-glow-y'); popIn(d, 3200); kill(d, 3250);
+      [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1.3]].forEach(([a, b], i) => setTimeout(() => { const t = span('emo-twinkle', null, x + a * big * 0.6, y + b * big * 0.55, `width:${big * 0.5}px;height:${big * 0.5}px`); kill(t, 800); }, 500 + i * 260));
+      setTimeout(() => rings(x, y, 2, 'rgba(255,230,120,.9)', big * 1.6), 900);
+    },
+    pump(e, x, y, big) {   // 심장처럼 쿵쾅 커지고 기합 고리 + 아령
+      const d = em(e.id, x, y, big, 'emo-shadow'); kill(d, 3500);
+      anim(d, [{ transform: 'scale(0)' }, { transform: 'scale(1)', offset: 0.08 }, { transform: 'scale(1.35)', offset: 0.18 }, { transform: 'scale(1)', offset: 0.28 }, { transform: 'scale(1.5)', offset: 0.4 }, { transform: 'scale(1)', offset: 0.5 }, { transform: 'scale(1.75)', offset: 0.62 }, { transform: 'scale(1.1)', offset: 0.75 }, { transform: 'scale(1.1)', offset: 0.9 }, { transform: 'scale(0)', opacity: 0 }], { duration: 3400, fill: 'forwards' });
+      [600, 1000, 1450].forEach((t, i) => setTimeout(() => { rings(x, y, 1, ['#ffb43a', '#ff6b6b', '#ff4d9a'][i], big * (1.3 + i * 0.4)); shakeScreen(4 + i * 4); }, t));
+      setTimeout(() => { ['🏋️', '💪', '🏋️'].forEach((c, i) => { const p = em(c, x + (i - 1) * big * 0.9, y + big * 0.6, big * 0.4); anim(p, [{ transform: 'translateY(30px) scale(0)' }, { transform: 'translateY(-20px) scale(1.2)', offset: 0.3 }, { transform: 'translateY(0) scale(1)', offset: 0.6 }, { transform: 'translateY(-10px)', opacity: 0 }], { duration: 1300, delay: i * 120, fill: 'both' }); kill(p, 1500); }); }, 1500);
+    },
+    fire(e, x, y, big) {   // 화면 아래 전체에서 불길이 솟고 열기
+      const h = ov('emo-heat', '', 3200); anim(h, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 3200, fill: 'forwards' });
+      const W = W0(), n = Math.round(W / 45); for (let i = 0; i < n; i++) { const f = em('🔥', W * (i + 0.5) / n, H0() + 20, rnd(50, 90));
+        anim(f, [{ transform: 'translateY(0) scale(.5)' }, { transform: `translateY(${-rnd(60, 160)}px) scale(1.2)`, offset: 0.3 }, { transform: `translateY(${-rnd(40, 120)}px) scale(1)`, offset: 0.6 }, { transform: `translateY(${-rnd(80, 180)}px) scale(1.1)`, offset: 0.8 }, { transform: 'translateY(40px) scale(.6)' }], { duration: 2800, delay: i * 30, easing: 'ease-in-out', fill: 'both' }); kill(f, 2900 + i * 30); }
+      const d = em(e.id, x, y, big, 'emo-glow-r'); popIn(d, 3000); kill(d, 3050);
+      for (let i = 0; i < 12; i++) setTimeout(() => particle('fire', '🔥', x, y, big), 300 + i * 120);
+    },
+    crown(e, x, y, big, mine, opp, me) {   // 왕관이 내 궁 머리 위로 내려와 착! + 빛살 회전 + 금화 비
+      const tg = me || { x, y, cell: 40 };
+      const r = span('emo-rays', null, tg.x, tg.y, `width:${big * 3}px;height:${big * 3}px`); kill(r, 3200);
+      const c = em(e.id, tg.x, -big, big * 0.8, 'emo-glow-y'); kill(c, 3200);
+      const ty = tg.y - (tg.cell || 40) * 0.9 + big;
+      anim(c, [{ transform: 'translateY(0) rotate(-20deg)' }, { transform: `translateY(${ty}px) rotate(10deg)`, offset: 0.3 }, { transform: `translateY(${ty - 30}px) rotate(-5deg)`, offset: 0.38 }, { transform: `translateY(${ty}px) rotate(0)`, offset: 0.45 }, { transform: `translateY(${ty}px)`, offset: 0.9 }, { transform: `translateY(${ty - 60}px)`, opacity: 0 }], { duration: 3100, easing: 'ease-in', fill: 'forwards' });
+      setTimeout(() => { comic(tg.x, tg.y - big * 0.9, '등극!!', big, '#ffd34d'); flash('rgba(255,215,80,.35)'); }, 950);
+      for (let i = 0; i < 16; i++) setTimeout(() => gravity(pick(['🪙', '💰', '✨']), W0() * rnd(0.1, 0.9), -30, rnd(-40, 40), rnd(0, 60), rnd(26, 40), 1700), 900 + i * 90);
+    },
+    roar(e, x, y, big, mine, opp) {   // 화면 밖으로 튀어나올 듯 거대해지며 충격파
+      const d = em(e.id, x, y, big, 'emo-shadow'); kill(d, 2200);
+      anim(d, [{ transform: 'scale(.3)' }, { transform: 'scale(.9)', offset: 0.2 }, { transform: 'scale(.8)', offset: 0.35 }, { transform: 'scale(3.6)', opacity: 0.9, offset: 0.7 }, { transform: 'scale(5)', opacity: 0 }], { duration: 2100, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards' });
+      setTimeout(() => { rings(x, y, 4, 'rgba(255,90,60,.9)', big * 1.4); shakeScreen(22); flash('rgba(255,80,40,.3)'); comic(W0() / 2, H0() * 0.3, pick(WORDS.roar), big * 1.3, '#ff6b3b'); }, 800);
+      if (opp) setTimeout(() => { for (let i = 0; i < 5; i++) { const p = em('💢', opp.x + rnd(-60, 60), opp.y + rnd(-50, 30), rnd(30, 50)); popIn(p, 900); kill(p, 950); } }, 1200);
+    },
+    slash(e, x, y, big, mine, opp) {   // 순식간에 가로질러 달리고 상대 궁에 X자 베기 3번
+      const d = em(e.id, -big, y, big * 0.7, 'emo-shadow'); kill(d, 900);
+      anim(d, [{ transform: 'translateX(0)' }, { transform: `translateX(${W0() + big * 2}px)` }], { duration: 600, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'forwards' });
+      [[-35, 0], [35, 300], [0, 600]].forEach(([a, t], i) => setTimeout(() => { const s = span('emo-slash', null, opp.x, opp.y, `width:${big * 2.2}px;rotate:${a + 90 * (i === 2)}deg`);
+        anim(s, [{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: 0.3 }, { transform: 'scaleX(1) scaleY(.2)', opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }); kill(s, 540);
+        shakeScreen(9); try { MJ.Audio.sfx('capture'); } catch (er) {} }, 500 + t));
+      setTimeout(() => { flash('rgba(255,255,255,.5)'); comic(opp.x, opp.y - big * 0.7, '서걱!!', big, '#e8f4ff'); }, 1200);
+    },
+    bye(e, x, y, big) {   // 손 흔들다 풍선 다발 잡고 둥실둥실 날아감
+      const d = em(e.id, x, y, big * 0.8, 'emo-shadow'); kill(d, 3800);
+      const b = em('🎈', x, y - big * 0.75, big * 0.55); kill(b, 3800);
+      const k = (dy0) => [{ transform: `translate(0,${dy0}px) rotate(0)` }, { transform: `translate(0,${dy0}px) rotate(-14deg)`, offset: 0.12 }, { transform: `translate(0,${dy0}px) rotate(14deg)`, offset: 0.22 }, { transform: `translate(0,${dy0}px) rotate(-14deg)`, offset: 0.32 },
+        { transform: `translate(30px,${dy0 - 120}px) rotate(8deg)`, offset: 0.55 }, { transform: `translate(-30px,${dy0 - 320}px) rotate(-8deg)`, offset: 0.78 }, { transform: `translate(20px,${dy0 - H0()}px)`, opacity: 0 }];
+      anim(d, k(0), { duration: 3700, easing: 'ease-in-out', fill: 'forwards' }); anim(b, [{ transform: 'scale(0)', opacity: 0 }].concat(k(0).slice(3)), { duration: 3700, easing: 'ease-in-out', fill: 'forwards' });
+      for (let i = 0; i < 5; i++) setTimeout(() => { const h = em('👋', x + rnd(-big * 1.2, big * 1.2), y + rnd(-big * 0.3, big * 0.8), rnd(36, 56)); popIn(h, 1200); kill(h, 1250); }, 200 + i * 200);
+      setTimeout(() => comic(x, y - big * 0.3, '안녕~~', big * 0.9, '#9fe0ff'), 1500);
+    },
+    dance(e, x, y, big) {   // 미러볼이 내려오고 색 조명이 휙휙 + 춤
+      const disco = ov('emo-disco', '', 3800); anim(disco, [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 3800, fill: 'forwards' });
+      const ball = em('🪩', W0() / 2, -60, 70, 'emo-shadow'); anim(ball, [{ transform: 'translateY(0) rotate(0)' }, { transform: `translateY(${H0() * 0.12 + 60}px) rotate(90deg)`, offset: 0.2 }, { transform: `translateY(${H0() * 0.12 + 60}px) rotate(720deg)`, offset: 0.85 }, { transform: 'translateY(0)' }], { duration: 3800, fill: 'forwards' }); kill(ball, 3850);
+      const d = em(e.id, x, y, big, 'emo-shadow'); kill(d, 3600);
+      const k = []; for (let i = 0; i <= 14; i++) k.push({ transform: `translate(${[0, -30, 0, 30][i % 4]}px,${i % 2 ? -big * 0.2 : 0}px) rotate(${[0, -15, 0, 15][i % 4]}deg)`, offset: i / 14 }); k[0].opacity = 0; k[1].opacity = 1; k[14].opacity = 0; anim(d, k, { duration: 3500, fill: 'forwards' });
+      for (let i = 0; i < 14; i++) setTimeout(() => particle('dance', pick(['🎵', '🎶', '✨']), x, y, big), 300 + i * 200);
+    },
+    rocket(e, x, y, big, mine, opp) {   // 연기 꼬리를 남기며 휘어서 상대 궁에 꽝 → 불꽃놀이
+      const sx = x, sy = H0() + 40, dx = opp.x - sx, dy = opp.y - sy, cx = dx * 0.2 + (opp.x > W0() / 2 ? -1 : 1) * W0() * 0.35;
+      const d = em(e.id, sx, sy, big * 0.6, 'emo-shadow'); kill(d, 1300);
+      const k = [], N = 12, ang0 = []; for (let i = 0; i <= N; i++) { const t = i / N, bx = 2 * (1 - t) * t * cx + t * t * dx, by = t * t * dy + 2 * (1 - t) * t * (dy * 0.2), tx = 2 * (1 - t) * cx + 2 * t * (dx - cx), tyy = 2 * t * dy + 2 * (1 - 2 * t) * (dy * 0.2); const ang = Math.atan2(tyy, tx) * 180 / Math.PI + 45; ang0.push([bx, by]); k.push({ transform: `translate(${bx}px,${by}px) rotate(${ang}deg)` }); }
+      anim(d, k, { duration: 1200, easing: 'ease-in', fill: 'forwards' });
+      ang0.forEach(([bx, by], i) => setTimeout(() => { const p = em('💨', sx + bx, sy + by, rnd(26, 40)); anim(p, [{ transform: 'scale(.5)', opacity: 0.9 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 900, fill: 'forwards' }); kill(p, 920); }, i * 100));
+      setTimeout(() => { shakeScreen(16); flash('rgba(255,220,150,.5)'); burstAt(opp.x, opp.y, '💥', big * 0.9); confettiAt(opp.x, opp.y, MJ.LITE ? 14 : 30, 320, 520); comic(opp.x, opp.y - big * 0.7, '명중!!', big, '#ffb43a'); }, 1220);
+    },
+    shake(e, x, y, big) {   // 잔상 두 개와 함께 덜덜덜 + 식은땀
+      ['emo-ghost', 'emo-ghost2', ''].forEach((c, i) => { const d = em(e.id, x + (i - 1) * 8, y, big, c + ' emo-shk'); kill(d, 3000); anim(d, [{ opacity: 0 }, { opacity: i === 2 ? 1 : 0.35, offset: 0.08 }, { opacity: i === 2 ? 1 : 0.35, offset: 0.9 }, { opacity: 0 }], { duration: 3000, fill: 'forwards' }); });
+      for (let i = 0; i < 10; i++) setTimeout(() => gravity('💦', x + rnd(-big * 0.4, big * 0.4), y - big * 0.3, rnd(-200, 200), -rnd(200, 400), rnd(22, 34), 1200), 200 + i * 200);
+      for (let i = 0; i < 4; i++) setTimeout(() => shakeScreen(6), 300 + i * 600);
+    },
+    tears(e, x, y, big) {   // 양쪽으로 분수처럼 눈물 + 웅덩이가 점점 커짐
+      const d = em(e.id, x, y, big, 'emo-shadow'); popIn(d, 3500); kill(d, 3550);
+      for (let i = 0; i < (MJ.LITE ? 16 : 30); i++) setTimeout(() => gravity('💧', x + (i % 2 ? 1 : -1) * big * 0.22, y - big * 0.05, (i % 2 ? 1 : -1) * rnd(120, 260), -rnd(300, 480), rnd(20, 32), 1300), 300 + i * 80);
+      setTimeout(() => { const p = span('emo-puddle', null, x, y + big * 0.75, `width:${big * 2}px;height:${big * 0.35}px;--pc:rgba(110,190,255,.7)`); anim(p, [{ transform: 'scale(.2)' }, { transform: 'scale(1)', offset: 0.7 }, { transform: 'scale(1.1)', opacity: 0 }], { duration: 2800, fill: 'forwards' }); kill(p, 2850); }, 600);
+      setTimeout(() => comic(x, y - big * 0.7, pick(['엉엉엉!', '흐어엉~']), big, '#7fc8ff'), 700);
+    },
+    boom(e, x, y, big, mine, opp) {   // 3·2·1 초읽기 → 대폭발 + 버섯구름
+      const tg = opp || { x, y };
+      ['3', '2', '1'].forEach((n, i) => setTimeout(() => { const c = span('emo-count', n, tg.x, tg.y - big * 0.2); anim(c, [{ transform: 'scale(2.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.3 }, { transform: 'scale(.8)', opacity: 0 }], { duration: 480, fill: 'forwards' }); kill(c, 500); try { MJ.Audio.sfx('button'); } catch (er) {} }, i * 450));
+      setTimeout(() => { flash('rgba(255,240,200,.75)'); shakeScreen(24); const b = em('💥', tg.x, tg.y, big * 1.4); anim(b, [{ transform: 'scale(.2)' }, { transform: 'scale(1.6)', offset: 0.3 }, { transform: 'scale(2.2)', opacity: 0 }], { duration: 900, fill: 'forwards' }); kill(b, 920);
+        const m = em('☁️', tg.x, tg.y, big * 0.9); anim(m, [{ transform: 'translateY(0) scale(.3)', opacity: 0.9 }, { transform: `translateY(${-big * 1.2}px) scale(1.8)`, opacity: 0.8, offset: 0.6 }, { transform: `translateY(${-big * 1.6}px) scale(2.2)`, opacity: 0 }], { duration: 1800, fill: 'forwards' }); kill(m, 1850);
+        for (let i = 0; i < 14; i++) gravity(pick(['🪨', '✨', '🔥']), tg.x, tg.y, rnd(-300, 300), -rnd(300, 600), rnd(20, 34), 1400);
+        comic(tg.x, tg.y - big * 0.9, '콰과광!!', big * 1.2, '#ff7a1f'); }, 1350);
+    },
+    pop(e, x, y, big) {   // 뽁뽁이 방울이 차례로 '뽁'
+      const d = em(e.id, x, y, big, 'emo-shadow'); popIn(d, 3200); kill(d, 3250);
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, r = big * 0.85, bx = x + Math.cos(a) * r, by = y + Math.sin(a) * r * 0.8;
+        const b = span('emo-bub', null, bx, by, `width:${big * 0.32}px;height:${big * 0.32}px`); anim(b, [{ transform: 'scale(0)' }, { transform: 'scale(1)', offset: 0.2 }, { transform: 'scale(1)', offset: 0.8 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 1200 + i * 180, fill: 'forwards' }); kill(b, 1250 + i * 180);
+        setTimeout(() => { const t = span('emo-pop', pick(['뽁!', '뿅!', '톡!']), bx, by); kill(t, 600); }, 1000 + i * 180); }
+    },
+    freeze(e, x, y, big) {   // 가장자리부터 성에 + 얼음 상자에 갇혔다가 쩍!
+      const f = ov('emo-frost', '', 3600); anim(f, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 3600, fill: 'forwards' });
+      const d = em(e.id, x, y, big * 0.85); kill(d, 3300); popIn(d, 3300, 0.9);
+      const c = span('emo-ice', null, x, y, `width:${big * 1.15}px;height:${big * 1.15}px`); kill(c, 3300);
+      anim(c, [{ transform: 'scale(1.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.2 }, { transform: 'scale(1)', opacity: 1, offset: 0.78 }, { transform: 'scale(1.3) rotate(8deg)', opacity: 0 }], { duration: 3300, fill: 'forwards' });
+      for (let i = 0; i < 16; i++) setTimeout(() => { const s = em('❄️', rnd(0, W0()), -30, rnd(20, 36)); anim(s, [{ transform: 'translateY(0) rotate(0)' }, { transform: `translate(${rnd(-60, 60)}px,${H0() * 0.7}px) rotate(360deg)`, opacity: 0 }], { duration: 2400, fill: 'forwards' }); kill(s, 2450); }, i * 120);
+      setTimeout(() => { comic(x, y - big * 0.7, '쩍!!', big, '#bfefff'); shakeScreen(8); for (let i = 0; i < 8; i++) gravity('🧊', x, y, rnd(-220, 220), -rnd(200, 420), rnd(18, 28), 1100); }, 2550);
+    },
+    confetti(e, x, y, big) {   // 양쪽 아래 모서리에서 폭죽 펑펑
+      const d = em(e.id, x, y, big, 'emo-shadow'); popIn(d, 3200); kill(d, 3250);
+      [[0.04, 1], [0.96, -1]].forEach(([fx, s], k) => [0, 700, 1400].forEach(t => setTimeout(() => {
+        const px = W0() * fx, py = H0() - 30, pp = em('🎉', px, py, 54, '', `scale:${s} 1`); anim(pp, [{ transform: 'scale(.6)' }, { transform: 'scale(1.3)', offset: 0.2 }, { transform: 'scale(1)' }], { duration: 400, fill: 'forwards' }); kill(pp, 500);
+        for (let i = 0; i < (MJ.LITE ? 12 : 24); i++) { const c = span('emo-cf', null, px, py, `background:${pick(COLS)};width:${rnd(6, 12)}px;height:${rnd(10, 18)}px`); const vx = s * rnd(80, 360), vy = -rnd(500, 900), dur = rnd(1500, 2200);
+          const kk = []; for (let j = 0; j <= 10; j++) { const u = j / 10; kk.push({ transform: `translate(${vx * u}px,${vy * u + 900 * u * u}px) rotate(${720 * u}deg) rotateX(${900 * u}deg)`, opacity: u > 0.85 ? 0 : 1 }); } anim(c, kk, { duration: dur, easing: 'linear', fill: 'forwards' }); kill(c, dur + 40); }
+        try { MJ.Audio.sfx('firework'); } catch (er) {}
+      }, t + k * 200)));
+    },
+    hearts(e, x, y, big, mine, opp, me) {   // 큰 하트가 콩닥콩닥 → 작은 하트들이 궁 둘레를 빙글
+      const d = em(e.id, x, y, big, 'emo-glow-pk'); kill(d, 2000);
+      anim(d, [{ transform: 'scale(0)' }, { transform: 'scale(1)', offset: 0.1 }, { transform: 'scale(1.3)', offset: 0.2 }, { transform: 'scale(1)', offset: 0.3 }, { transform: 'scale(1.3)', offset: 0.4 }, { transform: 'scale(1)', offset: 0.5 }, { transform: 'scale(1.6)', offset: 0.75 }, { transform: 'scale(2)', opacity: 0 }], { duration: 1950, fill: 'forwards' });
+      const tg = me || { x, y, cell: 40 };
+      setTimeout(() => { for (let i = 0; i < 8; i++) { const h = em(pick(['💗', '💖', '💕', '💞']), tg.x, tg.y, rnd(26, 38)); const k = []; for (let j = 0; j <= 16; j++) { const a = j / 16 * Math.PI * 2 + i / 8 * Math.PI * 2, r = (tg.cell || 40) * (0.9 + 0.2 * Math.sin(j)); k.push({ transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r * 0.6 - j * 3}px) scale(${1 + 0.2 * Math.sin(j * 2)})`, opacity: j > 13 ? 0 : 1 }); } anim(h, k, { duration: 2200, easing: 'linear', fill: 'forwards' }); kill(h, 2250); } }, 1500);
+      for (let i = 0; i < 10; i++) setTimeout(() => { const b = em(pick(['💗', '💖', '🎈']), rnd(0.1, 0.9) * W0(), H0() + 30, rnd(30, 48)); anim(b, [{ transform: 'translate(0,0)' }, { transform: `translate(${rnd(-50, 50)}px,${-H0() * 0.5}px) rotate(${rnd(-20, 20)}deg)`, offset: 0.5 }, { transform: `translate(${rnd(-50, 50)}px,${-H0() - 60}px)` }], { duration: 3000, easing: 'ease-in', fill: 'forwards' }); kill(b, 3050); }, i * 150);
+    },
+  };
+  ACTS.circus2 = ACTS.circus;
+  const ACT_HITS = new Set(['spin', 'point', 'rain', 'skull', 'roar', 'slash', 'rocket', 'boom', 'crown', 'hearts']);   // 스스로 궁을 노리는 연출 → 마무리 공격 생략
+
+  /* 문구 이모트: 4가지 모양 중 랜덤 (말풍선 · 네온 간판 · 비행기 현수막 · 타자기) */
+  function textAct(e, x, y, big, mine) {
+    const kind = pick(['bubble', 'neon', 'banner', 'type']);
+    if (kind === 'banner') {
+      const W = W0(), yy = H0() * rnd(0.18, 0.32), dir = mine ? 1 : -1;
+      const d = span('emo-banner' + (mine ? ' me' : ''), null, dir > 0 ? -40 : W + 40, yy); d.innerHTML = `<b>${dir > 0 ? '' : '✈️'}</b><span>${e.text}</span><b>${dir > 0 ? '✈️' : ''}</b>`;
+      if (dir < 0) d.querySelectorAll('b')[0].style.transform = 'scaleX(-1)';
+      anim(d, [{ transform: `translateX(${dir > 0 ? '-100%' : '0'})` }, { transform: `translateX(${dir > 0 ? W * 0.5 : -W * 0.5}px)`, offset: 0.4 }, { transform: `translateX(${dir > 0 ? W * 0.55 : -W * 0.55}px)`, offset: 0.6 }, { transform: `translateX(${dir > 0 ? W + 400 : -W - 400}px)` }], { duration: 4200, easing: 'ease-in-out', fill: 'forwards' });
+      kill(d, 4250); return;
+    }
+    if (kind === 'type') {
+      const d = span('emo-type' + (mine ? ' me' : ''), '', x, y); kill(d, 4300); const t = [...e.text];
+      t.forEach((c, i) => setTimeout(() => { d.textContent = t.slice(0, i + 1).join('') + (i < t.length - 1 ? '▌' : ''); try { if (i % 2 === 0) MJ.Audio.sfx('button'); } catch (er) {} }, 150 + i * 75));
+      anim(d, [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1)', offset: 0.05 }, { opacity: 1, offset: 0.9 }, { opacity: 0, transform: 'scale(1.1)' }], { duration: 4200, fill: 'forwards' });
+      return;
+    }
+    if (kind === 'neon') {
+      const d = span('emo-neon' + (mine ? ' me' : ''), e.text, x, y); kill(d, 4300);
+      anim(d, [{ opacity: 0 }, { opacity: 1, offset: 0.04 }, { opacity: 0.2, offset: 0.07 }, { opacity: 1, offset: 0.1 }, { opacity: 0.3, offset: 0.12 }, { opacity: 1, offset: 0.16 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: 4200, fill: 'forwards' });
+      return;
+    }
+    const d = span('emo-bubtxt' + (mine ? ' me' : ''), e.text, x, y); kill(d, 4300);   // 만화 말풍선이 통통 튀며 등장
+    anim(d, [{ transform: 'scale(0) rotate(-10deg)' }, { transform: 'scale(1.2) rotate(4deg)', offset: 0.06 }, { transform: 'scale(.95) rotate(-2deg)', offset: 0.1 }, { transform: 'scale(1) rotate(0)', offset: 0.14 }, { transform: 'scale(1)', offset: 0.9 }, { transform: 'scale(0) rotate(10deg)', opacity: 0 }], { duration: 4200, fill: 'forwards' });
+    if (e.fx === 'laugh') for (let i = 0; i < 12; i++) setTimeout(() => gravity('ㅋ', x + rnd(-80, 80), y, rnd(-220, 220), -rnd(400, 650), rnd(26, 44), 1600, 'ko', pick(COLS)), 300 + i * 80);
+    if (e.fx === 'shake') shakeScreen(7);
+  }
+
+  /* 마무리 공격 4종 (조롱·도발 계열) — 매번 같은 '퍽' 대신 랜덤 */
+  const FINISH = {
+    bonk: (e, x, y, opp, big, mine) => bonk(e, x, y, opp, big, mine),
+    hammer(e, x, y, opp, big) {   // 하늘에서 뿅망치가 내려와 쾅쾅
+      const h = em('🔨', opp.x + big * 0.4, opp.y - big * 1.4, big * 0.8, 'emo-shadow'); kill(h, 1800);
+      anim(h, [{ transform: 'rotate(-60deg)', opacity: 0 }, { transform: 'rotate(-60deg)', opacity: 1, offset: 0.15 }, { transform: 'rotate(30deg)', offset: 0.3 }, { transform: 'rotate(-40deg)', offset: 0.5 }, { transform: 'rotate(30deg)', offset: 0.65 }, { transform: 'rotate(-20deg)', offset: 0.85 }, { opacity: 0 }], { duration: 1700, fill: 'forwards' });
+      [500, 1100].forEach(t => setTimeout(() => { comic(opp.x, opp.y - big * 0.5, pick(['뿅!!', '쾅!!', '뿅망치!']), big * 0.8, '#ffcf33'); shakeScreen(10); try { MJ.Audio.sfx('slam'); } catch (er) {} }, t));
+      setTimeout(() => dizzy(opp, big), 1200);
+    },
+    sticker(e, x, y, opp, big) {   // 얼굴 스티커가 궁에 '착' 붙었다가 떨어짐
+      const ch = e.text ? '😝' : e.id;
+      const s = span('emo-sticker', ch, opp.x, opp.y, `font-size:${big * 0.5}px`); kill(s, 2300);
+      anim(s, [{ transform: 'scale(3) rotate(-30deg)', opacity: 0 }, { transform: 'scale(.9) rotate(-8deg)', opacity: 1, offset: 0.18 }, { transform: 'scale(1) rotate(-8deg)', offset: 0.7 }, { transform: 'translateY(60px) rotate(40deg)', opacity: 0 }], { duration: 2200, easing: 'ease-in', fill: 'forwards' });
+      setTimeout(() => { comic(opp.x, opp.y - big * 0.55, '착!', big * 0.8, '#ff9ad5'); try { MJ.Audio.sfx('select'); } catch (er) {} }, 380);
+    },
+    party(e, x, y, opp, big) {   // 놀리는 얼굴들이 궁 둘레를 둘러싸고 빙글빙글
+      const n = 6; for (let i = 0; i < n; i++) { const f = em(pick(['🤣', '😜', '🤪', '😝', '🙃']), opp.x, opp.y, rnd(30, 42)); const k = []; for (let j = 0; j <= 12; j++) { const a = j / 12 * Math.PI * 2 + i / n * Math.PI * 2, r = big * 0.65; k.push({ transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r * 0.6}px) rotate(${j * 30}deg)`, opacity: j === 0 || j === 12 ? 0 : 1 }); } anim(f, k, { duration: 2000, easing: 'linear', fill: 'forwards' }); kill(f, 2050); }
+      setTimeout(() => comic(opp.x, opp.y - big * 0.6, pick(['에~에~', '놀려 주자~']), big * 0.8, '#ffe14a'), 400);
     },
   };
 

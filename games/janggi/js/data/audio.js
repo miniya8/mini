@@ -113,6 +113,14 @@ MJ.register('sfx', [
   { id: 'transform_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },   // v4.25 귀여운 인형들: 먹방 팩 재사용
   { id: 'move_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
   { id: 'capture_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
+  { id: 'transform_paladin', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 0.0, dur: 1.437 },   // v4.37 성기사단: 무협 팩
+  { id: 'move_paladin', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 1.65, dur: 0.549 },
+  { id: 'capture_paladin', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 2.4, dur: 0.836 },
+  { id: 'dance_paladin', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 3.45, dur: 0.94 },
+  { id: 'transform_xmas', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },   // v4.37 크리스마스: 아이돌 팩(밝은 소리)
+  { id: 'move_xmas', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
+  { id: 'capture_xmas', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
+  { id: 'dance_xmas', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 3.75, dur: 2.247 },
   { id: 'transform_zodiac', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 0.0, dur: 1.437 },   // v4.36 12지신 별자리: 무협 팩
   { id: 'move_zodiac', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 1.65, dur: 0.549 },
   { id: 'capture_zodiac', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 2.4, dur: 0.836 },

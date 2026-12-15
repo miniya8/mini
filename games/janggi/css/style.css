@@ -1928,3 +1928,55 @@ body.modal-open .emo-layer, body.modal-open .crisis-edge { opacity: 0; }
   clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 .strip .tray .ct.zst + .ct.zst::before { content: ''; position: absolute; right: 100%; top: 50%; width: 6px; height: 1px; background: rgba(255,230,150,.7); }
 @keyframes zstw { 0%, 100% { filter: drop-shadow(0 0 2px rgba(255,226,120,.8)) drop-shadow(0 0 4px rgba(140,170,255,.4)); } 50% { filter: drop-shadow(0 0 5px rgba(255,240,170,1)) drop-shadow(0 0 10px rgba(140,170,255,.8)); } }
+
+/* ============ v4.37 이모트 무대 개편 ============ */
+.emo-layer > .emo-ov { left: 0 !important; top: 0 !important; width: 100%; height: 100%; translate: none !important; }
+.emo-shadow { filter: drop-shadow(0 10px 14px rgba(0,0,0,.55)); }
+.emo-glow-y { filter: drop-shadow(0 0 22px rgba(255,215,80,.95)); } .emo-glow-r { filter: drop-shadow(0 0 26px rgba(255,90,0,.95)); }
+.emo-glow-p { filter: drop-shadow(0 0 24px rgba(170,80,255,.95)); } .emo-glow-pk { filter: drop-shadow(0 0 24px rgba(255,90,170,.95)); }
+.emo-ghost { filter: blur(1px) drop-shadow(0 0 8px #7fd0ff); } .emo-ghost2 { filter: blur(1px) drop-shadow(0 0 8px #ff8ad0); }
+.emo-shk { animation: emoshk .06s 40 alternate; }
+.emo-curtain { background: repeating-linear-gradient(90deg, #c8102e 0 26px, #8a0a1f 26px 52px); box-shadow: inset -20px 0 40px rgba(0,0,0,.5); }
+.emo-curtain.l { width: 50% !important; } .emo-curtain.r { left: 50% !important; width: 50% !important; box-shadow: inset 20px 0 40px rgba(0,0,0,.5); }
+.emo-juggle { animation: emojug .99s linear infinite; }
+@keyframes emojug { 0% { transform: translate(calc(var(--jr) * -1), 0); } 25% { transform: translate(0, calc(var(--jr) * -1.2)); } 50% { transform: translate(var(--jr), 0); } 75% { transform: translate(0, calc(var(--jr) * .3)); } 100% { transform: translate(calc(var(--jr) * -1), 0); } }
+.emo-night { background: radial-gradient(ellipse at 50% 30%, rgba(30,40,110,.55), rgba(4,6,24,.8)); }
+.emo-night.purple { background: radial-gradient(ellipse at 50% 50%, rgba(80,20,120,.45), rgba(10,0,20,.82)); }
+.emo-bub { border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(190,230,255,.45) 40%, rgba(140,200,255,.15) 70%); box-shadow: inset 0 0 8px rgba(255,255,255,.8), 0 0 10px rgba(160,220,255,.5); }
+.emo-pop { font-family: 'Jua', sans-serif; font-weight: 900; font-size: 22px; color: #fff; -webkit-text-stroke: 2px #2a6aff; paint-order: stroke fill; animation: emopopt .6s ease-out forwards; }
+@keyframes emopopt { 0% { transform: scale(.4); opacity: 0; } 30% { transform: scale(1.3); opacity: 1; } 100% { transform: translateY(-30px) scale(1); opacity: 0; } }
+.emo-puddle { border-radius: 50%; background: radial-gradient(ellipse, var(--pc, rgba(120,180,255,.7)), transparent 70%); animation: emopud 1.8s ease-out forwards; }
+@keyframes emopud { 0% { transform: scale(.2); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+.emo-aim { border-radius: 50%; border: 4px solid #ff3b3b; box-shadow: 0 0 18px rgba(255,40,40,.8), inset 0 0 18px rgba(255,40,40,.4);
+  background: linear-gradient(#ff3b3b,#ff3b3b) center/4px 100% no-repeat, linear-gradient(#ff3b3b,#ff3b3b) center/100% 4px no-repeat; }
+.emo-sweep { background: linear-gradient(90deg, transparent 30%, rgba(255,250,210,.55) 48%, rgba(255,255,255,.9) 50%, rgba(255,250,210,.55) 52%, transparent 70%); }
+.emo-twinkle { background: radial-gradient(circle, #fff 0 6%, transparent 7%), linear-gradient(#fff,#fff) center/6% 100% no-repeat, linear-gradient(#fff,#fff) center/100% 6% no-repeat;
+  filter: drop-shadow(0 0 8px #ffe68a); animation: emotw .8s ease-out forwards; }
+@keyframes emotw { 0% { transform: scale(0) rotate(0); opacity: 0; } 40% { transform: scale(1.2) rotate(45deg); opacity: 1; } 100% { transform: scale(0) rotate(90deg); opacity: 0; } }
+.emo-heat { background: linear-gradient(0deg, rgba(255,90,0,.55), rgba(255,160,40,.2) 35%, transparent 60%); }
+.emo-rays { border-radius: 50%; background: repeating-conic-gradient(rgba(255,220,100,.45) 0 10deg, transparent 10deg 20deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 70%); mask: radial-gradient(circle, #000 20%, transparent 70%);
+  animation: emorays 3.2s linear forwards; }
+@keyframes emorays { 0% { transform: scale(0) rotate(0); opacity: 0; } 25% { transform: scale(1) rotate(40deg); opacity: 1; } 85% { opacity: 1; } 100% { transform: scale(1.2) rotate(140deg); opacity: 0; } }
+.emo-slash { height: 6px; border-radius: 6px; background: linear-gradient(90deg, transparent, #fff 20%, #bfe8ff 50%, #fff 80%, transparent); box-shadow: 0 0 16px #9fdcff, 0 0 30px #fff; }
+.emo-disco { background: conic-gradient(from 0deg at 50% 12%, rgba(255,60,160,.32) 0 12deg, transparent 12deg 40deg, rgba(60,200,255,.32) 40deg 52deg, transparent 52deg 80deg, rgba(255,230,60,.32) 80deg 92deg, transparent 92deg 120deg,
+  rgba(120,255,120,.3) 120deg 132deg, transparent 132deg 160deg, rgba(180,100,255,.32) 160deg 172deg, transparent 172deg 360deg), rgba(10,0,30,.45); animation: emodisco 1.6s linear infinite; }
+@keyframes emodisco { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+.emo-frost { background: radial-gradient(ellipse at center, transparent 45%, rgba(190,235,255,.55) 75%, rgba(230,250,255,.9)); box-shadow: inset 0 0 80px rgba(255,255,255,.7); }
+.emo-ice { border-radius: 18%; background: linear-gradient(135deg, rgba(220,250,255,.55), rgba(140,210,255,.25) 50%, rgba(255,255,255,.45)); border: 3px solid rgba(255,255,255,.85); box-shadow: 0 0 24px rgba(160,230,255,.9), inset 0 0 20px rgba(255,255,255,.7); }
+.emo-cf { border-radius: 2px; }
+.emo-count { font-family: 'Black Han Sans', 'Jua', sans-serif; font-size: 96px; color: #ff4d2e; -webkit-text-stroke: 5px #fff; paint-order: stroke fill; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+.emo-sticker { border-radius: 50%; background: #fff; padding: 8px; box-shadow: 0 0 0 4px #ff9ad5, 0 6px 14px rgba(0,0,0,.5); }
+.emo-banner { display: flex; align-items: center; gap: 6px; white-space: nowrap; translate: 0 -50% !important; font-size: clamp(18px, 5vw, 26px); font-weight: 900; }
+.emo-banner b { font-size: 40px; font-weight: 400; }
+.emo-banner span { padding: 8px 18px; background: #fff7e0; color: #b3172e; border: 3px solid #b3172e; border-radius: 4px 14px 14px 4px; box-shadow: 0 6px 14px rgba(0,0,0,.4); }
+.emo-banner.me span { color: #0d6b3f; border-color: #0d6b3f; }
+.emo-type { max-width: 86vw; padding: 14px 20px; font-family: 'Courier New', monospace; font-size: clamp(20px, 6vw, 32px); font-weight: 900; color: #6bff8a; background: rgba(6,16,10,.92);
+  border: 2px solid #2ed15a; border-radius: 10px; box-shadow: 0 0 20px rgba(46,209,90,.5); text-shadow: 0 0 8px #2ed15a; }
+.emo-type.me { color: #ffd36b; border-color: #ffb43a; box-shadow: 0 0 20px rgba(255,180,58,.5); text-shadow: 0 0 8px #ffb43a; }
+.emo-neon { max-width: 86vw; padding: 12px 20px; font-family: 'Black Han Sans', 'Jua', sans-serif; font-size: clamp(26px, 8vw, 44px); color: #fff; text-align: center; border-radius: 16px;
+  border: 3px solid #ff4dcf; background: rgba(20,0,30,.75); text-shadow: 0 0 6px #ff4dcf, 0 0 16px #ff4dcf, 0 0 30px #ff4dcf; box-shadow: 0 0 16px #ff4dcf, inset 0 0 16px #ff4dcf; }
+.emo-neon.me { border-color: #4dfff0; text-shadow: 0 0 6px #4dfff0, 0 0 16px #4dfff0, 0 0 30px #4dfff0; box-shadow: 0 0 16px #4dfff0, inset 0 0 16px #4dfff0; }
+.emo-bubtxt { max-width: 80vw; padding: 16px 22px; font-family: 'Jua', sans-serif; font-size: clamp(24px, 7vw, 40px); color: #1a1a2e; background: #fff; border: 4px solid #1a1a2e; border-radius: 40% 46% 42% 48% / 50% 44% 56% 50%;
+  box-shadow: 6px 6px 0 #1a1a2e; text-align: center; }
+.emo-bubtxt::after { content: ''; position: absolute; left: 22%; bottom: -22px; border: 12px solid transparent; border-top: 18px solid #1a1a2e; }
+.emo-bubtxt.me { background: #fff3a8; }

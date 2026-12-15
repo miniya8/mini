@@ -700,3 +700,50 @@ MJ.register('king', [{
   sprite: { base: MJ.SPRITE_ZODIAC.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_ZODIAC.manifest.cho_K } },
   quotes: {"select": ["하늘의 별자리가 깨어난다!", "열두 띠의 이름으로!"], "check": ["어흥! 호랑이 별이 노린다!", "별빛 장군이다!"], "capture": ["네 별은 이제 내 하늘에!", "별 하나 접수!"], "checked": ["별자리가 흔들린다…!", "구름아 가려 다오!"], "win": ["오늘 밤하늘의 주인은 나다!"], "lose": ["…내 별자리가 흩어지는구나."]},
 }]);
+
+// ===== skins_pack42.js =====
+/* =========================================================
+ * 기물 스킨 팩 42 — 성기사단 (사용자 제공 시트 28장 가공, v4.37)
+ *  궁: 성검왕 · 차: 방패 기사 · 포: 철퇴 수도사 · 마: 페가수스 기사 · 상: 태양 현자 · 사: 발키리 · 졸: 견습 기사
+ *  - 넷째 시트(빛→어둠)는 fall·didle·datk 줄로 넣음 → 타락하면 공격·대기·이동이 어둠 모습 (skinfx.js mapAnim)
+ *  - 전용 연출은 js/ui/skinfx.js
+ * ========================================================= */
+MJ.SPRITE_PALADIN = { base: 'assets/images/pieces/paladin/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
+  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6},"fall":{"row":10,"n":6},"didle":{"row":11,"n":6},"datk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6},"fall":{"row":10,"n":6},"didle":{"row":11,"n":6},"datk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6},"fall":{"row":10,"n":6},"didle":{"row":11,"n":6},"datk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6},"fall":{"row":10,"n":6},"didle":{"row":11,"n":6},"datk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6},"fall":{"row":10,"n":6},"didle":{"row":11,"n":6},"datk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6},"fall":{"row":10,"n":6},"didle":{"row":11,"n":6},"datk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":6},"fall":{"row":10,"n":6},"didle":{"row":11,"n":6},"datk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}}} };
+MJ.register('skin', [{
+  id: 'paladin', name: '성기사단', desc: '성검왕·방패 기사·철퇴 수도사·페가수스 기사·태양 현자·발키리·견습 기사 — 빛의 기사단. 크게 뒤지면 어둠에 물들어 타락한 모습으로 싸우고, 따라잡으면 정화돼요', tags: ["판타지", "기사"],
+  shape: 'octagon', face: ["#f3e2b0", "#b88a3a"], rim: '#6a4a10', rimWidth: 0.08, inner: true,
+  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
+  projGlow: {"K": "#fff0a0", "R": "#ffe08a", "C": "#ffb040", "H": "#fff6c8", "E": "#ffcf5a", "A": "#fff0a0", "P": "#ffe08a"}, projScale: 1.15,
+  sprite: MJ.SPRITE_PALADIN,
+}]);
+MJ.register('king', [{
+  id: 'paladin-king', side: 'any', skin: 'paladin', name: '성검왕', title: '빛의 기사단을 이끄는 후광의 왕', glyph: { cho: '楚', han: '漢' }, emoji: '⚔️',
+  colors: { face: ["#f3e2b0", "#b88a3a"], rim: '#6a4a10', glyph: '#2a1a08', aura: '#ffd86a' },
+  sprite: { base: MJ.SPRITE_PALADIN.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_PALADIN.manifest.cho_K } },
+  quotes: {"select": ["빛이 함께하기를!", "기사단, 진군하라!"], "check": ["성검이 너를 심판한다!", "장군이다, 무릎 꿇어라!"], "capture": ["심판은 끝났다.", "빛 앞에 쓰러져라!"], "checked": ["성역이 흔들린다…!", "방패를 들어라!"], "win": ["빛이 승리했다!"], "lose": ["…어둠이 나를 삼키는구나."]},
+}]);
+
+// ===== skins_pack43.js =====
+/* =========================================================
+ * 기물 스킨 팩 43 — 크리스마스 선물단 (사용자 제공 시트 28장 가공, v4.37)
+ *  궁: 산타 왕 · 차: 진저브레드 기사 · 포: 눈 거인 · 마: 썰매 소녀 · 상: 선물 배달부 · 사: 종지기 기사 · 졸: 꼬마 요정
+ *  - 넷째 시트(선물 열기·춤): 대기·승리 춤 = 선물 열기 + 춤, gift 줄 따로 넣음
+ *  - 산타·진저브레드·종지기·꼬마 요정은 탄환 그림이 빛 고리 → 선물 상자를 탄환으로
+ *  - 전용 연출은 js/ui/skinfx.js
+ * ========================================================= */
+MJ.SPRITE_XMAS = { base: 'assets/images/pieces/xmas/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
+  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":1},"dance":{"row":8,"n":12},"boom":{"row":9,"n":8},"gift":{"row":10,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":1},"dance":{"row":8,"n":12},"boom":{"row":9,"n":8},"gift":{"row":10,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":12},"boom":{"row":9,"n":5},"gift":{"row":10,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":12},"boom":{"row":9,"n":5},"gift":{"row":10,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":12},"boom":{"row":9,"n":5},"gift":{"row":10,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":1},"dance":{"row":8,"n":12},"boom":{"row":9,"n":8},"gift":{"row":10,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":1},"dance":{"row":8,"n":12},"boom":{"row":9,"n":8},"gift":{"row":10,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}}} };
+MJ.register('skin', [{
+  id: 'xmas', name: '크리스마스 선물단', desc: '산타 왕·진저브레드 기사·눈 거인·썰매 소녀·선물 배달부·종지기 기사·꼬마 요정 — 선물 상자에서 튀어나오는 크리스마스 친구들. 잡으면 선물이 터지고 장군이면 종이 울려요', tags: ["귀여움", "크리스마스"],
+  shape: 'octagon', face: ["#f4e6d0", "#b8323a"], rim: '#7a1a20', rimWidth: 0.08, inner: true,
+  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
+  projGlow: {"K": "#ffe27a", "R": "#ffb08a", "C": "#cfefff", "H": "#ff8ab0", "E": "#ffd24a", "A": "#ffe27a", "P": "#ffe27a"}, projScale: 1.15,
+  sprite: MJ.SPRITE_XMAS,
+}]);
+MJ.register('king', [{
+  id: 'xmas-king', side: 'any', skin: 'xmas', name: '산타 왕', title: '선물 썰매를 부리는 눈의 나라 왕', glyph: { cho: '楚', han: '漢' }, emoji: '🎅',
+  colors: { face: ["#f4e6d0", "#b8323a"], rim: '#7a1a20', glyph: '#2a1a08', aura: '#ff6a6a' },
+  sprite: { base: MJ.SPRITE_XMAS.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_XMAS.manifest.cho_K } },
+  quotes: {"select": ["호호호! 선물 배달 시작!", "모두 줄 서세요~"], "check": ["딸랑딸랑! 장군이요~", "착한 아이는 피하겠지?"], "capture": ["선물 하나 접수!", "호호호, 포장 완료!"], "checked": ["썰매가 흔들려!", "루돌프, 도와줘!"], "win": ["메리 크리스마스! 내가 이겼다!"], "lose": ["…올해 선물은 너에게 양보하마."]},
+}]);

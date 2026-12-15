@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.36.0',
+  version: '4.37.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -129,7 +129,7 @@ MJ.smallSheets = function () {
 /* v4.33 초·한 시트 합치기: 이 폴더의 스킨은 한(han) 쪽도 초(cho) 시트를 같이 씀.
    두 진영 그림은 같고 장기알 글자 색만 달라서, 장기알 프레임(변신 첫 장·복귀 끝 장)은 코드 장기알로 그림 (pieceart.js) */
 MJ.SHARED_SIDES = new Set(['base2', 'chojin', 'demon', 'dessert', 'doll2', 'greek', 'hero2', 'jujutsu', 'kof2', 'modernwar', 'mukbang', 'origami', 'protoss', 'soccer2',
-  'bleach', 'gundam', 'kiwarriors', 'luxury', 'wuxia', 'stainedglass', 'steampunk', 'idolgirls', 'zodiac'].map(n => 'assets/images/pieces/' + n + '/'));
+  'bleach', 'gundam', 'kiwarriors', 'luxury', 'wuxia', 'stainedglass', 'steampunk', 'idolgirls', 'zodiac', 'paladin', 'xmas'].map(n => 'assets/images/pieces/' + n + '/'));
 MJ.spriteFor = (function () {
   let cache = new WeakMap(), small = null;
   return function (sp, side, type) {

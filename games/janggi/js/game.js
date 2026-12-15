@@ -102,7 +102,7 @@ MJ.Game = (function () {
    * opts : { replay: [moves] }  (재접속 동기화) */
   function start(setup, opts) {
     opts = opts || {};
-    MJ.Spectacle.stop(); MJ.SidePanel && MJ.SidePanel.reset(); MJ.Zodiac && MJ.Zodiac.reset();
+    MJ.Spectacle.stop(); MJ.SidePanel && MJ.SidePanel.reset(); MJ.Zodiac && MJ.Zodiac.reset(); MJ.SkinFX && MJ.SkinFX.reset();
     const forms = Object.keys(MJ.CONFIG.formations);
     const mySide = setup.mode === 'local' ? 'cho' : setup.mySide;
     let F = setup.forms;
@@ -510,6 +510,7 @@ MJ.Game = (function () {
     if (m.cap) { const kI = st.board.findIndex(q => q && q.t === 'K' && q.s !== side); givesCheck = kI >= 0 && R.genMoves(st.board, side).some(x => x.to === kI); }
     if (MJ.Mood && m.cap) MJ.Mood.capture({ ply: st.ply + 1, side, piece, cap: m.cap, check: givesCheck });
     if (MJ.Zodiac) MJ.Zodiac.move(rd, m, piece, side, lo());   // v4.36 별가루 꼬리
+    if (MJ.SkinFX) MJ.SkinFX.move(rd, m, piece, side, lo());   // v4.37 빛 기둥·눈 발자국·썰매
     rd.animateMove(m, piece, {
       check: givesCheck,
       vanish: () => flyCapture(m.cap, m.to),
@@ -518,7 +519,8 @@ MJ.Game = (function () {
         rd.fxAt('sparks', m.to, { color: MJ.CONFIG.sides[side].color });
         rd.fxAt('text', m.to, { text: `${MJ.pieceName(m.cap.s, m.cap.t)} 격파!`, color: '#fff36b', size: rd.cell() * 0.42 });
         rd.shake(m.cap.t === 'R' ? 12 : 6);
-        if (MJ.Zodiac) MJ.Zodiac.capture(rd, m, piece, side, lo());   // v4.36 띠 별자리 + 띠 상성 대사
+        if (MJ.Zodiac) MJ.Zodiac.capture(rd, m, piece, side, lo());
+        if (MJ.SkinFX) MJ.SkinFX.capture(rd, m, piece, side, lo());   // v4.37 심판의 빛·선물 상자   // v4.36 띠 별자리 + 띠 상성 대사
         buzz(m.cap.t === 'R' ? 70 : 40);
         MJ.Audio.sfx('capture', side, voice, skinId, piece.t);
         if (MJ.Mood) MJ.Mood.hit(givesCheck && m.cap.t !== 'P' ? 3 : MJ.Mood.tierOf(m.cap.t));   // v4.26 타격음 3단계
@@ -558,7 +560,8 @@ MJ.Game = (function () {
       const k = king(mover), kIdx = R.findKing(st.board, defender);
       MJ.UI.banner('장군!', `${k.name}: "${pick(MJ.quotesOf(k, 'check'))}"`, MJ.CONFIG.sides[mover].color, 'check');
       MJ.Audio.sfx('check', mover, k.voice);
-      if (MJ.Zodiac) MJ.Zodiac.check(rd, mover, lo());   // v4.36 호랑이 별자리 포효
+      if (MJ.Zodiac) MJ.Zodiac.check(rd, mover, lo());
+      if (MJ.SkinFX) MJ.SkinFX.check(rd, mover, lo());   // v4.37 성검 강림·장군 종소리   // v4.36 호랑이 별자리 포효
       if (MJ.Mood) { MJ.Mood.check(mover); if (st.mode === 'local' || defender === st.mySide) rd.slowmo && rd.slowmo(0.4, 0.5); }
       MJ.Spectacle.check(rd, { side: mover, king: kIdx, from: attackers(st.board, mover, kIdx),
         mine: st.mode !== 'local' && defender === st.mySide });
@@ -905,7 +908,8 @@ MJ.Game = (function () {
     st.over = true; st.winner = winner; rd.state.over = true;
     stopTimer(); clearSel(); hud();
     saveResume();
-    if (MJ.Zodiac) MJ.Zodiac.finale(rd, winner, lo());   // v4.36 별자리 해체 피날레 keepAwake(false);
+    if (MJ.Zodiac) MJ.Zodiac.finale(rd, winner, lo());
+    if (MJ.SkinFX) MJ.SkinFX.finale(rd, winner, lo());   // v4.37 피날레   // v4.36 별자리 해체 피날레 keepAwake(false);
     const wk = king(winner), lk = king(MJ.other(winner));
     const iWon = st.mode === 'local' || winner === st.mySide;
     const S = MJ.Store.get();

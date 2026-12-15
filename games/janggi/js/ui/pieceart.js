@@ -184,7 +184,8 @@ MJ.PieceArt = (function () {
     if (sp) {
       const sheet = MJ.Assets.img(sp.sheet);
       if (sheet) {
-        const [an, fi] = o.anim || sp.idle;
+        let [an, fi] = o.anim || sp.idle;
+        if (o.anim && MJ.SkinFX) { const m2 = MJ.SkinFX.mapAnim(piece, skin.id, an, sp); if (m2 && sp.anims[m2]) { fi = (fi | 0) % sp.anims[m2].n; an = m2; } }   // v4.37 성기사 타락 모습 등
         const A = sp.anims[an] || sp.anims.transform;
         const f = Math.max(0, Math.min(A.n - 1, fi | 0));
         const TF = sp.tokenFrames || { transform: [0], revert: [2, 3, 4, 5] };
