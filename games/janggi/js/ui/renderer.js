@@ -1228,7 +1228,7 @@ MJ.Renderer = function (canvas, opt) {
     if (!canvas.offsetParent) { last = now; return; } // 화면에 안 보이면 쉼
     // 성능: 연출이 없을 땐 프레임 수를 낮춰 배터리 절약 (파티클 있으면 30fps, 없으면 20fps)
     const S0 = self.state;
-    const active = intro || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX && MJ.GFX.busy(self)) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || now < ghostT || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
+    const active = intro || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX && MJ.GFX.busy(self)) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busy()) || now < ghostT || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
     const parts0 = MJ.Store.get().settings.particles && parts.length;
     const minGap = active ? 0 : (parts0 ? 32 : 48);
     if (now - lastDraw < minGap) return;
@@ -1309,7 +1309,8 @@ MJ.Renderer = function (canvas, opt) {
     if (MJ.GFX) MJ.GFX.under(self, g, dt, now, W, H, cell, S);   // v4.27 극한 그래픽 (광원·그림자·하늘·장군선·불꽃놀이)
     if (MJ.VFX) MJ.VFX.under(self, g, dt, now, W, H, cell, S);   // v4.25 스펙타클 연출 (선·기물 아래)
     if (MJ.Zodiac) MJ.Zodiac.under(self, g, dt, now, W, H, cell, S);
-    if (MJ.SkinFX) MJ.SkinFX.under(self, g, dt, now, W, H, cell, S);   // v4.37 성기사단·크리스마스 연출 (선·기물 아래)   // v4.36 12지신 별자리 스킨 연출 (선·기물 아래)
+    if (MJ.SkinFX) MJ.SkinFX.under(self, g, dt, now, W, H, cell, S);
+    if (MJ.ThemeFX) MJ.ThemeFX.under(self, g, dt, now, W, H, cell, S);   // v4.38 모든 스킨 테마 연출 (선·기물 아래)   // v4.37 성기사단·크리스마스 연출 (선·기물 아래)   // v4.36 12지신 별자리 스킨 연출 (선·기물 아래)
     if (MJ.Style) MJ.Style.trailStep(trail, g, dt);  // 이동 궤적 (기물·선 아래)
     // v4.11 집중선·흰 번쩍임: 판 선과 기물 아래에 그려서 기물·선은 가리지 않음
     if (sl > 0.02 || flashA > 0.01) {

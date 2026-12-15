@@ -747,3 +747,27 @@ MJ.register('king', [{
   sprite: { base: MJ.SPRITE_XMAS.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_XMAS.manifest.cho_K } },
   quotes: {"select": ["호호호! 선물 배달 시작!", "모두 줄 서세요~"], "check": ["딸랑딸랑! 장군이요~", "착한 아이는 피하겠지?"], "capture": ["선물 하나 접수!", "호호호, 포장 완료!"], "checked": ["썰매가 흔들려!", "루돌프, 도와줘!"], "win": ["메리 크리스마스! 내가 이겼다!"], "lose": ["…올해 선물은 너에게 양보하마."]},
 }]);
+
+// ===== skins_pack44.js =====
+/* =========================================================
+ * 기물 스킨 팩 44 — 오방신수 수호 장수 (사용자 제공 시트 28장 가공, v4.38)
+ *  궁: 황룡 황제 · 차: 청룡 장수 · 포: 주작 소녀 · 마: 기린 기병 · 상: 현무 도사 · 사: 해태 방패병 · 졸: 백호 소년
+ *  - 넷째 시트(사람 → 신수) → awake·bidle·batk 줄. 처음 상대를 잡은 기물은 신수로 각성해 그 판 동안 신수 모습으로 싸움 (skinfx.js)
+ *  - 기린 각성 줄 가운데 두 칸(배경째 그린 그림)은 뺌, 폭발 마지막 흐린 칸은 뺌
+ *  - 테마 연출은 themefx.js 'beasts' (기물마다 원소가 다른 궤적·잡기 연출, 오방진 장군, 오방 피날레)
+ * ========================================================= */
+MJ.SPRITE_BEASTS = { base: 'assets/images/pieces/beasts/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
+  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"awake":{"row":10,"n":6},"bidle":{"row":11,"n":6},"batk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"awake":{"row":10,"n":6},"bidle":{"row":11,"n":6},"batk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"awake":{"row":10,"n":6},"bidle":{"row":11,"n":6},"batk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"awake":{"row":10,"n":4},"bidle":{"row":11,"n":6},"batk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"awake":{"row":10,"n":6},"bidle":{"row":11,"n":6},"batk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"awake":{"row":10,"n":6},"bidle":{"row":11,"n":6},"batk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":12},"hit":{"row":3,"n":4},"death":{"row":4,"n":6},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":5},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"awake":{"row":10,"n":6},"bidle":{"row":11,"n":6},"batk":{"row":12,"n":12}},"tokenFrames":{"transform":[0],"revert":[11]}}} };
+MJ.register('skin', [{
+  id: 'beasts', name: '오방신수 수호 장수', desc: '황룡 황제·청룡 장수·주작 소녀·기린 기병·현무 도사·해태 방패병·백호 소년 — 처음 상대를 잡으면 신수로 각성해 용·불새·호랑이·거북으로 싸워요', tags: ["동양","신수"],
+  shape: 'octagon', face: ["#f0dca0", "#a8782a"], rim: '#5a3a10', rimWidth: 0.08, inner: true,
+  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
+  projGlow: {"K": "#ffd86a", "R": "#5ab8ff", "C": "#ff6a2a", "H": "#ffe14a", "E": "#3ad0d0", "A": "#ff9a3a", "P": "#eef6ff"}, projScale: 1.15,
+  sprite: MJ.SPRITE_BEASTS,
+}]);
+MJ.register('king', [{
+  id: 'beasts-king', side: 'any', skin: 'beasts', name: '황룡 황제', title: '오방의 가운데를 다스리는 금빛 황제', glyph: { cho: '楚', han: '漢' }, emoji: '🐲',
+  colors: { face: ["#f0dca0", "#a8782a"], rim: '#5a3a10', glyph: '#2a1a08', aura: '#ffd86a' },
+  sprite: { base: MJ.SPRITE_BEASTS.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_BEASTS.manifest.cho_K } },
+  quotes: {"select": ["오방의 신수여, 깨어나라!", "사방을 지켜라!"], "check": ["오방진 발동!", "황룡이 너를 굽어본다!"], "capture": ["신수의 일격이다!", "천벌을 받아라!"], "checked": ["오방진이 흔들린다…!", "청룡, 백호, 막아라!"], "win": ["오방신수가 지켜 냈다!"], "lose": ["…신수들이 잠드는구나."]},
+}]);

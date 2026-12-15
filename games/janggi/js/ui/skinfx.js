@@ -21,6 +21,8 @@
  *   7 피날레: 불꽃놀이 + 선물 비 + '메리 크리스마스!'
  * ========================================================= */
 MJ.SkinFX = (function () {
+  const BEAST = { K: ['황룡', '#ffd86a'], R: ['청룡', '#5ab8ff'], C: ['주작', '#ff6a2a'], H: ['기린', '#ffe14a'], E: ['현무', '#3ad0d0'], A: ['해태', '#ff9a3a'], P: ['백호', '#eef6ff'] };
+  let awake = new Set();
   let FX = [], fallen = { cho: false, han: false }, lastPly = -1, flakes = null, flKey = '', moveN = { cho: 0, han: 0 };
   const now = () => performance.now() / 1000;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -52,6 +54,7 @@ MJ.SkinFX = (function () {
     });
   }
   function mapAnim(piece, skinId, an) {
+    if (skinId === 'beasts') return awake.has(piece.id) ? ({ attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }[an] || null) : null;   // v4.38 신수 각성
     if (skinId !== 'paladin' || !fallen[piece.s]) return null;
     return { attack: 'datk', ranged: 'datk', dance: 'didle', move: 'didle' }[an] || null;
   }
@@ -77,6 +80,11 @@ MJ.SkinFX = (function () {
       const dk = fallen[side];
       FX.push({ type: 'judge', t0: now(), dur: 1.5, idx: m.to, dark: dk });
       setTimeout(() => say(rd, m.to, dk ? '어둠의 일격!' : '심판!', dk ? '#c9a2ff' : '#fff2b0', 0.44), 420);
+    }
+    if (sk === 'beasts' && !awake.has(piece.id)) {   // v4.38 처음 잡은 기물은 신수로 각성 → 이후 공격·대기·이동이 신수 모습
+      awake.add(piece.id); const [nm, col] = BEAST[piece.t] || ['신수', '#ffd86a'];
+      FX.push({ type: 'awake', t0: now() + 0.9, dur: 2, idx: m.to, col });
+      setTimeout(() => { say(rd, m.to, `${nm} 각성!`, col, 0.46); try { rd.shake(8); } catch (e) {} }, 1100);
     }
     if (sk === 'xmas') {
       FX.push({ type: 'gift', t0: now() + 0.15, dur: 1.9, idx: m.to, seed: Math.random() * 99 });
@@ -166,7 +174,13 @@ MJ.SkinFX = (function () {
     FX = FX.filter(f => t < f.t0 + f.dur);
     FX.forEach(f => {
       const e = t - f.t0, u = e / f.dur; if (e < 0) return;
-      if (f.type === 'pillar') {
+      if (f.type === 'awake') {   // 신수 각성: 원소 빛 기둥 + 소용돌이 고리
+        const [x, y] = rd.toXY(f.idx), a = Math.sin(clamp(u, 0, 1) * Math.PI);
+        g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * 0.8;
+        const gr = g.createLinearGradient(0, B.y0 - cell * 2, 0, y); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, f.col); g.fillStyle = gr; g.fillRect(x - cell * 0.5 * a, B.y0 - cell * 2, cell * a, y - B.y0 + cell * 2);
+        for (let q = 0; q < 3; q++) { const w = ((e * 1.2) + q / 3) % 1; g.globalAlpha = a * (1 - w); g.strokeStyle = f.col; g.lineWidth = cell * 0.06; g.beginPath(); g.ellipse(x, y + cell * 0.3 - w * cell * 1.6, cell * (1.1 - w * 0.6), cell * (0.35 - w * 0.2), 0, 0, 7); g.stroke(); }
+        const z = cell * 1.6; g.globalAlpha = a; g.drawImage(MJ.glowSprite(f.col), x - z, y - z, z * 2, z * 2); g.restore();
+      } else if (f.type === 'pillar') {
         const [x, y] = rd.toXY(f.idx), a = Math.sin(Math.min(1, u) * Math.PI), col = f.dark ? '#a46bff' : '#fff0b0';
         g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * 0.7;
         const gr = g.createLinearGradient(0, B.y0 - cell, 0, y); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, col);
@@ -271,6 +285,6 @@ MJ.SkinFX = (function () {
     });
   }
   const busy = () => FX.length > 0;
-  function reset() { FX = []; fallen = { cho: false, han: false }; lastPly = ''; moveN = { cho: 0, han: 0 }; }
+  function reset() { awake = new Set(); FX = []; fallen = { cho: false, han: false }; lastPly = ''; moveN = { cho: 0, han: 0 }; }
   return { move, capture, check, finale, under, busy, reset, mapAnim, isFallen: s => fallen[s] };
 })();
