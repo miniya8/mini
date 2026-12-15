@@ -14,7 +14,7 @@
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;900&family=Black+Han+Sans&family=Noto+Serif+KR:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: dark;
@@ -101,6 +101,102 @@
       border: 1.5px solid #d97706;
       box-shadow: 0 0 15px rgba(217, 119, 6, 0.2);
     }
+    #ceremony-overlay.hidden, #tv-overlay.hidden { display:none !important; }
+    /* ===== 순위 변동 ===== */
+    .rank-arrow { display:inline-block; font-size:10px; font-weight:900; padding:0 4px; border-radius:6px; margin-left:4px; vertical-align:middle; font-family: 'Pretendard', sans-serif; }
+    .rank-arrow.up { color:#34d399; background:rgba(16,185,129,.15); }
+    .rank-arrow.down { color:#fb7185; background:rgba(244,63,94,.15); }
+    .leader-change-toast { position:fixed; top:16px; left:50%; transform:translate(-50%,-140%); z-index:10040; background:linear-gradient(135deg,#f59e0b,#ec4899); color:#fff; padding:10px 22px; border-radius:18px; text-align:center; box-shadow:0 10px 40px rgba(236,72,153,.5); animation: lct-in .55s cubic-bezier(.2,1.4,.4,1) forwards; }
+    .leader-change-toast.out { animation: lct-out .5s ease-in forwards; }
+    @keyframes lct-in { to { transform:translate(-50%,0); } }
+    @keyframes lct-out { from { transform:translate(-50%,0); opacity:1; } to { transform:translate(-50%,-140%); opacity:0; } }
+
+    /* ===== TV 전광판 ===== */
+    #tv-overlay { position:fixed; inset:0; z-index:10020; color:#fff; overflow:hidden; font-family:'Pretendard',sans-serif; }
+    .tv-bg { position:absolute; inset:0; background: radial-gradient(ellipse at 15% 0%, rgba(236,72,153,.35), transparent 55%), radial-gradient(ellipse at 90% 100%, rgba(6,182,212,.3), transparent 55%), #05060d; }
+    .tv-bg::after { content:''; position:absolute; inset:0; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 4vmin 4vmin; }
+    .tv-title { font-family:'Black Han Sans',sans-serif; font-size:5.2vmin; line-height:1.1; background:linear-gradient(90deg,#fde68a,#f472b6,#67e8f9); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .tv-live { font-weight:900; font-size:2.2vmin; padding:.5vmin 1.4vmin; border-radius:99px; background:#e11d48; animation: tv-blink 1.4s infinite; white-space:nowrap; }
+    .tv-live.final { background:#f59e0b; color:#111; animation:none; }
+    @keyframes tv-blink { 50% { opacity:.55; } }
+    .tv-clock { font-size:3vmin; font-weight:800; color:#cbd5e1; font-variant-numeric: tabular-nums; }
+    .tv-close { width:5vmin; height:5vmin; min-width:34px; min-height:34px; border-radius:50%; background:rgba(255,255,255,.1); font-size:2.4vmin; cursor:pointer; }
+    .tv-grid { grid-template-columns: 1fr; }
+    @media (min-aspect-ratio: 5/4) { .tv-grid { grid-template-columns: 2.1fr 1fr; } }
+    @media (max-aspect-ratio: 5/4) { .tv-side { display:none; } }
+    .tv-row { position:relative; flex:1 1 0; max-height:12vmin; min-height:0; display:flex; align-items:center; gap:2vmin; padding:0 2.4vmin; border-radius:2vmin; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); overflow:hidden; }
+    .tv-row.tv-row-sm { max-height:8vmin; }
+    .tv-row.tv-r1 { background:linear-gradient(90deg,rgba(245,158,11,.28),rgba(255,255,255,.04)); border-color:rgba(250,204,21,.6); box-shadow:0 0 3vmin rgba(250,204,21,.25); }
+    .tv-row.tv-r2 { border-color:rgba(203,213,225,.45); }
+    .tv-row.tv-r3 { border-color:rgba(217,119,6,.5); }
+    .tv-bar { position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg,rgba(236,72,153,.22),rgba(6,182,212,.12)); transition:width .8s ease; z-index:0; }
+    .tv-rank, .tv-name, .tv-rp { position:relative; z-index:1; }
+    .tv-rank { width:7vmin; text-align:center; font-size:4.6vmin; font-weight:900; }
+    .tv-name { flex:1; min-width:0; font-size:4.2vmin; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tv-row-sm .tv-name { font-size:3.2vmin; } .tv-row-sm .tv-rank { font-size:3.4vmin; } .tv-row-sm .tv-rp { font-size:3.6vmin; }
+    .tv-arrow .rank-arrow { font-size:2vmin; padding:.2vmin .8vmin; }
+    .tv-badges { display:flex; gap:.8vmin; margin-top:.3vmin; }
+    .tv-badges span { font-size:1.6vmin; font-weight:800; padding:.1vmin 1vmin; border-radius:99px; background:rgba(255,255,255,.1); color:#fde68a; }
+    .tv-row-sm .tv-badges { display:none; }
+    .tv-rp { font-family:'Black Han Sans',sans-serif; font-size:5vmin; color:#f9a8d4; white-space:nowrap; }
+    .tv-rp small { font-size:1.8vmin; margin-left:.6vmin; color:#9ca3af; font-family:'Pretendard',sans-serif; }
+    .tv-team { display:inline-block; width:1.8vmin; height:1.8vmin; border-radius:50%; margin-right:1vmin; vertical-align:middle; }
+    .tv-panel { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:2vmin; padding:1.8vmin 2vmin; }
+    .tv-panel-title { font-size:2.2vmin; font-weight:900; color:#f9a8d4; margin-bottom:1vmin; }
+    .tv-side-row { display:flex; justify-content:space-between; gap:1.5vmin; font-size:2.1vmin; padding:.6vmin 0; border-bottom:1px solid rgba(255,255,255,.06); }
+    .tv-news { font-size:1.9vmin; color:#d1d5db; padding:.7vmin 0; border-bottom:1px dashed rgba(255,255,255,.08); }
+    .tv-news.new { color:#fff; font-weight:800; animation: tv-news-in .8s ease; }
+    @keyframes tv-news-in { from { opacity:0; transform:translateX(3vmin); } }
+
+    /* ===== 우승 세리머니 ===== */
+    #ceremony-overlay { position:fixed; inset:0; z-index:10030; color:#fff; overflow:hidden; }
+    .cer-bg { position:absolute; inset:0; background: radial-gradient(circle at 50% 40%, rgba(180,120,10,.55), rgba(20,10,0,.9) 45%, rgba(3,2,8,.98) 75%); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity:0; }
+    .cer-beam { position:absolute; top:-10%; width:30vw; height:130%; background:linear-gradient(180deg, rgba(255,240,200,.25), transparent 75%); filter:blur(8px); opacity:0; }
+    .cer-beam.l { left:10%; transform:rotate(18deg); } .cer-beam.r { right:10%; transform:rotate(-18deg); }
+    .cer-kicker, .cer-title, .cer-rp, .cer-badges, .cer-podium, .cer-loser, .cer-actions { opacity:0; }
+    .cer-kicker { font-size:13px; font-weight:800; color:#fde68a; letter-spacing:.1em; }
+    .cer-title { font-family:'Black Han Sans',sans-serif; font-size:clamp(34px,9vw,84px); letter-spacing:.12em; background:linear-gradient(180deg,#fff7cc,#facc15 55%,#b45309); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 22px rgba(250,204,21,.55)); }
+    .cer-stage { position:relative; width:120px; height:118px; margin-top:64px; }
+    .cer-avatar { position:absolute; bottom:0; left:50%; transform:translateX(-50%) scale(0); width:104px; height:104px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#ec4899); border:4px solid #fde68a; display:flex; align-items:center; justify-content:center; font-family:'Black Han Sans',sans-serif; font-size:50px; box-shadow:0 0 40px rgba(250,204,21,.6); }
+    .cer-crown { position:absolute; top:-56px; left:50%; transform:translate(-50%,-200px) rotate(-25deg); font-size:62px; z-index:2; opacity:0; filter:drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+    .cer-name { margin-top:10px; font-family:'Black Han Sans',sans-serif; font-size:clamp(40px,12vw,96px); line-height:1.05; }
+    .cer-name span { display:inline-block; opacity:0; transform:translateY(40px) scale(.4); }
+    .cer-rp { font-size:22px; font-weight:900; color:#fbbf24; margin-top:4px; }
+    .cer-badges { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:10px; }
+    .cer-badges span { font-size:12px; font-weight:800; padding:3px 10px; border-radius:99px; background:rgba(250,204,21,.18); border:1px solid rgba(250,204,21,.5); color:#fde68a; }
+    .cer-podium { display:flex; gap:14px; margin-top:18px; align-items:flex-end; }
+    .cer-p-name { font-size:14px; font-weight:900; margin-bottom:4px; }
+    .cer-p-block { width:110px; border-radius:12px 12px 0 0; font-family:'Black Han Sans',sans-serif; font-size:22px; padding-top:8px; }
+    .cer-p.p2 .cer-p-block { height:70px; background:linear-gradient(180deg,#cbd5e1,#475569); }
+    .cer-p.p3 .cer-p-block { height:50px; background:linear-gradient(180deg,#f59e0b,#78350f); }
+    .cer-loser { display:flex; align-items:center; gap:12px; margin-top:18px; padding:10px 14px; border-radius:16px; background:rgba(225,29,72,.18); border:1px solid rgba(244,63,94,.55); }
+    .cer-loser-skull { font-size:34px; }
+    .cer-actions { display:flex; gap:10px; margin-top:18px; }
+    .cer-btn { padding:10px 18px; border-radius:14px; font-weight:900; font-size:14px; background:linear-gradient(90deg,#ec4899,#8b5cf6); cursor:pointer; }
+    .cer-btn.ghost { background:rgba(255,255,255,.12); }
+    .cer-btn-red { padding:8px 12px; border-radius:12px; font-weight:900; font-size:12px; background:#e11d48; cursor:pointer; white-space:nowrap; }
+    .cer-play .cer-bg { animation: cer-fade .8s ease forwards; }
+    .cer-play .cer-beam { animation: cer-beam 2.4s ease .3s forwards; }
+    .cer-play .cer-kicker { animation: cer-up .6s ease .4s forwards; }
+    .cer-play .cer-title { animation: cer-zoom .8s cubic-bezier(.2,1.5,.4,1) .6s forwards; }
+    .cer-play .cer-avatar { animation: cer-pop .6s cubic-bezier(.2,1.6,.4,1) .9s forwards; }
+    .cer-play .cer-crown { animation: cer-crown 1s cubic-bezier(.3,1.4,.5,1) 1.3s forwards, cer-float 2.6s ease-in-out 2.5s infinite; }
+    .cer-play .cer-name span { animation: cer-letter .55s cubic-bezier(.2,1.6,.4,1) forwards; }
+    .cer-play .cer-rp { animation: cer-up .6s ease 2.3s forwards; }
+    .cer-play .cer-badges { animation: cer-up .6s ease 2.6s forwards; }
+    .cer-play .cer-podium { animation: cer-up .7s ease 3s forwards; }
+    .cer-play .cer-loser { animation: cer-up .6s ease 3.8s forwards, cer-shake .5s ease 4.4s 2; }
+    .cer-play .cer-actions { animation: cer-up .6s ease 4.2s forwards; }
+    @keyframes cer-fade { to { opacity:1; } }
+    @keyframes cer-beam { 0% { opacity:0; } 40% { opacity:1; } 100% { opacity:.55; } }
+    @keyframes cer-up { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+    @keyframes cer-zoom { from { opacity:0; transform:scale(2.4); } to { opacity:1; transform:scale(1); } }
+    @keyframes cer-pop { to { transform:translateX(-50%) scale(1); } }
+    @keyframes cer-crown { 0% { opacity:1; transform:translate(-50%,-220px) rotate(-30deg); } 70% { transform:translate(-50%,6px) rotate(6deg); } 100% { opacity:1; transform:translate(-50%,0) rotate(0); } }
+    @keyframes cer-float { 50% { transform:translate(-50%,-6px) rotate(-3deg); } }
+    @keyframes cer-letter { to { opacity:1; transform:none; } }
+    @keyframes cer-shake { 25% { transform:translateX(-6px) rotate(-1deg); } 75% { transform:translateX(6px) rotate(1deg); } }
+    @media (prefers-reduced-motion: reduce) { .cer-play * { animation-duration:.01s !important; animation-delay:0s !important; } }
     #fireworks-canvas {
       position: fixed;
       top: 0;
@@ -519,6 +615,8 @@
         <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 text-[11px] sm:text-xs font-bold">
           <button onclick="openResultCard()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-pink-500/40 text-pink-200 cursor-pointer">📸 결과 카드</button>
           <button onclick="openRoulette()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-rose-500/40 text-rose-200 cursor-pointer">🎡 벌칙 룰렛</button>
+          <button onclick="openTVMode()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-emerald-500/40 text-emerald-200 cursor-pointer">📺 TV 전광판</button>
+          <button onclick="playChampionCeremony()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-amber-500/40 text-amber-200 cursor-pointer">🏆 시상식</button>
           <button onclick="openChangeLog()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-cyan-500/40 text-cyan-200 cursor-pointer">📜 변경 기록</button>
           <button id="btn-manage-room" onclick="openManageModal()" class="hidden flex-shrink-0 px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 border border-purple-500/40 text-purple-200 cursor-pointer">⚙️ 모임 관리</button>
         </div>
@@ -867,6 +965,7 @@
     <div class="bg-gray-900 border border-amber-500/60 rounded-3xl max-w-2xl w-full p-5 space-y-3 shadow-2xl max-h-[88vh] flex flex-col">
       <div class="flex justify-between items-center border-b border-gray-800 pb-3">
         <h3 class="text-lg font-black text-amber-300">🏅 명예의 전당 · 통산 전적</h3>
+        <button onclick="openMergePeople()" class="ml-auto mr-2 px-2.5 py-1 bg-gray-800 hover:bg-gray-700 border border-amber-500/40 text-amber-200 rounded-lg text-[11px] font-bold cursor-pointer whitespace-nowrap">👥 동일인 합치기</button>
         <button onclick="hideModal('modal-hof')" class="text-gray-400 hover:text-white p-1 cursor-pointer text-lg">✕</button>
       </div>
       <div id="hof-body" class="overflow-y-auto flex-1 pr-1"></div>
@@ -880,6 +979,7 @@
         <h3 class="text-base font-bold text-white">📸 결과 카드</h3>
         <button onclick="hideModal('modal-result-card')" class="text-gray-400 hover:text-white p-1 cursor-pointer text-lg">✕</button>
       </div>
+      <div id="card-style-picker" class="flex gap-1.5 overflow-x-auto pb-0.5"></div>
       <div class="overflow-y-auto flex-1 rounded-xl bg-black/40 relative min-h-[200px]">
         <div id="result-card-loading" class="absolute inset-0 flex items-center justify-center text-gray-400 text-sm">카드 만드는 중...</div>
         <img id="result-card-img" alt="결과 카드" class="w-full rounded-xl">
@@ -920,6 +1020,41 @@
     </div>
   </div>
 
+
+  <!-- MODAL: 게임 세부 설정 -->
+  <div id="modal-game-settings" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-gray-900 border border-purple-500/50 rounded-3xl max-w-lg w-full p-5 space-y-3 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+        <h3 id="game-settings-title" class="text-lg font-bold text-white truncate">⚙️ 게임 설정</h3>
+        <button onclick="hideModal('modal-game-settings')" class="text-gray-400 hover:text-white p-1 cursor-pointer text-lg">✕</button>
+      </div>
+      <div id="game-settings-body" class="overflow-y-auto flex-1 pr-1 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: 동일인 합치기 -->
+  <div id="modal-merge" class="fixed inset-0 bg-black/80 hidden z-[55] flex items-center justify-center p-4">
+    <div class="bg-gray-900 border border-amber-500/50 rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+        <h3 class="text-lg font-bold text-white">👥 동일인 합치기 · 이름 바꾸기</h3>
+        <button onclick="hideModal('modal-merge')" class="text-gray-400 hover:text-white p-1 cursor-pointer text-lg">✕</button>
+      </div>
+      <p class="text-xs text-gray-300 leading-relaxed">모임마다 다른 이름으로 적힌 같은 사람을 하나로 합쳐요. 합치면 명예의 전당 통산 전적도 한 사람으로 계산돼요.</p>
+      <label class="block text-[11px] font-bold text-gray-300">바꿀 이름 (없어질 이름)
+        <select id="merge-from" onchange="previewMerge()" class="w-full mt-1 px-2 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm"></select>
+      </label>
+      <div class="text-center text-amber-300 text-lg">⬇️</div>
+      <label class="block text-[11px] font-bold text-gray-300">합칠 이름 (남길 이름)
+        <select id="merge-to" onchange="previewMerge()" class="w-full mt-1 px-2 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm"></select>
+      </label>
+      <input id="merge-to-new" oninput="previewMerge()" placeholder="또는 새 이름 직접 입력 (이름 바꾸기)" class="w-full px-2 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-xs">
+      <div id="merge-preview"></div>
+      <button onclick="applyMergePeople()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-pink-600 text-white rounded-xl text-sm font-black cursor-pointer">합치기</button>
+    </div>
+  </div>
+
+  <div id="tv-overlay" class="hidden"></div>
+  <div id="ceremony-overlay" class="hidden"></div>
   <!-- FOOTER -->
   <footer class="mt-12 text-center text-xs text-gray-500 pb-4">
     Ultimate Game Night Scoreboard • Built for Gathering Hosts & Champions
@@ -1949,7 +2084,7 @@
       if (room.games && room.games.length > 0) {
         gameTagsHtml = room.games.slice(0, 3).map(function(g) {
           var ico = g.type === 'winloss' ? '⚔️' : (g.type === 'elimination' ? '🪵' : (g.type === 'time' ? '⏱️' : '🎯'));
-          return '<span class="px-1.5 py-0.5 rounded bg-cyan-950/80 border border-cyan-500/30 text-cyan-300 text-[10px] font-bold">' + ico + ' ' + g.name + '</span>';
+          return '<span class="px-1.5 py-0.5 rounded bg-cyan-950/80 border border-cyan-500/30 text-cyan-300 text-[10px] font-bold">' + (g.icon || ico) + ' ' + escapeHtml(g.name) + '</span>';
         }).join('');
         if (room.games.length > 3) {
           gameTagsHtml += '<span class="text-[10px] text-gray-400 font-bold">+' + (room.games.length - 3) + '</span>';
@@ -2159,6 +2294,7 @@
     }
 
     function goHome() {
+      try { hideUndoToast(); closeCeremony(); if (tvOpen) closeTVMode(); } catch (e) {}
       activeRoomId = null;
       document.getElementById('view-dashboard').classList.add('hidden');
       document.getElementById('view-home').classList.remove('hidden');
@@ -2197,8 +2333,7 @@
         updateRoleUI();
         renderTabs();
         renderAll();
-        triggerGrandFiesta();
-        alert('모임이 성공적으로 종료 및 확정되었습니다! 🏆\n우승자 발표와 함께 명예의 전당에 영구 보관됩니다.');
+        // 시상식은 renderAll → watchCompletion에서 자동으로 열려요
       }
     }
 
@@ -2467,7 +2602,7 @@
               : 'text-gray-300 hover:text-white border border-gray-700/80 hover:border-cyan-500/50 bg-gray-800/80');
           var badgeSub = (game.type === 'winloss') ? ((game.battleMode === 'league') ? '리그전' : '토너먼트') : (setCount + '세트');
           gameTabBtn.innerHTML = 
-            '<span>' + typePrefix + game.name + '</span>' +
+            '<span>' + (game.icon ? game.icon + ' ' : typePrefix) + escapeHtml(game.name) + (game.excluded ? ' 🧪' : '') + '</span>' +
             '<span class="text-[10px] px-1.5 py-0.5 rounded-md font-mono ' + (isGameActive ? 'bg-black/35 text-cyan-200' : 'bg-gray-900 text-gray-400') + '">' + badgeSub + '</span>';
 
           gameTabBtn.addEventListener('click', function() {
@@ -2653,9 +2788,9 @@
       } else if (gameType === 'winloss') {
         var bModeEl = document.getElementById('sub-opt-battle-mode');
         gameConfig.battleMode = bModeEl ? bModeEl.value : 'tournament';
-        gameConfig.winPts = Number(document.getElementById('sub-opt-win-pts').value) || 5;
+        gameConfig.winPts = numOr(document.getElementById('sub-opt-win-pts').value, 5);
         gameConfig.drawPts = 0;
-        gameConfig.lossPts = Number(document.getElementById('sub-opt-loss-pts').value) || 0;
+        gameConfig.lossPts = numOr(document.getElementById('sub-opt-loss-pts').value, 0);
         var bSizeEl = document.getElementById('sub-opt-bracket-size');
         gameConfig.bracketSize = bSizeEl ? (bSizeEl.value === 'auto' ? 'auto' : Number(bSizeEl.value)) : 'auto';
         regenerateBracket(gameConfig, room.members);
@@ -3413,75 +3548,106 @@
     }
 
     // --- MULTI-SET GAME POINTS & RANK CALCULATION ---
+    // ===== 게임별 점수 계산 (세부 설정 반영) =====
+    // game 설정 필드 (모두 선택, 없으면 기존 동작):
+    //  order: 'desc'|'asc'            높은/낮은 기록이 1등
+    //  setAgg: 'sum'|'avg'|'best'|'last'  세트 기록 합치는 방식 (점수형 기본 sum, 기록형 기본 avg)
+    //  calcMethod: 'rank'|'raw_score'  순위별 승점 / 기록(또는 경기 승점) 그대로
+    //  rpTable: {1:..,2:..,...,'others':..}
+    //  tieMode: 'shared'|'split'       동점: 같은 순위 승점 / 해당 순위들 승점 평균
+    //  noRecord: 'zero'|'last'         기록 없는 사람: 0점 / 꼴찌 승점
+    //  weight: number                  종합 반영 배율 (기본 1)
+    //  excluded: bool                  종합 점수에서 제외 (연습 게임)
+    //  winPts, lossPts, rankBy: 'stage'|'points'  (승패형)
+    //  elimMode: 'last'|'sum'          (서바이벌) 마지막 세트 순위 / 세트별 승점 합산
+    function rankPoints(game, rank) {
+      var t = game.rpTable || {};
+      if (t[rank] !== undefined && t[rank] !== '' && t[rank] !== null) return Number(t[rank]) || 0;
+      return Number(t['others']) || 0;
+    }
+    function numOr(v, d) { return (v === undefined || v === null || v === '' || isNaN(Number(v))) ? d : Number(v); }
+
+    function aggregateSets(values, agg, order) {
+      if (!values.length) return null;
+      if (agg === 'avg') return values.reduce(function(a, b) { return a + b; }, 0) / values.length;
+      if (agg === 'best') return order === 'asc' ? Math.min.apply(null, values) : Math.max.apply(null, values);
+      if (agg === 'last') return values[values.length - 1];
+      return values.reduce(function(a, b) { return a + b; }, 0);
+    }
+    var SET_AGG_LABEL = { sum: '누적', avg: '평균', best: '최고', last: '최근' };
+
+    // 정렬된 목록에 순위 부여 (keyFn 값이 같으면 공동 순위)
+    function assignRanks(list, sameFn) {
+      var r = 1;
+      for (var i = 0; i < list.length; i++) {
+        if (i > 0 && !sameFn(list[i], list[i - 1])) r = i + 1;
+        list[i].rank = r;
+      }
+    }
+
+    // 순위 → 승점 (동점 평균 옵션 반영)
+    function tablePointsFor(game, list) {
+      var tieMode = game.tieMode || 'shared';
+      var countByRank = {};
+      list.forEach(function(it) { countByRank[it.rank] = (countByRank[it.rank] || 0) + 1; });
+      list.forEach(function(it) {
+        if (tieMode === 'split' && countByRank[it.rank] > 1) {
+          var sum = 0;
+          for (var k = 0; k < countByRank[it.rank]; k++) sum += rankPoints(game, it.rank + k);
+          it.tableRP = round1(sum / countByRank[it.rank]);
+        } else {
+          it.tableRP = rankPoints(game, it.rank);
+        }
+      });
+    }
+
     function calculateGamePoints(room, game) {
       var gameScores = (room.scores && room.scores[game.id]) ? room.scores[game.id] : {};
       var sets = game.sets || [ { id: 's1', name: '1세트' } ];
+      var members = room.members || [];
       var results = {};
+      var list = [];          // 기록 있는 사람들: {member, rank, tableRP, rawRP, displayVal}
+      var useRaw = game.calcMethod === 'raw_score';
 
-      if (game.type === 'points') {
-        var memberSums = room.members.map(function(m) {
-          var totalScore = 0;
-          var hasAny = false;
-          sets.forEach(function(s) {
-            var val = (gameScores[s.id] && gameScores[s.id][m] !== undefined && gameScores[s.id][m] !== '') ? Number(gameScores[s.id][m]) : null;
-            if (val !== null && !isNaN(val)) {
-              totalScore += val;
-              hasAny = true;
-            }
-          });
-          return { member: m, totalScore: hasAny ? totalScore : null };
+      function setValues(m) {
+        var vals = [];
+        sets.forEach(function(s) {
+          var v = (gameScores[s.id] && gameScores[s.id][m] !== undefined && gameScores[s.id][m] !== '') ? Number(gameScores[s.id][m]) : null;
+          if (v !== null && !isNaN(v)) vals.push(v);
         });
+        return vals;
+      }
 
-        var valid = memberSums.filter(function(item) { return item.totalScore !== null; });
-        if (game.order === 'asc') {
-          valid.sort(function(a, b) { return a.totalScore - b.totalScore; });
-        } else {
-          valid.sort(function(a, b) { return b.totalScore - a.totalScore; });
-        }
-
-        var curRank = 1;
-        for (var i = 0; i < valid.length; i++) {
-          if (i > 0 && valid[i].totalScore !== valid[i-1].totalScore) {
-            curRank = i + 1;
-          }
-          valid[i].rank = curRank;
-          if (game.calcMethod === 'raw_score') {
-            valid[i].earnedRP = valid[i].totalScore;
-          } else {
-            valid[i].earnedRP = (game.rpTable && game.rpTable[curRank] !== undefined) ? game.rpTable[curRank] : game.rpTable['others'];
-          }
-        }
-
-        room.members.forEach(function(m) {
-          var match = valid.find(function(v) { return v.member === m; });
-          if (match) {
-            results[m] = { rank: match.rank, earnedRP: match.earnedRP, displayVal: match.totalScore + '점 (누적)' };
-          } else {
-            results[m] = { rank: '-', earnedRP: 0, displayVal: '-' };
-          }
+      if (game.type === 'points' || game.type === 'time') {
+        var isTime = game.type === 'time';
+        var agg = game.setAgg || (isTime ? 'avg' : 'sum');
+        var order = game.order === 'asc' ? 'asc' : 'desc';
+        members.forEach(function(m) {
+          var vals = setValues(m);
+          var val = aggregateSets(vals, agg, order);
+          if (val === null) return;
+          var shown = isTime ? (Math.round(val * 100) / 100).toFixed(game.timeDecimals === 2 ? 2 : 1) + '초' : (Math.round(val * 100) / 100) + '점';
+          list.push({ member: m, value: val, rawRP: round1(val), displayVal: shown + (sets.length > 1 ? ' (' + SET_AGG_LABEL[agg] + ')' : '') });
         });
+        list.sort(function(a, b) { return order === 'asc' ? a.value - b.value : b.value - a.value; });
+        assignRanks(list, function(a, b) { return a.value === b.value; });
 
       } else if (game.type === 'winloss') {
         var bMode = game.battleMode || 'tournament';
-        var memberRecords = room.members.map(function(m) {
-          var wins = 0;
-          var losses = 0;
-          var hasAny = false;
-          var tourneyStage = 0;
+        var winPts = numOr(game.winPts, 5), lossPts = numOr(game.lossPts, 0);
+        members.forEach(function(m) {
+          var wins = 0, losses = 0, hasAny = false, tourneyStage = 0;
 
-          // 1) 토너먼트 사다리에서 승/패 및 진출 단계 계산
           if (bMode === 'tournament' && Array.isArray(game.tournamentRounds)) {
             game.tournamentRounds.forEach(function(rnd, rIdx) {
               (rnd.matches || []).forEach(function(mt) {
                 if (!mt.winner) return;
                 var o1 = entryMember(game, mt.p1), o2 = entryMember(game, mt.p2);
                 if (mt.isBye && o1 === m) {
+                  // 부전승만으로는 '경기 기록'으로 치지 않음 (실제 경기를 해야 순위에 들어감)
                   tourneyStage = Math.max(tourneyStage, rIdx + 1);
-                  hasAny = true;
                 } else if (mt.autoSelf && o1 === m) {
-                  // 같은 사람끼리 만난 경기: 승패 없이 다음 라운드 진출만 반영
                   tourneyStage = Math.max(tourneyStage, rIdx + 2);
-                  hasAny = true;
                 } else if (o1 === m) {
                   if (mt.winner === mt.p1) { wins++; tourneyStage = Math.max(tourneyStage, rIdx + 2); hasAny = true; }
                   else if (mt.winner === mt.p2) { losses++; tourneyStage = Math.max(tourneyStage, rIdx + 1); hasAny = true; }
@@ -3493,8 +3659,6 @@
               });
             });
           }
-
-          // 2) 리그전 매치업에서 승/패 계산
           if (bMode === 'league' && Array.isArray(game.leagueMatches)) {
             game.leagueMatches.forEach(function(mt) {
               if (!mt.winner) return;
@@ -3507,101 +3671,71 @@
               }
             });
           }
-
-          // 3) 개별 세트 수동 승/패 기록도 합산
           sets.forEach(function(s) {
             var st = gameScores[s.id] ? gameScores[s.id][m] : null;
             if (st === 'win') { wins++; hasAny = true; }
             else if (st === 'loss') { losses++; hasAny = true; }
           });
-
-          var matchPoints = (wins * (game.winPts || 5)) + (losses * (game.lossPts || 0));
-          return { member: m, wins: wins, losses: losses, tourneyStage: tourneyStage, matchPoints: matchPoints, hasAny: hasAny };
+          if (!hasAny) return;
+          var mp = wins * winPts + losses * lossPts;
+          list.push({ member: m, wins: wins, losses: losses, stage: tourneyStage, matchPoints: mp, rawRP: mp, displayVal: wins + '승 ' + losses + '패' });
         });
-
-        var validWL = memberRecords.filter(function(item) { return item.hasAny; });
-        validWL.sort(function(a, b) {
-          if (bMode === 'tournament' && b.tourneyStage !== a.tourneyStage) {
-            return b.tourneyStage - a.tourneyStage;
-          }
+        var byStage = bMode === 'tournament' && (game.rankBy || 'stage') === 'stage';
+        list.sort(function(a, b) {
+          if (byStage && b.stage !== a.stage) return b.stage - a.stage;
           if (b.matchPoints !== a.matchPoints) return b.matchPoints - a.matchPoints;
           if (b.wins !== a.wins) return b.wins - a.wins;
           return a.losses - b.losses;
         });
-
-        var wlRank = 1;
-        for (var w = 0; w < validWL.length; w++) {
-          if (w > 0) {
-            var prev = validWL[w - 1];
-            var cur = validWL[w];
-            if (cur.tourneyStage !== prev.tourneyStage || cur.matchPoints !== prev.matchPoints || cur.wins !== prev.wins) {
-              wlRank = w + 1;
-            }
-          }
-          validWL[w].rank = wlRank;
-          validWL[w].earnedRP = (game.rpTable && game.rpTable[wlRank] !== undefined) ? game.rpTable[wlRank] : ((game.rpTable && game.rpTable['others'] !== undefined) ? game.rpTable['others'] : validWL[w].matchPoints);
-        }
-
-        room.members.forEach(function(m) {
-          var matchW = validWL.find(function(v) { return v.member === m; });
-          if (matchW) {
-            results[m] = { rank: matchW.rank, earnedRP: matchW.earnedRP, displayVal: matchW.wins + '승 ' + matchW.losses + '패' };
-          } else {
-            results[m] = { rank: '-', earnedRP: 0, displayVal: '-' };
-          }
+        assignRanks(list, function(a, b) {
+          return (!byStage || a.stage === b.stage) && a.matchPoints === b.matchPoints && a.wins === b.wins;
         });
 
       } else if (game.type === 'elimination') {
-        room.members.forEach(function(m) {
-          var latestRank = null;
+        var elimMode = game.elimMode || 'last';
+        members.forEach(function(m) {
+          var ranks = [];
           sets.forEach(function(s) {
-            if (gameScores[s.id] && gameScores[s.id][m]) {
-              latestRank = Number(gameScores[s.id][m]);
-            }
+            if (gameScores[s.id] && gameScores[s.id][m]) ranks.push(Number(gameScores[s.id][m]));
           });
-          if (latestRank) {
-            var rp = (game.rpTable && game.rpTable[latestRank] !== undefined) ? game.rpTable[latestRank] : game.rpTable['others'];
-            results[m] = { rank: latestRank, earnedRP: rp, displayVal: latestRank + '위' };
+          if (!ranks.length) return;
+          if (elimMode === 'sum') {
+            var pts = ranks.reduce(function(a, r) { return a + rankPoints(game, r); }, 0);
+            list.push({ member: m, value: pts, rawRP: round1(pts), sumMode: true, displayVal: ranks.map(function(r) { return r + '위'; }).join('·') });
           } else {
-            results[m] = { rank: '-', earnedRP: 0, displayVal: '-' };
+            var last = ranks[ranks.length - 1];
+            list.push({ member: m, value: last, fixedRank: last, displayVal: last + '위' });
           }
         });
-
-      } else if (game.type === 'time') {
-        var memberTimes = room.members.map(function(m) {
-          var totalTime = 0;
-          var count = 0;
-          sets.forEach(function(s) {
-            var val = (gameScores[s.id] && gameScores[s.id][m] !== undefined && gameScores[s.id][m] !== '') ? Number(gameScores[s.id][m]) : null;
-            if (val !== null && !isNaN(val)) {
-              totalTime += val;
-              count++;
-            }
-          });
-          return { member: m, avgTime: count > 0 ? (totalTime / count) : null };
-        });
-
-        var validT = memberTimes.filter(function(item) { return item.avgTime !== null; });
-        if (game.order === 'asc') validT.sort(function(a, b) { return a.avgTime - b.avgTime; });
-        else validT.sort(function(a, b) { return b.avgTime - a.avgTime; });
-
-        var tRank = 1;
-        for (var ti = 0; ti < validT.length; ti++) {
-          if (ti > 0 && validT[ti].avgTime !== validT[ti-1].avgTime) tRank = ti + 1;
-          validT[ti].rank = tRank;
-          validT[ti].earnedRP = (game.rpTable && game.rpTable[tRank] !== undefined) ? game.rpTable[tRank] : game.rpTable['others'];
+        if (elimMode === 'sum') {
+          list.sort(function(a, b) { return b.value - a.value; });
+          assignRanks(list, function(a, b) { return a.value === b.value; });
+          useRaw = true; // 세트별 승점 합계를 그대로 반영
+        } else {
+          list.forEach(function(it) { it.rank = it.fixedRank; });
+          list.sort(function(a, b) { return a.rank - b.rank; });
         }
-
-        room.members.forEach(function(m) {
-          var matchT = validT.find(function(v) { return v.member === m; });
-          if (matchT) {
-            results[m] = { rank: matchT.rank, earnedRP: matchT.earnedRP, displayVal: matchT.avgTime.toFixed(1) + '초 (평균)' };
-          } else {
-            results[m] = { rank: '-', earnedRP: 0, displayVal: '-' };
-          }
-        });
       }
 
+      tablePointsFor(game, list);
+      var weight = numOr(game.weight, 1);
+      var lastPlaceRP = rankPoints(game, members.length);
+
+      members.forEach(function(m) {
+        var it = list.find(function(x) { return x.member === m; });
+        var base;
+        if (it) {
+          base = useRaw ? it.rawRP : it.tableRP;
+          results[m] = { rank: it.rank, earnedRP: round1(base * weight), baseRP: base, displayVal: it.displayVal };
+        } else {
+          base = (game.noRecord === 'last' && list.length > 0) ? lastPlaceRP : 0;
+          results[m] = { rank: '-', earnedRP: round1(base * weight), baseRP: base, displayVal: '-' };
+        }
+        if (game.excluded) {
+          results[m].earnedRP = 0;
+          results[m].excluded = true;
+        }
+      });
       return results;
     }
 
@@ -3761,13 +3895,24 @@
           '<i data-lucide="gamepad-2" class="w-5 h-5"></i>' +
         '</div>' +
         '<div>' +
-          '<h3 class="font-bold text-white text-xl flex items-center gap-2.5 flex-wrap">' + game.name + ' ' + typeBadge + '</h3>' +
+          '<h3 class="font-bold text-white text-xl flex items-center gap-2.5 flex-wrap">' + (game.icon ? game.icon + ' ' : '') + escapeHtml(game.name) + ' ' + typeBadge +
+            (game.excluded ? '<span class="px-2 py-0.5 rounded-md bg-gray-700 text-gray-300 text-[10px] font-bold">🧪 연습 (종합 제외)</span>' : '') +
+            (numOr(game.weight, 1) !== 1 ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-black">승점 ×' + numOr(game.weight, 1) + '</span>' : '') +
+          '</h3>' +
           '<span class="text-xs text-gray-400">' + subDesc + '</span>' +
+          (game.memo ? '<div class="mt-1.5 text-xs text-amber-100/90 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5 whitespace-pre-line">📌 ' + escapeHtml(game.memo) + '</div>' : '') +
         '</div>';
       topHeader.appendChild(leftHeader);
 
       var rightActions = document.createElement('div');
       rightActions.className = "flex items-center gap-2";
+
+      var settingsBtn = document.createElement('button');
+      settingsBtn.type = 'button';
+      settingsBtn.className = "px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-600 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap";
+      settingsBtn.innerHTML = '⚙️ 게임 설정';
+      settingsBtn.addEventListener('click', function() { openGameSettings(game.id); });
+      rightActions.appendChild(settingsBtn);
 
       if (editable) {
         // 격투/승패형(winloss)은 대진표에서 바로 승패를 가르므로 불필요한 세트 추가 버튼을 숨김!
@@ -4409,7 +4554,7 @@
       
       var sumTitle = document.createElement('div');
       sumTitle.className = "text-sm font-bold text-purple-200 flex items-center gap-2";
-      sumTitle.innerHTML = '<i data-lucide="award" class="w-5 h-5 text-amber-400"></i> [' + game.name + '] 종목 종합 결과 (RP 승점 반영)';
+      sumTitle.innerHTML = '<i data-lucide="award" class="w-5 h-5 text-amber-400"></i> [' + escapeHtml(game.name) + '] 종목 종합 결과 (RP 승점 반영' + (numOr(game.weight, 1) !== 1 ? ' ×' + numOr(game.weight, 1) : '') + ')';
       summaryRow.appendChild(sumTitle);
 
       var sumScoresList = document.createElement('div');
@@ -4460,6 +4605,12 @@
 
       var totalStats = computeTotalStats(room, gameResultsMap);
       renderTeamRanking(room, totalStats);
+      var noScoresForDelta = totalStats.every(function(s) { return s.gamesPlayed === 0 && s.totalRP === 0; });
+      var rankDelta = updateRankDeltas(room, totalStats, noScoresForDelta);
+      var roomBadges = computeRoomBadges(room);
+      var lbPrevPos = capturePositions(document.getElementById('leaderboard-table-body'), 'data-member');
+      var podPrevPos = capturePositions(document.getElementById('podium-container'), 'data-pod');
+      watchCompletion(room);
 
       // 1-A. Podium (모바일 3열 한눈에 보기 최적화)
       var podium = document.getElementById('podium-container');
@@ -4489,6 +4640,7 @@
         }
 
         var isWinner = (room.status === 'completed' && item.rank === 1);
+        card.setAttribute('data-pod', item.member);
 
         card.className = rankClass + " p-2.5 sm:p-5 rounded-xl sm:rounded-2xl flex flex-col justify-between bg-gray-900/95 relative overflow-hidden text-center sm:text-left";
         card.innerHTML = 
@@ -4499,7 +4651,9 @@
             '</span>' +
           '</div>' +
           '<div>' +
-            '<div class="text-sm sm:text-2xl font-black text-white truncate">' + teamChip(room, item.member) + escapeHtml(item.member) + '</div>' +
+            '<div class="text-sm sm:text-2xl font-black text-white truncate">' + teamChip(room, item.member) + escapeHtml(item.member) + rankArrow(rankDelta[item.member]) + '</div>' +
+            '<div class="hidden sm:block">' + badgeChips(roomBadges[item.member], 2) + '</div>' +
+            '<div class="sm:hidden">' + badgeChips(roomBadges[item.member], 1) + '</div>' +
             '<div class="text-[10px] sm:text-xs text-gray-400 mt-0.5 hidden sm:block">' + item.gamesPlayed + '개 게임 점수 반영됨</div>' +
           '</div>' +
           '<div class="mt-2 sm:mt-4 pt-1.5 sm:pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center sm:items-baseline justify-between">' +
@@ -4516,6 +4670,7 @@
       totalStats.forEach(function(item) {
         var row = document.createElement('tr');
         row.className = "hover:bg-white/5 transition";
+        row.setAttribute('data-member', item.member);
 
         var badgeHtml = '<span class="font-bold text-gray-400 text-xs sm:text-sm">' + item.rank + '등</span>';
         if (noScoresYet) badgeHtml = '<span class="font-bold text-gray-500 text-xs sm:text-sm">-</span>';
@@ -4536,7 +4691,7 @@
 
         row.innerHTML = 
           '<td class="py-2.5 sm:py-3 px-2 sm:px-4 whitespace-nowrap">' + badgeHtml + '</td>' +
-          '<td class="py-2.5 sm:py-3 px-2 sm:px-4 font-bold text-white text-sm sm:text-base truncate max-w-[100px] sm:max-w-none">' + teamChip(room, item.member) + escapeHtml(item.member) + '</td>' +
+          '<td class="py-2.5 sm:py-3 px-2 sm:px-4 font-bold text-white text-sm sm:text-base max-w-[130px] sm:max-w-none"><div class="truncate">' + teamChip(room, item.member) + escapeHtml(item.member) + rankArrow(rankDelta[item.member]) + '</div>' + badgeChips(roomBadges[item.member], 2) + '</td>' +
           '<td class="py-2.5 sm:py-3 px-2 sm:px-4 text-pink-400 font-game text-lg sm:text-2xl text-right sm:text-left whitespace-nowrap">' + fmtNum(item.totalRP) + ' <span class="text-[10px] sm:text-xs font-sans text-gray-400">RP</span>' +
             (adjustmentLabel(item.adj) ? '<div class="text-[10px] font-sans text-purple-300 font-bold" title="' + escapeHtml(item.adj.memo) + '">기본 ' + fmtNum(item.baseRP) + ' · ' + adjustmentLabel(item.adj) + '</div>' : '') + '</td>' +
           '<td class="py-2.5 sm:py-3 px-3 text-gray-400 text-xs sm:text-sm hidden sm:table-cell">' + item.gamesPlayed + ' / ' + gamesList.length + ' 종목</td>' +
@@ -4544,6 +4699,9 @@
 
         tbody.appendChild(row);
       });
+      playFlip(tbody, 'data-member', lbPrevPos, rankDelta);
+      playFlip(podium, 'data-pod', podPrevPos, rankDelta);
+      if (tvOpen) renderTV();
 
       // 2. 게임별 점수 및 순위 구분표 렌더링 (첫 화면에서 종합 점수와 게임별 점수를 즉시 구분!)
       var matrixWrap = document.getElementById('game-matrix-wrapper');
@@ -4559,7 +4717,7 @@
       // 2-1. 참가자 × 게임별 점수 비교 매트릭스 테이블
       var thGamesHtml = gamesList.map(function(g) {
         var icon = g.type === 'winloss' ? '⚔️' : (g.type === 'elimination' ? '🪵' : (g.type === 'time' ? '⏱️' : '🎯'));
-        return '<th class="py-2.5 px-3 text-center whitespace-nowrap border-l border-gray-800 text-cyan-300">' + icon + ' ' + g.name + '</th>';
+        return '<th class="py-2.5 px-3 text-center whitespace-nowrap border-l border-gray-800 text-cyan-300">' + (g.icon || icon) + ' ' + escapeHtml(g.name) + (g.excluded ? ' <span class="text-[10px] text-gray-400">(연습)</span>' : (numOr(g.weight, 1) !== 1 ? ' <span class="text-[10px] text-amber-300">×' + numOr(g.weight, 1) + '</span>' : '')) + '</th>';
       }).join('');
 
       var rowsMatrixHtml = totalStats.map(function(item) {
@@ -4667,7 +4825,7 @@
                 '<span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-gray-800 text-gray-300">GAME ' + (idx + 1) + '</span>' +
                 '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded ' + badgeTheme + '">' + typeName + '</span>' +
               '</div>' +
-              '<h4 class="text-base sm:text-lg font-black text-white mt-1.5">' + icon + ' ' + g.name + '</h4>' +
+              '<h4 class="text-base sm:text-lg font-black text-white mt-1.5">' + (g.icon || icon) + ' ' + escapeHtml(g.name) + '</h4>' +
             '</div>' +
             '<span class="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-extrabold whitespace-nowrap">상세 보기 →</span>' +
           '</div>' +
@@ -5499,6 +5657,7 @@
       }
       var medal = ['👑', '🥈', '🥉'];
       var top = d.people.slice(0, 3);
+      var career = computeCareerBadges(d);
       body.innerHTML =
         '<div class="text-xs text-gray-400 mb-3">종료된 모임 <b class="text-amber-300">' + d.roomCount + '개</b>의 기록을 합산했어요.</div>' +
         '<div class="grid grid-cols-3 gap-2 mb-5">' + top.map(function(p, i) {
@@ -5515,7 +5674,7 @@
             '<th class="py-1.5 px-1.5">이름</th><th class="py-1.5 px-1.5 text-center">모임</th><th class="py-1.5 px-1.5 text-center">🏆</th><th class="py-1.5 px-1.5 text-center">🥈</th><th class="py-1.5 px-1.5 text-center">🥉</th><th class="py-1.5 px-1.5 text-center">평균순위</th><th class="py-1.5 px-1.5 text-center">게임1위</th><th class="py-1.5 px-1.5 text-center">꼴찌</th>' +
           '</tr></thead><tbody class="divide-y divide-gray-800/70">' +
           d.people.map(function(p) {
-            return '<tr><td class="py-1.5 px-1.5 font-bold text-white whitespace-nowrap">' + escapeHtml(p.name) + '</td>' +
+            return '<tr><td class="py-1.5 px-1.5 font-bold text-white"><div class="whitespace-nowrap">' + escapeHtml(p.name) + '</div>' + badgeChips(career[p.name], 3) + '</td>' +
               '<td class="py-1.5 px-1.5 text-center text-gray-300">' + p.rooms + '</td>' +
               '<td class="py-1.5 px-1.5 text-center text-amber-300 font-black">' + p.gold + '</td>' +
               '<td class="py-1.5 px-1.5 text-center text-slate-300">' + p.silver + '</td>' +
@@ -5563,7 +5722,7 @@
       return text + '…';
     }
 
-    function drawResultCard(room) {
+    function drawResultCardNeon(room) {
       var gm = {};
       (room.games || []).forEach(function(g) { gm[g.id] = calculateGamePoints(room, g); });
       var stats = computeTotalStats(room, gm);
@@ -5734,7 +5893,8 @@
       var img = document.getElementById('result-card-img');
       img.src = '';
       document.getElementById('result-card-loading').classList.remove('hidden');
-      var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+      renderCardStylePicker();
+      var ready = loadCardFonts();
       ready.then(function() {
         var cv = drawResultCard(room);
         cv.toBlob(function(blob) {
@@ -5936,6 +6096,934 @@
       box.innerHTML = list.length ? '<div class="text-[11px] text-gray-400 font-bold mb-1">최근 벌칙 기록</div>' + list.map(function(p) {
         return '<div class="text-xs text-gray-300 bg-gray-800/60 rounded-lg px-2 py-1 mb-1">💀 <b class="text-white">' + escapeHtml(p.member) + '</b> → ' + escapeHtml(p.penalty) + ' <span class="text-gray-500 font-mono text-[10px]">' + fmtTime(p.ts) + '</span></div>';
       }).join('') : '';
+    }
+
+    // =====================================================================
+    // ⚙️ 게임별 세부 설정
+    // =====================================================================
+    var RP_PRESETS = {
+      standard: { label: '기본 (10·7·5·1)', fn: function(n) { var a = [10, 7, 5]; var r = []; for (var i = 1; i <= n; i++) r.push(a[i - 1] !== undefined ? a[i - 1] : 1); return r; } },
+      linear:   { label: '계단식 (인원수→1)', fn: function(n) { var r = []; for (var i = 1; i <= n; i++) r.push(n - i + 1); return r; } },
+      winner:   { label: '1등 몰아주기', fn: function(n) { var a = [10, 3, 1]; var r = []; for (var i = 1; i <= n; i++) r.push(a[i - 1] !== undefined ? a[i - 1] : 0); return r; } },
+      penalty:  { label: '꼴찌 벌점', fn: function(n) { var r = []; for (var i = 1; i <= n; i++) r.push(i === n && n > 2 ? -3 : Math.max(n - i, 0) * 2); return r; } },
+      flat:     { label: '참가만 해도 동일', fn: function(n) { var r = []; for (var i = 1; i <= n; i++) r.push(5); return r; } }
+    };
+    var settingsGameId = null;
+
+    function openGameSettings(gameId) {
+      var room = getActiveRoom();
+      if (!room) return;
+      var game = (room.games || []).find(function(g) { return g.id === gameId; });
+      if (!game) return;
+      settingsGameId = gameId;
+      renderGameSettings(room, game);
+      showModal('modal-game-settings');
+    }
+
+    function gsRow(label, control, help) {
+      return '<div class="space-y-1"><label class="block text-[11px] font-bold text-gray-300">' + label + '</label>' + control +
+        (help ? '<p class="text-[10px] text-gray-500 leading-snug">' + help + '</p>' : '') + '</div>';
+    }
+    function gsSelect(id, opts, val, dis) {
+      return '<select id="' + id + '"' + dis + ' class="w-full px-2 py-1.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-xs">' +
+        opts.map(function(o) { return '<option value="' + o[0] + '"' + (String(val) === String(o[0]) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
+    }
+    function gsNum(id, val, dis, step) {
+      return '<input id="' + id + '" type="number" step="' + (step || 'any') + '"' + dis + ' value="' + (val === undefined || val === null ? '' : val) + '" class="w-full px-2 py-1.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-xs text-center">';
+    }
+
+    function renderGameSettings(room, game) {
+      var editable = canManageRoom(room);
+      var dis = editable ? '' : ' disabled';
+      var n = Math.max(room.members.length, 2);
+      var t = game.type;
+      var isTime = t === 'time';
+      var html = '';
+      if (!editable) html += '<div class="text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg p-2">🔒 ' + (room.status === 'completed' ? '종료된 모임이라 ' : '호스트만 바꿀 수 있어서 ') + '보기만 가능해요.</div>';
+
+      // 기본
+      html += '<div class="bg-gray-950/50 border border-gray-800 rounded-2xl p-3 space-y-3">' +
+        '<div class="text-xs font-black text-pink-300">🎮 기본</div>' +
+        '<div class="grid grid-cols-[1fr_80px] gap-2">' +
+          gsRow('게임 이름', '<input id="gs-name"' + dis + ' value="' + escapeHtml(game.name) + '" class="w-full px-2 py-1.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-xs">') +
+          gsRow('아이콘', '<input id="gs-icon"' + dis + ' maxlength="4" value="' + escapeHtml(game.icon || '') + '" placeholder="🎳" class="w-full px-2 py-1.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm text-center">') +
+        '</div>' +
+        '<div class="grid grid-cols-2 gap-2">' +
+          gsRow('종합 반영 배율', gsSelect('gs-weight', [[0.5, '×0.5 (반만)'], [1, '×1 (기본)'], [1.5, '×1.5'], [2, '×2 (결승전급)'], [3, '×3 (보스전)']], numOr(game.weight, 1), dis), '이 게임 승점에 곱해서 종합에 더해요') +
+          gsRow('종합 점수 반영', gsSelect('gs-excluded', [['0', '✅ 반영'], ['1', '🧪 제외 (연습 게임)']], game.excluded ? '1' : '0', dis), '제외해도 게임 안 순위는 보여요') +
+        '</div>' +
+        gsRow('메모 / 규칙', '<textarea id="gs-memo"' + dis + ' rows="2" placeholder="예: 3판 2선승, 맥주 원샷 금지" class="w-full px-2 py-1.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-xs resize-none">' + escapeHtml(game.memo || '') + '</textarea>', '게임 탭 위에 규칙으로 표시돼요') +
+      '</div>';
+
+      // 유형별
+      html += '<div class="bg-gray-950/50 border border-gray-800 rounded-2xl p-3 space-y-3"><div class="text-xs font-black text-cyan-300">📐 기록 계산</div>';
+      if (t === 'points' || isTime) {
+        html += '<div class="grid grid-cols-2 gap-2">' +
+          gsRow('1등 기준', gsSelect('gs-order', [['desc', isTime ? '오래 버틴 사람 (높을수록)' : '높은 점수가 1등'], ['asc', isTime ? '빠른 사람 (낮을수록)' : '낮은 점수가 1등 (골프 등)']], game.order === 'asc' ? 'asc' : 'desc', dis)) +
+          gsRow('세트 기록 합치기', gsSelect('gs-setagg', [['sum', '합계'], ['avg', '평균'], ['best', '최고 기록 1개'], ['last', '마지막 세트만']], game.setAgg || (isTime ? 'avg' : 'sum'), dis)) +
+        '</div>';
+        if (t === 'points') {
+          html += gsRow('종합 승점 계산', gsSelect('gs-calc', [['rank', '순위별 승점 (아래 표)'], ['raw_score', '점수를 그대로 승점으로']], game.calcMethod === 'raw_score' ? 'raw_score' : 'rank', dis), '점수 그대로: 볼링 150점이면 150 RP (점수 차이가 큰 게임은 배율로 조절하세요)');
+        } else {
+          html += gsRow('소수점 표시', gsSelect('gs-dec', [['1', '0.1초'], ['2', '0.01초']], game.timeDecimals === 2 ? '2' : '1', dis));
+        }
+      } else if (t === 'winloss') {
+        html += '<div class="grid grid-cols-2 gap-2">' +
+          gsRow('1승당 경기 승점', gsNum('gs-winpts', numOr(game.winPts, 5), dis)) +
+          gsRow('1패당 경기 승점', gsNum('gs-losspts', numOr(game.lossPts, 0), dis), '음수면 패배 벌점') +
+        '</div>' +
+        ((game.battleMode || 'tournament') === 'tournament' ? gsRow('토너먼트 순위 기준', gsSelect('gs-rankby', [['stage', '많이 올라간 사람 우선 (일반)'], ['points', '경기 승점(승수) 우선']], game.rankBy || 'stage', dis)) : '') +
+        gsRow('종합 승점 계산', gsSelect('gs-calc', [['rank', '순위별 승점 (아래 표)'], ['raw_score', '경기 승점을 그대로']], game.calcMethod === 'raw_score' ? 'raw_score' : 'rank', dis));
+      } else if (t === 'elimination') {
+        html += gsRow('세트가 여러 개일 때', gsSelect('gs-elim', [['last', '마지막 세트 순위만'], ['sum', '세트마다 순위 승점을 받아 합산']], game.elimMode || 'last', dis));
+      }
+      html += '<div class="grid grid-cols-2 gap-2">' +
+        gsRow('동점일 때', gsSelect('gs-tie', [['shared', '둘 다 같은 승점'], ['split', '승점 나눠 갖기']], game.tieMode || 'shared', dis), '예: 공동 2등 2명 → 나눠 갖기면 (7+5)÷2 = 6점씩') +
+        gsRow('기록 없는 사람', gsSelect('gs-norec', [['zero', '0점'], ['last', '꼴찌 승점 주기']], game.noRecord || 'zero', dis)) +
+      '</div></div>';
+
+      // 순위별 승점표
+      html += '<div class="bg-gray-950/50 border border-gray-800 rounded-2xl p-3 space-y-2">' +
+        '<div class="flex items-center justify-between gap-2"><span class="text-xs font-black text-amber-300">🏆 순위별 승점표</span>' +
+        (editable ? gsSelect('gs-preset', [['', '빠른 설정…']].concat(Object.keys(RP_PRESETS).map(function(k) { return [k, RP_PRESETS[k].label]; })), '', '').replace('w-full', 'w-auto').replace('<select ', '<select onchange="applyRpPreset(this.value)" ') : '') +
+        '</div><div class="grid grid-cols-4 gap-1.5">';
+      for (var i = 1; i <= n; i++) {
+        html += '<label class="block"><span class="block text-center text-[10px] font-bold ' + (i === 1 ? 'text-amber-300' : (i === 2 ? 'text-slate-300' : (i === 3 ? 'text-amber-600' : 'text-gray-400'))) + '">' + i + '등</span>' + gsNum('gs-rp-' + i, rankPoints(game, i), dis) + '</label>';
+      }
+      html += '</div><p class="text-[10px] text-gray-500">음수도 가능해요 (꼴찌 벌점). 이 표는 "순위별 승점" 방식일 때 쓰여요.</p></div>';
+
+      if (editable) html += '<button onclick="saveGameSettings()" class="w-full py-3 bg-gradient-to-r from-pink-600 to-purple-600 text-white rounded-xl text-sm font-black cursor-pointer">설정 저장</button>';
+      document.getElementById('game-settings-title').innerText = '⚙️ ' + (game.icon ? game.icon + ' ' : '') + game.name + ' 설정';
+      document.getElementById('game-settings-body').innerHTML = html;
+    }
+
+    function applyRpPreset(key) {
+      var room = getActiveRoom();
+      if (!room || !RP_PRESETS[key]) return;
+      var n = Math.max(room.members.length, 2);
+      RP_PRESETS[key].fn(n).forEach(function(v, idx) {
+        var el = document.getElementById('gs-rp-' + (idx + 1));
+        if (el) el.value = v;
+      });
+    }
+
+    function saveGameSettings() {
+      var room = getActiveRoom();
+      if (!room || !canManageRoom(room)) return;
+      var game = (room.games || []).find(function(g) { return g.id === settingsGameId; });
+      if (!game) return;
+      function val(id) { var el = document.getElementById(id); return el ? el.value : undefined; }
+
+      var nm = (val('gs-name') || '').trim();
+      if (!nm) { alert('게임 이름을 입력해주세요.'); return; }
+      game.name = nm;
+      var icon = (val('gs-icon') || '').trim();
+      if (icon) game.icon = icon; else delete game.icon;
+      game.weight = Number(val('gs-weight')) || 1;
+      game.excluded = val('gs-excluded') === '1';
+      if (!game.excluded) delete game.excluded;
+      var memo = (val('gs-memo') || '').trim();
+      if (memo) game.memo = memo; else delete game.memo;
+
+      if (val('gs-order') !== undefined) game.order = val('gs-order');
+      if (val('gs-setagg') !== undefined) game.setAgg = val('gs-setagg');
+      if (val('gs-calc') !== undefined) game.calcMethod = val('gs-calc');
+      if (val('gs-dec') !== undefined) game.timeDecimals = Number(val('gs-dec'));
+      if (val('gs-winpts') !== undefined) game.winPts = numOr(val('gs-winpts'), 5);
+      if (val('gs-losspts') !== undefined) game.lossPts = numOr(val('gs-losspts'), 0);
+      if (val('gs-rankby') !== undefined) game.rankBy = val('gs-rankby');
+      if (val('gs-elim') !== undefined) game.elimMode = val('gs-elim');
+      game.tieMode = val('gs-tie');
+      game.noRecord = val('gs-norec');
+
+      var n = Math.max(room.members.length, 2);
+      var table = { 'others': 0 };
+      for (var i = 1; i <= n; i++) table[i] = numOr(val('gs-rp-' + i), 0);
+      table.others = table[n];
+      game.rpTable = table;
+
+      pendingChangeNote = '⚙️ ' + game.name + ' 설정 변경';
+      saveData();
+      renderTabs();
+      renderAll();
+      hideModal('modal-game-settings');
+    }
+
+    // =====================================================================
+    // 👥 동일인 합치기 / 이름 바꾸기 (여러 모임에 걸쳐)
+    // =====================================================================
+    function renameInRoom(room, from, to) {
+      function rn(x) { return x === from ? to : x; }
+      function rnEntry(game, e) {
+        if (!e) return e;
+        if (e === from) return to;
+        if (game.entryOf && game.entryOf[e] === from) return to + e.slice(from.length);
+        return e;
+      }
+      room.members = room.members.map(rn);
+      var now = Date.now();
+      if (room.scores) Object.keys(room.scores).forEach(function(g) {
+        Object.keys(room.scores[g] || {}).forEach(function(sId) {
+          var cell = room.scores[g][sId];
+          if (cell && Object.prototype.hasOwnProperty.call(cell, from)) {
+            cell[to] = cell[from];
+            delete cell[from];
+            if (!room.scoreTs) room.scoreTs = {};
+            room.scoreTs[cellKey(g, sId, from)] = now;
+            room.scoreTs[cellKey(g, sId, to)] = now;
+          }
+        });
+      });
+      (room.games || []).forEach(function(game) {
+        (game.tournamentRounds || []).forEach(function(r) {
+          (r.matches || []).forEach(function(mt) {
+            mt.p1 = rnEntry(game, mt.p1); mt.p2 = rnEntry(game, mt.p2); mt.winner = rnEntry(game, mt.winner);
+          });
+        });
+        if (game.entryOf) {
+          var eo = {};
+          Object.keys(game.entryOf).forEach(function(e) {
+            var owner = game.entryOf[e];
+            eo[owner === from ? to + e.slice(from.length) : e] = rn(owner);
+          });
+          game.entryOf = eo;
+        }
+        (game.leagueMatches || []).forEach(function(mt) { mt.p1 = rn(mt.p1); mt.p2 = rn(mt.p2); });
+      });
+      (room.teams || []).forEach(function(t) { t.members = (t.members || []).map(rn); });
+      if (room.adjustments && room.adjustments[from]) { room.adjustments[to] = room.adjustments[from]; delete room.adjustments[from]; }
+      (room.requests || []).forEach(function(r) { r.member = rn(r.member); });
+      (room.penaltyResults || []).forEach(function(r) { r.member = rn(r.member); });
+      (room.coHosts || []).forEach(function(c) { c.name = rn(c.name); });
+      try { if (localStorage.getItem('GAME_NIGHT_MY_NAME_' + room.id) === from) localStorage.setItem('GAME_NIGHT_MY_NAME_' + room.id, to); } catch (e) {}
+    }
+
+    function allPeopleIndex() {
+      var idx = {};
+      (appData.rooms || []).forEach(function(r) {
+        if (r.deleteRequestedAt) return;
+        (r.members || []).forEach(function(m) {
+          if (!idx[m]) idx[m] = [];
+          idx[m].push(r);
+        });
+      });
+      return idx;
+    }
+
+    function openMergePeople() {
+      var idx = allPeopleIndex();
+      var names = Object.keys(idx).sort(function(a, b) { return a.localeCompare(b, 'ko'); });
+      var opt = names.map(function(n) {
+        return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + ' (' + idx[n].length + '개 모임)</option>';
+      }).join('');
+      document.getElementById('merge-from').innerHTML = '<option value="">선택…</option>' + opt;
+      document.getElementById('merge-to').innerHTML = '<option value="">선택…</option>' + opt;
+      document.getElementById('merge-to-new').value = '';
+      document.getElementById('merge-preview').innerHTML = '';
+      showModal('modal-merge');
+    }
+
+    function mergeTargetName() {
+      var typed = (document.getElementById('merge-to-new').value || '').trim();
+      return typed || document.getElementById('merge-to').value;
+    }
+
+    function previewMerge() {
+      var from = document.getElementById('merge-from').value;
+      var to = mergeTargetName();
+      var box = document.getElementById('merge-preview');
+      if (!from || !to) { box.innerHTML = ''; return; }
+      if (from === to) { box.innerHTML = '<div class="text-rose-300 text-xs">같은 이름이에요.</div>'; return; }
+      var rooms = allPeopleIndex()[from] || [];
+      box.innerHTML = '<div class="text-xs text-gray-300 mb-1">"<b class="text-white">' + escapeHtml(from) + '</b>" → "<b class="text-amber-300">' + escapeHtml(to) + '</b>" 로 바뀌는 모임:</div>' +
+        rooms.map(function(r) {
+          var clash = r.members.indexOf(to) !== -1;
+          var allowed = canRenameInRoom(r);
+          return '<div class="text-xs px-2 py-1 rounded-lg mb-1 ' + (clash || !allowed ? 'bg-rose-950/50 text-rose-300' : 'bg-gray-800/70 text-gray-200') + '">' +
+            (clash ? '⛔ ' : (allowed ? '✅ ' : '🔒 ')) + escapeHtml(r.name) +
+            (clash ? ' — 같은 모임에 두 이름이 모두 있어서 합칠 수 없어요' : (allowed ? '' : ' — 이 모임의 호스트(또는 슈퍼관리자)만 바꿀 수 있어요')) + '</div>';
+        }).join('');
+    }
+
+    function canRenameInRoom(room) {
+      return checkIsSuperAdmin() || checkIsMainHost(room.id);
+    }
+
+    function applyMergePeople() {
+      var from = document.getElementById('merge-from').value;
+      var to = mergeTargetName();
+      if (!from || !to || from === to) { alert('바꿀 이름과 합칠 이름을 골라주세요.'); return; }
+      var rooms = (allPeopleIndex()[from] || []);
+      var ok = rooms.filter(function(r) { return r.members.indexOf(to) === -1 && canRenameInRoom(r); });
+      var skipped = rooms.length - ok.length;
+      if (ok.length === 0) { alert('바꿀 수 있는 모임이 없어요.\n(같은 모임에 두 이름이 다 있거나, 호스트 권한이 없어요. 슈퍼관리자로 전환하면 모든 모임을 바꿀 수 있어요.)'); return; }
+      if (!confirm('"' + from + '" 를 "' + to + '" 로 합칠까요?\n\n바뀌는 모임: ' + ok.map(function(r) { return r.name; }).join(', ') +
+        (skipped ? '\n건너뛰는 모임: ' + skipped + '개' : '') + '\n\n점수·대진표·팀·벌칙 기록의 이름이 모두 바뀌고, 모든 기기에 동기화돼요.')) return;
+
+      ok.forEach(function(r) {
+        if (!roomBaselines[r.id]) rebaseline(r);
+        renameInRoom(r, from, to);
+        r.updatedAt = Date.now();
+        if (!r.changeLog) r.changeLog = [];
+        r.changeLog.push({ id: 'log_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6), ts: Date.now(), by: getActorLabel(r), text: '👥 이름 합치기: ' + from + ' → ' + to });
+        rebaseline(r);
+      });
+      saveLocalOnly();
+      broadcastGlobalState();
+      hideModal('modal-merge');
+      if (activeRoomId) { renderTabs(); renderAll(); updateRoleUI(); }
+      renderLobbyRooms();
+      if (!document.getElementById('modal-hof').classList.contains('hidden')) openHallOfFame();
+      alert('완료! "' + from + '" 의 기록이 "' + to + '" 로 합쳐졌어요. 👥\n(' + ok.length + '개 모임)');
+    }
+
+    // =====================================================================
+    // 3) 칭호 뱃지
+    // =====================================================================
+    var TYPE_ICON = { points: '🎯', time: '⏱️', elimination: '🪵', winloss: '⚔️' };
+    function gameIcon(g) { return g.icon || TYPE_ICON[g.type] || '🎮'; }
+
+    function computeRoomBadges(room) {
+      var out = {};
+      var members = room.members || [];
+      members.forEach(function(m) { out[m] = []; });
+      var games = (room.games || []).filter(function(g) { return !g.excluded; });
+      if (!games.length || members.length < 2) return out;
+
+      var per = games.map(function(g) { return { g: g, res: calculateGamePoints(room, g) }; });
+      var finalStats = computeTotalStats(room);
+      var finalRank = {};
+      finalStats.forEach(function(s) { finalRank[s.member] = s.rank; });
+      var anyScore = finalStats.some(function(s) { return s.gamesPlayed > 0; });
+      if (!anyScore) return out;
+      var n = members.length;
+
+      // 게임 진행 순서대로 누적 순위 (역전/꼴찌 탈출 판정용)
+      var prefixRanks = [];
+      for (var k = 1; k < games.length; k++) {
+        var sub = Object.assign({}, room, { games: games.slice(0, k) });
+        var st = computeTotalStats(sub);
+        if (!st.some(function(s) { return s.gamesPlayed > 0; })) continue;
+        var map = {};
+        st.forEach(function(s) { map[s.member] = s; });
+        prefixRanks.push(map);
+      }
+
+      members.forEach(function(m) {
+        var wins = [], streak = 0, best = 0, played = 0, topHalf = 0, undefeated = null;
+        per.forEach(function(x) {
+          var r = x.res[m];
+          if (!r || r.rank === '-') { streak = 0; return; }
+          played++;
+          if (r.rank <= Math.ceil(n / 2)) topHalf++;
+          if (r.rank === 1) { wins.push(x.g); streak++; best = Math.max(best, streak); } else streak = 0;
+          if (x.g.type === 'winloss') {
+            var mm = /^(\d+)승 (\d+)패/.exec(r.displayVal || '');
+            if (mm && Number(mm[1]) >= 2 && Number(mm[2]) === 0) undefeated = x.g;
+          }
+        });
+        var b = out[m];
+        var done = room.status === 'completed';
+        var wasBottom = prefixRanks.some(function(p) { return p[m] && p[m].gamesPlayed > 0 && p[m].rank > Math.ceil(n / 2); });
+        var wasLast = prefixRanks.some(function(p) { return p[m] && p[m].rank === n && n >= 3; });
+
+        if (finalRank[m] === 1 && wasBottom) b.push({ icon: '🔄', label: done ? '역전 우승' : '역전의 명수', tier: 3, desc: '하위권에서 1위까지 뒤집었어요' });
+        if (best >= 2) b.push({ icon: '🔥', label: best + '연속 1위', tier: best >= 3 ? 3 : 2, desc: '게임 ' + best + '개 연속 1위' });
+        if (wins.length >= 2) b.push({ icon: '🥇', label: wins.length + '관왕', tier: 3, desc: wins.map(function(g) { return g.name; }).join(', ') + ' 1위' });
+        wins.forEach(function(g) { b.push({ icon: gameIcon(g), label: g.name + '왕', tier: 1, desc: g.name + ' 1위' }); });
+        if (undefeated) b.push({ icon: '🛡️', label: '무패', tier: 2, desc: undefeated.name + ' 무패 행진' });
+        if (wasLast && finalRank[m] < n && !(finalRank[m] === 1 && wasBottom)) b.push({ icon: '🚀', label: '꼴찌 탈출', tier: 2, desc: '꼴찌에서 탈출 성공' });
+        if (played >= 3 && topHalf === played && wins.length === 0) b.push({ icon: '🧱', label: '꾸준왕', tier: 1, desc: '모든 게임 상위권' });
+        var pen = (room.penaltyResults || []).filter(function(p) { return p.member === m; }).length;
+        if (pen) b.push({ icon: '💀', label: pen > 1 ? '벌칙 ' + pen + '관왕' : '벌칙 당첨', tier: 1, desc: '벌칙 룰렛 당첨' });
+        b.sort(function(a, c) { return c.tier - a.tier; });
+      });
+      return out;
+    }
+
+    function badgeChips(list, max, size) {
+      if (!list || !list.length) return '';
+      max = max || 3;
+      var cls = size === 'lg' ? 'text-xs px-2 py-0.5' : 'text-[10px] px-1.5 py-[1px]';
+      var tierCls = { 3: 'bg-amber-400/20 text-amber-200 border-amber-400/50', 2: 'bg-pink-500/15 text-pink-200 border-pink-500/40', 1: 'bg-gray-700/60 text-gray-200 border-gray-600' };
+      var shown = list.slice(0, max).map(function(x) {
+        return '<span class="inline-flex items-center gap-0.5 rounded-full border font-bold whitespace-nowrap ' + cls + ' ' + (tierCls[x.tier] || tierCls[1]) + '" title="' + escapeHtml(x.desc || '') + '">' + x.icon + ' ' + escapeHtml(x.label) + '</span>';
+      }).join(' ');
+      if (list.length > max) shown += ' <span class="text-[10px] text-gray-400 font-bold" title="' + escapeHtml(list.slice(max).map(function(x) { return x.icon + ' ' + x.label; }).join(', ')) + '">+' + (list.length - max) + '</span>';
+      return '<div class="flex flex-wrap gap-1 mt-0.5">' + shown + '</div>';
+    }
+
+    function computeCareerBadges(hof) {
+      var out = {};
+      var rooms = (appData.rooms || []).filter(function(r) { return r.status === 'completed' && !r.deleteRequestedAt; })
+        .sort(function(a, b) { return new Date(a.completedAt || a.createdAt) - new Date(b.completedAt || b.createdAt); });
+      var streak = {}, bestStreak = {};
+      rooms.forEach(function(r) {
+        var st = computeTotalStats(r);
+        var w = st.filter(function(s) { return s.rank === 1; }).map(function(s) { return s.member; });
+        Object.keys(streak).forEach(function(m) { if (w.indexOf(m) === -1) streak[m] = 0; });
+        w.forEach(function(m) { streak[m] = (streak[m] || 0) + 1; bestStreak[m] = Math.max(bestStreak[m] || 0, streak[m]); });
+      });
+      hof.people.forEach(function(p) {
+        var b = [];
+        if (bestStreak[p.name] >= 2) b.push({ icon: '🔥', label: bestStreak[p.name] + '연속 우승', tier: 3 });
+        if (p.gold >= 3) b.push({ icon: '👑', label: '전설', tier: 3, desc: '통산 3회 이상 우승' });
+        hof.kings.forEach(function(k) { if (k.kings.indexOf(p.name) !== -1 && k.wins >= 2) b.push({ icon: '🎖️', label: k.game + ' 최강자', tier: 2 }); });
+        if (rooms.length >= 3 && p.rooms === rooms.length) b.push({ icon: '🌱', label: '개근', tier: 1, desc: '모든 모임 참석' });
+        if (p.last >= 2) b.push({ icon: '💀', label: '꼴찌 단골', tier: 1 });
+        out[p.name] = b;
+      });
+      return out;
+    }
+
+    // =====================================================================
+    // 4) 순위 변동 화살표 + 자리 바꾸기 애니메이션
+    // =====================================================================
+    var rankMemory = {};
+    function loadRankMem(id) {
+      if (rankMemory[id]) return rankMemory[id];
+      try { rankMemory[id] = JSON.parse(localStorage.getItem('GAME_NIGHT_RANKS_' + id) || 'null'); } catch (e) { rankMemory[id] = null; }
+      return rankMemory[id];
+    }
+    function saveRankMem(id) {
+      try { localStorage.setItem('GAME_NIGHT_RANKS_' + id, JSON.stringify(rankMemory[id])); } catch (e) {}
+    }
+
+    function updateRankDeltas(room, stats, noScores) {
+      var cur = {};
+      stats.forEach(function(s) { cur[s.member] = s.rank; });
+      var mem = loadRankMem(room.id);
+      if (noScores) { rankMemory[room.id] = { ranks: cur, delta: {} }; saveRankMem(room.id); return {}; }
+      if (!mem || !mem.ranks) { rankMemory[room.id] = { ranks: cur, delta: {} }; saveRankMem(room.id); return {}; }
+      if (JSON.stringify(mem.ranks) === JSON.stringify(cur)) return mem.delta || {};
+
+      var delta = {};
+      Object.keys(cur).forEach(function(m) {
+        if (mem.ranks[m] !== undefined && mem.ranks[m] !== cur[m]) delta[m] = mem.ranks[m] - cur[m];
+      });
+      var prevLeaders = Object.keys(mem.ranks).filter(function(m) { return mem.ranks[m] === 1; });
+      var curLeaders = Object.keys(cur).filter(function(m) { return cur[m] === 1; });
+      var hadScores = Object.keys(mem.ranks).some(function(m) { return mem.ranks[m] !== 1; });
+      if (hadScores && curLeaders.length === 1 && prevLeaders.indexOf(curLeaders[0]) === -1) {
+        showLeaderChange(prevLeaders.join(', '), curLeaders[0]);
+      }
+      rankMemory[room.id] = { ranks: cur, delta: delta, ts: Date.now() };
+      saveRankMem(room.id);
+      return delta;
+    }
+
+    function rankArrow(d) {
+      if (!d) return '';
+      if (d > 0) return '<span class="rank-arrow up">▲' + d + '</span>';
+      return '<span class="rank-arrow down">▼' + (-d) + '</span>';
+    }
+
+    function capturePositions(container, attr) {
+      var pos = {};
+      if (!container) return pos;
+      container.querySelectorAll('[' + attr + ']').forEach(function(el) { pos[el.getAttribute(attr)] = el.getBoundingClientRect().top; });
+      return pos;
+    }
+    function playFlip(container, attr, prev, delta) {
+      if (!container || !container.animate && !Element.prototype.animate) return;
+      container.querySelectorAll('[' + attr + ']').forEach(function(el) {
+        var key = el.getAttribute(attr);
+        if (prev[key] === undefined) return;
+        var dy = prev[key] - el.getBoundingClientRect().top;
+        if (Math.abs(dy) < 2) return;
+        el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'translateY(0)' }], { duration: 700, easing: 'cubic-bezier(.2,.9,.25,1.15)' });
+        var d = delta && delta[key];
+        if (d) el.animate([{ backgroundColor: d > 0 ? 'rgba(16,185,129,.35)' : 'rgba(244,63,94,.3)' }, { backgroundColor: 'rgba(0,0,0,0)' }], { duration: 1600, easing: 'ease-out' });
+      });
+    }
+
+    function showLeaderChange(prev, cur) {
+      var el = document.createElement('div');
+      el.className = 'leader-change-toast';
+      el.innerHTML = '<div class="text-[11px] font-bold opacity-80">👑 1위 교체!</div><div class="text-base sm:text-lg font-black">' +
+        (prev ? '<span class="line-through opacity-60">' + escapeHtml(prev) + '</span> → ' : '') + '<span class="text-amber-200">' + escapeHtml(cur) + '</span></div>';
+      document.body.appendChild(el);
+      setTimeout(function() { el.classList.add('out'); }, 2600);
+      setTimeout(function() { el.remove(); }, 3200);
+    }
+
+    // =====================================================================
+    // 5) TV 전광판 모드
+    // =====================================================================
+    var tvOpen = false, tvClock = null, wakeLock = null, tvPrevPos = {};
+
+    function openTVMode() {
+      var room = getActiveRoom();
+      if (!room) return;
+      tvOpen = true;
+      document.getElementById('tv-overlay').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      tvPrevPos = {};
+      renderTV();
+      clearInterval(tvClock);
+      tvClock = setInterval(function() {
+        var c = document.getElementById('tv-clock');
+        if (c) c.innerText = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+      }, 5000);
+      try {
+        var el = document.getElementById('tv-overlay');
+        if (el.requestFullscreen) el.requestFullscreen().catch(function() {});
+      } catch (e) {}
+      try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l) { wakeLock = l; }).catch(function() {}); } catch (e) {}
+    }
+
+    function closeTVMode() {
+      tvOpen = false;
+      document.getElementById('tv-overlay').classList.add('hidden');
+      document.body.style.overflow = '';
+      clearInterval(tvClock);
+      try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+      try { if (wakeLock) wakeLock.release(); } catch (e) {}
+      wakeLock = null;
+    }
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && tvOpen) closeTVMode(); });
+
+    function renderTV() {
+      if (!tvOpen) return;
+      var room = getActiveRoom();
+      if (!room) { closeTVMode(); return; }
+      var box = document.getElementById('tv-overlay');
+      var listEl = document.getElementById('tv-list');
+      if (listEl) tvPrevPos = capturePositions(listEl, 'data-tv-member');
+
+      var gm = {};
+      (room.games || []).forEach(function(g) { gm[g.id] = calculateGamePoints(room, g); });
+      var stats = computeTotalStats(room, gm);
+      var noScores = stats.every(function(s) { return s.gamesPlayed === 0 && s.totalRP === 0; });
+      var delta = (rankMemory[room.id] && rankMemory[room.id].delta) || {};
+      var badges = computeRoomBadges(room);
+      var teams = computeTeamStats(room, stats);
+      var maxRP = Math.max.apply(null, stats.map(function(s) { return Math.abs(s.totalRP); }).concat([1]));
+      var done = room.status === 'completed';
+      var medal = { 1: '🥇', 2: '🥈', 3: '🥉' };
+      var rowH = stats.length > 8 ? 'tv-row-sm' : '';
+
+      var logs = (room.changeLog || []).slice(-6).reverse();
+      var gameWinners = (room.games || []).map(function(g) {
+        var res = gm[g.id] || {};
+        var f = Object.keys(res).filter(function(m) { return res[m].rank === 1; });
+        return '<div class="tv-side-row"><span class="truncate">' + gameIcon(g) + ' ' + escapeHtml(g.name) + '</span><b class="text-amber-300 truncate">' + (f.length ? '👑 ' + f.map(escapeHtml).join(', ') : '<span class="text-gray-500 font-normal">진행 중</span>') + '</b></div>';
+      }).join('');
+
+      box.innerHTML =
+        '<div class="tv-bg"></div>' +
+        '<div class="relative h-full flex flex-col p-[2.2vmin] gap-[1.6vmin]">' +
+          '<div class="flex items-center justify-between gap-4">' +
+            '<div class="flex items-center gap-[1.5vmin] min-w-0">' +
+              '<span class="tv-live ' + (done ? 'final' : '') + '">' + (done ? '🏁 FINAL' : '● LIVE') + '</span>' +
+              '<h1 class="tv-title truncate">' + escapeHtml(room.name) + '</h1>' +
+            '</div>' +
+            '<div class="flex items-center gap-[1.5vmin]">' +
+              '<span id="tv-clock" class="tv-clock">' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + '</span>' +
+              '<button onclick="closeTVMode()" class="tv-close">✕</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex-1 min-h-0 grid gap-[1.6vmin] tv-grid">' +
+            '<div id="tv-list" class="min-h-0 flex flex-col gap-[1vmin] overflow-hidden">' +
+            (noScores ? '<div class="flex-1 flex items-center justify-center text-[4vmin] text-gray-400 font-black">🏁 곧 시작합니다!</div>' :
+              stats.map(function(s) {
+                var pct = Math.max(4, Math.round(Math.abs(s.totalRP) / maxRP * 100));
+                var t = getTeamOf(room, s.member);
+                return '<div class="tv-row ' + rowH + ' tv-r' + Math.min(s.rank, 4) + '" data-tv-member="' + escapeHtml(s.member) + '">' +
+                  '<div class="tv-bar" style="width:' + pct + '%"></div>' +
+                  '<div class="tv-rank">' + (medal[s.rank] || s.rank) + '</div>' +
+                  '<div class="tv-name">' + (t ? '<i class="tv-team" style="background:' + t.color + '"></i>' : '') + escapeHtml(s.member) +
+                    (rankArrow(delta[s.member]) ? ' <span class="tv-arrow">' + rankArrow(delta[s.member]) + '</span>' : '') +
+                    '<div class="tv-badges">' + (badges[s.member] || []).slice(0, 3).map(function(x) { return '<span>' + x.icon + ' ' + escapeHtml(x.label) + '</span>'; }).join('') + '</div>' +
+                  '</div>' +
+                  '<div class="tv-rp">' + fmtNum(s.totalRP) + '<small>RP</small></div>' +
+                '</div>';
+              }).join('')) +
+            '</div>' +
+            '<div class="tv-side min-h-0 flex flex-col gap-[1.6vmin] overflow-hidden">' +
+              (teams.length ? '<div class="tv-panel"><div class="tv-panel-title">👥 팀 순위</div>' + teams.map(function(t) {
+                return '<div class="tv-side-row"><span><i class="tv-team" style="background:' + t.team.color + '"></i>' + t.rank + '위 ' + escapeHtml(t.team.name) + '</span><b style="color:' + t.team.color + '">' + fmtNum(t.score) + '</b></div>';
+              }).join('') + '</div>' : '') +
+              '<div class="tv-panel"><div class="tv-panel-title">🎮 게임별 1위</div>' + (gameWinners || '<div class="text-gray-500">게임 없음</div>') + '</div>' +
+              '<div class="tv-panel flex-1 min-h-0 overflow-hidden"><div class="tv-panel-title">📢 실시간 소식</div>' +
+                (logs.length ? logs.map(function(l, i) { return '<div class="tv-news' + (i === 0 ? ' new' : '') + '">' + escapeHtml(l.text) + '</div>'; }).join('') : '<div class="text-gray-500">아직 소식이 없어요</div>') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      playFlip(document.getElementById('tv-list'), 'data-tv-member', tvPrevPos, delta);
+    }
+
+    // =====================================================================
+    // 6) 우승 세리머니
+    // =====================================================================
+    var ceremonyPlayed = {};
+    var seenStatus = {};
+    function watchCompletion(room) {
+      if (!room) return;
+      var prev = seenStatus[room.id];
+      seenStatus[room.id] = room.status;
+      if (prev === 'active' && room.status === 'completed' && !ceremonyPlayed[room.id]) {
+        setTimeout(function() { if (activeRoomId === room.id) playChampionCeremony(room); }, 300);
+      }
+    }
+
+    function playChampionCeremony(room) {
+      room = room || getActiveRoom();
+      if (!room) return;
+      ceremonyPlayed[room.id] = true;
+      var stats = computeTotalStats(room);
+      if (!stats.length || stats.every(function(s) { return s.gamesPlayed === 0; })) { alert('아직 점수가 없어서 시상식을 열 수 없어요!'); return; }
+      var done = room.status === 'completed';
+      var champs = stats.filter(function(s) { return s.rank === 1; });
+      var second = stats.filter(function(s) { return s.rank === 2; })[0];
+      var third = stats.filter(function(s) { return s.rank === 3; })[0];
+      var lastRank = stats[stats.length - 1].rank;
+      var losers = stats.length >= 3 ? stats.filter(function(s) { return s.rank === lastRank && s.rank !== 1; }) : [];
+      var badges = computeRoomBadges(room);
+      var champName = champs.map(function(c) { return c.member; }).join(' & ');
+
+      var ov = document.getElementById('ceremony-overlay');
+      ov.innerHTML =
+        '<div class="cer-bg"></div><div class="cer-beam l"></div><div class="cer-beam r"></div>' +
+        '<div class="relative h-full w-full flex flex-col items-center justify-center px-5 text-center">' +
+          '<div class="cer-kicker">' + escapeHtml(room.name) + ' · ' + (done ? '최종 시상식' : '중간 시상식') + '</div>' +
+          '<div class="cer-title">' + (done ? 'CHAMPION' : 'NOW LEADING') + '</div>' +
+          '<div class="cer-stage">' +
+            '<div class="cer-crown">👑</div>' +
+            '<div class="cer-avatar">' + escapeHtml(champName.charAt(0)) + '</div>' +
+          '</div>' +
+          '<div class="cer-name">' + champName.split('').map(function(ch, i) { return '<span style="animation-delay:' + (1.6 + i * 0.07) + 's">' + (ch === ' ' ? '&nbsp;' : escapeHtml(ch)) + '</span>'; }).join('') + '</div>' +
+          '<div class="cer-rp">' + fmtNum(champs[0].totalRP) + ' RP</div>' +
+          '<div class="cer-badges">' + (badges[champs[0].member] || []).slice(0, 3).map(function(b) { return '<span>' + b.icon + ' ' + escapeHtml(b.label) + '</span>'; }).join('') + '</div>' +
+          '<div class="cer-podium">' +
+            (second ? '<div class="cer-p p2"><div class="cer-p-name">🥈 ' + escapeHtml(second.member) + '</div><div class="cer-p-block">' + fmtNum(second.totalRP) + '</div></div>' : '') +
+            (third ? '<div class="cer-p p3"><div class="cer-p-name">🥉 ' + escapeHtml(third.member) + '</div><div class="cer-p-block">' + fmtNum(third.totalRP) + '</div></div>' : '') +
+          '</div>' +
+          (losers.length ? '<div class="cer-loser"><div class="cer-loser-skull">💀</div><div><div class="text-[11px] font-bold opacity-80">벌칙 당첨</div><div class="text-lg font-black">' + losers.map(function(l) { return escapeHtml(l.member); }).join(', ') + '</div></div>' +
+            '<button onclick="closeCeremony(); openRoulette();" class="cer-btn-red">🎡 벌칙 룰렛</button></div>' : '') +
+          '<div class="cer-actions">' +
+            '<button onclick="closeCeremony(); openResultCard();" class="cer-btn">📸 결과 카드</button>' +
+            '<button onclick="closeCeremony()" class="cer-btn ghost">닫기</button>' +
+          '</div>' +
+        '</div>';
+      ov.classList.remove('hidden');
+      ov.classList.remove('cer-play');
+      void ov.offsetWidth;
+      ov.classList.add('cer-play');
+      try { playRandomFanfare(); } catch (e) {}
+
+      var fire = function(opts) { try { if (window.confetti) confetti(Object.assign({ zIndex: 10050, disableForReducedMotion: true }, opts)); } catch (e) {} };
+      var timers = [];
+      timers.push(setTimeout(function() { fire({ particleCount: 160, spread: 100, startVelocity: 55, origin: { y: 0.45 }, colors: ['#facc15', '#fde68a', '#ffffff', '#f59e0b'] }); }, 1350));
+      timers.push(setTimeout(function() { fire({ particleCount: 80, angle: 60, spread: 70, origin: { x: 0, y: 0.7 } }); fire({ particleCount: 80, angle: 120, spread: 70, origin: { x: 1, y: 0.7 } }); }, 2100));
+      timers.push(setTimeout(function() { fire({ particleCount: 60, spread: 360, startVelocity: 30, origin: { y: 0.3 }, shapes: ['star'], colors: ['#facc15', '#ffffff'] }); }, 3200));
+      ov._timers = timers;
+    }
+
+    function closeCeremony() {
+      var ov = document.getElementById('ceremony-overlay');
+      (ov._timers || []).forEach(clearTimeout);
+      ov.classList.add('hidden');
+      ov.classList.remove('cer-play');
+      ov.innerHTML = '';
+    }
+
+    // =====================================================================
+    // 8) 결과 카드 디자인: 네온 / 신문 / 영화 포스터 / 레트로
+    // =====================================================================
+    var CARD_STYLES = [
+      { id: 'neon', label: '🌈 네온' },
+      { id: 'news', label: '📰 신문 1면' },
+      { id: 'movie', label: '🎬 영화 포스터' },
+      { id: 'retro', label: '👾 레트로 게임' }
+    ];
+    function getCardStyle() {
+      try { return localStorage.getItem('GAME_NIGHT_CARD_STYLE') || 'neon'; } catch (e) { return 'neon'; }
+    }
+    function setCardStyle(id) {
+      try { localStorage.setItem('GAME_NIGHT_CARD_STYLE', id); } catch (e) {}
+      renderCardStylePicker();
+      openResultCard();
+    }
+    function renderCardStylePicker() {
+      var box = document.getElementById('card-style-picker');
+      if (!box) return;
+      var cur = getCardStyle();
+      box.innerHTML = CARD_STYLES.map(function(s) {
+        return '<button onclick="setCardStyle(\'' + s.id + '\')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap cursor-pointer transition ' +
+          (s.id === cur ? 'bg-pink-600 text-white shadow' : 'bg-gray-800 text-gray-300 hover:bg-gray-700') + '">' + s.label + '</button>';
+      }).join('');
+    }
+
+    function cardData(room) {
+      var gm = {};
+      (room.games || []).forEach(function(g) { gm[g.id] = calculateGamePoints(room, g); });
+      var stats = computeTotalStats(room, gm);
+      return {
+        room: room, gm: gm, stats: stats,
+        teams: computeTeamStats(room, stats),
+        badges: computeRoomBadges(room),
+        done: room.status === 'completed',
+        date: new Date(room.completedAt || Date.now()),
+        penalties: (room.penaltyResults || []).slice(-3),
+        champs: stats.filter(function(s) { return s.rank === 1; }),
+        gameRows: (room.games || []).map(function(g) {
+          var res = gm[g.id] || {};
+          var f = Object.keys(res).filter(function(m) { return res[m].rank === 1; });
+          return { g: g, winners: f, val: f.length ? res[f[0]].displayVal : '' };
+        })
+      };
+    }
+    function wrapText(c, text, maxW) {
+      var words = String(text).split(''), lines = [], line = '';
+      words.forEach(function(ch) {
+        if (c.measureText(line + ch).width > maxW && line) { lines.push(line); line = ch; }
+        else line += ch;
+      });
+      if (line) lines.push(line);
+      return lines;
+    }
+    // 띄어쓰기 단위 줄바꿈 (한 단어가 너무 길면 글자 단위)
+    function wrapWords(c, text, maxW) {
+      var words = String(text).split(' '), lines = [], line = '';
+      words.forEach(function(w) {
+        var test = line ? line + ' ' + w : w;
+        if (c.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+        else line = test;
+      });
+      if (line) lines.push(line);
+      var out = [];
+      lines.forEach(function(l) { if (c.measureText(l).width > maxW) out = out.concat(wrapText(c, l, maxW)); else out.push(l); });
+      return out;
+    }
+    function dateStr(d) { return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+    var KFONT = "'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+
+    // ---- 📰 신문 1면 ----
+    function drawCardNews(room) {
+      var d = cardData(room), W = 1080, P = 70;
+      var SERIF = "'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', serif";
+      var rows = d.stats.length, gr = d.gameRows.length;
+      var colRows = Math.max(rows, gr);
+      var H = 1060 + colRows * 58 + (d.penalties.length ? 120 + d.penalties.length * 46 : 0) + 120;
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var c = cv.getContext('2d');
+      c.fillStyle = '#f3ecdc'; c.fillRect(0, 0, W, H);
+      // 종이 결
+      for (var i = 0; i < 2500; i++) { c.fillStyle = 'rgba(120,100,60,' + (Math.random() * 0.05) + ')'; c.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+      var ink = '#1b1712';
+      c.fillStyle = ink; c.textAlign = 'center';
+      c.font = '900 92px ' + SERIF;
+      c.fillText('게임나이트 일보', W / 2, 130);
+      c.fillRect(P, 160, W - P * 2, 6); c.fillRect(P, 172, W - P * 2, 2);
+      c.font = '600 24px ' + SERIF;
+      c.textAlign = 'left'; c.fillText(dateStr(d.date), P, 205);
+      c.textAlign = 'right'; c.fillText(d.done ? '최종판 · 호외' : '속보 · 실시간', W - P, 205);
+      c.textAlign = 'center'; c.fillText('「' + room.name + '」 특집', W / 2, 205);
+      c.fillRect(P, 222, W - P * 2, 2);
+
+      var champ = d.champs.map(function(x) { return x.member; }).join('·');
+      var second = d.stats.filter(function(s) { return s.rank === 2; })[0];
+      var head = d.done ? champ + ', 정상에 서다' : champ + ', 독주 체제 굳히나';
+      var hfs = 100, hl;
+      do { c.font = '900 ' + hfs + 'px ' + SERIF; hl = wrapWords(c, head, W - P * 2); hfs -= 6; } while ((hl.length > 2 || (hl.length === 2 && hl[1].length < 3)) && hfs > 54);
+      if (hl.length === 1 && hfs > 94) { /* 한 줄이면 그대로 */ }
+      var y = hl.length === 1 ? 370 : 330;
+      hl.slice(0, 2).forEach(function(l) { c.fillText(l, W / 2, y); y += hfs + 14; });
+      if (hl.length === 1) y += 40;
+      c.font = '500 32px ' + SERIF;
+      var sub = '총 ' + fmtNum(d.champs[0].totalRP) + 'RP 기록' + (second ? ' … 2위 ' + second.member + '와 ' + fmtNum(d.champs[0].totalRP - second.totalRP) + '점 차' : '');
+      c.fillText(sub, W / 2, y); y += 40;
+
+      // 사진 상자 (망점)
+      var bx = P, by = y, bw = W - P * 2, bh = 300;
+      c.fillStyle = '#d9cfb8'; c.fillRect(bx, by, bw, bh);
+      c.save(); c.beginPath(); c.rect(bx, by, bw, bh); c.clip();
+      for (var yy = by; yy < by + bh; yy += 12) for (var xx = bx; xx < bx + bw; xx += 12) {
+        var dist = Math.hypot(xx - (bx + bw / 2), yy - (by + bh / 2)) / (bw / 2);
+        var r = Math.max(0.6, 4.2 * (1 - dist));
+        c.fillStyle = 'rgba(27,23,18,.55)'; c.beginPath(); c.arc(xx, yy, r, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+      c.strokeStyle = ink; c.lineWidth = 3; c.strokeRect(bx, by, bw, bh);
+      c.fillStyle = '#f3ecdc'; c.font = '120px ' + KFONT; c.fillText('🏆', W / 2, by + 150);
+      c.fillStyle = ink; c.fillRect(W / 2 - 230, by + 190, 460, 70);
+      c.fillStyle = '#f3ecdc'; c.font = '900 46px ' + SERIF; c.fillText(fitText(c, champ, 420), W / 2, by + 242);
+      c.fillStyle = ink; c.font = 'italic 500 22px ' + SERIF; c.textAlign = 'left';
+      c.fillText('▲ 이날의 주인공. ' + (d.done ? '트로피를 들어 올렸다.' : '선두를 지키고 있다.'), bx, by + bh + 32);
+      y = by + bh + 70;
+
+      // 두 단
+      var colW = (W - P * 2 - 40) / 2, lx = P, rx = P + colW + 40;
+      c.fillRect(P + colW + 19, y - 10, 2, colRows * 58 + 70);
+      c.textAlign = 'left'; c.font = '900 34px ' + SERIF;
+      c.fillText('■ 최종 순위', lx, y + 20); c.fillText('■ 종목별 결과', rx, y + 20);
+      y += 40; c.fillRect(lx, y, colW, 2); c.fillRect(rx, y, colW, 2); y += 10;
+      d.stats.forEach(function(s, i) {
+        var yy = y + 46 + i * 58;
+        c.textAlign = 'left'; c.font = '900 30px ' + SERIF;
+        c.fillText(s.rank + '.', lx, yy);
+        c.font = '700 30px ' + SERIF; c.fillText(fitText(c, s.member, colW - 220), lx + 60, yy);
+        c.textAlign = 'right'; c.font = '700 28px ' + SERIF; c.fillText(fmtNum(s.totalRP) + 'RP', lx + colW, yy);
+        c.fillStyle = 'rgba(27,23,18,.25)'; c.fillRect(lx, yy + 16, colW, 1); c.fillStyle = ink;
+      });
+      d.gameRows.forEach(function(r, i) {
+        var yy = y + 46 + i * 58;
+        c.textAlign = 'left'; c.font = '700 26px ' + SERIF;
+        c.fillText(fitText(c, r.g.name, colW - 200), rx, yy);
+        c.textAlign = 'right'; c.font = '900 26px ' + SERIF;
+        c.fillText(fitText(c, r.winners.length ? r.winners.join('·') + ' 승' : '진행 중', 190), rx + colW, yy);
+        c.fillStyle = 'rgba(27,23,18,.25)'; c.fillRect(rx, yy + 16, colW, 1); c.fillStyle = ink;
+      });
+      y += colRows * 58 + 60;
+      if (d.penalties.length) {
+        c.fillRect(P, y, W - P * 2, 3); y += 44;
+        c.textAlign = 'left'; c.font = '900 32px ' + SERIF; c.fillText('■ 사건·사고', P, y); y += 14;
+        d.penalties.forEach(function(p) { y += 46; c.font = '500 26px ' + SERIF; c.fillText(fitText(c, '· ' + p.member + ' 씨, 벌칙 「' + p.penalty + '」에 당첨돼 충격', W - P * 2), P, y); });
+        y += 30;
+      }
+      c.fillRect(P, H - 80, W - P * 2, 2);
+      c.textAlign = 'center'; c.font = '500 22px ' + SERIF;
+      c.fillText('발행: 얼티밋 미니게임 챔피언십 스코어보드 · 구독료 무료', W / 2, H - 45);
+      return cv;
+    }
+
+    // ---- 🎬 영화 포스터 ----
+    function drawCardMovie(room) {
+      var d = cardData(room), W = 1080, H = 1620;
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var c = cv.getContext('2d');
+      var TITLE = "'Black Han Sans', " + KFONT;
+      c.fillStyle = '#07070b'; c.fillRect(0, 0, W, H);
+      var sp = c.createRadialGradient(W / 2, 520, 20, W / 2, 520, 700);
+      sp.addColorStop(0, 'rgba(250,204,21,.55)'); sp.addColorStop(0.4, 'rgba(234,88,12,.18)'); sp.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = sp; c.fillRect(0, 0, W, H);
+      // 빛줄기
+      c.save(); c.globalCompositeOperation = 'lighter';
+      [-0.5, -0.25, 0, 0.25, 0.5].forEach(function(a) {
+        c.save(); c.translate(W / 2, -60); c.rotate(a * 0.6);
+        var g = c.createLinearGradient(0, 0, 0, 1100);
+        g.addColorStop(0, 'rgba(255,240,200,.16)'); g.addColorStop(1, 'rgba(255,240,200,0)');
+        c.fillStyle = g; c.beginPath(); c.moveTo(-18, 0); c.lineTo(18, 0); c.lineTo(140, 1100); c.lineTo(-140, 1100); c.closePath(); c.fill();
+        c.restore();
+      });
+      c.restore();
+      c.textAlign = 'center';
+      c.fillStyle = '#d6d3d1'; c.font = '600 26px ' + KFONT;
+      c.fillText(room.name + ' 제작  ·  A GAME NIGHT PICTURE', W / 2, 90);
+      c.font = '170px ' + KFONT; c.fillText('👑', W / 2, 440);
+      var champ = d.champs.map(function(x) { return x.member; }).join(' & ');
+      var gold = c.createLinearGradient(0, 470, 0, 640);
+      gold.addColorStop(0, '#fff7cc'); gold.addColorStop(0.5, '#facc15'); gold.addColorStop(1, '#b45309');
+      c.fillStyle = gold;
+      var fs = 190; c.font = fs + 'px ' + TITLE;
+      while (c.measureText(champ).width > W - 120 && fs > 80) { fs -= 10; c.font = fs + 'px ' + TITLE; }
+      c.shadowColor = 'rgba(250,204,21,.6)'; c.shadowBlur = 40;
+      c.fillText(champ, W / 2, 640); c.shadowBlur = 0;
+      c.fillStyle = '#ffffff'; c.font = 'italic 700 40px ' + KFONT;
+      c.fillText(d.done ? '"그 누구도 막을 수 없었다"' : '"아직 끝나지 않았다"', W / 2, 730);
+      c.fillStyle = '#fbbf24'; c.font = '800 34px ' + KFONT;
+      c.fillText('🏆 ' + fmtNum(d.champs[0].totalRP) + ' RP  ' + (d.done ? '최종 우승' : '현재 1위'), W / 2, 800);
+      var bl = (d.badges[d.champs[0].member] || []).slice(0, 3).map(function(b) { return b.icon + ' ' + b.label; }).join('   ');
+      if (bl) { c.fillStyle = '#e7e5e4'; c.font = '600 28px ' + KFONT; c.fillText(bl, W / 2, 850); }
+
+      // 크레딧 블록
+      var y = 950;
+      c.fillStyle = '#a8a29e'; c.font = '600 24px ' + KFONT; c.fillText('출 연', W / 2, y); y += 50;
+      var rest = d.stats.filter(function(s) { return s.rank !== 1; });
+      var roleOf = function(s) { return s.rank === 2 ? '조연' : (s.rank === 3 ? '조연' : (s.rank === d.stats[d.stats.length - 1].rank && d.stats.length > 3 ? '특별출연(꼴찌)' : '우정출연')); };
+      rest.forEach(function(s, i) {
+        if (y > 1300) return;
+        c.fillStyle = '#78716c'; c.font = '600 22px ' + KFONT; c.textAlign = 'right'; c.fillText(roleOf(s), W / 2 - 20, y);
+        c.fillStyle = '#f5f5f4'; c.font = '800 30px ' + KFONT; c.textAlign = 'left'; c.fillText(s.member + '  ' + fmtNum(s.totalRP), W / 2 + 10, y);
+        y += 44;
+      });
+      y = Math.max(y + 40, 1200);
+      c.textAlign = 'center';
+      var credit = d.gameRows.map(function(r) { return r.g.name + ' ' + (r.winners.length ? r.winners.join('·') : '미정'); }).join('  ·  ');
+      c.fillStyle = '#a8a29e'; c.font = '500 22px ' + KFONT;
+      wrapWords(c, '종목 감독  ' + credit, W - 160).slice(0, 3).forEach(function(l) { c.fillText(l, W / 2, y); y += 32; });
+      c.fillStyle = '#ffffff'; c.font = '72px ' + TITLE;
+      c.fillText((d.date.getMonth() + 1) + '월 대개봉', W / 2, H - 90);
+      c.fillStyle = '#57534e'; c.font = '500 18px ' + KFONT;
+      c.fillText('ULTIMATE GAME NIGHT SCOREBOARD PRESENTS', W / 2, H - 40);
+      return cv;
+    }
+
+    // ---- 👾 레트로 게임 ----
+    function drawCardRetro(room) {
+      var d = cardData(room), W = 1080, P = 70;
+      var PIX = "'Press Start 2P', monospace";
+      var KO = "'Black Han Sans', " + KFONT;
+      var H = 640 + d.stats.length * 76 + 90 + d.gameRows.length * 56 + 220;
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var c = cv.getContext('2d');
+      c.fillStyle = '#05010f'; c.fillRect(0, 0, W, H);
+      // 별
+      for (var i = 0; i < 140; i++) { c.fillStyle = ['#ffffff', '#ff4fd8', '#4ff3ff'][i % 3]; var s = Math.random() < 0.8 ? 3 : 6; c.fillRect(Math.random() * W | 0, Math.random() * H | 0, s, s); }
+      // 픽셀 테두리
+      var colors = ['#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#ff77a8'];
+      for (var x = 0; x < W; x += 24) { c.fillStyle = colors[(x / 24) % colors.length]; c.fillRect(x, 0, 24, 12); c.fillRect(x, H - 12, 24, 12); }
+      c.textAlign = 'center';
+      c.font = '56px ' + PIX;
+      ['#ff004d', '#ffec27'].forEach(function(col, k) { c.fillStyle = col; c.fillText('HIGH SCORES', W / 2 + (k ? 0 : 6), 140 + (k ? 0 : 6)); });
+      c.fillStyle = '#29adff'; c.font = '22px ' + PIX;
+      c.fillText(d.done ? '- GAME CLEAR -' : '- NOW PLAYING -', W / 2, 200);
+      c.fillStyle = '#ffffff'; c.font = '44px ' + KO; c.fillText(fitText(c, room.name, W - 2 * P), W / 2, 270);
+      // 챔피언 박스
+      var champ = d.champs.map(function(x) { return x.member; }).join(' & ');
+      c.fillStyle = '#ffec27'; c.fillRect(P, 310, W - P * 2, 190);
+      c.fillStyle = '#05010f'; c.fillRect(P + 8, 318, W - P * 2 - 16, 174);
+      c.fillStyle = '#ffec27'; c.font = '24px ' + PIX; c.fillText('PLAYER 1 WINS!', W / 2, 368);
+      c.fillStyle = '#ffffff'; c.font = '80px ' + KO; c.fillText(fitText(c, '👑 ' + champ, W - 2 * P - 60), W / 2, 460);
+      var y = 570;
+      c.font = '20px ' + PIX; c.fillStyle = '#00e436'; c.textAlign = 'left';
+      c.fillText('RANK', P, y); c.fillText('NAME', P + 190, y); c.textAlign = 'right'; c.fillText('SCORE', W - P, y);
+      y += 24;
+      var rankTxt = function(r) { return r === 1 ? '1ST' : r === 2 ? '2ND' : r === 3 ? '3RD' : r + 'TH'; };
+      d.stats.forEach(function(s, i) {
+        var yy = y + 50 + i * 76;
+        var col = colors[i % colors.length];
+        c.textAlign = 'left'; c.fillStyle = col; c.font = '30px ' + PIX; c.fillText(rankTxt(s.rank), P, yy);
+        c.fillStyle = '#ffffff'; c.font = '44px ' + KO; c.fillText(fitText(c, s.member, 440), P + 190, yy + 4);
+        c.textAlign = 'right'; c.fillStyle = col; c.font = '30px ' + PIX;
+        var sc = String(Math.round(s.totalRP * 10) / 10);
+        while (sc.length < 5) sc = '0' + sc;
+        c.fillText(sc, W - P, yy);
+        c.fillStyle = 'rgba(255,255,255,.18)';
+        for (var dx = P + 650; dx < W - P - 200; dx += 18) c.fillRect(dx, yy - 10, 6, 6);
+      });
+      y += d.stats.length * 76 + 70;
+      c.textAlign = 'left'; c.fillStyle = '#ff77a8'; c.font = '22px ' + PIX; c.fillText('STAGE RESULTS', P, y); y += 16;
+      d.gameRows.forEach(function(r, i) {
+        var yy = y + 44 + i * 56;
+        c.fillStyle = '#29adff'; c.font = '18px ' + PIX; c.textAlign = 'left'; c.fillText('ST' + (i + 1), P, yy);
+        c.fillStyle = '#ffffff'; c.font = '34px ' + KO; c.fillText(fitText(c, r.g.name, 420), P + 120, yy + 4);
+        c.textAlign = 'right'; c.fillStyle = r.winners.length ? '#ffec27' : '#5f574f'; c.font = '34px ' + KO;
+        c.fillText(fitText(c, r.winners.length ? '★ ' + r.winners.join(', ') : '...', 360), W - P, yy + 4);
+      });
+      c.textAlign = 'center'; c.fillStyle = '#ffffff'; c.font = '24px ' + PIX;
+      c.fillText(d.done ? 'GAME OVER' : 'INSERT COIN', W / 2, H - 90);
+      c.fillStyle = '#5f574f'; c.font = '14px ' + PIX; c.fillText('(C) ULTIMATE GAME NIGHT', W / 2, H - 50);
+      // 스캔라인
+      c.fillStyle = 'rgba(0,0,0,.22)'; for (var sy = 0; sy < H; sy += 4) c.fillRect(0, sy, W, 2);
+      return cv;
+    }
+
+    function drawResultCard(room, style) {
+      style = style || getCardStyle();
+      if (style === 'news') return drawCardNews(room);
+      if (style === 'movie') return drawCardMovie(room);
+      if (style === 'retro') return drawCardRetro(room);
+      return drawResultCardNeon(room);
+    }
+
+    function loadCardFonts() {
+      if (!document.fonts || !document.fonts.load) return Promise.resolve();
+      var list = ["900 40px 'Noto Serif KR'", "40px 'Black Han Sans'", "20px 'Press Start 2P'", "700 40px 'Pretendard'"];
+      var all = Promise.all(list.map(function(f) { return document.fonts.load(f, '가A1').catch(function() {}); }));
+      return Promise.race([all, new Promise(function(r) { setTimeout(r, 2500); })]);
     }
   </script>
 </body>
