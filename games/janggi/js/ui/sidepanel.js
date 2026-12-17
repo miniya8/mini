@@ -84,8 +84,8 @@ MJ.SidePanel = (function () {
     else if (skin.sprite) sp = MJ.spriteFor(skin.sprite, p.s, p.t);
     return { p, skin, king, sp, A: sp && sp.anims, fps: (sp && sp.fps) || fps0 };
   }
-  const dur = (U, an, k) => (U.A && U.A[an] ? U.A[an].n * (k || 1) / U.fps : 0);
-  const frameAt = (U, an, e, hold) => { const n = U.A[an].n, i = Math.floor(e * U.fps); return [an, hold && i >= n ? n - 1 : i % n]; };
+  const dur = (U, an, k) => (U.A && U.A[an] ? MJ.animDur(U.sp, an) * (k || 1) : 0);
+  const frameAt = (U, an, e, hold) => { const n = U.A[an].n, i = Math.floor(e * MJ.animFps(U.sp, an)); return [an, hold && i >= n ? n - 1 : i % n]; };
 
   function closeup(force) {
     const st = G(), lm = RD().state.lastMove, box = root.querySelector('.gs-close');
@@ -391,7 +391,7 @@ MJ.SidePanel = (function () {
       if (Math.floor(t * 10) % 2 === 0) root.querySelectorAll('.gs-king').forEach(box => {
         const k = box._king; if (!k || !k.sprite || k.portrait) return;
         const sp = MJ.spriteFor(k.sprite, box.dataset.side, 'K'); if (!sp || !sp.anims.dance) return;
-        const f = Math.floor(t * sp.fps * 0.8) % sp.anims.dance.n;
+        const f = Math.floor(t * MJ.animFps(sp, 'dance') * 0.9) % sp.anims.dance.n;
         if (box._f !== f) { box._f = f; drawKing(box, ['dance', f]); }
       });
     }

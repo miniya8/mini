@@ -188,7 +188,7 @@ MJ.PieceArt = (function () {
       const sheet = MJ.Assets.img(sp.sheet);
       if (sheet) {
         let [an, fi] = o.anim || sp.idle;
-        if (o.anim && MJ.SkinFX) { const m2 = MJ.SkinFX.mapAnim(piece, skin.id, an, sp); if (m2 && sp.anims[m2]) { fi = (fi | 0) % sp.anims[m2].n; an = m2; } }   // v4.37 성기사 타락 모습 등
+        if (o.anim && MJ.SkinFX) { const m2 = MJ.SkinFX.mapAnim(piece, skin.id, an, sp); if (m2 && sp.anims[m2]) { const n1 = (sp.anims[an] || {}).n || 1, n2 = sp.anims[m2].n; fi = /^(attack|ranged|ult)$/.test(an) && n1 !== n2 ? Math.min(n2 - 1, Math.floor((fi | 0) * n2 / n1)) : (fi | 0) % n2; an = m2; } }   // v4.37 성기사 타락 모습 등
         const A = sp.anims[an] || sp.anims.transform;
         const f = frameOf(A, fi);
         const isToken = isTokenFrame(sp, an, f);
@@ -384,6 +384,11 @@ MJ.PieceArt = (function () {
       g.fillStyle = gr0; g.fillRect(0, 0, w, h);
       const [an, fi] = anim || sp.thumb;
       const A = sp.anims[an];
+      if (!anim && king.headBox) {   // v4.43 용에 탄 왕처럼 얼굴이 작은 시트: 얼굴 둘레만 크게 [가운데 x, 가운데 y, 한 변]
+        const [bx, by, bs] = king.headBox, z = sp.fw / sp.frameW;
+        g.drawImage(sheet, (fi * sp.frameW + bx - bs / 2) * z, (A.row * sp.frameH + by - bs / 2) * z, bs * z, bs * z, 0, 0, w, h);
+        return;
+      }
       const k = (w * 1.05) / (sp.frameW === 240 ? 150 : sp.frameH); // 240x200 시트도 예전(200x150)과 같은 크기로
       const dw = sp.frameW * k, dh = sp.frameH * k;
       g.drawImage(sheet, fi * sp.fw, A.row * sp.fh, sp.fw, sp.fh, (w - dw) / 2, (h - dh) / 2 + h * 0.04, dw, dh);

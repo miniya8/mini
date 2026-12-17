@@ -45,6 +45,8 @@ MJ.Special = (function () {
     'zodiac-king': { main: '#b9a0ff', sub: '#ffe08a', deep: '#04061a', glow: '#e8e0ff', bg: ['#141a4a', '#02030c'], particle: 'star', bgFx: 'rays', label: '별자리 청룡', text: { check: '어흥! 호랑이 별이 노린다!', mate: '오늘 밤하늘의 주인은 나다!' }, enter: 'power', font: 'metal', sfx: ['transform_zodiac', 'slam'], motion: ['transform', 'ranged'] },
     'paladin-king': { main: '#ffd86a', sub: '#fff6c8', deep: '#1a1206', glow: '#fff2c0', bg: ['#4a3a14', '#0a0804'], particle: 'star', bgFx: 'rays', label: '성검왕', text: { check: '성검이 너를 심판한다!', mate: '빛이 승리했다!' }, enter: 'power', font: 'metal', sfx: ['transform_paladin', 'slam'], motion: ['transform', 'ranged'] },
     'xmas-king': { main: '#ff4a5a', sub: '#4dd47a', deep: '#1a0406', glow: '#fff0e0', bg: ['#5a1018', '#0c0204'], particle: 'star', bgFx: 'rays', label: '산타 왕', text: { check: '딸랑딸랑! 장군이요~', mate: '메리 크리스마스! 내가 이겼다!' }, enter: 'power', font: 'metal', sfx: ['transform_xmas', 'slam'], motion: ['transform', 'ranged'] },
+    'dragons-king': { main: '#ffb43a', sub: '#ff5a1a', deep: '#1a0602', glow: '#fff0c0', bg: ['#5a2408', '#0a0301'], particle: 'flame', bgFx: 'rays', label: '황금 화염룡의 왕', text: { check: '용의 숨결을 받아라!', mate: '용의 시대가 열렸다!' }, enter: 'power', font: 'metal', sfx: ['transform_dragons', 'slam'], motion: ['transform', 'awake', 'batk'] },
+    'cards-king': { main: '#ffd86a', sub: '#ff4a5a', deep: '#1a0408', glow: '#fff6dc', bg: ['#4a0c1a', '#0a0204'], particle: 'star', bgFx: 'rays', label: '카드 왕', text: { check: '올인이다, 장군!', mate: '로열 플러시!' }, enter: 'spin', font: 'metal', sfx: ['transform_cards', 'slam'], motion: ['transform', 'awake', 'ult'] },
     'beasts-king': { main: '#ffd86a', sub: '#5ab8ff', deep: '#140c02', glow: '#fff2c0', bg: ['#4a3410', '#080502'], particle: 'star', bgFx: 'rays', label: '황룡 황제', text: { check: '오방진 발동!', mate: '오방신수가 지켜 냈다!' }, enter: 'power', font: 'metal', sfx: ['transform_beasts', 'slam'], motion: ['transform', 'ranged'] },
     'gundam-king':     { main: '#ffcf3a', sub: '#ff3b3b', deep: '#1a0a02', glow: '#fff3c4', bg: ['#3a1206', '#0a0301'], particle: 'spark', bgFx: 'grid', label: '메카 군단 총지휘관', text: { check: '전 화력 집중!', mate: '작전 완료!' }, enter: 'drop', font: 'metal', sfx: ['transform_gundam'] },
   };
@@ -73,7 +75,7 @@ MJ.Special = (function () {
   function cutin(o) {
     const SP = of(o.king), T = styleOf(o.king, o.side); if (!T) return 0;
     const now = performance.now(); if (now < busyUntil) return 0;
-    const dur = SP ? (o.mate ? 2700 : o.entrance ? 2400 : 1900) : (o.mate ? 2300 : o.entrance ? 2000 : 1600);
+    const dur = SP ? (o.mate ? 3700 : o.entrance ? 3000 : 2400) : (o.mate ? 3400 : o.entrance ? 2800 : 2200);
     const tx = T.text || {};
     if (o.text === '장군!' && tx.check) o = Object.assign({}, o, { text: tx.check, sub: '장군!' });
     if (o.text === '외통!' && tx.mate) o = Object.assign({}, o, { text: tx.mate, sub: '외통!' });
@@ -144,9 +146,9 @@ MJ.Special = (function () {
       }
       // 캐릭터
       if (sp && MJ.Assets.img(sp.sheet)) {
-        const sheet = MJ.Assets.img(sp.sheet), fps = T.fps || 9;
-        let e = Math.floor(t * fps), an = 'transform', f = sp.anims.transform.n - 1;   // 끝나면 포즈로 멈춤
-        for (const [a, n] of seq) { if (e < n) { an = a; f = e % sp.anims[a].n; break; } e -= n; }
+        const sheet = MJ.Assets.img(sp.sheet);
+        let e = t, an = 'transform', f = sp.anims.transform.n - 1;   // 끝나면 포즈로 멈춤
+        for (const [a, n] of seq) { const q = MJ.animFps(sp, a) * 1.1; if (e < n / q) { an = a; f = Math.floor(e * q) % sp.anims[a].n; break; } e -= n / q; }   // v4.43 동작별 속도
         if (an + f === lastKey) { requestAnimationFrame(frame); return; }   // 같은 그림이면 다시 그리지 않음
         lastKey = an + f; cg.clearRect(0, 0, 520, 520);
         const A = sp.anims[an];
@@ -340,7 +342,7 @@ MJ.Special = (function () {
     (function tick(n) {
       if (!el.isConnected) return;
       if (sp && MJ.Assets.img(sp.sheet)) {
-        const A = sp.anims[anim], f = Math.min(A.n - 1, Math.floor((n - t0) / 1000 * (T.fps || 10)));
+        const A = sp.anims[anim], f = Math.min(A.n - 1, Math.floor((n - t0) / 1000 * MJ.animFps(sp, anim)));
         if (last !== f) {
           last = f; g.clearRect(0, 0, 160, 160);
           const kk = 160 / sp.tokenDiam * 0.4, dw = sp.frameW * kk, dh = sp.frameH * kk;
@@ -387,21 +389,21 @@ MJ.Special = (function () {
    * 시트에 있는 변신·이동·공격·원거리 프레임을 그대로 쓰고, 뛰기·회전·흔들기 몸짓만 더함
    * 항목: { an: 동작, dur: 초, loop, hold: 고정 프레임, from: 시작 프레임, mo: 몸짓, fx: 시작할 때 효과 } */
   const ROUTINES = {
-    '황금 검무': (A, f, T, R, P) => [T, { an: 'attack', dur: A.attack.n / f, mo: 'hop', fx: 'sparks' }, { an: 'attack', dur: A.attack.n / f, mo: 'hop swing', fx: 'sparks' }, P(0.45, 'bounce'), R],
-    '망토 회전': (A, f, T, R, P) => [T, { an: 'move', dur: 1.3, loop: true, mo: 'spin hop', fx: 'ring' }, P(0.6, 'bounce', 'sparks'), R],
-    '승리 포즈': (A, f, T, R, P) => [T, P(1.4, 'bounce', 'sparks'), R],
-    '기합 모으기': (A, f, T, R, P) => A.ranged ? [T, { an: 'ranged', dur: 1.0, hold: 1, mo: 'shake', fx: 'ring' }, { an: 'ranged', dur: (A.ranged.n - 2) / f, from: 2, fx: 'sparks' }, P(0.5, 'breath'), R] : null,
-    '두리번두리번': (A, f, T, R, P) => [T, { an: 'move', dur: 1.5, hold: 0, mo: 'look breath' }, P(0.5, 'high', 'sparks'), R],
-    '공중제비': (A, f, T, R, P) => [T, { an: 'move', dur: 0.4, hold: 1, mo: 'breath' }, { an: 'move', dur: 0.75, hold: 2, mo: 'flip', fx: 'dust' }, P(0.55, 'bounce', 'sparks'), R],
-    '총총 산책': (A, f, T, R, P) => [T, { an: 'move', dur: 1.6, loop: true, mo: 'hop look' }, P(0.4, 'breath'), R],
+    '황금 검무': (A, D, T, R, P) => [T, { an: 'attack', dur: D('attack'), mo: 'hop', fx: 'sparks' }, { an: 'attack', dur: D('attack'), mo: 'hop swing', fx: 'sparks' }, P(0.45, 'bounce'), R],
+    '망토 회전': (A, D, T, R, P) => [T, { an: 'move', dur: 1.3, loop: true, mo: 'spin hop', fx: 'ring' }, P(0.6, 'bounce', 'sparks'), R],
+    '승리 포즈': (A, D, T, R, P) => [T, P(1.4, 'bounce', 'sparks'), R],
+    '기합 모으기': (A, D, T, R, P) => A.ranged ? [T, { an: 'ranged', dur: 1.0, hold: 1, mo: 'shake', fx: 'ring' }, { an: 'ranged', dur: (A.ranged.n - 2) / A.ranged.n * D('ranged'), from: 2, fx: 'sparks' }, P(0.5, 'breath'), R] : null,
+    '두리번두리번': (A, D, T, R, P) => [T, { an: 'move', dur: 1.5, hold: 0, mo: 'look breath' }, P(0.5, 'high', 'sparks'), R],
+    '공중제비': (A, D, T, R, P) => [T, { an: 'move', dur: 0.4, hold: 1, mo: 'breath' }, { an: 'move', dur: 0.75, hold: 2, mo: 'flip', fx: 'dust' }, P(0.55, 'bounce', 'sparks'), R],
+    '총총 산책': (A, D, T, R, P) => [T, { an: 'move', dur: 1.6, loop: true, mo: 'hop look' }, P(0.4, 'breath'), R],
   };
   let lastRoutine = '';
   function routine(sp, f) {
-    const A = sp.anims, T = { an: 'transform', dur: A.transform.n / f }, R = { an: 'revert', dur: A.revert.n / f };
+    const A = sp.anims, D = n => MJ.animDur(sp, n) / f, T = { an: 'transform', dur: D('transform') }, R = { an: 'revert', dur: D('revert') };
     const P = (dur, mo, fx) => ({ an: 'transform', dur, hold: A.transform.n - 1, mo, fx });   // 변신 마지막 = 왕관 쓴 포즈
     const names = Object.keys(ROUTINES).filter(n => n !== lastRoutine);
     for (let tries = 0; tries < 10; tries++) {
-      const n = names[Math.floor(Math.random() * names.length)], q = ROUTINES[n](A, f, T, R, P);
+      const n = names[Math.floor(Math.random() * names.length)], q = ROUTINES[n](A, D, T, R, P);
       if (q) { lastRoutine = n; return q; }
     }
     return [T, P(1.2, 'bounce'), R];

@@ -44,6 +44,10 @@ MJ.SkillFX = (function () {
       n: ['방탄 방패', '전파 방해', '의무병 투입', '진지 교대', '급속 기동', '헬기 수송', '제독 작업', '보병 전진', '벙커 구축', '정밀 유도탄'] },
     steampunk: { c: '#d0a050', c2: '#fff0c8', shape: 'gear', bind: 'gears', fall: { shape: 'dot', col: '#3a2a1a', n: 2, big: 1, trail: 1 }, hit: 'steamBlast', fin: '증기 대포 최후의 한 발',
       n: ['황동 장갑판', '톱니 잠금', '태엽 재가동', '기관 교체', '증기 과부하', '비행선 수송', '증기 세척', '자동인형 행진', '보일러 요새', '증기 대포'] },
+    dragons: { c: '#ffb43a', c2: '#4ac8ff', shape: 'flame', bind: 'ice', fall: { shape: 'flame', col: '#ff5a1a', n: 9, trail: 1 }, hit: 'fireBreath', ult: 'dragonUlt', fin: '일곱 용의 최후의 숨결',
+      n: ['용의 비늘', '얼음룡의 숨결', '용알 부화', '기수 교대', '번개룡의 질주', '바람룡의 비행', '수정룡의 정화', '용기사단 출격', '용의 둥지', '용암 브레스'] },
+    cards: { c: '#ffd86a', c2: '#ff4a5a', shape: 'emoji', emo: ['♠️', '♥️', '♦️', '♣️'], bind: 'cards', fall: { shape: 'emoji', emo: ['🃏', '🔥', '♠️'], n: 6, trail: 1 }, hit: 'cardBurst', ult: 'cardUlt', fin: '마지막 패 · 로열 플러시',
+      n: ['카드 방패', '봉인된 패', '버린 패 되살리기', '패 바꿔치기', '연속 뽑기', '소매 속 순간이동', '새 카드 뭉치', '잭의 행진', '카드로 쌓은 성', '불타는 조커'] },
     beasts: { c: '#ffd86a', c2: '#5ab8ff', shape: 'glow', bind: 'ice', fall: { shape: 'flame', col: '#ff5a1a', n: 9, trail: 1 }, hit: 'phoenix', fin: '오방신수 강림',
       n: ['현무의 등껍질', '청룡의 한기', '주작의 재생', '음양 교대', '백호의 질주', '기린의 발걸음', '해태의 심판', '신수 행차', '오방 결계', '주작의 화염'] },
     zodiac: { c: '#bfe0ff', c2: '#ffe9a0', shape: 'star', bind: 'stars', fall: { shape: 'glow', col: '#ffb060', n: 3, big: 1, trail: 1 }, hit: 'explosion', ult: 'zodiacFin', fin: '별자리의 종장',
@@ -78,6 +82,7 @@ MJ.SkillFX = (function () {
     stone: (K, x, y, cell) => { const f = F(); f.S({ type: 'rays', x, y, col: '#b8ffb0', dur: 0.9, R: 2 }); f.S({ type: 'cracks', x, y, col: '#e0dcc8', dur: 2, seed: 23 }); f.burst(x, y, 14, { p: { shape: 'chip', col: '#b8b4a4', size: cell * 0.06, ay: 500, add: false }, v0: 60, v1: 180 }); },
     domain: (K, x, y, cell) => F().S({ type: 'domain', x, y, col: K.c, dur: 2 }),
     card: (K, x, y, cell) => { F().S({ type: 'card', x, y, col: '#ffd400', dur: 1.9 }); ring(K, x, y, cell, 0.4, 1.5, 0.4, '#ffd400'); },
+    cards: (K, x, y, cell) => { MJ.SkinFX2.cage(x, y); ring(K, x, y, cell, 0.4, 1.5, 0.5, K.c); },   // v4.43 트럼프 카드 봉인
     net: (K, x, y, cell) => { const f = F(); f.S({ type: 'net', x, y, dur: 1.8 }); f.P({ x: x - cell * 3, y, vx: cell * 7, shape: 'baseball', size: cell * 0.13, life: 0.42, add: false, vr: 20 }); },
     ribbon: (K, x, y, cell) => F().S({ type: 'ribbon', x, y, dur: 2 }),
     cranes: (K, x, y, cell) => F().S({ type: 'orbit', kind: 'crane', x, y, n: 8, R: 1.5, spd: 2.4, conv: true, dur: 2 }),

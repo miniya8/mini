@@ -102,6 +102,14 @@ MJ.register('sfx', [
   { id: 'transform_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },   // v4.25 귀여운 인형들: 먹방 팩 재사용
   { id: 'move_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
   { id: 'capture_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
+  { id: 'transform_dragons', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 0.0, dur: 1.437 },   // v4.43 용기사단: 기 워리어즈 팩 재사용
+  { id: 'move_dragons', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 1.65, dur: 0.549 },
+  { id: 'capture_dragons', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 2.4, dur: 0.836 },
+  { id: 'dance_dragons', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 3.45, dur: 0.94 },
+  { id: 'transform_cards', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },   // v4.43 트럼프 카드: 아이돌 팩 재사용(밝은 소리)
+  { id: 'move_cards', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
+  { id: 'capture_cards', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
+  { id: 'dance_cards', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 3.75, dur: 2.247 },
   { id: 'transform_beasts', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 0.0, dur: 1.437 },   // v4.38 오방신수: 무협 팩
   { id: 'move_beasts', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 1.65, dur: 0.549 },
   { id: 'capture_beasts', buf: true, sprite: 'assets/audio/sfx/pack_wuxia.mp3', start: 2.4, dur: 0.836 },

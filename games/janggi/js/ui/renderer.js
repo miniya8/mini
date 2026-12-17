@@ -576,7 +576,7 @@ MJ.Renderer = function (canvas, opt) {
   function play(a, name, loop) {
     if (!a.sp) { a.anim = null; return 0; }
     a.anim = name; a.t0 = clock; a.loop = !!loop;
-    return a.sp.anims[name].n / (a.sp.fps * speed());
+    return MJ.animDur(a.sp, name) / speed();
   }
   function tween(a, x, y, dur, hop) { a.tw = { pts: [[a.x, a.y], [x, y]], t0: clock, dur, hop: hop || 0 }; }
   /* 여러 점을 잇는 길을 따라 이동 (마·상 꺾이는 행마) */
@@ -606,7 +606,7 @@ MJ.Renderer = function (canvas, opt) {
   function frameOf(a) {
     if (!a.sp || !a.anim) return null;
     const A = a.sp.anims[a.anim];
-    let f = Math.floor((clock - a.t0) * a.sp.fps * speed());
+    let f = Math.floor((clock - a.t0) * MJ.animFps(a.sp, a.anim) * speed());
     f = a.loop ? f % A.n : Math.min(A.n - 1, f);
     return [a.anim, f];
   }
@@ -630,14 +630,14 @@ MJ.Renderer = function (canvas, opt) {
       if (t < nt || i === S.selected || dancers.size >= (MJ.LITE ? 1 : 3)) continue;
       if (t - lastDanceStart < 3.5) { nextDance.set(p.id, t + 2 + Math.random() * 4); continue; }   // 춤 시작 사이 간격
       lastDanceStart = t;
-      const f = sp.fps * speed(), A = sp.anims;
-      const seq = spk && (!A.dance || Math.random() < 0.8) ? MJ.Special.routine(sp, f)
-        : [{ an: 'transform', dur: A.transform.n / f }, { an: 'dance', dur: 2 * A.dance.n / f, loop: true }, { an: 'revert', dur: A.revert.n / f }];
+      const v = speed(), A = sp.anims, D = n => MJ.animDur(sp, n) / v;
+      const seq = spk && (!A.dance || Math.random() < 0.8) ? MJ.Special.routine(sp, v)
+        : [{ an: 'transform', dur: D('transform') }, { an: 'dance', dur: 2 * D('dance'), loop: true }, { an: 'revert', dur: D('revert') }];
       dancers.set(i, { id: p.id, sp, t0: t, seq, spk, end: t + seq.reduce((a, b) => a + b.dur, 0) });
       if (t - lastDanceSfx > 6 && canvas.id === 'gameCanvas' && canvas.offsetParent) {
         lastDanceSfx = t;
         const sid = p.t === 'K' ? ((kingFor(p.s) || {}).id || '').replace(/-king$/, '') : skinFor(p).id;
-        MJ.Audio.sfx('dance', p.s, null, sid, null, { vol: 0.55, delay: A.transform.n / f });
+        MJ.Audio.sfx('dance', p.s, null, sid, null, { vol: 0.55, delay: D('transform') });
       }
     }
   }
@@ -651,7 +651,7 @@ MJ.Renderer = function (canvas, opt) {
         const n = d.sp.anims[q.an].n;
         let f;
         if (q.hold != null) f = q.hold;
-        else { f = Math.floor(el * d.sp.fps * speed()) + (q.from || 0); f = q.loop ? f % n : Math.min(n - 1, f); }
+        else { f = Math.floor(el * MJ.animFps(d.sp, q.an) * speed()) + (q.from || 0); f = q.loop ? f % n : Math.min(n - 1, f); }
         if (q.fx && d.fxDone !== j) { d.fxDone = j; d.fxNow = q.fx; } else d.fxNow = null;
         return { anim: [q.an, Math.max(0, Math.min(n - 1, f))], mo: q.mo, u: el / q.dur, el };
       }
@@ -775,7 +775,7 @@ MJ.Renderer = function (canvas, opt) {
       return;
     }
     const B = actor(piece, 0); B.x = x; B.y = y; B.sp = sp; B.proj = true; B.rot = 0; B.pscale = big ? 1.45 : 1.05;
-    const d = play(B, 'boom'); B.until = clock + d + 0.05;
+    const d = play(B, big && sp.anims.boom2 ? 'boom2' : 'boom'); B.until = clock + d + 0.05;
     const sk = skinFor(piece), c = (sk && sk.projGlow && (sk.projGlow[piece.t] || sk.projGlow.all)) || auraOf(piece.s);
     self.fx('ring', { x, y, color: c, life: big ? 0.55 : 0.35 });
   }
@@ -825,10 +825,12 @@ MJ.Renderer = function (canvas, opt) {
       const tier = !V ? 0 : (m.cap.t === 'R' || cb.check) ? 3 : m.cap.t === 'P' ? 1 : 2;
       const vari = Math.floor(Math.random() * 3);   // 공격 변형 3가지: 연타 수·이펙트 색·띄우기 방식
       const pal = [[auraOf(piece.s), '#ffffff'], ['#ffd34d', '#fff3b0'], ['#7fe8ff', '#e8fbff']][vari];
-      const hits = tier <= 1 ? 1 : tier === 2 ? 2 + (vari === 2 ? 1 : 0) : 3 + (vari === 1 ? 1 : 0);
+      const closeup = sp && (sp.anims.ranged || sp.anims.ult) ? 1 : 0;   // v4.43 필살기를 이어 쓰는 시트는 연타를 한 번 줄여 동작을 제 속도로 보여 줌
+      const hits = tier <= 1 ? 1 : tier === 2 ? 2 - closeup + (vari === 2 ? 1 : 0) : 3 - closeup + (vari === 1 ? 1 : 0);
       const mx = (fx + tx) / 2, my = (fy + ty) / 2;
       if (tier >= 2) cineOn(mx, my, tier === 3 ? 1.2 : 1.1, { sl: tier === 3 ? 0.7 : 0, lb: tier === 3 ? 1 : 0, pts: [[fx, fy], [tx, ty]] });
       if (sp) yield play(A, 'transform');
+      cb.depart && cb.depart();
       const upg = skinFor(piece) && skinFor(piece).upg;   // v4.26 초기 스킨 업그레이드: 원거리 그림이 없으면 공격 동작 + 빛 탄환
       const fbRanged = !!(V && sp && !sp.anims.ranged && upg && upg.ranged && upg.ranged.includes(piece.t) && sp.anims.attack && dist >= cell * 1.9);
       const canRanged = V && sp && (sp.anims.ranged || fbRanged) && dist >= cell * 1.9;
@@ -862,7 +864,7 @@ MJ.Renderer = function (canvas, opt) {
         if (SPK === 'dash') { A.ghost = true; }
         if (SPK === 'step') { hopH = cell * 0.16; }
         squash(A, 'crouch', 0.14 / spd); yield 0.11 / spd;
-        let travel = Math.max(0.24, L / (cell * (sp ? (jumpy ? 4.6 : 5.8) : 9))) / spd;
+        let travel = Math.max(sp ? 0.42 : 0.24, L / (cell * (sp ? (jumpy ? 3.6 : 4.4) : 9))) / spd;
         if (V && tier >= 2) travel *= 0.8;               // 돌진은 조금 더 빠르게
         if (SPK === 'jump') travel *= 1.6;
         if (SPK === 'dash') travel *= 0.8;
@@ -917,6 +919,12 @@ MJ.Renderer = function (canvas, opt) {
                 boomAt(piece, sp, V.x, V.y, true);
                 finisher(V, ux, uy, tier, pal, piece, cb);
                 rest = rt * 0.35;
+              } else if (sp.anims.ult) {   // v4.43 필살기 줄이 있는 시트: 가까이서 필살기 → 큰 폭발
+                const rt = play(A, 'ult');
+                yield rt * 0.62;
+                boomAt(piece, sp, V.x, V.y, true);
+                finisher(V, ux, uy, tier, pal, piece, cb);
+                rest = rt * 0.38;
               } else {
                 quick();
                 tween(A, A.x + ux / ul * cell * 0.15, A.y + uy / ul * cell * 0.15, wait, 0);
@@ -939,7 +947,7 @@ MJ.Renderer = function (canvas, opt) {
           const h = play(V, 'hit');
           yield Math.max(h * 0.6, rest);
           const d = play(V, 'death');
-          if (sp && !canRanged && A.anim === 'attack') play(A, 'attack'), (A.t0 -= (sp.anims.attack.n - 1) / (sp.fps * spd)); // 마지막 자세 유지
+          if (sp && !canRanged && A.anim === 'attack') play(A, 'attack'), (A.t0 -= (sp.anims.attack.n - 0.5) / (MJ.animFps(sp, 'attack') * spd)); // 마지막 자세 유지
           yield d + 0.15 / spd;
         } else {
           yield Math.max(0.2 / spd, rest);
@@ -947,12 +955,18 @@ MJ.Renderer = function (canvas, opt) {
         V.fade = { t0: clock, dur: 0.3 / spd };
         cb.vanish && cb.vanish();
         yield 0.2 / spd;
+        // v4.43 처음 잡은 기물의 각성: 포효·카드 회오리 동작을 한 번 끝까지 보여 줌
+        const woke = !!(MJ.SkinFX && MJ.SkinFX.wake(self, piece, canRanged ? m.from : m.to));
+        if (woke && sp && sp.anims.awake) {
+          A.flip = defaultFlip(piece);
+          yield play(A, 'awake') + 0.1 / spd;
+        }
         // 승리 포즈 (중간 이상)
-        if (sp && tier >= 2 && sp.anims.dance) {
+        else if (sp && tier >= 2 && sp.anims.dance) {
           A.flip = defaultFlip(piece);
           const one = play(A, 'dance', true);
           self.fx('sparks', { x: A.x, y: A.y - radius(piece) * 0.4, color: pal[0], n: tier === 3 ? 26 : 14 });
-          yield Math.min(one, (tier === 3 ? 1.0 : 0.6) / spd);
+          yield Math.min(one, (tier === 3 ? 1.5 : 1.0) / spd);
         }
         cineOff();
         if (sp) { const back = (canRanged ? Math.max(0.22, dist / (cell * 7)) : 0.2) / spd; play(A, 'move', true); tween(A, tx, ty, back, 0); yield back; }
@@ -964,7 +978,7 @@ MJ.Renderer = function (canvas, opt) {
       cineOff();
       if (sp && specialK(piece)) {
         const n = sp.anims.transform.n;
-        A.anim = 'transform'; A.loop = false; A.t0 = clock - (n - 1) / (sp.fps * spd);
+        A.anim = 'transform'; A.loop = false; A.t0 = clock - (n - 0.5) / (MJ.animFps(sp, 'transform') * spd);
         A.flip = defaultFlip(piece);
         self.fx('sparks', { x: A.x, y: A.y - radius(piece) * 0.4, color: (MJ.Special.of(kingFor(piece.s)) || {}).main, n: V ? 24 : 12 });
         const pose = (V ? 0.55 : 0.38) / spd;
@@ -1001,7 +1015,7 @@ MJ.Renderer = function (canvas, opt) {
         const stop = Math.min(cell * 0.8, dist * 0.6), run1 = Math.max(0.22, (dist - stop) / (cell * 9)) / spd;
         if (sp) play(A, 'move', true);
         A.ghost = true; tween(A, kx - ux * stop, ky - uy * stop, run1, cell * 0.2); near(); yield run1; A.ghost = false;
-        if (sp) { const tot = play(A, 'attack'), hitAt = (sp.impact / sp.anims.attack.n) * tot; yield hitAt * 0.6; slowmo(0.22, 1.1); yield hitAt * 0.4; }
+        if (sp) { const ul = !!sp.anims.ult, tot = play(A, ul ? 'ult' : 'attack'), hitAt = (ul ? 0.62 : sp.impact / sp.anims.attack.n) * tot; yield hitAt * 0.6; slowmo(0.22, 1.1); yield hitAt * 0.4; if (ul) boomAt(p, sp, kx, ky, true); }
         else { slowmo(0.3, 0.8); tween(A, kx - ux * cell * 0.35, ky - uy * cell * 0.35, 0.14, cell * 0.3); yield 0.14; }
       }
       fxImpact(kx, ky, p.s); hitstop(200); shake = Math.max(shake, 20); flash(0.6); slowmo(0.3, 1);
@@ -1009,7 +1023,7 @@ MJ.Renderer = function (canvas, opt) {
       cb.impact && cb.impact();
       if (V.sp) { yield Math.max(0.35, play(V, 'hit')); yield play(V, 'death') + 0.35 / spd; } else yield 0.9;
       V.fade = { t0: clock, dur: 0.3 };
-      if (sp && sp.anims.dance) { A.flip = defaultFlip(p); yield Math.min(0.9, play(A, 'dance', true)); } else yield 0.3;
+      if (sp && sp.anims.dance) { A.flip = defaultFlip(p); yield Math.min(1.5, play(A, 'dance', true)); } else yield 0.3;
       cineOff();
       if (Math.abs(A.x - ax) + Math.abs(A.y - ay) > 2) { if (sp) play(A, 'move', true); tween(A, ax, ay, 0.28 / spd, 0); yield 0.28 / spd; }
       if (sp) yield play(A, 'revert');

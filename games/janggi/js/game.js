@@ -511,11 +511,13 @@ MJ.Game = (function () {
     let givesCheck = false;
     if (m.cap) { const kI = st.board.findIndex(q => q && q.t === 'K' && q.s !== side); givesCheck = kI >= 0 && R.genMoves(st.board, side).some(x => x.to === kI); }
     if (MJ.Mood && m.cap) MJ.Mood.capture({ ply: st.ply + 1, side, piece, cap: m.cap, check: givesCheck });
-    if (MJ.Zodiac) MJ.Zodiac.move(rd, m, piece, side, lo());   // v4.36 별가루 꼬리
-    if (MJ.SkinFX) MJ.SkinFX.move(rd, m, piece, side, lo());
-    if (MJ.ThemeFX) MJ.ThemeFX.move(rd, m, piece, side, lo());   // v4.38 스킨별 이동 궤적   // v4.37 빛 기둥·눈 발자국·썰매
     rd.animateMove(m, piece, {
       check: givesCheck,
+      depart: () => {   // v4.43 변신을 마치고 실제로 달려 나갈 때 궤적·발자국이 시작됨 (전에는 변신 중에 먼저 나왔음)
+        if (MJ.Zodiac) MJ.Zodiac.move(rd, m, piece, side, lo());
+        if (MJ.SkinFX) MJ.SkinFX.move(rd, m, piece, side, lo());
+        if (MJ.ThemeFX) MJ.ThemeFX.move(rd, m, piece, side, lo());
+      },
       vanish: () => flyCapture(m.cap, m.to),
       impact: () => {
         rd.fxAt('slash', m.to, { color: MJ.CONFIG.sides[side].light });
@@ -943,7 +945,7 @@ MJ.Game = (function () {
     if (cereOn) setTimeout(() => {
       if (st !== me) return;
       MJ.Show.ceremony({ side: winner, king: wk, title: mate ? '외통승리!' : '승리!', quote: pick(MJ.quotesOf(wk, 'win')) });
-    }, mate ? 1700 : 1000);
+    }, mate ? 3000 : 1000);
     setTimeout(() => {
       if (st !== me) return;
       if (mate) {

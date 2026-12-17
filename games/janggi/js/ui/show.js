@@ -203,12 +203,12 @@ MJ.Show = (function () {
       const t = (now - t0) / 1000;
       g.clearRect(0, 0, 340, 340);
       if (sp && MJ.Assets.img(sp.sheet)) {
-        let an, f; const tr = sp.anims.transform.n / sp.fps;
-        if (t < tr) { an = 'transform'; f = Math.floor(t * sp.fps); }
+        let an, f; const tr = MJ.animDur(sp, 'transform');
+        if (t < tr) { an = 'transform'; f = Math.floor(t * MJ.animFps(sp, an)); }
         else {
-          let e = t - tr; const L = seq.map(([a, n]) => sp.anims[a].n * Math.min(n, 3) / sp.fps), tot = L.reduce((a, b) => a + b, 0);
+          let e = t - tr; const L = seq.map(([a, n]) => MJ.animDur(sp, a) * Math.min(n, 3)), tot = L.reduce((a, b) => a + b, 0);
           e %= tot; let i = 0; while (e >= L[i]) { e -= L[i]; i++; }
-          an = seq[i][0]; f = Math.floor(e * sp.fps) % sp.anims[an].n;
+          an = seq[i][0]; f = Math.floor(e * MJ.animFps(sp, an)) % sp.anims[an].n;
         }
         const r = 70, bob = an === 'dance' ? 0 : Math.abs(Math.sin(t * 3)) * -6;
         MJ.PieceArt.draw(g, 170, 340 - 22 - 51 * (2 * r * 1.04 / 66) + bob, r, { s: o.side, t: 'K' }, { king: k, anim: [an, f], noBadge: true, glowPulse: 0.5 + 0.5 * Math.sin(t * 4) });

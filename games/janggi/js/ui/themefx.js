@@ -90,6 +90,14 @@ MJ.ThemeFX = (function () {
       trail: { K: 'goldcloud', R: 'lightning', C: 'flame', H: 'thunderhoof', E: 'water', A: 'flame', P: 'wind' },
       hit: { K: 'dragonCoil', R: 'bolt', C: 'phoenix', H: 'bolt', E: 'geyser', A: 'roarWave', P: 'claws' }, chk: 'pentagram', fin: 'fivebeasts', ult: 'beastsUlt',
       words: { cap: ['신수의 일격!', '천벌!'], chk: ['오방진 발동!', '사신수 강림!'], win: ['오방신수가 지켜 냈다!'], ult: ['오방 합격!', '신수 강림!'], combo: ['신수 연격!'] } },
+    dragons: { col: ['#ffb43a', '#ff5a1a'], amb: 'dragonair', sigil: 'dragonring',
+      trail: { K: 'flame', R: 'lightning', C: 'magma', H: 'gale', E: 'ice', A: 'crystal', P: 'flame' },
+      hit: { K: 'fireBreath', R: 'stormBreath', C: 'magmaBurst', H: 'galeBurst', E: 'iceSpike', A: 'crystalNova', P: 'violetFire' }, chk: 'dragonDive', fin: 'dragonfin', ult: 'dragonUlt',
+      words: { cap: ['용의 숨결!', '크아앙!', '불살라라!'], chk: ['용이 덮친다!', '하늘에서 장군!'], win: ['용의 시대가 열렸다!'], ult: ['용의 대강림!', '일곱 용의 분노!'], combo: ['연속 브레스!'] } },
+    cards: { col: ['#ffd86a', '#ff4a5a'], amb: 'cardair', sigil: 'suitring',
+      trail: { all: 'cardTrail' },
+      hit: { all: 'cardBurst', K: 'kingCard', R: 'cardSlash' }, chk: 'cardCage', fin: 'cardfin', ult: 'cardUlt',
+      words: { cap: ['패를 받아라!', '한 장 추가!', '내가 땄다!'], chk: ['올인!', '에이스 공개!'], win: ['로열 플러시!'], ult: ['카드 폭풍!', '조커 등장!'], combo: ['연속 승부!'] } },
   };
   // 기물별 테마 색 (오방신수: 황룡=금 · 청룡=푸름 · 주작=붉음 · 기린=노랑 · 현무=물빛 · 해태=주황 · 백호=흰빛)
   const BEAST_COL = { K: '#ffd86a', R: '#5ab8ff', C: '#ff6a2a', H: '#ffe14a', E: '#3ad0d0', A: '#ff9a3a', P: '#eef6ff' };
@@ -109,7 +117,11 @@ MJ.ThemeFX = (function () {
     return null;
   }
   const by = (v, t) => (v && typeof v === 'object') ? (v[t] || v.all) : v;
-  const colOf = (th, t) => th.id === 'beasts' ? BEAST_COL[t] || th.T.col[0] : th.T.col[0];
+  const FINX = {};
+  const PIECE_COL = { beasts: BEAST_COL,   // v4.43 기물마다 색이 다른 스킨
+    dragons: { K: '#ffb43a', R: '#4ac8ff', C: '#ff5a1a', H: '#b8f4e4', E: '#9fe8ff', A: '#d8b8ff', P: '#b45aff' },
+    cards: { K: '#ffd86a', R: '#9fb4ff', C: '#8adf7a', H: '#ff6a5a', E: '#ff8ab8', A: '#ff5a6a', P: '#ffe08a' } };
+  const colOf = (th, t) => (PIECE_COL[th.id] || {})[t] || th.T.col[0];
   const lite = () => !!MJ.LITE;
 
   /* ---------- 입자 ---------- */
@@ -566,13 +578,15 @@ MJ.ThemeFX = (function () {
     modernwar: { pad: 'crosshair',  pc: '#7adf6a', dep: 'dust',         land: { all: 'milDust', R: 'stomp', C: 'stomp', E: 'stomp' }, die: 'wreck', guard: 'sandbag', idle: 'radio' },
     steampunk: { pad: 'gearPad',    pc: '#d0a050', dep: 'steamPuff',    land: { all: 'steamHiss' },                       die: 'boilerBurst',   guard: 'ironPlates',   idle: 'steam' },
     beasts:    { pad: 'element',    pc: null,      dep: 'elementLeave', land: { all: 'elementLand' },                     die: 'spiritReturn',  guard: 'turtleShell',  idle: 'element' },
+    dragons:   { pad: 'dragonEye',  pc: null,      dep: 'wingGust',     land: { all: 'dragonLand' },                      die: 'dragonAsh',     guard: 'dragonWing',   idle: 'breath' },
+    cards:     { pad: 'suitPad',    pc: null,      dep: 'cardLeave',    land: { all: 'cardLand' },                        die: 'cardScatter',   guard: 'cardWall',     idle: 'suits' },
     zodiac:    { pad: 'constel',    pc: '#bfe0ff', dep: 'stardust',     land: { all: 'starTwinkle' },                     die: null,            guard: 'starDome',     idle: 'twinkle' },
     paladin:   { pad: 'holy',       pc: '#ffe08a', dep: 'featherLeave', land: { all: 'holyStep' },                        die: 'featherAscend', guard: 'holyShield',   idle: 'holy' },
     xmas:      { pad: 'snow',       pc: '#ffffff', dep: 'snowKick',     land: { all: 'snowPuff' },                        die: 'giftPoof',      guard: 'snowGlobe',    idle: 'snow' },
   };
   function xtOf(L, side, t) {
     const id = skinOf(L, side, t), X = id && XT[id]; if (!X) return null;
-    let c = id === 'beasts' ? (BEAST_COL[t] || '#ffd86a') : (X.pc || (TH[id] && TH[id].col[0]) || '#ffffff');
+    let c = PIECE_COL[id] ? (PIECE_COL[id][t] || '#ffd86a') : (X.pc || (TH[id] && TH[id].col[0]) || '#ffffff');
     if (id === 'paladin' && MJ.SkinFX && MJ.SkinFX.isFallen && MJ.SkinFX.isFallen(side)) c = '#b07aff';
     return { id, X, c };
   }
@@ -761,6 +775,8 @@ MJ.ThemeFX = (function () {
   };
   // 방어막 종류: pat 모양 · col 색 · fx 곁들임 · word 대사(가운데 강 아래쪽, 작게)
   const GUARD = {
+    dragonWing:   { pat: 'shell', col: '#ffb43a', fx: 'embers', word: '용의 날개!' },
+    cardWall:     { pat: 'square', col: '#ffd86a', fx: 'cardFan', word: '카드 장벽!' },
     plain:        { pat: 'ring', col: '#ffe0b0' },
     shieldWall:   { pat: 'wall', col: '#ffb040', fx: 'embers', word: '방패진!' },
     hex:          { pat: 'hex', col: '#4ad8ff', fx: 'sparkBlue', word: 'I 필드 전개!' },
@@ -860,6 +876,7 @@ MJ.ThemeFX = (function () {
     const fw = (cols, n) => { for (let i = 0; i < n; i++) setTimeout(() => { const x = rnd(B.x0, B.x1), y = rnd(B.y0, cy); S({ type: 'flash', x, y, col: pk(cols), dur: 0.6, r: 1.4 }); burst(x, y, 26, { p: { shape: 'glow', size: cell * 0.06, ay: 90, drag: 1.4 }, f: () => ({ col: pk(cols) }), v0: 120, v1: 260, l0: 1, l1: 1.6 }); }, i * 380); };
     const rain = (shape, cols, n, extra) => { for (let i = 0; i < n; i++) setTimeout(() => P(Object.assign({ x: rnd(B.x0, B.x1), y: B.y0 - cell, vy: rnd(80, 160), vx: rnd(-20, 20), ay: 40, shape, col: pk(cols), size: cell * rnd(0.07, 0.12), rot: rnd(0, 7), vr: rnd(-3, 3), life: 4, add: false, wob: 10, wf: 1.5 }, typeof extra === 'function' ? extra() : extra || {})), i * 70); };
     const words = th.T.words && th.T.words.win; if (words) S({ type: 'words', x: cx, y: (rd.toXY(36)[1] + rd.toXY(45)[1]) / 2, text: pk(words), col: c, col2: th.T.col[1], k: 0.85, dur: 4, t0: t0 + 0.6 });
+    if (FINX[f]) { FINX[f]({ rd, B, cell, cx, cy, c, fw, rain }); return; }   // v4.43 다른 파일에서 붙인 피날레
     switch (f) {
       case 'fireworks': fw([c, th.T.col[1], '#ffffff', '#ffd86a'], 9); break;
       case 'confetti': rain('square', ['#ff5a5a', '#ffd24a', '#5adf6a', '#5ab8ff', '#ffffff'], 60); S({ type: 'rays', x: cx, y: cy, col: '#fff2c0', dur: 4, R: 5, a: 0.3 }); break;
@@ -928,5 +945,5 @@ MJ.ThemeFX = (function () {
   const busy = () => PS.length > 0 || SH.length > 0 || TR.length > 0 || selKey !== '';
   function reset() { PS = []; SH = []; TR = []; AMB = { cho: [], han: [] }; gen++; for (const k in padPos) delete padPos[k]; }   // v4.41.1 새 판에서 받침이 바로 보이게 + 지난 판의 늦은 연출 취소
   function hasTheme(L) { return !!(sideTheme(L, 'cho') || sideTheme(L, 'han')); }
-  return { move, land, capture, check, finale, under, busy, reset, hasTheme, THEMES: TH, EXTRA: XT, _fx: { DEP, LAND, DIE, IDLE, GFX, GUARD, SHP, PAD, HIT, ULT, CHK, S, P, burst, say, box, now, rnd, pk, by, skinOf, xtOf, BEAST_COL } };
+  return { move, land, capture, check, finale, under, busy, reset, hasTheme, THEMES: TH, EXTRA: XT, _fx: { TRAIL, AMBS, SIG, P_COL: PIECE_COL, FIN: FINX, DEP, LAND, DIE, IDLE, GFX, GUARD, SHP, PAD, HIT, ULT, CHK, S, P, burst, say, box, now, rnd, pk, by, skinOf, xtOf, BEAST_COL } };
 })();

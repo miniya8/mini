@@ -96,13 +96,13 @@ MJ.Mascot = (function () {
     if (!MJ.Assets.img(sp.sheet)) return drawToken(g, M, 'idle', T);
     const A = sp.anims, m = M.mood;
     let an = 'move', f = 0;
-    if (m === 'cheer' || m === 'hype') { an = 'attack'; f = Math.min(A.attack.n - 1, Math.floor(t * sp.fps)); }
-    else if (m === 'win') { an = A.dance ? 'dance' : 'attack'; f = Math.floor(t * sp.fps) % A[an].n; }
-    else if (m === 'shock' || m === 'scared') { an = 'hit'; f = Math.floor(t * sp.fps) % A.hit.n; }
-    else if (m === 'lose') { an = 'death'; f = Math.min(A.death.n - 2, Math.floor(t * sp.fps)); }
-    else if (m === 'emote') { an = A.dance ? 'dance' : 'move'; f = Math.floor(t * sp.fps) % A[an].n; }
+    if (m === 'cheer' || m === 'hype') { an = 'attack'; f = Math.min(A.attack.n - 1, Math.floor(t * MJ.animFps(sp, an))); }
+    else if (m === 'win') { an = A.dance ? 'dance' : 'attack'; f = Math.floor(t * MJ.animFps(sp, an)) % A[an].n; }
+    else if (m === 'shock' || m === 'scared') { an = 'hit'; f = Math.floor(t * MJ.animFps(sp, an)) % A.hit.n; }
+    else if (m === 'lose') { an = 'death'; f = Math.min(A.death.n - 2, Math.floor(t * MJ.animFps(sp, an))); }
+    else if (m === 'emote') { an = A.dance ? 'dance' : 'move'; f = Math.floor(t * MJ.animFps(sp, an)) % A[an].n; }
     else { an = 'move'; f = Math.floor(T * 4) % A.move.n; }
-    const r = 31, k = 2 * r * 1.04 / 66;
+    const r = 31 * (M.king.mascotScale || 1), k = 2 * r * 1.04 / 66;
     MJ.PieceArt.draw(g, 0, -51 * k, r, { s: M.side, t: 'K' }, { king: M.king, anim: [an, f], noBadge: true, aura: false, flip: false });
   }
   function eyes(g, face, x1, x2, y, col) {

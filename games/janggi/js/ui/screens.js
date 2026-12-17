@@ -161,8 +161,9 @@ MJ.UI = (function () {
     const A = sp.anims, q = [];
     if (A.dance) q.push(['dance', 2]);
     q.push(['move', 2], ['attack', 1]);
-    if (A.ranged) q.push(['ranged', 1]);
-    return q.map(([an, k]) => [an, A[an].n * k / sp.fps, A[an].n]);
+    if (A.ranged) q.push(['ranged', 1]); else if (A.ult) q.push(['ult', 1]);
+    if (A.awake) q.push(['awake', 1]);   // v4.43 각성 동작도 미리보기
+    return q.map(([an, k]) => [an, MJ.animDur(sp, an) * k, A[an].n]);
   }
   function liveCard(c, draw, sp) {
     if (!sp || store().settings.livePreview === false || c._on === false) return;
@@ -180,7 +181,7 @@ MJ.UI = (function () {
       const L0 = c._live; if (!MJ.Assets.img(L0.sp.sheet)) continue;
       const tot = L0.seq.reduce((a, b) => a + b[1], 0) + 0.6;
       let e = (t - L0.t0) % tot, fr = null;
-      for (const [an, d, n] of L0.seq) { if (e < d) { fr = [an, Math.floor(e * L0.sp.fps) % n]; break; } e -= d; }
+      for (const [an, d, n] of L0.seq) { if (e < d) { fr = [an, Math.floor(e * MJ.animFps(L0.sp, an)) % n]; break; } e -= d; }
       if (!fr) fr = ['move', 0];
       const key = fr.join(':');
       if (key === L0.last) continue;

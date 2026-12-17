@@ -93,7 +93,7 @@ MJ.Theater = (function () {
     A = { side, mine: true, x: 0.27, anim: null, t0: 0, flip: false, alpha: 1, sp: spOf(side, true) };
     B = { side: other, mine: false, x: 0.76, anim: null, t0: 0, flip: true, alpha: 1, sp: spOf(other, false) };
     P = null;
-    const dur = (a, n) => a.sp && a.sp.anims[n] ? a.sp.anims[n].n / a.sp.fps : 0.6;
+    const dur = (a, n) => a.sp && a.sp.anims[n] ? MJ.animDur(a.sp, n) : 0.6;
     const play = (a, n, loop) => { a.anim = a.sp && a.sp.anims[n] ? n : null; a.t0 = T; a.loop = !!loop; };
     steps = [];
     const S = (label, d, start, update) => steps.push({ label, d, start, update });
@@ -116,6 +116,12 @@ MJ.Theater = (function () {
         });
         S('명중', B.sp ? dur(B, 'hit') : 0.4, () => { P = null; if (B.sp) play(B, 'hit'); MJ.Audio.sfx('capture'); });
         S('상대 쓰러짐', B.sp ? dur(B, 'death') + 0.2 : 0.3, () => { if (B.sp) play(B, 'death'); });
+      }
+      if (A.sp.anims.ult) S('필살기', dur(A, 'ult'), () => { A.flip = false; B.alpha = 1; B.anim = null; play(A, 'ult'); }, k => { if (k > 0.62 && B.anim !== 'hit' && B.sp) { play(B, 'hit'); MJ.Audio.sfx('capture'); } });
+      if (A.sp.anims.awake) {   // v4.43 각성
+        S('각성', dur(A, 'awake') + 0.2, () => { A.flip = false; B.alpha = 0; play(A, 'awake'); });
+        if (A.sp.anims.bidle) S('각성한 모습', Math.max(1.6, dur(A, 'bidle') * 2), () => play(A, 'bidle', true));
+        if (A.sp.anims.batk) S('각성 공격', dur(A, 'batk'), () => play(A, 'batk'));
       }
       S('반격당함', dur(A, 'hit'), () => { B.alpha = 0; play(A, 'hit'); });
       S('쓰러짐', dur(A, 'death') + 0.3, () => play(A, 'death'));
@@ -142,7 +148,7 @@ MJ.Theater = (function () {
     const o = optsOf(a.side, a.mine), piece = pieceOf(a.side);
     let anim = null;
     if (a.sp && a.anim) {
-      const An = a.sp.anims[a.anim]; let f = Math.floor((T - a.t0) * a.sp.fps);
+      const An = a.sp.anims[a.anim]; let f = Math.floor((T - a.t0) * MJ.animFps(a.sp, a.anim));
       f = a.loop ? f % An.n : Math.min(An.n - 1, f);
       anim = [a.anim, f];
     }
@@ -169,7 +175,7 @@ MJ.Theater = (function () {
     if (P) {
       const R = Math.min(W * 0.12, H * 0.2), x = W * P.x, y = H * 0.6;
       if (P.proj && A.sp) {
-        const An = A.sp.anims.proj, f = Math.floor((T - P.t0) * A.sp.fps) % An.n;
+        const An = A.sp.anims.proj, f = Math.floor((T - P.t0) * MJ.animFps(A.sp, 'proj')) % An.n;
         MJ.PieceArt.draw(g, x, y, R, pieceOf(A.side), { skin: optsOf(A.side, true).skin, king: optsOf(A.side, true).king, anim: ['proj', f], aura: false, flip: false });
       } else {
         const c = MJ.CONFIG.sides[A.side].aura; g.save(); g.globalCompositeOperation = 'lighter';

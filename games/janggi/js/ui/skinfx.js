@@ -22,6 +22,12 @@
  * ========================================================= */
 MJ.SkinFX = (function () {
   const BEAST = { K: ['황룡', '#ffd86a'], R: ['청룡', '#5ab8ff'], C: ['주작', '#ff6a2a'], H: ['기린', '#ffe14a'], E: ['현무', '#3ad0d0'], A: ['해태', '#ff9a3a'], P: ['백호', '#eef6ff'] };
+  // v4.43 각성하면 바뀌는 동작 (시트에 그 줄이 없으면 원래 동작)
+  const WAKE = { beasts: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, dragons: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, cards: { attack: 'ult', dance: 'bidle' } };
+  const WNAME = { beasts: BEAST,
+    dragons: { K: ['황금 화염룡', '#ffb43a'], R: ['번개룡', '#4ac8ff'], C: ['용암룡', '#ff5a1a'], H: ['바람룡', '#b8f4e4'], E: ['얼음룡', '#9fe8ff'], A: ['수정룡', '#d8b8ff'], P: ['꼬마 보라룡', '#b45aff'] },
+    cards: { K: ['킹', '#ffd86a'], R: ['스페이드 에이스', '#9fb4ff'], C: ['클로버 에이스', '#8adf7a'], H: ['다이아 에이스', '#ff6a5a'], E: ['하트 에이스', '#ff8ab8'], A: ['하트 퀸', '#ff5a6a'], P: ['잭', '#ffe08a'] } };
+  const pend = new Map();
   let awake = new Set();
   let FX = [], fallen = { cho: false, han: false }, lastPly = -1, flakes = null, flKey = '', moveN = { cho: 0, han: 0 };
   const now = () => performance.now() / 1000;
@@ -54,7 +60,7 @@ MJ.SkinFX = (function () {
     });
   }
   function mapAnim(piece, skinId, an) {
-    if (skinId === 'beasts') return awake.has(piece.id) ? ({ attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }[an] || null) : null;   // v4.38 신수 각성
+    if (WAKE[skinId]) return awake.has(piece.id) ? (WAKE[skinId][an] || null) : null;   // v4.38 신수 각성 · v4.43 용의 각성 · 카드 각성
     if (skinId !== 'paladin' || !fallen[piece.s]) return null;
     return { attack: 'datk', ranged: 'datk', dance: 'didle', move: 'didle' }[an] || null;
   }
@@ -81,23 +87,32 @@ MJ.SkinFX = (function () {
       FX.push({ type: 'judge', t0: now(), dur: 1.5, idx: m.to, dark: dk });
       setTimeout(() => say(rd, m.to, dk ? '어둠의 일격!' : '심판!', dk ? '#c9a2ff' : '#fff2b0', 0.44), 420);
     }
-    if (sk === 'beasts' && !awake.has(piece.id)) {   // v4.38 처음 잡은 기물은 신수로 각성 → 이후 공격·대기·이동이 신수 모습
-      awake.add(piece.id); const [nm, col] = BEAST[piece.t] || ['신수', '#ffd86a'];
-      FX.push({ type: 'awake', t0: now() + 0.9, dur: 2, idx: m.to, col });
-      setTimeout(() => { say(rd, m.to, `${nm} 각성!`, col, 0.46); try { rd.shake(8); } catch (e) {} }, 1100);
-    }
+    if (WAKE[sk] && !awake.has(piece.id)) pend.set(piece.id, sk);   // 처음 잡은 기물은 각성 → 상대가 쓰러진 뒤 wake() 가 각성 동작과 함께 시작
+    if (MJ.SkinFX2) MJ.SkinFX2.capture(rd, m, piece, side, L, sk);
     if (sk === 'xmas') {
       FX.push({ type: 'gift', t0: now() + 0.15, dur: 1.9, idx: m.to, seed: Math.random() * 99 });
       setTimeout(() => say(rd, m.to, `🎁 ${GIFTS[Math.floor(Math.random() * GIFTS.length)]} 획득!`, '#ffe27a', 0.34), 650);
       if ('RCH'.includes(m.cap.t)) FX.push({ type: 'sleigh', t0: now() + 0.9, dur: 3.2, dir: side === rd.state.view ? 1 : -1 });
     }
   }
+  /* v4.43 상대가 쓰러진 다음 renderer 가 부름: 이번에 처음 각성하면 true → 각성 동작(awake 줄)을 보여 줌 */
+  function wake(rd, piece, idx) {
+    const sk = pend.get(piece.id); if (!sk) return false;
+    pend.delete(piece.id); awake.add(piece.id);
+    const [nm, col] = WNAME[sk][piece.t] || ['기물', '#ffd86a'];
+    FX.push({ type: 'awake', t0: now(), dur: 2, idx, col });
+    say(rd, idx, `${nm} 각성!`, col, 0.46); try { rd.shake(8); } catch (e) {}
+    if (MJ.SkinFX2) MJ.SkinFX2.wake(rd, piece, idx, sk, col);
+    return true;
+  }
   function check(rd, mover, L) {
+    if (MJ.SkinFX2) MJ.SkinFX2.check(rd, mover, L);
     const st = MJ.Game.state(); const k = MJ.Rules.findKing(st.board, MJ.other(mover)); if (k < 0) return;
     if (has(L, mover, 'paladin')) { FX.push({ type: 'sword', t0: now(), dur: 2.6, idx: k, dark: fallen[mover] }); setTimeout(() => { try { rd.shake(12); } catch (e) {} say(rd, k, fallen[mover] ? '마검 강림!' : '성검 강림!', fallen[mover] ? '#c9a2ff' : '#fff2b0', 0.42); }, 560); }
     if (has(L, mover, 'xmas')) { FX.push({ type: 'bell', t0: now(), dur: 2.4, idx: k }); setTimeout(() => say(rd, k, '딸랑딸랑! 장군이요~', '#ffe27a', 0.36), 300); }
   }
   function finale(rd, winner, L) {
+    if (MJ.SkinFX2) MJ.SkinFX2.finale(rd, winner, L);
     const loser = MJ.other(winner);
     if (has(L, winner, 'paladin') || has(L, loser, 'paladin')) FX.push({ type: 'pfin', t0: now(), dur: 6.5, win: has(L, winner, 'paladin') ? winner : null, lose: has(L, loser, 'paladin') ? loser : null });
     if (has(L, winner, 'xmas') || has(L, loser, 'xmas')) FX.push({ type: 'xfin', t0: now(), dur: 6.5, win: winner, wx: has(L, winner, 'xmas') });
@@ -150,6 +165,7 @@ MJ.SkinFX = (function () {
   function under(rd, g, dt, nowMs, W, H, cell, S) {
     const L = S.loadout || L0(), t = now();
     const zp = { cho: has(L, 'cho', 'paladin'), han: has(L, 'han', 'paladin') }, zx = has(L, 'cho', 'xmas') || has(L, 'han', 'xmas');
+    if (MJ.SkinFX2) MJ.SkinFX2.under(rd, g, dt, W, H, cell, S);
     if (!zp.cho && !zp.han && !zx && !FX.length) return;
     if (zp.cho || zp.han) checkFallen(rd, L);
     const B = box(rd), parts = MJ.Store.get().settings.particles !== false;
@@ -284,7 +300,7 @@ MJ.SkinFX = (function () {
       }
     });
   }
-  const busy = () => FX.length > 0;
-  function reset() { awake = new Set(); FX = []; fallen = { cho: false, han: false }; lastPly = ''; moveN = { cho: 0, han: 0 }; }
-  return { move, capture, check, finale, under, busy, reset, mapAnim, isFallen: s => fallen[s] };
+  const busy = () => FX.length > 0 || !!(MJ.SkinFX2 && MJ.SkinFX2.busy());
+  function reset() { awake = new Set(); pend.clear(); if (MJ.SkinFX2) MJ.SkinFX2.reset(); FX = []; fallen = { cho: false, han: false }; lastPly = ''; moveN = { cho: 0, han: 0 }; }
+  return { wake, isAwake: id => awake.has(id), skinOf, has, box, move, capture, check, finale, under, busy, reset, mapAnim, isFallen: s => fallen[s] };
 })();

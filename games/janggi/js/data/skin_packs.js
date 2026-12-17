@@ -613,3 +613,50 @@ MJ.register('king', [{
   sprite: { base: MJ.SPRITE_BEASTS.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_BEASTS.manifest.cho_K } },
   quotes: {"select": ["오방의 신수여, 깨어나라!", "사방을 지켜라!"], "check": ["오방진 발동!", "황룡이 너를 굽어본다!"], "capture": ["신수의 일격이다!", "천벌을 받아라!"], "checked": ["오방진이 흔들린다…!", "청룡, 백호, 막아라!"], "win": ["오방신수가 지켜 냈다!"], "lose": ["…신수들이 잠드는구나."]},
 }]);
+
+// ===== skins_pack45.js =====
+/* =========================================================
+ * 기물 스킨 팩 45 — 용기사단 (사용자 제공 시트 28장 가공, v4.43)
+ *  궁: 황금 화염룡의 왕 · 차: 번개룡 창기사 · 포: 용암룡 포격수 · 마: 바람룡 기수 · 상: 얼음룡 노마법사 · 사: 수정룡 성녀 · 졸: 꼬마 보라룡 석궁병
+ *  - 넷째 시트 → awake(포효 6)·bidle(비행 4)·batk(브레스 8). 처음 상대를 잡으면 용이 포효하며 각성해 그 판 동안 날며 브레스로 싸움
+ *  - 전용 연출은 js/ui/skinfx2.js
+ * ========================================================= */
+MJ.SPRITE_DRAGONS = { base: 'assets/images/pieces/dragons/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
+  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"boom2":{"row":10,"n":5},"awake":{"row":11,"n":6},"bidle":{"row":12,"n":4},"batk":{"row":13,"n":8}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":4},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"boom2":{"row":10,"n":5},"awake":{"row":11,"n":6},"bidle":{"row":12,"n":4},"batk":{"row":13,"n":8}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"boom2":{"row":10,"n":5},"awake":{"row":11,"n":6},"bidle":{"row":12,"n":4},"batk":{"row":13,"n":8}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"boom2":{"row":10,"n":5},"awake":{"row":11,"n":6},"bidle":{"row":12,"n":4},"batk":{"row":13,"n":8}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"boom2":{"row":10,"n":5},"awake":{"row":11,"n":6},"bidle":{"row":12,"n":4},"batk":{"row":13,"n":8}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"boom2":{"row":10,"n":5},"awake":{"row":11,"n":6},"bidle":{"row":12,"n":4},"batk":{"row":13,"n":8}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"boom2":{"row":10,"n":5},"awake":{"row":11,"n":6},"bidle":{"row":12,"n":4},"batk":{"row":13,"n":8}},"tokenFrames":{"transform":[0],"revert":[11]}}} };
+MJ.register('skin', [{
+  id: 'dragons', name: '용기사단', desc: '화염룡 왕·번개룡 창기사·용암룡 포격수·바람룡 기수·얼음룡 마법사·수정룡 성녀·꼬마 보라룡 — 처음 상대를 잡으면 용이 각성해 날아다니며 브레스를 뿜고, 장군이면 거대한 용이 판 위를 덮쳐요', tags: ["판타지","용"],
+  shape: 'octagon', face: ["#e8d2a0","#8a4a1c"], rim: '#3a1a08', rimWidth: 0.08, inner: true,
+  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
+  projGlow: {"K":"#ffb43a","R":"#4ac8ff","C":"#ff5a1a","H":"#b8f4e4","E":"#9fe8ff","A":"#d8b8ff","P":"#b45aff"}, projScale: 1.15,
+  sprite: MJ.SPRITE_DRAGONS,
+}]);
+MJ.register('king', [{
+  id: 'dragons-king', side: 'any', skin: 'dragons', headBox: [138, 74, 112], mascotScale: 0.66, name: '황금 화염룡의 왕', title: '일곱 용을 거느린 불꽃의 왕', glyph: { cho: '楚', han: '漢' }, emoji: '🐉',
+  colors: { face: ["#e8d2a0","#8a4a1c"], rim: '#3a1a08', glyph: '#2a1a08', aura: '#ffb43a' },
+  sprite: { base: MJ.SPRITE_DRAGONS.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_DRAGONS.manifest.cho_K } },
+  quotes: {"select":["용들이여, 날개를 펴라!","하늘은 우리의 것이다!"],"check":["용의 숨결을 받아라!","장군이다, 잿더미가 되어라!"],"capture":["용의 먹이가 되었군.","불꽃 속으로 사라져라!"],"checked":["용의 둥지가 위험하다…!","날개로 막아라!"],"win":["용의 시대가 열렸다!"],"lose":["…불꽃이 꺼지는구나."]},
+}]);
+
+// ===== skins_pack46.js =====
+/* =========================================================
+ * 기물 스킨 팩 46 — 트럼프 카드 왕국 (사용자 제공 시트 28장 가공, v4.43)
+ *  궁: 카드 왕 · 차: 스페이드 흑기사 · 포: 클로버 포수 · 마: 다이아 기마대 · 상: 하트 주교 · 사: 하트 방패기사 · 졸: 잭 시종
+ *  - 넷째 시트 → dance(카드 부채)·awake(카드 회오리)·bidle(카드 뿌리기). 궁·차·사·졸은 원거리 대신 ult(필살기) 줄
+ *  - 포의 공격 시트는 다른 인물이라 변신·원거리 시트로 이동·공격 동작을 다시 짬
+ *  - 전용 연출(잡을 때마다 카드 한 장 → 다섯 장이면 족보)은 js/ui/skinfx2.js
+ * ========================================================= */
+MJ.SPRITE_CARDS = { base: 'assets/images/pieces/cards/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
+  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"dance":{"row":6,"n":11},"boom":{"row":7,"n":5},"ult":{"row":8,"n":12},"boom2":{"row":9,"n":5},"awake":{"row":10,"n":6},"bidle":{"row":11,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"dance":{"row":6,"n":11},"boom":{"row":7,"n":5},"ult":{"row":8,"n":12},"boom2":{"row":9,"n":5},"awake":{"row":10,"n":6},"bidle":{"row":11,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":8},"boom":{"row":9,"n":5},"awake":{"row":10,"n":6},"bidle":{"row":11,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":11},"boom":{"row":9,"n":5},"awake":{"row":10,"n":6},"bidle":{"row":11,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":11},"boom":{"row":9,"n":5},"awake":{"row":10,"n":6},"bidle":{"row":11,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"dance":{"row":6,"n":11},"boom":{"row":7,"n":5},"ult":{"row":8,"n":12},"boom2":{"row":9,"n":5},"awake":{"row":10,"n":6},"bidle":{"row":11,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"dance":{"row":6,"n":11},"boom":{"row":7,"n":5},"ult":{"row":8,"n":12},"boom2":{"row":9,"n":5},"awake":{"row":10,"n":6},"bidle":{"row":11,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}}} };
+MJ.register('skin', [{
+  id: 'cards', name: '트럼프 카드 왕국', desc: '카드 왕·스페이드 흑기사·클로버 포수·다이아 기마대·하트 주교·하트 방패기사·잭 시종 — 상대를 잡을 때마다 카드를 한 장씩 뽑고, 다섯 장이 모이면 족보가 터져요', tags: ["카드","마술"],
+  shape: 'octagon', face: ["#fff8e6","#d9b46a"], rim: '#7a1420', rimWidth: 0.08, inner: true,
+  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
+  projGlow: {"K":"#ffd86a","R":"#9fb4ff","C":"#8adf7a","H":"#ff6a5a","E":"#ff8ab8","A":"#ff5a6a","P":"#ffe08a"}, projScale: 1.15,
+  sprite: MJ.SPRITE_CARDS,
+}]);
+MJ.register('king', [{
+  id: 'cards-king', side: 'any', skin: 'cards', headBox: [124, 76, 100], name: '카드 왕', title: '네 무늬를 다스리는 왕국의 주인', glyph: { cho: '楚', han: '漢' }, emoji: '🃏',
+  colors: { face: ["#fff8e6","#d9b46a"], rim: '#7a1420', glyph: '#2a1a08', aura: '#ffd86a' },
+  sprite: { base: MJ.SPRITE_CARDS.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_CARDS.manifest.cho_K } },
+  quotes: {"select":["패를 돌려라!","왕의 패를 보여 주지."],"check":["에이스를 꺼내 들었다!","올인이다, 장군!"],"capture":["한 장 가져가마.","이번 판은 내가 딴다!"],"checked":["이런, 패가 읽혔나…!","조커는 어디 있느냐!"],"win":["로열 플러시! 내가 이겼다!"],"lose":["…이번 판은 접겠네."]},
+}]);
