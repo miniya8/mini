@@ -249,3 +249,62 @@ MJ.register('board', [
       { type: 'twinkle', color: '#bfe6ff', w: 1 } ] },
   },
 ]);
+
+// ===== boards_pack5.js =====
+/* =========================================================
+ * 장기판 팩 5 — 사용자가 만든 장기판 7종 (v4.44)
+ *  - 선·궁성·포졸 자리는 ownLines 로 게임이 그림. halo = 선 둘레 테두리(밝은 판은 흰색, 어두운 판은 검정) → 강 띠·무늬 위에서도 선이 또렷함
+ *  - showFrame: 테두리 그림이 살짝 보이도록 격자 바깥 여백을 조금 넓힘 / shade: 기물 밑 바탕 그늘 세기
+ *  - 움직이는 효과는 js/ui/boardfx.js
+ * ========================================================= */
+MJ.register('board', [
+  {
+    id: 'circuit', name: '회로 기판', desc: '전기 신호가 선을 따라 흐르는 초정밀 회로판',
+    image: 'assets/images/boards/circuit.webp', fitMargin: 1.25, showFrame: 0.56, calmK: 0.3, ownLines: true, shade: 0.5,
+    grid: { w: 832, h: 1248, xs: [95.0, 175.5, 256.0, 336.5, 417.0, 497.5, 578.0, 658.5, 739.0], ys: [131.2, 242.8, 354.2, 465.8, 577.2, 688.8, 800.2, 911.8, 1023.2, 1134.8] },
+    colors: { bg: ['#1a2438', '#05080f'], plate: 'rgba(0,0,0,0)', line: '#a8f0ff', palace: '#a8f0ff', mark: '#a8f0ff', halo: '#02060f', glow: '#3ab0ff' },
+    particles: { count: 8, mix: [{ type: 'twinkle', color: '#8ff0ff', w: 1 }] },
+  },
+  {
+    id: 'sky-whale', name: '하늘 고래 마을', desc: '구름 위를 나는 고래 등의 작은 마을과 강',
+    image: 'assets/images/boards/sky-whale.webp', fitMargin: 1.25, showFrame: 0.56, calmK: 0.3, ownLines: true, shade: 0.45,
+    grid: { w: 832, h: 1248, xs: [102.0, 180.5, 259.0, 337.5, 416.0, 494.5, 573.0, 651.5, 730.0], ys: [215.5, 306.5, 397.5, 488.5, 579.5, 670.5, 761.5, 852.5, 943.5, 1034.5] },
+    colors: { bg: ['#e0a0a8', '#5a78a8'], plate: 'rgba(0,0,0,0)', line: '#fffbe8', palace: '#fffbe8', mark: '#fffbe8', halo: '#0c1c34' },
+    particles: { count: 16, mix: [{ type: 'twinkle', color: '#fff6d8', w: 2 }, { type: 'firefly', color: '#ffd27a', w: 1 }] },
+  },
+  {
+    id: 'moon-base', name: '달 기지', desc: '지구빛이 비치는 협곡을 사이에 둔 달 탐사 기지',
+    image: 'assets/images/boards/moon-base.webp', fitMargin: 1.25, showFrame: 0.56, calmK: 0.3, ownLines: true, shade: 0.5,
+    grid: { w: 832, h: 1248, xs: [92, 173, 254, 335, 416, 497, 578, 659, 740], ys: [141.0, 251.0, 361.0, 471.0, 581.0, 691.0, 801.0, 911.0, 1021.0, 1131.0] },
+    colors: { bg: ['#0a0c12', '#05060a'], plate: 'rgba(0,0,0,0)', line: '#0e1c33', palace: '#0e1c33', mark: '#0e1c33', halo: '#ffffff' },
+    particles: { count: 8, mix: [{ type: 'twinkle', color: '#ffffff', w: 1 }] },
+  },
+  {
+    id: 'sketchbook', name: '화가의 스케치북', desc: '연필 낙서가 저절로 그려지는 수채화 종이',
+    image: 'assets/images/boards/sketchbook.webp', fitMargin: 1.25, showFrame: 0.56, calmK: 0.3, ownLines: true, shade: 0.42,
+    grid: { w: 832, h: 1248, xs: [108.5, 187.0, 265.5, 344.0, 422.5, 501.0, 579.5, 658.0, 736.5], ys: [182.5, 287.5, 392.5, 497.5, 602.5, 707.5, 812.5, 917.5, 1022.5, 1127.5] },
+    colors: { bg: ['#4a2e1c', '#2a180e'], plate: 'rgba(0,0,0,0)', line: '#24253a', palace: '#24253a', mark: '#24253a', halo: '#ffffff' },
+    particles: { count: 4, mix: [{ type: 'twinkle', color: '#ffffff', w: 1 }] },
+  },
+  {
+    id: 'arcade', name: '추억의 오락실', desc: '네온 불빛이 켜진 도트 바다 오락기',
+    image: 'assets/images/boards/arcade.webp', fitMargin: 1.25, showFrame: 0.56, calmK: 0.3, ownLines: true, shade: 0.5,
+    grid: { w: 832, h: 1248, xs: [88, 170, 252, 334, 416, 498, 580, 662, 744], ys: [198.2, 294.4, 390.8, 487.1, 583.4, 679.6, 776.0, 872.2, 968.5, 1064.8] },
+    colors: { bg: ['#1a1030', '#05040c'], plate: 'rgba(0,0,0,0)', line: '#8ffcff', palace: '#8ffcff', mark: '#8ffcff', halo: '#05021a', glow: '#2ad8ff' },
+    particles: { count: 10, mix: [{ type: 'firefly', color: '#ff8af0', w: 1 }] },
+  },
+  {
+    id: 'billiard', name: '심야 당구장', desc: '조명 아래 남색 천을 깐 고급 당구대',
+    image: 'assets/images/boards/billiard.webp', fitMargin: 1.25, showFrame: 0.56, calmK: 0.3, ownLines: true, shade: 0.5,
+    grid: { w: 832, h: 1248, xs: [94.5, 175.0, 255.5, 336.0, 416.5, 497.0, 577.5, 658.0, 738.5], ys: [141.0, 251.0, 361.0, 471.0, 581.0, 691.0, 801.0, 911.0, 1021.0, 1131.0] },
+    colors: { bg: ['#3a1210', '#0a0608'], plate: 'rgba(0,0,0,0)', line: '#ffe6a6', palace: '#ffe6a6', mark: '#ffe6a6', halo: '#02050f' },
+    particles: { count: 8, mix: [{ type: 'twinkle', color: '#ffe6a6', w: 1 }] },
+  },
+  {
+    id: 'fossil', name: '화석 발굴 현장', desc: '모래바람 속 잠든 공룡의 뼈를 찾는 발굴터',
+    image: 'assets/images/boards/fossil.webp', fitMargin: 1.25, showFrame: 0.56, calmK: 0.3, ownLines: true, shade: 0.45,
+    grid: { w: 832, h: 1248, xs: [120, 196, 272, 348, 424, 500, 576, 652, 728], ys: [224.5, 319.5, 414.5, 509.5, 604.5, 699.5, 794.5, 889.5, 984.5, 1079.5] },
+    colors: { bg: ['#b89468', '#4a4a50'], plate: 'rgba(0,0,0,0)', line: '#3a1c08', palace: '#3a1c08', mark: '#3a1c08', halo: '#fff3d8' },
+    particles: { count: 6, mix: [{ type: 'twinkle', color: '#fff0c8', w: 1 }] },
+  },
+]);

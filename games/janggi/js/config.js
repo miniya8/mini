@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.43.0',
+  version: '4.44.1',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -134,12 +134,14 @@ MJ.SHARED_SIDES = new Set(['base2', 'demon', 'dessert', 'doll2', 'greek', 'hero2
  *  - 변신·필살기·포효·춤은 천천히, 달리기·탄환은 경쾌하게. 칸 수가 적거나 많은 시트도 전체 시간이 비슷하도록 최소·최대 초를 둠
  *  - 게임 판·극장·옆 확대 창·꾸미기 미리보기·컷인이 모두 이 표를 씀. 설정의 느리게/보통/빠르게는 여기에 곱해짐 */
 MJ.ANIM_RATE = {   // [초당 칸, 최소 초, 최대 초]
-  transform: [7.2, 1.2, 1.75], revert: [12.5, 0.6, 1.0], attack: [8.6, 0.95, 1.5], ranged: [8, 1.1, 1.6], ult: [7.5, 1.3, 1.8],
+  // transform·revert(변신·복귀)는 v4.44.1 에서 예전 속도(시트의 fps 그대로)로 되돌림
+  attack: [8.6, 0.95, 1.5], ranged: [8, 1.1, 1.6], ult: [7.5, 1.3, 1.8],
   hit: [8, 0.42, 0.8], death: [6.6, 0.8, 1.3], dance: [6.2, 0, 2.2], awake: [4.6, 1.2, 1.8], gift: [6.5, 1.2, 2.0],
   move: [9.5, 0, 0], proj: [11, 0, 0], boom: [9, 0.45, 0.95], boom2: [7.5, 0.6, 1.0], bidle: [6, 0, 0], didle: [6, 0, 0], batk: [7.2, 0.95, 1.6], datk: [8, 0.95, 1.5],
 };
 MJ.animFps = function (sp, an) {
   const A = sp && sp.anims && sp.anims[an]; if (!A) return 9;
+  if (an === 'transform' || an === 'revert') return sp.fps || 11;
   const R = MJ.ANIM_RATE[an] || [8.5, 0, 0], t = A.n / R[0];
   return A.n / (R[2] ? Math.min(R[2], Math.max(R[1], t)) : t);
 };
