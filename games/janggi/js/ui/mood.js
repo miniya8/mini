@@ -17,7 +17,7 @@ MJ.Mood = (function () {
   let todKey = '', todVal = null;
   function tod(st) {
     if (st.dayT == null || S().dayCycle === false) return null;
-    const t = Math.round(st.dayT * 40) / 40;
+    const t = Math.max(Math.round(st.dayT * 40) / 40, MJ.Festa ? MJ.Festa.baseT() : 0);   // v4.42 실제 시간이 노을·밤이면 그 빛깔부터 시작
     if (t < 0.3) return null;
     const key = String(t); if (key === todKey) return todVal;
     let c, a, night = 0, glow = 0;

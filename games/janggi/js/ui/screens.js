@@ -215,7 +215,7 @@ MJ.UI = (function () {
       nt.textContent = `▶ 이어하기 — ${rs.setup.mode === 'ai' ? 'AI 대전' : '2인 대전'} ${rs.ply}수째`;
     } else {
       nt.className = 'notice'; delete nt.dataset.act;
-      nt.textContent = "💡 꾸미기 › 기물에서 '메카닉 전투단'을 골라보세요!";
+      nt.textContent = MJ.Festa ? MJ.Festa.greet() : '';
     }
     $('#menuStats').textContent = `멀티 ${ms.win}승 ${ms.lose}패 · AI ${st.win}승 ${st.lose}패`;
     titleRd && titleRd.setBoardDef(MJ.Registry.get('board', L().board));
@@ -479,6 +479,14 @@ MJ.UI = (function () {
     };
     // 판 분위기
     sec('🌦️ 판 분위기', '판 위에 흩날리는 효과 (기물·선 아래)').appendChild(chips(ST.WEATHER, Lo.weather, v => { Lo.weather = v; saveLoadout(); prevRd.refreshParticles(); }));
+    // v4.42 날짜·시간 테마
+    if (MJ.Festa) {
+      const SS = store().settings, Fe = MJ.Festa, put = (k, v) => { SS[k] = v; MJ.Store.save(); Fe.refresh(); prevRd.refreshParticles(); refreshMenu(); };
+      const fs = sec('🎉 날짜·시간 테마', '메인 화면과 판이 오늘 날짜·지금 시간에 맞게 바뀌어요 · 자동을 추천해요');
+      fs.appendChild(chips([{ id: 'auto', name: '자동', icon: '📅' }, { id: 'off', name: '끄기', icon: '⛔' }].concat(Fe.LIST, Object.values(Fe.SEASON)), SS.festa || 'auto', v => put('festa', v)));
+      fs.appendChild(el('div', 'fx-sub', '시간대'));
+      fs.appendChild(chips([{ id: 'auto', name: '자동', icon: '🕒' }].concat(Object.values(Fe.TIME)), SS.festaTime || 'auto', v => put('festaTime', v)));
+    }
     // 이동 궤적
     const demoMove = () => {
       const B = prevRd.state.board, from = B.findIndex(p => p && p.s === 'cho' && p.t === 'R');
@@ -799,6 +807,7 @@ MJ.UI = (function () {
     row('💬 왕 대사 말풍선', toggle(S.quotes, v => { S.quotes = v; MJ.Store.save(); }));
     row('♟️ 대국 시작 전 기물 스킨 고르기', toggle(S.skinPickStart !== false, v => { S.skinPickStart = v; MJ.Store.save(); }));
     row('⚔️ 대국 시작 VS 연출', toggle(S.vsIntro !== false, v => { S.vsIntro = v; MJ.Store.save(); }));
+    row('🎬 마지막 한 수 (외통 슬로모션 필살기)', toggle(S.finalBlow !== false, v => { S.finalBlow = v; MJ.Store.save(); }));
     row('⚡ 장군·외통 컷인', toggle(S.cutin !== false, v => { S.cutin = v; MJ.Store.save(); }));
     row('🎬 장기판 등장 연출', toggle(S.boardIntro !== false, v => { S.boardIntro = v; MJ.Store.save(); }));
     body.appendChild(el('div', 'label', `🖼️ 기물 그림 품질 (지금: ${MJ.smallSheets() ? '가볍게' : '고화질'})`));

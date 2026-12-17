@@ -148,6 +148,9 @@ MJ.PieceArt = (function () {
     return e;
   }
 
+  /* v4.41.1 실제로 그릴 칸 (map: 잘린 칸을 옆 칸으로 바꿈) · 장기알 칸인지 */
+  function frameOf(A, fi) { const f = Math.max(0, Math.min(A.n - 1, fi | 0)); return A.map ? A.map[f] : f; }
+  function isTokenFrame(sp, an, f) { const TF = sp.tokenFrames || { transform: [0], revert: [2, 3, 4, 5] }; return !!(TF[an] && TF[an].includes(f)); }
   function draw(g, x, y, r, piece, o) {
     o = o || {};
     if (!(r > 1)) return;
@@ -187,9 +190,8 @@ MJ.PieceArt = (function () {
         let [an, fi] = o.anim || sp.idle;
         if (o.anim && MJ.SkinFX) { const m2 = MJ.SkinFX.mapAnim(piece, skin.id, an, sp); if (m2 && sp.anims[m2]) { fi = (fi | 0) % sp.anims[m2].n; an = m2; } }   // v4.37 성기사 타락 모습 등
         const A = sp.anims[an] || sp.anims.transform;
-        const f = Math.max(0, Math.min(A.n - 1, fi | 0));
-        const TF = sp.tokenFrames || { transform: [0], revert: [2, 3, 4, 5] };
-        const isToken = !!(TF[an] && TF[an].includes(f));
+        const f = frameOf(A, fi);
+        const isToken = isTokenFrame(sp, an, f);
         if (isToken && sp.tokenCode) { g.restore(); return draw(g, x, y, r, piece, Object.assign({}, o, { noSprite: true })); }   // v4.33 초·한 공용 시트
         // 변신한 캐릭터는 unitScale 만큼 크게 (장기알 프레임은 원래 크기 → 대기 장기알과 자연스럽게 이어짐)
         const k = (r * 2 * (o.tokenFit || 1.04)) / sp.tokenDiam * (isToken ? 1 : (MJ.CONFIG.unitScale || 1));
@@ -400,5 +402,5 @@ MJ.PieceArt = (function () {
     g.shadowBlur = 0;
   }
 
-  return { draw, portrait, shapePath, glyphOf, aura, badge };
+  return { frameOf, isTokenFrame, draw, portrait, shapePath, glyphOf, aura, badge };
 })();

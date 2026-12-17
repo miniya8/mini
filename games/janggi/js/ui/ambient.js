@@ -31,19 +31,20 @@ MJ.Ambient = (function () {
       resize(A);
       const g = A.g, W = A.W, H = A.H;
       g.clearRect(0, 0, W, H);
+      const fe = MJ.Festa ? MJ.Festa.ambient(A, g, W, H, dt) : false;   // v4.42 날짜·시간 테마
       const glow = MJ.glowSprite && MJ.glowSprite('#e6ff7a'), petal = MJ.FxPack && MJ.FxPack.spr('petal', '#ffc2d6');
       g.globalCompositeOperation = 'lighter';
       for (const p of A.ps) {
         p.t += dt;
         if (p.k === 'fly') {
           p.x += Math.cos(p.t * p.sp) * 0.5; p.y += Math.sin(p.t * p.sp * 1.3) * 0.4;
-          g.globalAlpha = 0.25 + 0.75 * Math.abs(Math.sin(p.t * 1.7));
+          g.globalAlpha = (fe ? fe.fly : 1) * (0.25 + 0.75 * Math.abs(Math.sin(p.t * 1.7)));
           if (glow) g.drawImage(glow, p.x - p.s, p.y - p.s, p.s * 2, p.s * 2);
         }
       }
       g.globalCompositeOperation = 'source-over';
       for (const p of A.ps) {
-        if (p.k !== 'petal' || !petal) continue;
+        if (fe || p.k !== 'petal' || !petal) continue;
         p.y += p.vy * dt; p.x += (p.vx + Math.sin(p.t * 1.5) * 18) * dt;
         if (p.y > H + 20 || p.x > W + 20) { p.y = -20; p.x = Math.random() * W * 0.8 - W * 0.1; }
         g.globalAlpha = 0.85; g.save(); g.translate(p.x, p.y); g.rotate(p.t * 1.4); g.scale(1, 0.6 + 0.4 * Math.sin(p.t * 3)); g.drawImage(petal, -p.s / 2, -p.s / 2, p.s, p.s); g.restore();

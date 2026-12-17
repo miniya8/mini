@@ -100,7 +100,7 @@ MJ.ThemeFX = (function () {
   const L0 = () => { const st = MJ.Game.state && MJ.Game.state(); return (st && st.loadout) || MJ.Store.get().loadout; };
   function skinOf(L, side, t) {
     L = L || L0(); if (!L) return null;
-    if (t === 'K') { const k = MJ.Registry.get('king', (L.kings || {})[side]); if (k && k.skin) return k.skin; }
+    if (t === 'K') { const k = MJ.Registry.get('king', (L.kings || {})[side]); if (k && k.skin) return k.skin; const b = k && /-king$/.test(k.id) ? k.id.slice(0, -5) : null; if (b && (TH[b] || XT[b])) return b; }   // v4.42 skin 표시가 없던 왕 13명도 자기 스킨 연출을 씀
     return ((L.skins || {})[side] || {})[t] || null;
   }
   function themeOf(L, side, t) { const id = skinOf(L, side, t); return id && TH[id] ? { id, T: TH[id] } : null; }
@@ -537,6 +537,285 @@ MJ.ThemeFX = (function () {
     beastsUlt(x, y, c, cell, k) { S({ type: 'orbit', kind: 'orb', pent: true, x, y, cols: ['#5ab8ff', '#ffffff', '#ff5a3a', '#3ad0d0', '#ffd86a'], n: 5, R: 2, spd: 3, conv: true, dur: 1.8 }); S({ type: 'shade', col: '#05030c', a: 0.4, dur: 1.8 }); setTimeout(() => { HIT.dragonCoil(x, y, c, cell); HIT.bolt(x, y, '#5ab8ff', cell); HIT.phoenix(x, y, c, cell); }, 1100); },
   };
 
+  /* =========================================================
+   * v4.41 기물 컨셉 강화 — 모든 스킨(12지신·성기사단·크리스마스 포함)
+   *  ① 받침 문양: 기물 발밑에 스킨 컨셉 받침(건담 착륙 패드·먹방 접시·야구 홈플레이트·눈더미 …)
+   *  ② 출발·도착: 떠날 때와 내려앉을 때 컨셉 연출(분사 착지·먹물 방울·슬라이딩·젤리 출렁 …)
+   *  ③ 쓰러짐: 잡힌 기물은 '잡힌 쪽' 스킨답게 사라짐(고철·먹물 번짐·영자 흩어짐·솜 터짐·녹아내림 …)
+   *  ④ 장군 막기: 장군을 받은 쪽 궁 둘레에 그 스킨의 방어막(육각 실드·금종조·이지스·스노글로브 …)
+   *  ⑤ 대기 숨결: 가만히 있는 기물도 가끔 컨셉 입자를 내뿜음(증기·꽃잎·음표 대신 하트 …)
+   *  전부 선·기물 아래 층에 그림
+   * ========================================================= */
+  const XT = {
+    warlord:   { pad: 'banner',     pc: '#ff8a3a', dep: 'dust',         land: { all: 'warStep', H: 'hoof' },              die: 'fallenWarrior', guard: 'shieldWall',   idle: 'embers' },
+    classic:   { pad: null,         pc: '#c8955a', dep: 'dust',         land: { all: 'woodTap' },                         die: 'woodSplit',     guard: 'plain',        idle: null },
+    gundam:    { pad: 'hexPad',     pc: '#4ad8ff', dep: 'boost',        land: { all: 'thrusterLand' },                    die: 'scrap',         guard: 'hex',          idle: 'vent' },
+    wuxia:     { pad: 'inkRipple',  pc: '#6fffd0', dep: 'afterimage',   land: { all: 'inkDrop', H: 'hoof' },              die: 'inkFade',       guard: 'bell',         idle: 'peach' },
+    bleach:    { pad: 'reiFlame',   pc: '#7fd0ff', dep: 'flashStep',    land: { all: 'soulStep' },                        die: 'reishi',        guard: 'kido',         idle: 'reiatsu' },
+    greek:     { pad: 'laurelPad',  pc: '#fff07a', dep: 'goldLeave',    land: { all: 'goldStep', H: 'wingLand' },         die: 'goldAscend',    guard: 'aegis',        idle: 'olympus' },
+    mukbang:   { pad: 'plate',      pc: '#ffe0a0', dep: 'steamPuff',    land: { all: 'plateClink' },                      die: 'emptyBowl',     guard: 'cloche',       idle: 'steam' },
+    demon:     { pad: 'wisteria',   pc: '#b08aff', dep: 'afterimage',   land: { all: 'waterStep', K: 'fireStep', C: 'thunderStep' }, die: 'ash', guard: 'waterDome', idle: 'wisteria' },
+    jujutsu:   { pad: 'cursedSwirl', pc: '#a35aff', dep: 'cursedLeave', land: { all: 'cursedStep' },                      die: 'talismanBurn',  guard: 'simpleDomain', idle: 'cursed' },
+    soccer2:   { pad: 'grass',      pc: '#3adf6a', dep: 'dust',         land: { all: 'chalkRing', H: 'slide' },           die: 'redCardOut',    guard: 'keeper',       idle: 'chalk' },
+    kof2:      { pad: 'fight',      pc: '#ff7a2a', dep: 'afterimage',   land: { all: 'fightStomp' },                      die: 'ko',            guard: 'guardFlash',   idle: 'fightspark' },
+    base2:     { pad: 'homePlate',  pc: '#ffffff', dep: 'dust',         land: { all: 'chalkRing', P: 'slide', H: 'slide' }, die: 'out',         guard: 'mitt',         idle: 'chalk' },
+    hero2:     { pad: 'starSpot',   pc: '#ff5ab0', dep: 'boostPink',    land: { all: 'heroLand' },                        die: 'starKO',        guard: 'forceField',   idle: 'stars' },
+    doll2:     { pad: 'cushion',    pc: '#ff8ac8', dep: 'heartLeave',   land: { all: 'boing' },                           die: 'stuffing',      guard: 'pillow',       idle: 'hearts' },
+    dessert:   { pad: 'doily',      pc: '#ffb0d0', dep: 'sprinkleLeave', land: { all: 'jellyBounce' },                    die: 'melt',          guard: 'jelly',        idle: 'sprinkles' },
+    origami:   { pad: 'paperSq',    pc: '#ff6a6a', dep: 'paperLeave',   land: { all: 'paperFold' },                       die: 'unfold',        guard: 'fan',          idle: 'paper' },
+    modernwar: { pad: 'crosshair',  pc: '#7adf6a', dep: 'dust',         land: { all: 'milDust', R: 'stomp', C: 'stomp', E: 'stomp' }, die: 'wreck', guard: 'sandbag', idle: 'radio' },
+    steampunk: { pad: 'gearPad',    pc: '#d0a050', dep: 'steamPuff',    land: { all: 'steamHiss' },                       die: 'boilerBurst',   guard: 'ironPlates',   idle: 'steam' },
+    beasts:    { pad: 'element',    pc: null,      dep: 'elementLeave', land: { all: 'elementLand' },                     die: 'spiritReturn',  guard: 'turtleShell',  idle: 'element' },
+    zodiac:    { pad: 'constel',    pc: '#bfe0ff', dep: 'stardust',     land: { all: 'starTwinkle' },                     die: null,            guard: 'starDome',     idle: 'twinkle' },
+    paladin:   { pad: 'holy',       pc: '#ffe08a', dep: 'featherLeave', land: { all: 'holyStep' },                        die: 'featherAscend', guard: 'holyShield',   idle: 'holy' },
+    xmas:      { pad: 'snow',       pc: '#ffffff', dep: 'snowKick',     land: { all: 'snowPuff' },                        die: 'giftPoof',      guard: 'snowGlobe',    idle: 'snow' },
+  };
+  function xtOf(L, side, t) {
+    const id = skinOf(L, side, t), X = id && XT[id]; if (!X) return null;
+    let c = id === 'beasts' ? (BEAST_COL[t] || '#ffd86a') : (X.pc || (TH[id] && TH[id].col[0]) || '#ffffff');
+    if (id === 'paladin' && MJ.SkinFX && MJ.SkinFX.isFallen && MJ.SkinFX.isFallen(side)) c = '#b07aff';
+    return { id, X, c };
+  }
+  const smoke = (x, y, col, cell, o) => P(Object.assign({ x, y, shape: 'smoke', col, size: cell * 0.14, grow: 1.4, life: 0.9, add: false, a: 0.5, drag: 2 }, o || {}));
+
+  /* ---- ① 받침 문양 (평면에 그려 캐시 → 납작하게 눌러 발밑에) ---- */
+  const PAD = {
+    banner(g, R, c) { g.strokeStyle = c; g.lineWidth = R * 0.07; g.beginPath(); g.arc(0, 0, R * 0.9, 0, 7); g.stroke(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g.save(); g.rotate(a); g.fillStyle = i % 2 ? '#ffd36a' : c; g.beginPath(); g.moveTo(R * 0.92, -R * 0.1); g.quadraticCurveTo(R * 1.15, 0, R * 0.92, R * 0.1); g.fill(); g.restore(); } },
+    hexPad(g, R, c) { g.strokeStyle = c; g.lineWidth = R * 0.07; poly(g, 6, R * 0.92, Math.PI / 6); g.stroke(); g.lineWidth = R * 0.035; poly(g, 6, R * 0.62, Math.PI / 6); g.stroke(); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; g.fillStyle = i % 2 ? '#ffffff' : c; g.beginPath(); g.arc(Math.cos(a) * R * 0.77, Math.sin(a) * R * 0.77, R * 0.06, 0, 7); g.fill(); } },
+    inkRipple(g, R, c) { g.strokeStyle = 'rgba(10,30,26,.9)'; for (let k = 0; k < 3; k++) { g.lineWidth = R * (0.1 - k * 0.025); g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, r = R * (0.95 - k * 0.24) * (1 + Math.sin(a * 5 + k) * 0.04); i ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); } g.fillStyle = c; g.beginPath(); g.arc(R * 0.7, -R * 0.4, R * 0.08, 0, 7); g.fill(); },
+    reiFlame(g, R, c) { g.strokeStyle = c; g.lineWidth = R * 0.06; g.setLineDash([R * 0.35, R * 0.15]); g.beginPath(); g.arc(0, 0, R * 0.9, 0, 7); g.stroke(); g.setLineDash([]); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; g.save(); g.rotate(a); g.fillStyle = 'rgba(160,220,255,.9)'; g.beginPath(); g.moveTo(R * 0.85, -R * 0.06); g.quadraticCurveTo(R * 1.12, 0, R * 0.85, R * 0.06); g.fill(); g.restore(); } },
+    laurelPad(g, R, c) { g.fillStyle = c; for (let s = -1; s <= 1; s += 2) for (let i = 0; i < 8; i++) { const a = Math.PI / 2 + s * (0.35 + i * 0.32); g.save(); g.translate(Math.cos(a) * R * 0.86, Math.sin(a) * R * 0.86); g.rotate(a + s * 0.9); g.beginPath(); g.ellipse(0, 0, R * 0.16, R * 0.06, 0, 0, 7); g.fill(); g.restore(); } g.strokeStyle = c; g.lineWidth = R * 0.03; g.beginPath(); g.arc(0, 0, R * 0.62, 0, 7); g.stroke(); },
+    plate(g, R, c) { g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(0, 0, R * 0.95, 0, 7); g.fill(); g.strokeStyle = c; g.lineWidth = R * 0.08; g.beginPath(); g.arc(0, 0, R * 0.88, 0, 7); g.stroke(); g.strokeStyle = 'rgba(200,170,120,.7)'; g.lineWidth = R * 0.03; g.beginPath(); g.arc(0, 0, R * 0.6, 0, 7); g.stroke(); },
+    wisteria(g, R, c) { for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; for (let j = 0; j < 2; j++) { g.fillStyle = j ? '#d0b0ff' : c; g.beginPath(); g.arc(Math.cos(a) * R * (0.9 - j * 0.14), Math.sin(a) * R * (0.9 - j * 0.14), R * (0.09 - j * 0.02), 0, 7); g.fill(); } } },
+    cursedSwirl(g, R, c) { g.strokeStyle = c; g.lineCap = 'round'; for (let k = 0; k < 3; k++) { g.lineWidth = R * 0.07; g.beginPath(); for (let i = 0; i <= 30; i++) { const u = i / 30, a = k * 2.1 + u * 3.2, r = R * (0.25 + u * 0.7); i ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); } g.fillStyle = '#ff3a5a'; g.beginPath(); g.arc(0, 0, R * 0.1, 0, 7); g.fill(); },
+    grass(g, R, c) { g.fillStyle = 'rgba(58,180,90,.75)'; g.beginPath(); g.arc(0, 0, R * 0.95, 0, 7); g.fill(); g.fillStyle = 'rgba(90,220,120,.6)'; for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * Math.PI / 2); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R * 0.95, 0, Math.PI / 4); g.closePath(); g.fill(); g.restore(); } g.strokeStyle = '#ffffff'; g.lineWidth = R * 0.06; g.beginPath(); g.arc(0, 0, R * 0.7, 0, 7); g.stroke(); },
+    fight(g, R, c) { g.lineWidth = R * 0.12; g.strokeStyle = c; g.beginPath(); g.arc(0, 0, R * 0.86, 0, Math.PI); g.stroke(); g.strokeStyle = '#6a8aff'; g.beginPath(); g.arc(0, 0, R * 0.86, Math.PI, Math.PI * 2); g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = R * 0.04; g.beginPath(); g.moveTo(-R * 0.86, 0); g.lineTo(R * 0.86, 0); g.stroke(); },
+    homePlate(g, R, c) { g.fillStyle = 'rgba(170,110,60,.75)'; g.beginPath(); g.arc(0, 0, R * 0.95, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(-R * 0.45, -R * 0.35); g.lineTo(R * 0.45, -R * 0.35); g.lineTo(R * 0.45, R * 0.1); g.lineTo(0, R * 0.5); g.lineTo(-R * 0.45, R * 0.1); g.closePath(); g.fill(); },
+    starSpot(g, R, c) { const gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, 'rgba(255,240,250,.7)'); gr.addColorStop(1, 'rgba(255,90,176,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.strokeStyle = c; g.lineWidth = R * 0.07; star5(g, R * 0.85); g.stroke(); },
+    cushion(g, R, c) { g.fillStyle = 'rgba(255,170,215,.85)'; heart(g, R * 1.05); g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = R * 0.05; g.setLineDash([R * 0.1, R * 0.08]); heart(g, R * 0.85); g.stroke(); g.setLineDash([]); },
+    doily(g, R, c) { g.fillStyle = 'rgba(255,248,235,.9)'; g.beginPath(); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, r = R * (0.88 + 0.08 * Math.cos(a * 16)); i ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); g.fillStyle = c; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g.beginPath(); g.arc(Math.cos(a) * R * 0.7, Math.sin(a) * R * 0.7, R * 0.05, 0, 7); g.fill(); } },
+    paperSq(g, R, c) { const C = ['#ff6a6a', '#6ab8ff', '#ffd24a', '#6adf8a']; for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * Math.PI / 2); g.fillStyle = C[i]; g.beginPath(); g.moveTo(0, 0); g.lineTo(R * 0.9, 0); g.lineTo(R * 0.64, R * 0.64); g.closePath(); g.fill(); g.restore(); } g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1; poly(g, 4, R * 0.9, 0); g.stroke(); },
+    crosshair(g, R, c) { g.strokeStyle = c; g.lineWidth = R * 0.05; g.beginPath(); g.arc(0, 0, R * 0.85, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, R * 0.45, 0, 7); g.stroke(); for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * Math.PI / 2); g.beginPath(); g.moveTo(R * 0.55, 0); g.lineTo(R * 1.02, 0); g.stroke(); g.restore(); } for (let i = 0; i < 24; i++) { g.save(); g.rotate(i / 24 * Math.PI * 2); g.beginPath(); g.moveTo(R * 0.85, 0); g.lineTo(R * 0.93, 0); g.stroke(); g.restore(); } },
+    gearPad(g, R, c) { g.fillStyle = 'rgba(176,122,48,.55)'; gear(g, R * 0.95, 12); g.fill(); g.strokeStyle = c; g.lineWidth = R * 0.06; gear(g, R * 0.95, 12); g.stroke(); g.beginPath(); g.arc(0, 0, R * 0.35, 0, 7); g.stroke(); },
+    element(g, R, c) { g.strokeStyle = c; g.lineWidth = R * 0.07; g.beginPath(); g.arc(0, 0, R * 0.88, 0, 7); g.stroke(); g.lineWidth = R * 0.03; g.beginPath(); for (let k = 0; k <= 5; k++) { const a = (k * 2) % 5 / 5 * Math.PI * 2 - Math.PI / 2; k ? g.lineTo(Math.cos(a) * R * 0.75, Math.sin(a) * R * 0.75) : g.moveTo(Math.cos(a) * R * 0.75, Math.sin(a) * R * 0.75); } g.stroke(); C5.forEach((cc, i) => { const a = i / 5 * Math.PI * 2 - Math.PI / 2; g.fillStyle = cc === '#2a2a4a' ? '#3ad0d0' : cc; g.beginPath(); g.arc(Math.cos(a) * R * 0.88, Math.sin(a) * R * 0.88, R * 0.09, 0, 7); g.fill(); }); },
+    constel(g, R, c) { const pts = []; for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + (i % 2) * 0.2; pts.push([Math.cos(a) * R * (0.7 + (i % 3) * 0.1), Math.sin(a) * R * (0.7 + (i % 3) * 0.1)]); } g.strokeStyle = 'rgba(191,224,255,.7)'; g.lineWidth = R * 0.025; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke(); pts.forEach((p, i) => { g.fillStyle = i % 3 ? c : '#ffffff'; g.save(); g.translate(p[0], p[1]); star5(g, R * (i % 3 ? 0.07 : 0.11)); g.fill(); g.restore(); }); },
+    holy(g, R, c) { g.strokeStyle = c; g.lineWidth = R * 0.06; g.beginPath(); g.arc(0, 0, R * 0.9, 0, 7); g.stroke(); g.lineWidth = R * 0.025; g.beginPath(); g.arc(0, 0, R * 0.72, 0, 7); g.stroke(); g.fillStyle = c; g.fillRect(-R * 0.06, -R * 0.55, R * 0.12, R * 1.1); g.fillRect(-R * 0.35, -R * 0.2, R * 0.7, R * 0.12); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.beginPath(); g.arc(Math.cos(a) * R * 0.81, Math.sin(a) * R * 0.81, R * 0.035, 0, 7); g.fill(); } },
+    snow(g, R, c) { g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, r = R * (0.86 + 0.08 * Math.sin(a * 7)); i ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); g.fillStyle = 'rgba(190,232,255,.8)'; g.beginPath(); g.arc(-R * 0.3, -R * 0.2, R * 0.25, 0, 7); g.fill(); g.fillStyle = '#e03a3a'; g.beginPath(); g.arc(R * 0.55, R * 0.3, R * 0.07, 0, 7); g.fill(); g.fillStyle = '#2a9a4a'; g.beginPath(); g.ellipse(R * 0.45, R * 0.36, R * 0.09, R * 0.04, 0.4, 0, 7); g.fill(); },
+  };
+  const PAD_SPIN = { banner: 0.15, hexPad: 0.25, reiFlame: 0.5, cursedSwirl: -0.6, fight: 0.3, crosshair: 0.2, gearPad: 0.4, element: 0.2, constel: 0.12, holy: 0.1, wisteria: 0.08, paperSq: 0.1, starSpot: 0.25, laurelPad: 0.06 };
+  const padCache = {};
+  function padImg(style, c, R) {
+    const key = style + c + R; if (padCache[key]) return padCache[key];
+    const cv = document.createElement('canvas'), z = Math.ceil(R * 2.5); cv.width = cv.height = z; const g = cv.getContext('2d'); g.translate(z / 2, z / 2); g.lineCap = 'round'; g.lineJoin = 'round';
+    try { PAD[style](g, R, c); } catch (e) {}
+    if (Object.keys(padCache).length > 160) for (const k in padCache) delete padCache[k];
+    return (padCache[key] = cv);
+  }
+  let gen = 0;   // 판 번호 (늦게 나오는 연출이 다음 판에 끼어들지 않게)
+  const padPos = {};   // 기물 id → 자리·나타난 때 (옮기면 새 자리에서 스며 나옴)
+  function drawPads(rd, g, L, S0, t, cell) {
+    const R = Math.round(cell * 0.5), seen = {}; if (!(R >= 2)) return;   // v4.41.1 판 크기가 아직 0일 때
+    for (let i = 0; i < 90; i++) {
+      const p = S0.board[i]; if (!p) continue; const xo = xtOf(L, p.s, p.t); if (!xo || !xo.X.pad) continue;
+      const key = p.id != null ? p.id : p.s + p.t + i; seen[key] = 1;
+      let rec = padPos[key]; if (!rec || rec.i !== i) rec = padPos[key] = { i, t0: rec ? t + 0.45 : t - 1 };
+      const fade = clamp((t - rec.t0) / 0.35, 0, 1); if (fade <= 0) continue;
+      const [x, y] = rd.toXY(i), img = padImg(xo.X.pad, xo.c, R), z = img.width, spin = PAD_SPIN[xo.X.pad] || 0, pulse = 1 + Math.sin(t * 2.2 + i) * 0.03;
+      g.save(); g.translate(x, y + cell * 0.3); g.scale(pulse, 0.42 * pulse); g.rotate(t * spin + i); g.globalAlpha = 0.6 * fade; g.drawImage(img, -z / 2, -z / 2); g.restore();
+    }
+    for (const k in padPos) if (!seen[k]) delete padPos[k];
+  }
+
+  /* ---- ⑤ 대기 숨결 (가만히 있는 기물이 가끔 내뿜는 입자) ---- */
+  const IDLE = {
+    embers: (x, y, c, cell) => { for (let i = 0; i < 3; i++) P({ x: x + rnd(-10, 10), y: y + cell * 0.1, vy: -rnd(20, 50), vx: rnd(-10, 10), shape: 'glow', col: pk([c, '#ffd36a']), size: cell * 0.035, life: rnd(1, 1.6), wob: 4 }); },
+    vent: (x, y, c, cell) => { [-1, 1].forEach(s => smoke(x + s * cell * 0.25, y, '#e8f4ff', cell, { vx: s * 40, vy: -10, size: cell * 0.07, life: 0.8, a: 0.45 })); P({ x, y: y - cell * 0.1, shape: 'glow', col: c, size: cell * 0.12, life: 0.4 }); },
+    peach: (x, y, c, cell) => { for (let i = 0; i < 2; i++) P({ x: x + rnd(-14, 14), y: y - cell * 0.4, vy: rnd(15, 30), vx: rnd(-10, 10), shape: 'petal', col: pk(['#ffb0c8', '#ffd0e0']), size: cell * 0.05, rot: rnd(0, 7), vr: 2, life: 1.6, add: false, wob: 8, wf: 2 }); },
+    reiatsu: (x, y, c, cell) => { for (let i = 0; i < 4; i++) P({ x: x + rnd(-14, 14), y: y + cell * 0.15, vy: -rnd(40, 80), shape: 'flame', col: '#4ab0ff', size: cell * 0.06, life: 0.6 }); },
+    olympus: (x, y, c, cell) => { P({ x, y: y - cell * 0.1, shape: 'ring', col: '#fff6c0', size: cell * 0.2, grow: 1.4, life: 0.7 }); for (let i = 0; i < 3; i++) P({ x: x + rnd(-12, 12), y: y + rnd(-10, 10), vy: -20, shape: 'star', col: '#fff07a', size: cell * 0.035, vr: 3, life: 0.9, add: false }); },
+    steam: (x, y, c, cell) => { for (let i = 0; i < 3; i++) smoke(x + rnd(-8, 8), y - cell * 0.2, '#ffffff', cell, { vy: -rnd(20, 40), size: cell * 0.06, grow: 2, life: 1.4, a: 0.35, wob: 5, wf: 2, fadeIn: 0.3 }); },
+    wisteria: (x, y, c, cell) => { for (let i = 0; i < 2; i++) P({ x: x + rnd(-14, 14), y: y - cell * 0.4, vy: rnd(15, 25), shape: 'petal', col: pk(['#b08aff', '#d0b0ff']), size: cell * 0.045, rot: rnd(0, 7), vr: 2, life: 1.6, add: false, wob: 8, wf: 2 }); },
+    cursed: (x, y, c, cell) => { for (let i = 0; i < 3; i++) smoke(x + rnd(-10, 10), y + cell * 0.1, pk(['#4a1a7a', '#2a0a3a']), cell, { vy: -rnd(10, 25), size: cell * 0.1, life: 1.2, a: 0.4 }); },
+    chalk: (x, y, c, cell) => { P({ x, y: y + cell * 0.22, shape: 'ring', col: '#ffffff', size: cell * 0.15, grow: 1.5, life: 0.6, add: false, a: 0.6 }); },
+    fightspark: (x, y, c, cell) => { for (let i = 0; i < 4; i++) P({ x: x + rnd(-10, 10), y: y + cell * 0.1, vy: -rnd(50, 90), vx: rnd(-20, 20), shape: 'spark', col: pk(['#ff7a2a', '#6a8aff']), size: cell * 0.035, life: 0.5 }); },
+    stars: (x, y, c, cell) => { for (let i = 0; i < 3; i++) P({ x: x + rnd(-16, 16), y: y + rnd(-16, 10), shape: 'star', col: pk(['#ffd86a', '#ff8ac8', '#ffffff']), size: cell * 0.04, grow: 0.5, vr: 3, life: 0.8, add: false }); },
+    hearts: (x, y, c, cell) => { P({ x: x + rnd(-8, 8), y: y - cell * 0.2, vy: -30, shape: 'heart', col: pk(['#ff8ac8', '#ff5a9a']), size: cell * 0.06, life: 1.2, add: false, wob: 5, wf: 3 }); },
+    sprinkles: (x, y, c, cell) => { burst(x, y - cell * 0.2, 5, { p: { shape: 'sprinkle', size: cell * 0.035, ay: 300, add: false }, f: () => ({ col: pk(['#ff5a9a', '#5ad0ff', '#ffe14a', '#7adf6a']) }), v0: 40, v1: 90, an0: -Math.PI / 2, spread: 1, l0: 0.6, l1: 0.9 }); },
+    paper: (x, y, c, cell) => { P({ x, y: y - cell * 0.3, vy: 25, vx: rnd(-15, 15), shape: Math.random() < 0.4 ? 'crane' : 'paper', col: pk(['#ff6a6a', '#6ab8ff', '#ffd24a']), size: cell * 0.05, rot: rnd(0, 7), vr: 1.5, life: 1.4, add: false, wob: 8, wf: 2 }); },
+    radio: (x, y, c, cell) => { for (let i = 0; i < 2; i++) P({ x, y: y - cell * 0.1, shape: 'ring', col: '#7adf6a', size: cell * 0.12, grow: 2.5, life: 0.7, a: 0.6, fadeIn: i * 0.3 }); },
+    element: (x, y, c, cell) => { for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; P({ x: x + Math.cos(a) * cell * 0.3, y: y + Math.sin(a) * cell * 0.15 + cell * 0.1, vx: -Math.cos(a) * 30, vy: -30, shape: 'glow', col: c, size: cell * 0.05, life: 0.8 }); } },
+    twinkle: (x, y, c, cell) => { for (let i = 0; i < 2; i++) P({ x: x + rnd(-18, 18), y: y + rnd(-20, 5), shape: 'star', col: pk(['#ffffff', '#bfe0ff', '#ffe9a0']), size: cell * 0.045, grow: -0.5, vr: 2, life: 0.9, add: true }); },
+    holy: (x, y, c, cell) => { P({ x, y: y - cell * 0.1, shape: 'glow', col: c, size: cell * 0.2, life: 0.8, fadeIn: 0.4, a: 0.6 }); if (Math.random() < 0.5) P({ x: x + rnd(-10, 10), y: y - cell * 0.4, vy: 15, shape: 'feather', col: '#ffffff', size: cell * 0.06, rot: rnd(0, 7), vr: 1, life: 1.4, add: false, wob: 6, wf: 2 }); },
+    snow: (x, y, c, cell) => { for (let i = 0; i < 4; i++) P({ x: x + rnd(-18, 18), y: y - cell * 0.4, vy: rnd(15, 30), shape: 'dot', col: '#ffffff', size: cell * 0.022, life: 1.4, add: false, a: 0.85, wob: 6, wf: 2 }); },
+  };
+  let idleT = 0;
+  function idleTick(rd, L, S0, dt, cell) {
+    idleT += dt; if (idleT < (lite() ? 2.8 : 1.4)) return; idleT = 0;
+    const cand = []; for (let i = 0; i < 90; i++) { const p = S0.board[i]; if (!p || i === S0.selected) continue; const xo = xtOf(L, p.s, p.t); if (xo && xo.X.idle && IDLE[xo.X.idle]) cand.push([i, xo]); }
+    if (!cand.length) return; const [i, xo] = pk(cand), [x, y] = rd.toXY(i); try { IDLE[xo.X.idle](x, y, xo.c, cell); } catch (e) {}
+  }
+
+  /* ---- ② 출발 (떠난 자리) ---- */
+  const DEP = {
+    dust: (x, y, c, cell, an) => { for (let i = 0; i < 6; i++) smoke(x + rnd(-8, 8), y + cell * 0.25, '#b0a080', cell, { vx: -Math.cos(an) * rnd(30, 70) + rnd(-20, 20), vy: -rnd(5, 25), size: cell * 0.09, a: 0.45 }); },
+    boost: (x, y, c, cell, an) => { S({ type: 'flash', x, y, col: c, dur: 0.35, r: 1 }); for (let i = 0; i < 10; i++) P({ x, y: y + cell * 0.1, vx: -Math.cos(an) * rnd(120, 240) + rnd(-30, 30), vy: -Math.sin(an) * rnd(120, 240) + rnd(-30, 30), shape: 'flame', col: '#4ad8ff', size: cell * 0.07, drag: 3, life: 0.4 }); P({ x, y: y + cell * 0.2, shape: 'ring', col: c, size: cell * 0.2, grow: 2, life: 0.45 }); },
+    boostPink: (x, y, c, cell, an) => { DEP.boost(x, y, '#ff5ab0', cell, an); for (let i = 0; i < 5; i++) P({ x, y, vx: -Math.cos(an) * rnd(60, 140), vy: -Math.sin(an) * rnd(60, 140), shape: 'star', col: pk(['#ffd86a', '#ff8ac8']), size: cell * 0.05, vr: 6, life: 0.6, add: false }); },
+    afterimage: (x, y, c, cell) => { for (let i = 0; i < 3; i++) P({ x: x + rnd(-4, 4), y: y - cell * 0.1, shape: 'glow', col: c, size: cell * (0.28 - i * 0.06), life: 0.5 + i * 0.1, a: 0.55 }); for (let i = 0; i < 6; i++) P({ x, y, vx: rnd(-90, 90), vy: rnd(-60, 30), shape: 'spark', col: '#ffffff', size: cell * 0.03, drag: 4, life: 0.35 }); },
+    flashStep: (x, y, c, cell) => { P({ x, y: y + cell * 0.2, shape: 'ring', col: c, size: cell * 0.25, grow: 1.6, life: 0.35 }); for (let i = 0; i < 4; i++) P({ x: x + rnd(-10, 10), y: y + cell * 0.2, vy: -rnd(30, 60), shape: 'flame', col: '#4ab0ff', size: cell * 0.05, life: 0.4 }); },
+    goldLeave: (x, y, c, cell) => { P({ x, y, shape: 'glow', col: '#fff07a', size: cell * 0.3, life: 0.5 }); for (let i = 0; i < 5; i++) P({ x: x + rnd(-10, 10), y, vx: rnd(-30, 30), vy: -rnd(10, 40), shape: 'leaf', col: pk(['#d0c060', '#ffe07a']), size: cell * 0.05, rot: rnd(0, 7), vr: 3, life: 1, add: false }); },
+    steamPuff: (x, y, c, cell) => { for (let i = 0; i < 5; i++) smoke(x + rnd(-10, 10), y + cell * 0.1, '#f4f4ec', cell, { vy: -rnd(20, 50), vx: rnd(-25, 25), size: cell * 0.09, a: 0.5, life: 1.1 }); },
+    cursedLeave: (x, y, c, cell) => { for (let i = 0; i < 6; i++) smoke(x + rnd(-10, 10), y, pk(['#4a1a7a', '#2a0a3a']), cell, { vy: -rnd(10, 30), size: cell * 0.12, a: 0.55 }); P({ x, y, shape: 'glow', col: '#ff3a5a', size: cell * 0.15, life: 0.3 }); },
+    heartLeave: (x, y, c, cell) => { burst(x, y, 5, { p: { shape: 'heart', col: c, size: cell * 0.06, add: false, drag: 2 }, v0: 40, v1: 90, l0: 0.6, l1: 0.9 }); },
+    sprinkleLeave: (x, y, c, cell) => { IDLE.sprinkles(x, y + cell * 0.2, c, cell); },
+    paperLeave: (x, y, c, cell) => { burst(x, y, 6, { p: { shape: 'paper', size: cell * 0.04, ay: 120, add: false }, f: () => ({ col: pk(['#ff6a6a', '#6ab8ff', '#ffd24a']) }), v0: 50, v1: 110, l0: 0.7, l1: 1 }); },
+    elementLeave: (x, y, c, cell) => { P({ x, y: y + cell * 0.2, shape: 'ring', col: c, size: cell * 0.2, grow: 2, life: 0.5 }); IDLE.element(x, y, c, cell); },
+    stardust: (x, y, c, cell) => { for (let i = 0; i < 6; i++) P({ x: x + rnd(-10, 10), y: y + rnd(-10, 10), shape: 'star', col: pk(['#ffffff', '#bfe0ff']), size: cell * 0.04, vr: 3, grow: -0.6, life: 0.8 }); },
+    featherLeave: (x, y, c, cell) => { for (let i = 0; i < 3; i++) P({ x: x + rnd(-8, 8), y, vx: rnd(-30, 30), vy: -rnd(10, 30), ay: 20, shape: 'feather', col: c === '#b07aff' ? '#6a4a8a' : '#ffffff', size: cell * 0.07, rot: rnd(0, 7), vr: 2, life: 1.2, add: false, wob: 6 }); },
+    snowKick: (x, y, c, cell, an) => { for (let i = 0; i < 10; i++) P({ x, y: y + cell * 0.2, vx: -Math.cos(an) * rnd(30, 90) + rnd(-30, 30), vy: -rnd(40, 110), ay: 260, shape: 'dot', col: '#ffffff', size: cell * 0.025, life: 0.8, add: false }); },
+  };
+
+  /* ---- ② 도착 (내려앉은 자리, 잡지 않은 수) ---- */
+  const LAND = {
+    warStep: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.8, col: c, dur: 0.45, sq: 0.45 }); IDLE.embers(x, y, c, cell); DEP.dust(x, y, c, cell, rnd(0, 7)); },
+    hoof: (x, y, c, cell) => { for (let i = 0; i < 2; i++) S({ type: 'ring', x, y: y + cell * 0.22, r0: cell * 0.15, r1: cell * 0.7, col: '#e0c090', dur: 0.4, sq: 0.4, t0: now() + i * 0.12 }); for (let i = 0; i < 8; i++) smoke(x + rnd(-14, 14), y + cell * 0.25, '#b0a080', cell, { vx: rnd(-50, 50), vy: -rnd(5, 20), size: cell * 0.08, a: 0.4 }); },
+    woodTap: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.15, r0: cell * 0.2, r1: cell * 0.6, col: '#ffe0b0', dur: 0.35, sq: 0.5 }); burst(x, y + cell * 0.2, 5, { p: { shape: 'chip', col: '#c8955a', size: cell * 0.03, ay: 500, add: false }, v0: 60, v1: 120, an0: -Math.PI / 2, spread: 1.2, l0: 0.4, l1: 0.6 }); },
+    thrusterLand: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.9, col: c, dur: 0.5, sq: 0.4 }); S({ type: 'flash', x, y: y + cell * 0.15, col: c, dur: 0.4, r: 0.9 }); [-1, 1].forEach(s => { for (let i = 0; i < 4; i++) smoke(x + s * cell * 0.2, y + cell * 0.25, '#e8f4ff', cell, { vx: s * rnd(60, 120), vy: -rnd(0, 15), size: cell * 0.08, a: 0.5, life: 0.7 }); }); },
+    inkDrop: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.18, r0: cell * 0.1, r1: cell * 0.75, col: 'rgba(10,30,26,.9)', dur: 0.7, sq: 0.45, w: cell * 0.06 }); for (let i = 0; i < 6; i++) { const a = rnd(0, 7); P({ x: x + Math.cos(a) * cell * 0.35, y: y + cell * 0.18 + Math.sin(a) * cell * 0.15, shape: 'smoke', col: '#0a1a18', size: cell * 0.05, grow: 0.6, life: 0.9, add: false, a: 0.6 }); } },
+    soulStep: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.3, r1: cell * 0.9, col: c, dur: 0.4, sq: 0.4 }); IDLE.reiatsu(x, y, c, cell); },
+    goldStep: (x, y, c, cell) => { S({ type: 'flash', x, y, col: '#fff6c0', dur: 0.45, r: 0.9 }); IDLE.olympus(x, y, c, cell); },
+    wingLand: (x, y, c, cell) => { for (let i = 0; i < 6; i++) P({ x: x + rnd(-12, 12), y: y - cell * 0.2, vx: rnd(-60, 60), vy: rnd(-20, 10), ay: 30, shape: 'feather', col: '#ffffff', size: cell * 0.07, rot: rnd(0, 7), vr: 2, life: 1.1, add: false, wob: 6 }); LAND.goldStep(x, y, c, cell); },
+    plateClink: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.3, r1: cell * 0.7, col: '#ffffff', dur: 0.35, sq: 0.45 }); IDLE.steam(x, y, c, cell); if (Math.random() < 0.5) P({ x, y: y - cell * 0.35, vy: -50, ay: 120, shape: 'emoji', txt: pk(['🥢', '🍚', '🧂', '✨']), size: cell * 0.08, life: 0.8, add: false }); },
+    waterStep: (x, y, c, cell) => { for (let i = 0; i < 2; i++) S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.15, r1: cell * 0.8, col: '#5ab8ff', dur: 0.6, sq: 0.4, t0: now() + i * 0.15 }); burst(x, y + cell * 0.15, 8, { p: { shape: 'drop', col: '#8ad0ff', size: cell * 0.035, ay: 400, add: false }, v0: 60, v1: 130, an0: -Math.PI / 2, spread: 1, l0: 0.5, l1: 0.8 }); },
+    fireStep: (x, y, c, cell) => { for (let i = 0; i < 8; i++) P({ x: x + rnd(-16, 16), y: y + cell * 0.2, vy: -rnd(40, 90), shape: 'flame', col: '#ff5a1a', size: cell * 0.07, life: 0.6 }); S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.8, col: '#ff8a3a', dur: 0.45, sq: 0.4 }); },
+    thunderStep: (x, y, c, cell) => { S({ type: 'bolt', x, y, y0: y - cell * 1.2, col: '#ffe14a', seed: Math.floor(rnd(1, 999)), dur: 0.3, w: 0.05 }); S({ type: 'flash', x, y, col: '#ffe14a', dur: 0.3, r: 0.8 }); },
+    cursedStep: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.9, r1: cell * 0.2, col: c, dur: 0.5, sq: 0.4 }); IDLE.cursed(x, y, c, cell); },
+    chalkRing: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.22, r0: cell * 0.2, r1: cell * 0.7, col: '#ffffff', dur: 0.5, sq: 0.4 }); for (let i = 0; i < 6; i++) P({ x: x + rnd(-14, 14), y: y + cell * 0.25, vx: rnd(-40, 40), vy: -rnd(10, 40), ay: 150, shape: 'dot', col: '#ffffff', size: cell * 0.02, life: 0.6, add: false }); },
+    slide: (x, y, c, cell, an) => { for (let i = 0; i < 12; i++) smoke(x - Math.cos(an) * cell * rnd(0, 0.5), y + cell * 0.25, '#c09060', cell, { vx: -Math.cos(an) * rnd(40, 100) + rnd(-20, 20), vy: -rnd(10, 40), size: cell * 0.08, a: 0.5, life: 0.8 }); },
+    fightStomp: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.9, col: c, dur: 0.4, sq: 0.4 }); S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.7, col: '#6a8aff', dur: 0.4, sq: 0.4, t0: now() + 0.08 }); IDLE.fightspark(x, y, c, cell); },
+    heroLand: (x, y, c, cell) => { S({ type: 'cracks', x, y: y + cell * 0.2, dur: 0.6, seed: Math.floor(rnd(1, 99)), col: 'rgba(255,255,255,.7)' }); S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell, col: c, dur: 0.45, sq: 0.4 }); IDLE.stars(x, y, c, cell); },
+    boing: (x, y, c, cell) => { for (let i = 0; i < 3; i++) S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.25, r1: cell * (0.5 + i * 0.15), col: c, dur: 0.3, sq: 0.4, t0: now() + i * 0.1 }); burst(x, y, 4, { p: { shape: 'heart', col: c, size: cell * 0.05, add: false, ay: -20, drag: 2 }, v0: 50, v1: 90, an0: -Math.PI / 2, spread: 1, l0: 0.7, l1: 1 }); },
+    jellyBounce: (x, y, c, cell) => { for (let i = 0; i < 3; i++) S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.6, r1: cell * (0.35 + (i % 2) * 0.3), col: pk(['#ff9ac8', '#ffe14a', '#8ae8ff']), dur: 0.35, sq: 0.45, t0: now() + i * 0.1 }); IDLE.sprinkles(x, y, c, cell); },
+    paperFold: (x, y, c, cell) => { burst(x, y + cell * 0.1, 6, { p: { shape: 'paper', size: cell * 0.045, ay: 60, add: false }, f: () => ({ col: pk(['#ff6a6a', '#6ab8ff', '#ffd24a', '#6adf8a']) }), v0: 50, v1: 120, l0: 0.8, l1: 1.1 }); S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.7, col: '#ffffff', dur: 0.35, sq: 0.4 }); },
+    milDust: (x, y, c, cell) => { LAND.hoof(x, y, c, cell); },
+    stomp: (x, y, c, cell) => { S({ type: 'cracks', x, y: y + cell * 0.2, dur: 0.8, seed: Math.floor(rnd(1, 99)), col: 'rgba(60,40,20,.7)' }); for (let i = 0; i < 2; i++) S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.3, r1: cell * 1.1, col: '#c0b090', dur: 0.5, sq: 0.4, t0: now() + i * 0.1 }); burst(x, y + cell * 0.2, 10, { p: { shape: 'chip', col: '#6a5a40', size: cell * 0.035, ay: 700, add: false }, v0: 80, v1: 170, an0: -Math.PI / 2, spread: 1.2, l0: 0.5, l1: 0.8 }); },
+    steamHiss: (x, y, c, cell) => { [-1, 1].forEach(s => { for (let i = 0; i < 4; i++) smoke(x + s * cell * 0.2, y + cell * 0.2, '#f4f4ec', cell, { vx: s * rnd(50, 110), vy: -rnd(10, 40), size: cell * 0.08, a: 0.5 }); }); burst(x, y, 4, { p: { shape: 'spark', col: '#ffb040', size: cell * 0.03, ay: 300 }, v0: 60, v1: 130, an0: -Math.PI / 2, spread: 1, l0: 0.3, l1: 0.5 }); },
+    elementLand: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.9, col: c, dur: 0.5, sq: 0.4 }); S({ type: 'flash', x, y, col: c, dur: 0.4, r: 0.9 }); IDLE.element(x, y, c, cell); },
+    starTwinkle: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.7, col: c, dur: 0.5, sq: 0.4 }); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; P({ x: x + Math.cos(a) * cell * 0.4, y: y + Math.sin(a) * cell * 0.2 + cell * 0.1, shape: 'star', col: pk(['#ffffff', '#bfe0ff', '#ffe9a0']), size: cell * 0.05, grow: -0.6, vr: 3, life: 0.7 }); } },
+    holyStep: (x, y, c, cell) => { S({ type: 'beam', x, y, col: c === '#b07aff' ? '#9a5aff' : '#fff6d0', dur: 0.5, w: 0.35 }); S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.8, col: c, dur: 0.45, sq: 0.4 }); },
+    snowPuff: (x, y, c, cell) => { for (let i = 0; i < 6; i++) smoke(x + rnd(-14, 14), y + cell * 0.25, '#ffffff', cell, { vx: rnd(-50, 50), vy: -rnd(5, 25), size: cell * 0.08, a: 0.7 }); IDLE.snow(x, y + cell * 0.3, c, cell); },
+  };
+
+  /* ---- ③ 쓰러짐 (잡힌 쪽 스킨) ---- */
+  const DIE = {
+    fallenWarrior: (x, y, c, cell) => { burst(x, y, 8, { p: { shape: 'chip', col: '#8a7a6a', size: cell * 0.05, ay: 600, add: false, vr: 8 }, v0: 100, v1: 220, an0: -Math.PI / 2, spread: 1, l0: 0.7, l1: 1 }); for (let i = 0; i < 6; i++) smoke(x + rnd(-14, 14), y + cell * 0.2, '#a09080', cell, { vy: -rnd(10, 30), size: cell * 0.12, a: 0.45, life: 1.2 }); IDLE.embers(x, y, '#ff8a3a', cell); },
+    woodSplit: (x, y, c, cell) => { burst(x, y, 10, { p: { shape: 'chip', col: '#c8955a', size: cell * 0.05, ay: 700, add: false, vr: 8 }, v0: 120, v1: 240, an0: -Math.PI / 2, spread: 1.2, l0: 0.6, l1: 0.9 }); },
+    scrap: (x, y, c, cell) => { burst(x, y, 12, { p: { shape: 'chip', size: cell * 0.045, ay: 700, add: false, vr: 10 }, f: () => ({ col: pk(['#b0b8c0', '#e0e8f0', '#5a6a7a']) }), v0: 120, v1: 260, an0: -Math.PI / 2, spread: 1.2, l0: 0.7, l1: 1.1 }); for (let i = 0; i < 6; i++) smoke(x + rnd(-10, 10), y, '#3a3a40', cell, { vy: -rnd(20, 50), size: cell * 0.1, grow: 2, a: 0.5, life: 1.4 }); burst(x, y, 6, { p: { shape: 'spark', col: '#4ad8ff', size: cell * 0.04, drag: 4 }, v0: 150, v1: 280, l0: 0.3, l1: 0.5 }); },
+    inkFade: (x, y, c, cell) => { for (let i = 0; i < 12; i++) smoke(x + rnd(-14, 14), y + rnd(-16, 10), '#0a1a18', cell, { vy: -rnd(10, 40), vx: rnd(-20, 20), size: cell * 0.1, grow: 1.6, a: 0.5, life: rnd(1.2, 1.8), fadeIn: 0.2 }); S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.9, col: 'rgba(10,30,26,.8)', dur: 1, sq: 0.45 }); },
+    reishi: (x, y, c, cell) => { for (let i = 0; i < 18; i++) P({ x: x + rnd(-14, 14), y: y + rnd(-16, 14), vy: -rnd(30, 70), vx: rnd(-15, 15), shape: 'square', col: pk(['#bfe8ff', '#7fd0ff', '#ffffff']), size: cell * 0.022, life: rnd(1, 1.6), add: true, wob: 6, wf: 2, fadeIn: 0.15 }); },
+    goldAscend: (x, y, c, cell) => { S({ type: 'beam', x, y, col: '#fff6c0', dur: 0.9, w: 0.4 }); for (let i = 0; i < 14; i++) P({ x: x + rnd(-12, 12), y: y + rnd(-10, 14), vy: -rnd(40, 90), shape: 'glow', col: pk(['#fff07a', '#ffffff']), size: cell * 0.035, life: rnd(1, 1.5) }); },
+    emptyBowl: (x, y, c, cell) => { P({ x, y: y - cell * 0.2, vy: -60, ay: 160, shape: 'emoji', txt: pk(['🍽️', '🥣', '🍜']), size: cell * 0.13, vr: 2, life: 1.1, add: false }); IDLE.steam(x, y, c, cell); for (let i = 0; i < 3; i++) P({ x: x + rnd(-14, 14), y: y - cell * 0.3, vy: -40, shape: 'text', txt: '…', col: '#ffffff', size: cell * 0.06, life: 0.9, add: false, fadeIn: 0.2 + i * 0.1 }); },
+    ash: (x, y, c, cell) => { for (let i = 0; i < 20; i++) P({ x: x + rnd(-14, 14), y: y + rnd(-18, 12), vx: rnd(10, 50), vy: -rnd(10, 40), shape: 'square', col: pk(['#3a2a2a', '#6a4a3a', '#ff7a3a']), size: cell * 0.02, rot: rnd(0, 7), vr: 4, life: rnd(1.2, 1.8), add: false, wob: 5 }); },
+    talismanBurn: (x, y, c, cell) => { for (let i = 0; i < 3; i++) P({ x: x + rnd(-12, 12), y: y - cell * 0.2, vy: -rnd(20, 50), vx: rnd(-20, 20), shape: 'paper', col: '#f0e0a0', size: cell * 0.06, rot: rnd(-0.5, 0.5), vr: 2, life: 1, add: false }); for (let i = 0; i < 8; i++) P({ x: x + rnd(-12, 12), y: y + rnd(-10, 10), vy: -rnd(30, 70), shape: 'flame', col: '#a35aff', size: cell * 0.06, life: 0.7 }); },
+    redCardOut: (x, y, c, cell) => { P({ x: x + cell * 0.3, y: y - cell * 0.35, vy: -30, shape: 'square', col: '#e02a2a', size: cell * 0.09, rot: 0.2, life: 1.1, add: false }); P({ x: x - cell * 0.2, y: y - cell * 0.3, vy: -30, shape: 'emoji', txt: '📣', size: cell * 0.08, life: 1, add: false }); DEP.dust(x, y, c, cell, 0); },
+    ko: (x, y, c, cell) => { S({ type: 'flash', x, y, col: '#ff7a2a', dur: 0.4, r: 1.2 }); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; P({ x: x + Math.cos(a) * cell * 0.3, y: y - cell * 0.35 + Math.sin(a) * cell * 0.1, vx: -Math.sin(a) * 40, vy: Math.cos(a) * 15, shape: 'star', col: '#ffe14a', size: cell * 0.05, vr: 4, life: 1.1, add: false }); } },
+    out: (x, y, c, cell) => { P({ x, y: y - cell * 0.1, vx: rnd(-60, 60), vy: -cell * 4, ay: cell * 9, shape: 'baseball', size: cell * 0.07, vr: 10, life: 0.9, add: false }); LAND.slide(x, y, c, cell, rnd(0, 7)); },
+    starKO: (x, y, c, cell) => { burst(x, y, 14, { p: { shape: 'star', size: cell * 0.06, add: false, vr: 5, drag: 2 }, f: () => ({ col: pk(['#ff5ab0', '#ffd86a', '#5ad0ff']) }), v0: 80, v1: 200, l0: 0.8, l1: 1.2 }); P({ x, y, vx: 120, vy: -200, shape: 'glow', col: '#ffffff', size: cell * 0.1, life: 0.6 }); },
+    stuffing: (x, y, c, cell) => { for (let i = 0; i < 10; i++) smoke(x + rnd(-10, 10), y + rnd(-10, 10), '#ffffff', cell, { vx: rnd(-70, 70), vy: rnd(-80, 0), ay: 80, size: cell * 0.07, grow: 0.8, a: 0.85, life: 1.1 }); burst(x, y, 3, { p: { shape: 'dot', col: '#5a3a2a', size: cell * 0.03, ay: 500, add: false }, v0: 80, v1: 150, an0: -Math.PI / 2, spread: 1, l0: 0.8, l1: 1 }); },
+    melt: (x, y, c, cell) => { for (let i = 0; i < 10; i++) P({ x: x + rnd(-16, 16), y: y + rnd(-6, 10), vy: rnd(10, 40), ay: 60, shape: 'drop', col: pk(['#ff9ac8', '#fff0d8', '#c08a5a']), size: cell * 0.04, life: 1.2, add: false }); S({ type: 'ring', x, y: y + cell * 0.25, r0: cell * 0.2, r1: cell * 0.6, col: '#ffd0e0', dur: 1, sq: 0.35 }); },
+    unfold: (x, y, c, cell) => { for (let i = 0; i < 8; i++) P({ x, y, vx: rnd(-90, 90), vy: rnd(-90, 20), ay: 60, drag: 1.5, shape: 'paper', col: pk(['#ff6a6a', '#6ab8ff', '#ffd24a', '#6adf8a', '#ffffff']), size: cell * 0.07, rot: rnd(0, 7), vr: rnd(-4, 4), life: 1.3, add: false, wob: 6 }); },
+    wreck: (x, y, c, cell) => { for (let i = 0; i < 8; i++) smoke(x + rnd(-8, 8), y - i * cell * 0.08, '#2a2a28', cell, { vy: -rnd(30, 60), size: cell * 0.1, grow: 2.2, a: 0.5, life: 1.6, fadeIn: i * 0.05 }); burst(x, y, 6, { p: { shape: 'flame', col: '#ff8a2a', size: cell * 0.05, vy: -30 }, v0: 20, v1: 60, l0: 0.5, l1: 0.8 }); },
+    boilerBurst: (x, y, c, cell) => { LAND.steamHiss(x, y, c, cell); burst(x, y, 6, { p: { shape: 'gear', col: pk(['#d0a050', '#b07a30']), size: cell * 0.06, ay: 600, add: false, vr: 8 }, v0: 120, v1: 240, an0: -Math.PI / 2, spread: 1.1, l0: 0.8, l1: 1.1 }); },
+    spiritReturn: (x, y, c, cell) => { S({ type: 'beam', x, y, col: c, dur: 1, w: 0.3 }); for (let i = 0; i < 10; i++) P({ x: x + rnd(-10, 10), y: y + rnd(-10, 10), vy: -rnd(50, 110), shape: 'glow', col: c, size: cell * 0.05, life: rnd(0.8, 1.3) }); },
+    featherAscend: (x, y, c, cell) => { for (let i = 0; i < 10; i++) P({ x: x + rnd(-14, 14), y: y + rnd(-10, 10), vx: rnd(-30, 30), vy: -rnd(20, 60), shape: 'feather', col: c === '#b07aff' ? '#4a2a6a' : '#ffffff', size: cell * 0.07, rot: rnd(0, 7), vr: 2, life: rnd(1.2, 1.7), add: false, wob: 8 }); S({ type: 'beam', x, y, col: c === '#b07aff' ? '#7a3aff' : '#fff6d0', dur: 0.8, w: 0.3 }); },
+    giftPoof: (x, y, c, cell) => { for (let i = 0; i < 8; i++) smoke(x + rnd(-10, 10), y + rnd(-10, 10), '#ffffff', cell, { vx: rnd(-60, 60), vy: rnd(-60, 10), size: cell * 0.08, a: 0.8 }); P({ x, y: y - cell * 0.2, vy: -50, ay: 100, shape: 'emoji', txt: pk(['🎀', '🎁', '🔔', '🧦']), size: cell * 0.1, vr: 2, life: 1.1, add: false }); },
+  };
+
+  /* ---- ④ 장군 막기 (장군 받은 쪽 궁 둘레 방어막, 선·기물 아래) ---- */
+  SHP.dome = function (g, s, e, cell) {
+    const u = e / s.dur, grow = easeOut(clamp(e / 0.3, 0, 1)), a = (u > 0.7 ? (1 - u) / 0.3 : 1) * (s.a || 0.75), R = cell * 0.95 * (s.R || 1) * grow, hit = e > 0.45 && e < 0.62;
+    g.save(); g.translate(s.x, s.y); g.globalAlpha = a; g.globalCompositeOperation = s.add === false ? 'source-over' : 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
+    const c = s.col, lw = Math.max(1.5, cell * 0.045);
+    if (hit) { g.globalAlpha = a; g.drawImage(MJ.glowSprite(c), -R * 1.2, -R * 1.2, R * 2.4, R * 2.4); }
+    g.strokeStyle = c; g.fillStyle = c; g.lineWidth = lw;
+    switch (s.pat) {
+      case 'hex': { g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.save(); g.beginPath(); g.arc(0, 0, R, 0, 7); g.clip(); const h = cell * 0.2; g.lineWidth = 1; for (let q = -5; q <= 5; q++) for (let r = -5; r <= 5; r++) { const x = (q + r * 0.5) * h * 1.73, y = r * h * 1.5; g.globalAlpha = a * (0.25 + 0.35 * Math.sin(e * 8 - Math.hypot(x, y) / cell * 4)); g.beginPath(); for (let k = 0; k < 6; k++) { const an = k / 6 * Math.PI * 2 + Math.PI / 6; g.lineTo(x + Math.cos(an) * h, y + Math.sin(an) * h); } g.closePath(); g.stroke(); } g.restore(); break; }
+      case 'shell': { g.lineWidth = lw * 1.4; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.lineWidth = lw; poly(g, 6, R * 0.42, 0); g.stroke(); for (let k = 0; k < 6; k++) { const an = k / 6 * Math.PI * 2; g.beginPath(); g.moveTo(Math.cos(an) * R * 0.42, Math.sin(an) * R * 0.42); g.lineTo(Math.cos(an) * R, Math.sin(an) * R); g.stroke(); } break; }
+      case 'ring': { for (let k = 0; k < 3; k++) { g.globalAlpha = a * (1 - k * 0.25); g.beginPath(); g.arc(0, 0, R * (1 - k * 0.15) * (1 + Math.sin(e * 6 + k) * 0.02), 0, 7); g.stroke(); } break; }
+      case 'bell': { const H = R * 1.05; g.lineWidth = lw * 1.3; g.beginPath(); g.moveTo(-R * 0.95, H * 0.55); g.quadraticCurveTo(-R * 0.75, H * 0.35, -R * 0.62, -H * 0.25); g.quadraticCurveTo(-R * 0.5, -H * 0.85, 0, -H * 0.88); g.quadraticCurveTo(R * 0.5, -H * 0.85, R * 0.62, -H * 0.25); g.quadraticCurveTo(R * 0.75, H * 0.35, R * 0.95, H * 0.55); g.closePath(); g.stroke(); g.globalAlpha = a * 0.18; g.fill(); g.globalAlpha = a; g.beginPath(); g.arc(0, -H * 0.95, R * 0.1, 0, 7); g.stroke(); for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(-R * 0.72, H * (0.1 + k * 0.2)); g.lineTo(R * 0.72, H * (0.1 + k * 0.2)); g.stroke(); } break; }
+      case 'shield': { const W = R * 0.95; g.lineWidth = lw * 1.4; g.beginPath(); g.moveTo(0, -R); g.lineTo(W, -R * 0.7); g.quadraticCurveTo(W, R * 0.5, 0, R * 1.05); g.quadraticCurveTo(-W, R * 0.5, -W, -R * 0.7); g.closePath(); g.stroke(); g.globalAlpha = a * 0.15; g.fill(); g.globalAlpha = a; if (s.emb === 'cross') { g.fillRect(-R * 0.07, -R * 0.6, R * 0.14, R * 1.2); g.fillRect(-R * 0.4, -R * 0.25, R * 0.8, R * 0.14); } else if (s.emb === 'gorgon') { g.beginPath(); g.arc(0, 0, R * 0.3, 0, 7); g.stroke(); for (let k = 0; k < 8; k++) { const an = k / 8 * Math.PI * 2; g.beginPath(); g.moveTo(Math.cos(an) * R * 0.3, Math.sin(an) * R * 0.3); g.quadraticCurveTo(Math.cos(an + 0.4) * R * 0.5, Math.sin(an + 0.4) * R * 0.5, Math.cos(an) * R * 0.6, Math.sin(an) * R * 0.6); g.stroke(); } } else { g.beginPath(); g.moveTo(0, -R * 0.7); g.lineTo(0, R * 0.7); g.stroke(); } break; }
+      case 'wall': { for (let k = -2; k <= 2; k++) { const an = -Math.PI / 2 + k * 0.5, x = Math.cos(an) * R, y = Math.sin(an) * R * 0.75; g.save(); g.translate(x, y); g.rotate(an + Math.PI / 2); g.globalAlpha = a * 0.3; g.fillRect(-R * 0.22, -R * 0.3, R * 0.44, R * 0.6); g.globalAlpha = a; g.strokeRect(-R * 0.22, -R * 0.3, R * 0.44, R * 0.6); g.restore(); } break; }
+      case 'stars': { g.beginPath(); g.arc(0, 0, R, 0, 7); g.globalAlpha = a * 0.5; g.stroke(); g.globalAlpha = a; for (let k = 0; k < 10; k++) { const an = k / 10 * Math.PI * 2 + e * 1.5; g.save(); g.translate(Math.cos(an) * R, Math.sin(an) * R); star5(g, cell * 0.07); g.fill(); g.restore(); } break; }
+      case 'hearts': { for (let k = 0; k < 10; k++) { const an = k / 10 * Math.PI * 2 + e * 1.2; g.save(); g.translate(Math.cos(an) * R, Math.sin(an) * R); heart(g, cell * 0.09 * (1 + Math.sin(e * 6 + k) * 0.15)); g.fill(); g.restore(); } break; }
+      case 'globe': { g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.globalAlpha = a * 0.12; g.fill(); g.globalAlpha = a; g.fillStyle = '#ffffff'; for (let k = 0; k < 16; k++) { const sx = Math.sin(k * 12.9) * R * 0.8, sy = ((k * 37 + e * 60) % (R * 1.6)) - R * 0.8; if (Math.hypot(sx, sy) < R * 0.9) { g.beginPath(); g.arc(sx, sy, cell * 0.022, 0, 7); g.fill(); } } g.fillStyle = '#c0392b'; g.fillRect(-R * 0.6, R * 0.85, R * 1.2, R * 0.2); break; }
+      case 'bags': { g.globalCompositeOperation = 'source-over'; for (let row = 0; row < 2; row++) for (let k = -2; k <= 2; k++) { if (row && Math.abs(k) > 1) continue; const an = -Math.PI / 2 + k * 0.42, x = Math.cos(an) * R + (row ? 0 : 0), y = Math.sin(an) * R * 0.8 - row * cell * 0.14; g.fillStyle = '#b8a878'; g.strokeStyle = '#6a5a3a'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y, cell * 0.17, cell * 0.08, 0, 0, 7); g.fill(); g.stroke(); } break; }
+      case 'plates': { for (let k = 0; k < 8; k++) { const an = k / 8 * Math.PI * 2 + e * 0.6; g.save(); g.rotate(an); g.globalAlpha = a * 0.3; g.fillRect(R * 0.8, -R * 0.2, R * 0.2, R * 0.4); g.globalAlpha = a; g.strokeRect(R * 0.8, -R * 0.2, R * 0.2, R * 0.4); g.beginPath(); g.arc(R * 0.9, -R * 0.12, 1.5, 0, 7); g.arc(R * 0.9, R * 0.12, 1.5, 0, 7); g.fill(); g.restore(); } break; }
+      case 'cloche': { g.lineWidth = lw * 1.3; g.beginPath(); g.ellipse(0, R * 0.55, R, R * 0.18, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(-R * 0.9, R * 0.5); g.quadraticCurveTo(-R * 0.9, -R * 0.75, 0, -R * 0.78); g.quadraticCurveTo(R * 0.9, -R * 0.75, R * 0.9, R * 0.5); g.stroke(); g.globalAlpha = a * 0.15; g.fill(); g.globalAlpha = a; g.beginPath(); g.arc(0, -R * 0.88, R * 0.1, 0, 7); g.fill(); break; }
+      case 'fan': { const C = ['#ff6a6a', '#6ab8ff', '#ffd24a', '#6adf8a']; g.globalCompositeOperation = 'source-over'; for (let k = 0; k < 9; k++) { const an = -Math.PI + 0.15 + k / 8 * (Math.PI - 0.3) * grow; g.fillStyle = C[k % 4]; g.globalAlpha = a * 0.65; g.beginPath(); g.moveTo(0, R * 0.25); g.lineTo(Math.cos(an) * R * 1.05, Math.sin(an) * R * 0.9 + R * 0.25); g.lineTo(Math.cos(an + 0.33) * R * 1.05, Math.sin(an + 0.33) * R * 0.9 + R * 0.25); g.closePath(); g.fill(); } break; }
+      case 'swirl': { for (let k = 0; k < 4; k++) { g.save(); g.rotate(e * 2 + k * Math.PI / 2); g.beginPath(); g.arc(0, 0, R * (0.7 + k * 0.08), 0, 1.6); g.stroke(); g.restore(); } g.globalAlpha = a * 0.35; g.setLineDash([cell * 0.1, cell * 0.08]); g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.setLineDash([]); break; }
+      case 'square': { g.save(); g.rotate(e * 0.5); g.lineWidth = lw * 1.2; g.strokeRect(-R * 0.85, -R * 0.85, R * 1.7, R * 1.7); g.restore(); g.beginPath(); g.arc(0, 0, R * 0.95, 0, 7); g.globalAlpha = a * 0.4; g.stroke(); break; }
+      case 'jelly': { const w = 1 + Math.sin(e * 14) * 0.06 * (1 - u); g.scale(w, 2 - w); g.beginPath(); g.arc(0, 0, R, 0, 7); g.globalAlpha = a * 0.22; g.fill(); g.globalAlpha = a; g.stroke(); g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(-R * 0.4, -R * 0.45, R * 0.18, R * 0.08, -0.6, 0, 7); g.fill(); break; }
+      case 'water': { for (let k = 0; k < 3; k++) { g.save(); g.rotate(e * (1.5 + k * 0.5) * (k % 2 ? -1 : 1)); g.beginPath(); for (let i = 0; i <= 48; i++) { const an = i / 48 * Math.PI * 2, r = R * (0.85 + k * 0.08) * (1 + Math.sin(an * 6 + e * 5) * 0.04); i ? g.lineTo(Math.cos(an) * r, Math.sin(an) * r) : g.moveTo(Math.cos(an) * r, Math.sin(an) * r); } g.stroke(); g.restore(); } break; }
+      default: { g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); }
+    }
+    g.restore();
+  };
+  // 방어막 종류: pat 모양 · col 색 · fx 곁들임 · word 대사(가운데 강 아래쪽, 작게)
+  const GUARD = {
+    plain:        { pat: 'ring', col: '#ffe0b0' },
+    shieldWall:   { pat: 'wall', col: '#ffb040', fx: 'embers', word: '방패진!' },
+    hex:          { pat: 'hex', col: '#4ad8ff', fx: 'sparkBlue', word: 'I 필드 전개!' },
+    bell:         { pat: 'bell', col: '#ffd86a', fx: 'goldDust', word: '금종조!' },
+    kido:         { pat: 'square', col: '#7fd0ff', fx: 'reiatsu', word: '박도 81 단공!' },
+    aegis:        { pat: 'shield', emb: 'gorgon', col: '#fff07a', fx: 'goldDust', word: '이지스의 방패!' },
+    cloche:       { pat: 'cloche', col: '#e8e8f0', fx: 'steam', word: '뚜껑 닫아!' },
+    waterDome:    { pat: 'water', col: '#5ab8ff', fx: 'drops', word: '물의 호흡 제11형, 잔잔한 물결!' },
+    simpleDomain: { pat: 'swirl', col: '#a35aff', fx: 'cursed', word: '간이 영역!' },
+    keeper:       { pat: 'ring', col: '#ffffff', fx: 'gloves', word: '슈퍼 세이브!' },
+    guardFlash:   { pat: 'hex', col: '#6a8aff', fx: 'guardText', word: '가드!' },
+    mitt:         { pat: 'ring', col: '#e03a3a', fx: 'mitt', word: '세이프!' },
+    forceField:   { pat: 'stars', col: '#ff5ab0', fx: 'stars', word: '배리어!' },
+    pillow:       { pat: 'hearts', col: '#ff8ac8', fx: 'hearts', word: '폭신 방어~' },
+    jelly:        { pat: 'jelly', col: '#ff9ac8', fx: 'sprinkles', word: '말랑 젤리 방패!', add: false },
+    fan:          { pat: 'fan', col: '#ffd24a', fx: 'paper', word: '종이 병풍!', add: false },
+    sandbag:      { pat: 'bags', col: '#b8a878', fx: 'smokeScreen', word: '연막탄 투척!', add: false },
+    ironPlates:   { pat: 'plates', col: '#d0a050', fx: 'steam', word: '철판 장갑!' },
+    turtleShell:  { pat: 'shell', col: '#3ad0d0', fx: 'drops', word: '현무 갑주!' },
+    starDome:     { pat: 'stars', col: '#bfe0ff', fx: 'twinkle', word: '별자리 결계!' },
+    holyShield:   { pat: 'shield', emb: 'cross', col: '#ffe08a', fx: 'feathers', word: '성스러운 방패!' },
+    snowGlobe:    { pat: 'globe', col: '#bfe8ff', fx: 'snow', word: '스노글로브!' },
+  };
+  const GFX = {
+    embers: (x, y, c, cell) => { for (let i = 0; i < 3; i++) setTimeout(() => IDLE.embers(x, y, c, cell), i * 150); },
+    sparkBlue: (x, y, c, cell) => setTimeout(() => burst(x, y, 14, { p: { shape: 'spark', col: '#bff4ff', size: cell * 0.04, drag: 4 }, v0: 120, v1: 260, l0: 0.3, l1: 0.5 }), 450),
+    goldDust: (x, y, c, cell) => { for (let i = 0; i < 14; i++) P({ x: x + rnd(-1, 1) * cell, y: y + rnd(-0.8, 0.8) * cell, vy: -rnd(10, 30), shape: 'glow', col: c, size: cell * 0.035, life: rnd(1, 1.5), fadeIn: 0.3 }); },
+    reiatsu: (x, y, c, cell) => { for (let i = 0; i < 3; i++) setTimeout(() => IDLE.reiatsu(x, y, c, cell), i * 160); },
+    steam: (x, y, c, cell) => { for (let i = 0; i < 3; i++) setTimeout(() => IDLE.steam(x, y, c, cell), i * 180); },
+    drops: (x, y, c, cell) => setTimeout(() => burst(x, y, 14, { p: { shape: 'drop', col: '#8ad0ff', size: cell * 0.035, ay: 300, add: false }, v0: 80, v1: 160, l0: 0.6, l1: 0.9 }), 450),
+    cursed: (x, y, c, cell) => { for (let i = 0; i < 3; i++) setTimeout(() => IDLE.cursed(x, y, c, cell), i * 160); },
+    gloves: (x, y, c, cell) => { [-1, 1].forEach(s => P({ x: x + s * cell * 0.7, y: y - cell * 0.2, vx: -s * 40, shape: 'emoji', txt: '🧤', size: cell * 0.12, rot: s * 0.3, life: 1.1, add: false })); },
+    guardText: (x, y, c, cell) => setTimeout(() => burst(x, y, 12, { p: { shape: 'spark', col: '#ffffff', size: cell * 0.04, drag: 4 }, v0: 150, v1: 280, l0: 0.3, l1: 0.5 }), 450),
+    mitt: (x, y, c, cell) => { P({ x: x - cell * 0.6, y: y - cell * 0.2, shape: 'emoji', txt: '🥎', size: cell * 0.12, life: 1.1, add: false }); P({ x: x + cell * 1.6, y: y - cell * 0.5, vx: -cell * 3, vy: cell * 0.6, shape: 'baseball', size: cell * 0.06, vr: 10, life: 0.4, add: false }); },
+    stars: (x, y, c, cell) => { for (let i = 0; i < 3; i++) setTimeout(() => IDLE.stars(x, y, c, cell), i * 150); },
+    hearts: (x, y, c, cell) => { for (let i = 0; i < 4; i++) setTimeout(() => IDLE.hearts(x + rnd(-20, 20), y, c, cell), i * 120); },
+    sprinkles: (x, y, c, cell) => { for (let i = 0; i < 3; i++) setTimeout(() => IDLE.sprinkles(x, y, c, cell), i * 150); },
+    paper: (x, y, c, cell) => { for (let i = 0; i < 4; i++) setTimeout(() => IDLE.paper(x + rnd(-20, 20), y, c, cell), i * 120); },
+    smokeScreen: (x, y, c, cell) => { for (let i = 0; i < 12; i++) smoke(x + rnd(-1, 1) * cell, y + rnd(-0.6, 0.6) * cell, pk(['#c8c8c0', '#a0a098']), cell, { vx: rnd(-20, 20), vy: -rnd(5, 15), size: cell * 0.16, grow: 1.5, a: 0.45, life: 1.8, fadeIn: 0.2 }); },
+    twinkle: (x, y, c, cell) => { for (let i = 0; i < 4; i++) setTimeout(() => IDLE.twinkle(x, y, c, cell), i * 120); },
+    feathers: (x, y, c, cell) => { for (let i = 0; i < 3; i++) setTimeout(() => IDLE.holy(x + rnd(-20, 20), y, c, cell), i * 150); },
+    snow: (x, y, c, cell) => { for (let i = 0; i < 4; i++) setTimeout(() => IDLE.snow(x, y, c, cell), i * 150); },
+  };
+  function guard(rd, defender, L) {
+    const st = MJ.Game.state(), k = MJ.Rules.findKing(st.board, defender); if (k < 0) return;
+    const xo = xtOf(L, defender, 'K'); if (!xo || !xo.X.guard) return; const G = GUARD[xo.X.guard]; if (!G) return;
+    const [x, y] = XY(rd, k), cell = rd.cell(), B = box(rd), col = xo.id === 'paladin' && xo.c === '#b07aff' ? '#b07aff' : G.col, g0 = gen;
+    setTimeout(() => {
+      const s1 = MJ.Game.state(); if (g0 !== gen || !s1 || MJ.Rules.findKing(s1.board, defender) !== k) return;   // 판이 바뀌었거나 궁이 벌써 피했으면 생략
+      S({ type: 'dome', x, y: y + cell * 0.05, pat: G.pat, emb: G.emb, col, dur: 1.7, add: G.add });
+      try { G.fx && GFX[G.fx] && GFX[G.fx](x, y, col, cell); } catch (e) {}
+      if (G.word) { const cy = (B.y0 + B.y1) / 2; say(clamp(x, B.x0 + cell * 2, B.x1 - cell * 2), y + (y > cy ? -1 : 1) * cell * 1.5, G.word, col, 0.36, 0.2); }   // 궁 앞 줄과 줄 사이
+    }, 750);
+  }
+
   /* ---------- 사건 ---------- */
   function pathPts(rd, m, t) {
     const [r0, c0] = MJ.Rules.rc(m.from), [r1, c1] = MJ.Rules.rc(m.to), pts = [[r0, c0]];
@@ -544,11 +823,17 @@ MJ.ThemeFX = (function () {
     pts.push([r1, c1]); return pts.map(([r, c]) => rd.toXY(r * 9 + c));
   }
   function move(rd, m, piece, side, L) {
+    try { const xo = xtOf(L, side, piece.t); if (xo && DEP[xo.X.dep]) { const [x, y] = XY(rd, m.from), [tx, ty] = XY(rd, m.to); DEP[xo.X.dep](x, y, xo.c, rd.cell(), Math.atan2(ty - y, tx - x)); } } catch (e) {}   // v4.41 출발
     const th = themeOf(L, side, piece.t); if (!th) return;
     const type = by(th.T.trail, piece.t); if (!TRAIL[type]) return;
     TR.push({ t0: now(), dur: 0.55, pts: pathPts(rd, m, piece.t), type, col: colOf(th, piece.t), k: 0 });
   }
+  function land(rd, m, piece, side, L) {   // v4.41 도착 (잡지 않은 수)
+    const xo = xtOf(L, side, piece.t); if (!xo) return; const type = by(xo.X.land, piece.t); if (!LAND[type]) return;
+    const [x, y] = XY(rd, m.to), [fx, fy] = XY(rd, m.from); try { LAND[type](x, y, xo.c, rd.cell(), Math.atan2(y - fy, x - fx)); } catch (e) {}
+  }
   function capture(rd, m, piece, side, L) {
+    try { const vo = m.cap && xtOf(L, m.cap.s, m.cap.t); if (vo && DIE[vo.X.die]) { const [x, y] = XY(rd, m.to), cell = rd.cell(), g0 = gen; setTimeout(() => { if (g0 !== gen) return; try { DIE[vo.X.die](x, y, vo.c, cell); } catch (e) {} }, 420); } } catch (e) {}   // v4.41 잡힌 쪽 스킨답게 쓰러짐
     const th = themeOf(L, side, piece.t); if (!th) return;
     const type = by(th.T.hit, piece.t), [x, y] = XY(rd, m.to), [fx, fy] = XY(rd, m.from), cell = rd.cell(), c = colOf(th, piece.t), B = box(rd);
     const k = { fx, fy, B, rd, T: th.T, side }, st = MJ.Game.state(), W = th.T.words || {};
@@ -562,6 +847,7 @@ MJ.ThemeFX = (function () {
     if (n >= 2 && W.combo) S({ type: 'words', x: clamp(x, B.x0 + cell * 1.5, B.x1 - cell * 1.5), y: y + (y > (B.y0 + B.y1) / 2 ? -1 : 1) * cell * 1.5, text: `${pk(W.combo)} ×${n}`, col: '#ffe14a', col2: c, k: 0.42, dur: 1.6, rot: 0.08, t0: now() + 0.9 });
   }
   function check(rd, mover, L) {
+    try { guard(rd, MJ.other(mover), L); } catch (e) {}   // v4.41 장군 받은 쪽 방어막
     const st = MJ.Game.state(), k = MJ.Rules.findKing(st.board, MJ.other(mover)); if (k < 0) return;
     const th = sideTheme(L, mover); if (!th) return;
     const type = by(th.T.chk, 'K'), [x, y] = XY(rd, k), cell = rd.cell(), B = box(rd), c = th.T.col[0];
@@ -602,6 +888,7 @@ MJ.ThemeFX = (function () {
     const L = S0.loadout || L0(), t = now();
     const dt2 = Math.min(0.05, lastT ? t - lastT : 0.016); lastT = t;
     const parts = MJ.Store.get().settings.particles !== false;
+    try { drawPads(rd, g, L, S0, t, cell); if (parts) idleTick(rd, L, S0, dt2, cell); } catch (e) {}   // v4.41 받침 문양 · 대기 숨결
     // v4.39 궁성 문양 (그 진영 궁성 바닥)
     ['cho', 'han'].forEach(side => { const th = sideTheme(L, side); if (!th || !th.T.sigil) return; const [x, y] = rd.toXY(side === 'han' ? 13 : 76); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.22; const z = cell * 1.7; g.drawImage(MJ.glowSprite(th.T.col[0]), x - z, y - z * 0.62, z * 2, z * 1.24); g.restore(); drawSigil(g, th.T.sigil, x, y, cell * 1.3, t, th.T.col[0], 0.42 + 0.08 * Math.sin(t * 1.5)); });
     // v4.39 선택 연출: 고른 기물 밑에 그 스킨 문양 + 고른 순간 그 기물 궤적이 둘레에서 터짐
@@ -631,13 +918,15 @@ MJ.ThemeFX = (function () {
     }
     // 모양 연출
     const B = box(rd);
-    for (let i = SH.length - 1; i >= 0; i--) { const s = SH[i], e = t - s.t0; if (e > s.dur) { SH.splice(i, 1); continue; } if (e < 0) continue; try { SHP[s.type](g, s, e, cell, B); } catch (er) {} }
+    for (let i = SH.length - 1; i >= 0; i--) if (t - SH[i].t0 > SH[i].dur) SH.splice(i, 1);
+    const ord = s => s.type === 'shade' ? 0 : s.type === 'words' ? 2 : 1;   // v4.42 어두운 배경 → 모양 → 글자 순서 (글자가 배경에 덮이던 것 수정)
+    for (let o = 0; o < 3; o++) for (const s of SH) { const e = t - s.t0; if (e < 0 || ord(s) !== o) continue; try { SHP[s.type](g, s, e, cell, B); } catch (er) {} }
     // 입자
     stepP(PS, dt2); g.save(); PS.forEach(p => drawP(g, p)); g.restore();
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
   const busy = () => PS.length > 0 || SH.length > 0 || TR.length > 0 || selKey !== '';
-  function reset() { PS = []; SH = []; TR = []; AMB = { cho: [], han: [] }; }
+  function reset() { PS = []; SH = []; TR = []; AMB = { cho: [], han: [] }; gen++; for (const k in padPos) delete padPos[k]; }   // v4.41.1 새 판에서 받침이 바로 보이게 + 지난 판의 늦은 연출 취소
   function hasTheme(L) { return !!(sideTheme(L, 'cho') || sideTheme(L, 'han')); }
-  return { move, capture, check, finale, under, busy, reset, hasTheme, THEMES: TH };
+  return { move, land, capture, check, finale, under, busy, reset, hasTheme, THEMES: TH, EXTRA: XT, _fx: { DEP, LAND, DIE, IDLE, GFX, GUARD, SHP, PAD, HIT, ULT, CHK, S, P, burst, say, box, now, rnd, pk, by, skinOf, xtOf, BEAST_COL } };
 })();

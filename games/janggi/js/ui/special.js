@@ -153,6 +153,11 @@ MJ.Special = (function () {
         const kk = 520 / sp.tokenDiam * 0.36, dw = sp.frameW * kk, dh = sp.frameH * kk;
         cg.save(); cg.imageSmoothingQuality = 'high';
         cg.translate(260, 280);
+        if (sp.tokenCode && MJ.PieceArt.isTokenFrame(sp, an, f)) {   // v4.41.1 초·한 공용 시트의 장기알 칸은 진영 색 코드 장기알로
+          MJ.PieceArt.draw(cg, 0, 0, sp.tokenDiam * kk / 2, { s: o.side, t: 'K' }, { king: k, noSprite: true, aura: false });
+          cg.restore(); requestAnimationFrame(frame); return;
+        }
+        f = MJ.PieceArt.frameOf(A, f);
         if (sp.face < 0) cg.scale(-1, 1);
         cg.shadowColor = T.bgFx === 'paper' ? 'rgba(10,8,4,.55)' : T.main; cg.shadowBlur = T.bgFx === 'paper' ? 18 : 34;
         cg.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);

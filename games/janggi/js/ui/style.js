@@ -139,7 +139,7 @@ MJ.Style = (function () {
   /* 판 분위기: 보드 정의 대신 쓸 파티클 정의 */
   function particlesFor(boardDef) {
     const w = (L() && L().weather) || 'auto';
-    if (w === 'auto') return boardDef;
+    if (w === 'auto') { const fp = MJ.Festa && MJ.Festa.boardParticles(); return fp ? Object.assign({}, boardDef, { particles: fp }) : boardDef; }   // v4.42 명절이면 명절 입자
     const W = WEATHER.find(x => x.id === w);
     return Object.assign({}, boardDef, { particles: W && W.p ? W.p : { type: 'none', count: 0 } });
   }

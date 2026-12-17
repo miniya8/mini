@@ -977,6 +977,46 @@ MJ.Renderer = function (canvas, opt) {
       cb.done && cb.done();
     })());
   };
+  /* v4.42 마지막 한 수: 이긴 기물(from)이 궁(ki)을 침 — 카메라 확대 · 슬로모션 · 궁 쓰러짐. cb.impact · cb.done */
+  this.finalStrike = function (from, ki, cb) {
+    const p = self.state.board[from], k = self.state.board[ki];
+    if (!p || !k) { cb.done && cb.done(); return; }
+    hiddenIdx.add(from); hiddenIdx.add(ki);
+    run((function* () {
+      const A = actor(p, from), V = actor(k, ki), sp = A.sp, spd = speed(), [ax, ay] = toXY(from), [kx, ky] = toXY(ki);
+      const dx = kx - ax, dy = ky - ay, dist = Math.hypot(dx, dy) || 1, ux = dx / dist, uy = dy / dist;
+      A.flip = Math.abs(dx) > 1 ? dx < 0 : defaultFlip(p); V.flip = !A.flip;
+      cineOn((ax + kx) / 2, (ay + ky) / 2, 1.3, { lb: 1, sl: 0.5, pts: [[ax, ay], [kx, ky]] });
+      if (V.sp) play(V, 'transform');
+      yield Math.max(0.45, sp ? play(A, 'transform') : 0);
+      self.fx('ring', { x: ax, y: ay, color: auraOf(p.s), life: 0.6 });
+      const near = () => cineOn(kx, ky, 1.9, { lb: 1, sl: 1, pts: [[kx, ky]] });
+      if (sp && sp.anims.ranged && dist >= cell * 1.9) {
+        const tot = play(A, 'ranged'); yield tot * 0.7;
+        near(); slowmo(0.3, 1.1);
+        const fly = Math.max(0.28, dist / (cell * 11)) / spd, P = shoot(A, p, sp, kx, ky, fly, 0);
+        yield fly; remove(P); boomAt(p, sp, kx, ky, true);
+      } else {
+        squash(A, 'crouch', 0.16 / spd); yield 0.14 / spd;
+        const stop = Math.min(cell * 0.8, dist * 0.6), run1 = Math.max(0.22, (dist - stop) / (cell * 9)) / spd;
+        if (sp) play(A, 'move', true);
+        A.ghost = true; tween(A, kx - ux * stop, ky - uy * stop, run1, cell * 0.2); near(); yield run1; A.ghost = false;
+        if (sp) { const tot = play(A, 'attack'), hitAt = (sp.impact / sp.anims.attack.n) * tot; yield hitAt * 0.6; slowmo(0.22, 1.1); yield hitAt * 0.4; }
+        else { slowmo(0.3, 0.8); tween(A, kx - ux * cell * 0.35, ky - uy * cell * 0.35, 0.14, cell * 0.3); yield 0.14; }
+      }
+      fxImpact(kx, ky, p.s); hitstop(200); shake = Math.max(shake, 20); flash(0.6); slowmo(0.3, 1);
+      knock(V, dx, dy);
+      cb.impact && cb.impact();
+      if (V.sp) { yield Math.max(0.35, play(V, 'hit')); yield play(V, 'death') + 0.35 / spd; } else yield 0.9;
+      V.fade = { t0: clock, dur: 0.3 };
+      if (sp && sp.anims.dance) { A.flip = defaultFlip(p); yield Math.min(0.9, play(A, 'dance', true)); } else yield 0.3;
+      cineOff();
+      if (Math.abs(A.x - ax) + Math.abs(A.y - ay) > 2) { if (sp) play(A, 'move', true); tween(A, ax, ay, 0.28 / spd, 0); yield 0.28 / spd; }
+      if (sp) yield play(A, 'revert');
+      remove(A); remove(V); hiddenIdx.delete(from); hiddenIdx.delete(ki);
+      cb.done && cb.done();
+    })());
+  };
   /* 제자리 시연 (꾸미기 미리보기용) */
   this.demo = function (idx) {
     const p = self.state.board[idx];
@@ -1306,6 +1346,7 @@ MJ.Renderer = function (canvas, opt) {
     //    → 기물과 판 선은 어떤 연출에도 가려지지 않음 (게임 플레이 우선)
     if (MJ.Store.get().settings.particles) { g.save(); g.globalAlpha = 0.75; MJ.Terrain.updateDraw(g, effDef(), parts, dt, W, H); g.restore(); }
     MJ.Effects.step(fxList, g, dt);
+    if (MJ.Festa && S.dayT != null) { try { MJ.Festa.under(self, g, W, H, cell); } catch (e) {} }   // v4.42 명절 장식
     if (MJ.GFX) MJ.GFX.under(self, g, dt, now, W, H, cell, S);   // v4.27 극한 그래픽 (광원·그림자·하늘·장군선·불꽃놀이)
     if (MJ.VFX) MJ.VFX.under(self, g, dt, now, W, H, cell, S);   // v4.25 스펙타클 연출 (선·기물 아래)
     if (MJ.Zodiac) MJ.Zodiac.under(self, g, dt, now, W, H, cell, S);

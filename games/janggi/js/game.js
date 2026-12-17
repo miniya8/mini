@@ -102,7 +102,7 @@ MJ.Game = (function () {
    * opts : { replay: [moves] }  (재접속 동기화) */
   function start(setup, opts) {
     opts = opts || {};
-    MJ.Spectacle.stop(); MJ.SidePanel && MJ.SidePanel.reset(); MJ.Zodiac && MJ.Zodiac.reset(); MJ.SkinFX && MJ.SkinFX.reset(); MJ.ThemeFX && MJ.ThemeFX.reset();
+    MJ.Spectacle.stop(); MJ.SidePanel && MJ.SidePanel.reset(); MJ.Zodiac && MJ.Zodiac.reset(); MJ.SkinFX && MJ.SkinFX.reset(); MJ.ThemeFX && MJ.ThemeFX.reset(); MJ.SkillFX && MJ.SkillFX.reset();
     const forms = Object.keys(MJ.CONFIG.formations);
     const mySide = setup.mode === 'local' ? 'cho' : setup.mySide;
     let F = setup.forms;
@@ -367,9 +367,11 @@ MJ.Game = (function () {
       : (R.inCheck(st.board, MJ.other(side)) ? R.findKing(st.board, MJ.other(side)) : -1);
     if (st.mode === 'online' && !o.remote) MJ.Net.send({ t: 'skill', id, a: entry.args, ply: st.ply });
     if (!o.silent) {
-      MJ.UI.banner(`${def.icon} ${def.name}`, `${sideName(side)} 스킬 발동!`, def.color || MJ.CONFIG.sides[side].color);
+      const tt = MJ.SkillFX && MJ.SkillFX.title(lo(), side, id);   // v4.42 스킨별 스킬 이름
+      MJ.UI.banner(`${def.icon} ${tt || def.name}`, `${sideName(side)} ${tt ? def.name + ' ' : ''}스킬 발동!`, def.color || MJ.CONFIG.sides[side].color);
       MJ.Audio.sfx('skill', side, king(side).voice);
       rd.shake(6); buzz([30, 30, 60]);
+      if (MJ.SkillFX) { try { MJ.SkillFX.cast(rd, entry, lo(), st); } catch (e) { console.warn('skillfx', e); } }   // v4.42 스킨별 스킬 연출
     }
     hud(); saveResume();
     return true;
@@ -532,6 +534,7 @@ MJ.Game = (function () {
       arrive: () => {
         rd.fxAt('ring', m.to, { color: 'rgba(255,255,255,0.7)', life: 0.4 });
         MJ.Audio.sfx('move', side, voice, skinId, piece.t);
+        if (MJ.ThemeFX && MJ.ThemeFX.land) MJ.ThemeFX.land(rd, m, piece, side, lo());   // v4.41 스킨별 도착 연출
       },
       done: () => afterMove(side),
     });
@@ -911,9 +914,7 @@ MJ.Game = (function () {
     st.over = true; st.winner = winner; rd.state.over = true;
     stopTimer(); clearSel(); hud();
     saveResume();
-    if (MJ.Zodiac) MJ.Zodiac.finale(rd, winner, lo());
-    if (MJ.SkinFX) MJ.SkinFX.finale(rd, winner, lo());
-    if (MJ.ThemeFX) MJ.ThemeFX.finale(rd, winner, lo());   // v4.38 스킨별 피날레   // v4.37 피날레   // v4.36 별자리 해체 피날레 keepAwake(false);
+    keepAwake(false);   // v4.41.1 주석에 묻혀 있던 것 복구 (대국이 끝나면 화면 꺼짐 방지 해제)
     const wk = king(winner), lk = king(MJ.other(winner));
     const iWon = st.mode === 'local' || winner === st.mySide;
     const S = MJ.Store.get();
@@ -927,6 +928,12 @@ MJ.Game = (function () {
     MJ.Store.save();
     const me = st;
     const loserKing = R.findKing(st.board, MJ.other(winner));
+    // v4.42 외통이면 '마지막 한 수'(카메라 확대·슬로모션·필살기)를 먼저 보여 주고 승리 연출
+    const show = () => {
+    if (st !== me) return;
+    if (MJ.Zodiac) MJ.Zodiac.finale(rd, winner, lo());
+    if (MJ.SkinFX) MJ.SkinFX.finale(rd, winner, lo());
+    if (MJ.ThemeFX) MJ.ThemeFX.finale(rd, winner, lo());   // v4.38 스킨별 피날레   // v4.37 피날레   // v4.36 별자리 해체 피날레
     if (MJ.Mood) MJ.Mood.end(iWon);
     if (MJ.GFX) MJ.GFX.endFx(rd, iWon);
     MJ.Spectacle.end(rd, { win: iWon, mate, winner, loserKing, from: mate || kind === 'check' ? attackers(st.board, winner, loserKing) : [] });
@@ -984,6 +991,12 @@ MJ.Game = (function () {
         buttons,
       });
     }, (mate ? 3600 : 2800) + (cereOn ? 2200 : 0));
+    };
+    if (mate && MJ.SkillFX) {
+      const lm = st.history.length ? st.history[st.history.length - 1].m : null, at = attackers(st.board, winner, loserKing);
+      const from = lm && at.includes(lm.to) ? lm.to : at.length ? at[0] : lm ? lm.to : -1;
+      MJ.SkillFX.finalBlow(rd, { from, king: loserKing, side: winner, board: st.board, L: lo(), voice: wk.voice }, show);
+    } else show();
   }
 
   /* 결과 창: 다음 판 기물 스킨을 가로 스크롤 목록에서 바로 고르기 */
