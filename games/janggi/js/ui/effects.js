@@ -49,10 +49,16 @@ MJ.Effects = (function () {
       draw(g, e) {
         const k = e.t / e.life;
         g.save(); g.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
-        g.font = `900 ${e.size || 22}px "Black Han Sans", sans-serif`; g.textAlign = 'center';
-        g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,0.6)'; g.fillStyle = e.color || '#fff';
-        const y = e.y - k * 40;
-        g.strokeText(e.text, e.x, y); g.fillText(e.text, e.x, y); g.restore();
+        const y = e.y - k * 40, sz = e.size || 22, font = `900 ${sz}px "Black Han Sans", sans-serif`;
+        // v4.46.1 글자는 처음 한 번만 그려 두고 찍음 (모양 같음, 매 프레임 테두리 글자를 그리던 것)
+        if (!e._c && (!document.fonts || document.fonts.check(font))) {
+          const q = MJ.LITE ? 2 : 3, c = document.createElement('canvas'), x = c.getContext('2d'); x.font = font; const w = Math.ceil(x.measureText(e.text).width) + 10;
+          c.width = w * q; c.height = Math.ceil(sz * 1.6) * q; x.scale(q, q); x.font = font; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = 'rgba(0,0,0,0.6)'; x.fillStyle = e.color || '#fff';
+          x.strokeText(e.text, w / 2, sz * 1.15); x.fillText(e.text, w / 2, sz * 1.15); e._c = c; e._w = w;
+        }
+        if (e._c) g.drawImage(e._c, e.x - e._w / 2, y - sz * 1.15, e._w, e._c.height / (MJ.LITE ? 2 : 3));
+        else { g.font = font; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,0.6)'; g.fillStyle = e.color || '#fff'; g.strokeText(e.text, e.x, y); g.fillText(e.text, e.x, y); }
+        g.restore();
       },
     },
 

@@ -1,5 +1,5 @@
 /* =========================================================
- * v4.43 스킨 전용 연출 2 — 용기사단(dragons) · 트럼프 카드 왕국(cards)
+ * v4.43 스킨 전용 연출 2 — 용기사단(dragons) · 트럼프 카드 왕국(cards) · v4.46 핼러윈 몬스터즈(halloween)
  *  themefx.js 의 부품 표(궤적·타격·장군·필살기·문양…)에 두 스킨용 부품을 붙이고, 그림이 큰 연출은 여기서 직접 그림
  *  모든 그림은 renderer '선·기물 아래' 층 → 판 선·기물을 가리지 않음
  *
@@ -21,7 +21,7 @@ MJ.SkinFX2 = (function () {
   const F = MJ.ThemeFX._fx, { S, P, burst, say, rnd, pk, HIT } = F, now = F.now;
   const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => 1 - Math.pow(1 - clamp(u, 0, 1), 3), io = u => { u = clamp(u, 0, 1); return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; };
   const DC = F.P_COL.dragons, SUIT = ['♠', '♥', '♦', '♣'], SCOL = ['#1c2030', '#d81e3a', '#d81e3a', '#1c2030'], SLIT = ['#cfd8ff', '#ff6a84', '#ff7a5a', '#a8f0a0'], RK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-  let FX = [], hand = { cho: [], han: [] }, capN = { cho: 0, han: 0 }, gen = 0;
+  let FX = [], hand = { cho: [], han: [] }, capN = { cho: 0, han: 0 }, hwN = { cho: 0, han: 0 }, gen = 0;
   const later = (ms, fn) => { const g0 = gen; setTimeout(() => { if (g0 === gen) { try { fn(); } catch (e) { console.warn('skinfx2', e); } } }, ms); };
   const add = o => { FX.push(Object.assign({ t0: now(), dur: 2 }, o)); if (FX.length > 24) FX.shift(); };
   const K = () => MJ.SkinFX, xy = (rd, i) => rd.toXY(i);
@@ -150,6 +150,82 @@ MJ.SkinFX2 = (function () {
     cardScatter: (x, y, c, cell) => { for (let i = 0; i < 14; i++) P({ x, y, vx: rnd(-130, 130), vy: -rnd(60, 220), ay: 260, drag: 1.2, shape: 'paper', col: pk(['#fffaf0', '#fffaf0', '#a81e34']), size: cell * 0.09, rot: rnd(0, 7), vr: rnd(-7, 7), life: rnd(1.1, 1.7), add: false, wob: 5 }); },
   });
   F.GFX.cardFan = (x, y, c, cell) => add({ type: 'wall', x, y, dur: 1.6 });
+
+  /* ---------- 부품 붙이기: 핼러윈 몬스터즈 (v4.46) ---------- */
+  const HC = { K: '#ff3a4a', R: '#b8ff6a', C: '#b46aff', H: '#ff8a1a', E: '#ffe0a0', A: '#d8e4ff', P: '#ffa030' };
+  let batC = null;
+  function batImg() {   // 박쥐 한 마리 (코드로 그림, 한 번만)
+    if (batC) return batC;
+    const c = document.createElement('canvas'); c.width = 112; c.height = 60; const g = c.getContext('2d'); g.translate(56, 30); g.fillStyle = '#140a1c'; g.shadowColor = 'rgba(255,140,60,.95)'; g.shadowBlur = 7;   // 어두운 판에서도 보이게 주황 테두리 빛 (한 번만 그림)
+    [-1, 1].forEach(s => { g.beginPath(); g.moveTo(0, -2); g.quadraticCurveTo(s * 18, -20, s * 46, -12); g.quadraticCurveTo(s * 38, -4, s * 40, 6); g.quadraticCurveTo(s * 30, 0, s * 26, 8); g.quadraticCurveTo(s * 18, 2, s * 12, 10); g.quadraticCurveTo(s * 6, 4, 0, 8); g.closePath(); g.fill(); });
+    g.beginPath(); g.ellipse(0, 2, 7, 10, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(-6, -6); g.lineTo(-4, -14); g.lineTo(-1, -7); g.moveTo(6, -6); g.lineTo(4, -14); g.lineTo(1, -7); g.fill();
+    g.fillStyle = '#ff3a3a'; g.beginPath(); g.arc(-2.6, 0, 1.6, 0, 7); g.arc(2.6, 0, 1.6, 0, 7); g.fill();
+    return (batC = c);
+  }
+  function bat(g, x, y, w, flap, rot, a) {   // flap: 날갯짓 위상
+    if (a <= 0) return; const im = batImg(); g.save(); g.globalAlpha = clamp(a, 0, 1); g.translate(x, y); if (rot) g.rotate(rot); g.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(flap))); g.drawImage(im, -w * 0.58, -w * 0.31, w * 1.17, w * 0.62); g.restore();
+  }
+  const batSwarm = (x, y, cell, n, o) => add(Object.assign({ type: 'bats', x, y, n: MJ.LITE ? Math.ceil(n * 0.6) : n, dur: 1.8, seed: Math.floor(rnd(1, 999)) }, o || {}));
+  const candy = (x, y, cell, o) => P(Object.assign({ x, y, shape: 'emoji', txt: pk(['🍬', '🍭', '🎃', '🍫']), size: cell * 0.1, rot: rnd(-0.5, 0.5), vr: rnd(-3, 3), add: false, life: 1.2 }, o || {}));
+  const ghostP = (x, y, cell, o) => P(Object.assign({ x, y, vy: -rnd(20, 45), shape: 'emoji', txt: '👻', size: cell * 0.1, add: false, a: 0.8, wob: 8, wf: 2, life: 1.6 }, o || {}));
+  Object.assign(F.TRAIL, {
+    batTrail: (x, y, c, cell, k) => { P({ x, y, shape: 'smoke', col: '#3a0a1a', size: cell * 0.16, grow: 0.8, life: 0.7, a: 0.35 }); if (k % 5 === 0) P({ x, y: y - cell * 0.2, vx: rnd(-50, 50), vy: -rnd(30, 70), shape: 'emoji', txt: '🦇', size: cell * 0.08, add: false, life: 0.9 }); if (k % 2) P({ x, y, shape: 'glow', col: c, size: cell * 0.05, life: 0.5 }); },
+    witchSpark: (x, y, c, cell, k) => { P({ x, y, shape: 'star', col: pk([c, '#ff9aff', '#ffffff']), size: cell * 0.05, vr: 4, vy: rnd(-20, 20), life: 0.7 }); if (k % 3 === 0) P({ x, y, shape: 'glow', col: '#8a3aff', size: cell * 0.1, life: 0.6 }); },
+    hellfire: (x, y, c, cell) => { P({ x: x + rnd(-6, 6), y: y + cell * 0.1, vy: -rnd(30, 70), shape: 'flame', col: '#ff6a1a', size: cell * 0.12, grow: 0.6, life: 0.6 }); P({ x, y: y + cell * 0.25, shape: 'smoke', col: '#1a0a0a', size: cell * 0.12, grow: 1, life: 0.8, a: 0.3 }); },
+    sandTrail: (x, y, c, cell, k) => { P({ x: x + rnd(-6, 6), y: y + cell * 0.2, vx: rnd(-20, 20), vy: -rnd(5, 20), shape: 'dot', col: pk(['#e8c890', '#c8a060']), size: cell * 0.025, ay: 40, life: 0.8, add: false }); if (k % 4 === 0) P({ x, y, shape: 'crescent', col: '#fff0c8', size: cell * 0.14, rot: rnd(0, 7), vr: 6, life: 0.5 }); },
+    moonDust: (x, y, c, cell, k) => { P({ x, y, shape: 'glow', col: '#d8e4ff', size: cell * 0.06, life: 0.6 }); if (k % 3 === 0) TRAIL_DUST(x, y, c, cell); },
+    candyTrail: (x, y, c, cell, k) => { P({ x, y, shape: 'glow', col: c, size: cell * 0.06, life: 0.5 }); if (k % 4 === 0) candy(x, y, cell, { vy: -rnd(20, 50), ay: 120, size: cell * 0.07, life: 0.9 }); },
+  });
+  const TRAIL_DUST = (x, y, c, cell) => F.TRAIL.dust ? F.TRAIL.dust(x, y, c, cell) : null;
+  Object.assign(HIT, {
+    bloodMoon(x, y, c, cell, k) { S({ type: 'flash', x, y, col: '#ff3a4a', dur: 0.7, r: 2 }); [-0.7, 0.7].forEach((a, i) => S({ type: 'slash', x, y, ang: a, col: i ? '#ffffff' : '#ff3a4a', dur: 0.6, len: 2.4, w: 0.1, t0: now() + i * 0.1 })); batSwarm(x, y, cell, 10); burst(x, y, 16, { p: { shape: 'drop', size: cell * 0.05, ay: 400, add: false }, f: () => ({ col: pk(['#c0102a', '#ff3a4a']) }), v0: 120, v1: 260, l0: 0.7, l1: 1.1 }); },
+    potionBurst(x, y, c, cell) { S({ type: 'flash', x, y, col: c, dur: 0.6, r: 1.8 }); ringS(x, y, '#8a3aff', cell, 1.7); for (let i = 0; i < 10; i++) P({ x: x + rnd(-0.3, 0.3) * cell, y, vy: -rnd(30, 90), shape: 'bubble', col: pk(['#d8a0ff', '#a0ffb0']), size: cell * rnd(0.04, 0.09), wob: 6, life: rnd(0.8, 1.3), add: false }); burst(x, y, 14, { p: { shape: 'star', size: cell * 0.07, vr: 5, drag: 1.5 }, f: () => ({ col: pk([c, '#ff9aff', '#a0ffb0']) }), v0: 90, v1: 220, l0: 0.7, l1: 1.1 }); for (let i = 0; i < 5; i++) P({ x, y, shape: 'smoke', col: '#6a2a9a', size: cell * 0.2, vx: rnd(-40, 40), vy: -rnd(10, 40), grow: 1.4, life: 1.2, a: 0.35, add: false }); },
+    hellSlash(x, y, c, cell) { [-0.5, 0.4].forEach((a, i) => S({ type: 'slash', x, y, ang: a, col: i ? '#ffd07a' : '#ff6a1a', dur: 0.6, len: 2.8, w: 0.13, t0: now() + i * 0.12 })); later(150, () => { S({ type: 'flash', x, y, col: '#ff8a1a', dur: 0.6, r: 1.9 }); burst(x, y, 18, { p: { shape: 'flame', col: '#ff6a1a', size: cell * 0.12, drag: 2 }, v0: 80, v1: 220, l0: 0.6, l1: 1 }); }); },
+    bandageWrap(x, y, c, cell) { for (let i = 0; i < 3; i++) S({ type: 'ring', x, y, r0: cell * 1.3, r1: cell * 0.25, col: i % 2 ? '#fff0c8' : '#e0c890', dur: 0.7, sq: 0.45, t0: now() + i * 0.12 }); later(380, () => { S({ type: 'flash', x, y, col: '#ffe0a0', dur: 0.6, r: 1.6 }); burst(x, y, 16, { p: { shape: 'paper', size: cell * 0.07, ay: 160, add: false, vr: 6 }, f: () => ({ col: pk(['#fff4d8', '#e0c890']) }), v0: 100, v1: 230, l0: 0.8, l1: 1.2 }); }); },
+    pumpkinPop(x, y, c, cell) { S({ type: 'flash', x, y, col: '#ffa030', dur: 0.6, r: 1.8 }); ringS(x, y, '#ff8a1a', cell, 1.6); for (let i = 0; i < 9; i++) { const a = rnd(0, TAU), v = rnd(110, 250); candy(x, y, cell, { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, ay: 380, drag: 0.8, life: rnd(0.9, 1.3) }); } burst(x, y, 12, { p: { shape: 'glow', col: '#ffc040', size: cell * 0.06, drag: 2 }, v0: 80, v1: 200, l0: 0.5, l1: 0.8 }); },
+  });
+  Object.assign(F.CHK, {
+    batCage(x, y, c, cell, B, mover, rd) { S({ type: 'shade', col: '#0a0410', a: 0.34, dur: 2.2 }); add({ type: 'moon', x: (B.x0 + B.x1) / 2, y: B.y0 + cell * 0.9, dur: 2.6 }); batSwarm(x, y, cell, 16, { dur: 2.2, ring: true }); later(1300, () => { S({ type: 'flash', x, y, col: '#ff3a4a', dur: 0.6, r: 2.1 }); ringS(x, y, '#ff3a4a', cell, 2.2); try { rd.shake(7); } catch (e) {} }); },
+  });
+  Object.assign(F.ULT, {
+    hallowUlt(x, y, c, cell, k) { S({ type: 'shade', col: '#0a0410', a: 0.4, dur: 2 }); add({ type: 'moon', x, y: y - cell * 2.2, dur: 2.4, big: true }); batSwarm(x, y, cell, 18, { dur: 2.2 }); for (let i = 0; i < 6; i++) later(250 + i * 140, () => ghostP(x + rnd(-1.4, 1.4) * cell, y + rnd(-0.5, 0.8) * cell, cell, { size: cell * 0.16 })); later(1100, () => { S({ type: 'flash', x, y, col: '#ffb040', dur: 0.7, r: 2.6 }); for (let i = 0; i < 3; i++) ringS(x, y, i % 2 ? '#b46aff' : '#ff8a1a', cell, 1.8 + i * 0.6, { t0: now() + i * 0.12 }); for (let i = 0; i < 12; i++) { const a = rnd(0, TAU), v = rnd(140, 320); candy(x, y, cell, { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, ay: 400, life: 1.3 }); } }); },
+  });
+  F.FIN.hallowfin = k => { add({ type: 'moon', x: k.cx, y: k.B.y0 + k.cell * 1.4, dur: 6, big: true }); for (let i = 0; i < 4; i++) later(i * 1100, () => batSwarm(k.cx, k.cy, k.cell, 14, { dur: 2.6, fly: true })); k.fw(['#ff8a1a', '#b46aff', '#ffe0a0'], 7); k.rain('emoji', ['#fff'], 36, () => ({ txt: pk(['🎃', '🍬', '🍭', '👻', '🦇']), add: false })); };
+  Object.assign(F.AMBS, {
+    hauntair: (r, c, cell) => { const q = Math.random(); return q < 0.25 ? { x: rnd(r.x0, r.x1), y: rnd(r.y0, r.y1), vx: rnd(4, 12), shape: 'smoke', col: '#c8b8e8', size: cell * rnd(0.3, 0.5), grow: 0.6, life: rnd(4, 6), add: false, a: 0.1 } : q < 0.33 ? { x: rnd(r.x0, r.x1), y: r.y1, vy: -rnd(8, 18), shape: 'emoji', txt: '👻', size: cell * 0.07, life: rnd(4, 6), add: false, a: 0.35, wob: 14, wf: 1 } : { x: rnd(r.x0, r.x1), y: r.y1, vy: -rnd(14, 32), shape: 'glow', col: pk(['#ff8a1a', '#b46aff', '#9fff6a']), size: cell * rnd(0.03, 0.05), life: rnd(3, 5), a: 0.7, wob: 12, wf: 1.3 }; },
+  });
+  Object.assign(F.SIG, {
+    moonsigil(g, R, t, c) {   // 초승달 + 오각별 + 박쥐 날개 고리
+      g.strokeStyle = c; g.lineWidth = R * 0.028; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.lineWidth = R * 0.016; g.beginPath(); g.arc(0, 0, R * 0.78, 0, 7); g.stroke(); g.rotate(t * 0.12);
+      g.beginPath(); for (let i = 0; i <= 5; i++) { const a = (i * 2 % 5) / 5 * TAU - Math.PI / 2; i ? g.lineTo(Math.cos(a) * R * 0.78, Math.sin(a) * R * 0.78) : g.moveTo(Math.cos(a) * R * 0.78, Math.sin(a) * R * 0.78); } g.stroke();
+      g.fillStyle = c; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; g.save(); g.translate(Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9); g.rotate(a); g.beginPath(); g.arc(0, 0, R * 0.07, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(R * 0.03, -R * 0.02, R * 0.06, 0, 7); g.fill(); g.restore(); }
+    },
+  });
+  Object.assign(F.PAD, {
+    jackPad(g, R, c) { g.strokeStyle = c; g.lineWidth = R * 0.07; g.beginPath(); g.arc(0, 0, R * 0.9, 0, 7); g.stroke(); g.fillStyle = c; for (let i = 0; i < 8; i++) { g.save(); g.rotate(i / 8 * TAU); g.beginPath(); g.moveTo(-R * 0.08, -R * 0.9); g.lineTo(0, -R * 1.14); g.lineTo(R * 0.08, -R * 0.9); g.closePath(); g.fill(); g.restore(); } g.lineWidth = R * 0.03; g.setLineDash([R * 0.08, R * 0.08]); g.beginPath(); g.arc(0, 0, R * 0.65, 0, 7); g.stroke(); g.setLineDash([]); },
+  });
+  Object.assign(F.IDLE, {
+    ghostly: (x, y, c, cell) => { if (Math.random() < 0.35) ghostP(x + rnd(-10, 10), y - cell * 0.1, cell, { size: cell * 0.07, life: 1.4 }); else for (let i = 0; i < 3; i++) P({ x: x + rnd(-10, 10), y, vy: -rnd(15, 35), shape: 'glow', col: c, size: cell * 0.04, life: 1, wob: 4 }); },
+  });
+  Object.assign(F.DEP, {
+    batLeave: (x, y, c, cell) => { batSwarm(x, y, cell, 5, { dur: 1.1, small: true }); for (let i = 0; i < 5; i++) P({ x, y: y + cell * 0.2, vx: rnd(-50, 50), vy: -rnd(10, 40), shape: 'smoke', col: '#4a2a5a', size: cell * 0.14, grow: 1.4, life: 0.9, add: false, a: 0.4 }); },
+  });
+  Object.assign(F.LAND, {
+    fogLand: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.95, col: c, dur: 0.5, sq: 0.4 }); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; P({ x, y: y + cell * 0.22, vx: Math.cos(a) * 70, vy: Math.sin(a) * 20, drag: 2, shape: 'smoke', col: '#b8a8d8', size: cell * 0.14, grow: 1.2, life: 0.9, add: false, a: 0.35 }); } },
+  });
+  Object.assign(F.DIE, {
+    ghostRise: (x, y, c, cell) => { ghostP(x, y - cell * 0.1, cell, { size: cell * 0.16, vy: -45, life: 2 }); for (let i = 0; i < 10; i++) P({ x: x + rnd(-0.4, 0.4) * cell, y: y + rnd(-0.2, 0.3) * cell, vy: -rnd(15, 50), shape: i % 2 ? 'glow' : 'smoke', col: i % 2 ? c : '#3a2a4a', size: cell * rnd(0.05, 0.12), life: rnd(0.9, 1.5), add: !!(i % 2), a: i % 2 ? 1 : 0.4, wob: 6 }); },
+  });
+  F.GUARD.coffinLid = { pat: 'shell', col: '#b46aff', fx: 'batFx', word: '관 뚜껑 방어!' };
+  F.GFX.batFx = (x, y, c, cell) => batSwarm(x, y, cell, 8, { dur: 1.5, ring: true });
+  Object.assign(MJ.ThemeFX.THEMES, {
+    halloween: { col: ['#ff8a1a', '#b46aff'], amb: 'hauntair', sigil: 'moonsigil',
+      trail: { K: 'batTrail', R: 'electric', C: 'witchSpark', H: 'hellfire', E: 'sandTrail', A: 'moonDust', P: 'candyTrail' },
+      hit: { K: 'bloodMoon', R: 'lightningChain', C: 'potionBurst', H: 'hellSlash', E: 'bandageWrap', A: 'claws', P: 'pumpkinPop' }, chk: 'batCage', fin: 'hallowfin', ult: 'hallowUlt',
+      words: { cap: ['트릭 오어 트릿!', '깜짝이야!', '으스스!'], chk: ['박쥐 떼 습격!', '피의 계약!'], win: ['핼러윈의 밤은 우리 것!'], ult: ['백귀야행!', '보름달의 저주!'], combo: ['연속 장난!'] } },
+  });
+  F.P_COL.halloween = HC;
+  MJ.ThemeFX.EXTRA.halloween = { pad: 'jackPad', pc: null, dep: 'batLeave', land: { all: 'fogLand' }, die: 'ghostRise', guard: 'coffinLid', idle: 'ghostly' };
   F.FIN.dragonfin = k => { add({ type: 'dragons7', x: k.cx, y: k.cy, dur: 6.2, side: 'cho' }); S({ type: 'rays', x: k.cx, y: k.cy, col: '#ffb43a', dur: 5, R: 7, a: 0.38 }); k.fw(Object.values(DC), 10); for (let i = 0; i < 40; i++) later(i * 90, () => { for (let q = 0; q < 2; q++) P({ x: k.cx + rnd(-0.35, 0.35) * k.cell, y: k.cy + k.cell * 0.6, vx: rnd(-40, 40), vy: -rnd(180, 420), drag: 0.8, shape: 'flame', col: pk(['#ffb43a', '#ff5a1a']), size: k.cell * rnd(0.14, 0.24), grow: 1, life: rnd(0.8, 1.3) }); }); };
   F.FIN.cardfin = k => { add({ type: 'royal', x: k.cx, dur: 6.2 }); S({ type: 'rays', x: k.cx, y: k.cy, col: '#ffe9a0', dur: 5, R: 7, a: 0.36 }); k.fw(['#ffd86a', '#ff4a5a', '#ffffff'], 7); k.rain('paper', ['#fffaf0', '#a81e34'], 40); k.rain('text', ['#ffffff'], 40, () => { const s = Math.floor(rnd(0, 4)); return { txt: SUIT[s] + '\uFE0E', col: SLIT[s] }; }); };
 
@@ -175,6 +251,11 @@ MJ.SkinFX2 = (function () {
     if (sk === 'dragons') {
       capN[side]++;
       if (capN[side] % 3 === 0) later(1500, () => { add({ type: 'flight', dur: 3.2, side, n: 3, ty: midY(rd) }); say((B.x0 + B.x1) / 2, midY(rd), '용기사단 편대 비행!', '#ffb43a', 0.44, 0.5); });
+    }
+    if (sk === 'halloween') {   // v4.46 잡을 때마다 박쥐 떼 · 세 번째 잡기마다 보름달
+      hwN[side]++;
+      later(450, () => batSwarm(x, y, cell, 7, { dur: 1.4 }));
+      if (hwN[side] % 3 === 0) later(1400, () => { add({ type: 'moon', x: (B.x0 + B.x1) / 2, y: B.y0 + cell * 1.1, dur: 3.4, big: true }); batSwarm((B.x0 + B.x1) / 2, midY(rd), cell, 14, { dur: 3, fly: true, dir: side === 'han' ? -1 : 1 }); say((B.x0 + B.x1) / 2, midY(rd), '보름달이 떴다!', '#ffe0a0', 0.5, 0.5); });
     }
     if (sk === 'cards') {
       const st = MJ.Game.state(), h = hand[side]; if (h.length >= 5) h.length = 0;
@@ -241,11 +322,31 @@ MJ.SkinFX2 = (function () {
     },
     royal(g, f, e, u, cell, B, rd) { const a = u > 0.88 ? (1 - u) / 0.12 : 1, cy = midY(rd) - cell * 1.5; ROY.forEach(([r, s], i) => { const q = ease((e - i * 0.22) / 0.6), t = clamp((e - 1 - i * 0.22) / 0.4, 0, 1), o = i - 2, sx = Math.cos((1 - t) * Math.PI); card(g, sx < 0 ? 0 : r, s, f.x + o * cell * 1.25 * q, B.y1 + cell * 2 + (cy + o * o * cell * 0.09 - B.y1 - cell * 2) * q + Math.sin(e * 3 + i) * cell * 0.06, cell * 1.85, o * 0.1, sx, a); }); },
   };
+  /* v4.46 핼러윈 그림: 박쥐 떼 · 보름달 */
+  let moonC = null;
+  function moonImg() {
+    if (moonC) return moonC; const c = document.createElement('canvas'); c.width = c.height = MJ.LITE ? 184 : 256; const g = c.getContext('2d'); g.translate(c.width / 2, c.width / 2);
+    const halo = g.createRadialGradient(0, 0, 50, 0, 0, MJ.LITE ? 92 : 128); halo.addColorStop(0, 'rgba(255,230,170,.55)'); halo.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = halo; g.fillRect(-128, -128, 256, 256);
+    const body = g.createRadialGradient(-18, -18, 6, 0, 0, 62); body.addColorStop(0, '#fffbe8'); body.addColorStop(0.7, '#ffe6a8'); body.addColorStop(1, '#f2c070'); g.fillStyle = body; g.beginPath(); g.arc(0, 0, 60, 0, 7); g.fill();
+    g.fillStyle = 'rgba(200,150,80,.35)'; [[-20, -10, 12], [18, 14, 9], [8, -26, 6], [-6, 26, 7], [28, -6, 5]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
+    return (moonC = c);
+  }
+  Object.assign(DRAW, {
+    moon(g, f, e, u, cell) { const a = u > 0.8 ? (1 - u) / 0.2 : clamp(e / 0.6, 0, 1), R = cell * (f.big ? 2 : 1.4) * (0.8 + 0.2 * ease(e / 0.8)), y = f.y + (1 - ease(e / 0.9)) * cell * 1.2;
+      g.save(); g.globalAlpha = a * 0.9; g.imageSmoothingQuality = 'low'; const z = MJ.LITE ? 1.5 : 2.1; g.drawImage(moonImg(), f.x - R * z, y - R * z, R * z * 2, R * z * 2); g.restore();   // 휴대폰은 달무리를 좁게
+      for (let i = 0; i < 3; i++) { const q = (e * 0.35 + i / 3) % 1; bat(g, f.x - R * 1.6 + q * R * 3.2, y - R * 0.2 + Math.sin(q * 6 + i) * R * 0.3, cell * 0.4, e * 14 + i, 0, a * Math.sin(q * Math.PI)); } },
+    bats(g, f, e, u, cell, B) { let s = f.seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, a = u > 0.75 ? (1 - u) / 0.25 : 1;
+      for (let i = 0; i < f.n; i++) { const an = r() * TAU, sp = 0.6 + r() * 0.8, w = cell * (f.small ? 0.3 : 0.4 + r() * 0.22), ph = r() * 7; let x, y;
+        if (f.ring) { const R = cell * (1.1 + 0.25 * Math.sin(e * 3 + i)); x = f.x + Math.cos(an + e * 3.4) * R; y = f.y + Math.sin(an + e * 3.4) * R * 0.6 - cell * 0.2; }
+        else if (f.fly) { const d = f.dir || 1, q = clamp(e / f.dur * sp * 1.3, 0, 1.4); x = (d > 0 ? B.x0 - cell : B.x1 + cell) + d * (B.x1 - B.x0 + cell * 2) * q; y = f.y + (r() - 0.5) * cell * 4 + Math.sin(e * 3 + ph) * cell * 0.3; }
+        else { const d = ease(e / f.dur * 1.2) * cell * (2 + r() * 2.5) * sp; x = f.x + Math.cos(an) * d; y = f.y + Math.sin(an) * d * 0.7 - d * 0.4; }
+        bat(g, x, y, w, e * 16 + ph, 0, a * 0.95); } },
+  });
   function under(rd, g, dt, W, H, cell) {
     if (!FX.length) return; const t = now(), B = K().box(rd);
     FX = FX.filter(f => t < f.t0 + f.dur);
     FX.forEach(f => { const e = t - f.t0; if (e < 0) return; try { DRAW[f.type](g, f, e, clamp(e / f.dur, 0, 1), cell, B, rd); } catch (er) { console.warn('skinfx2', f.type, er); f.dur = 0; } });
   }
-  function reset() { gen++; FX = []; hand = { cho: [], han: [] }; capN = { cho: 0, han: 0 }; }
+  function reset() { gen++; FX = []; hand = { cho: [], han: [] }; capN = { cho: 0, han: 0 }; hwN = { cho: 0, han: 0 }; }
   return { cage: (x, y) => add({ type: 'cage', x, y, dur: 2.2 }), capture, wake, check, finale, under, reset, busy: () => FX.length > 0, _rank: rankHand, _draw: draw1, _card: cardImg };
 })();

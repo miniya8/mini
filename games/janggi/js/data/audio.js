@@ -102,6 +102,10 @@ MJ.register('sfx', [
   { id: 'transform_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },   // v4.25 귀여운 인형들: 먹방 팩 재사용
   { id: 'move_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
   { id: 'capture_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
+  { id: 'transform_halloween', buf: true, sprite: 'assets/audio/sfx/pack_bleach.mp3', start: 0.0, dur: 1.332 },   // v4.46 핼러윈: 블리치 팩 재사용
+  { id: 'move_halloween', buf: true, sprite: 'assets/audio/sfx/pack_bleach.mp3', start: 1.55, dur: 0.549 },
+  { id: 'capture_halloween', buf: true, sprite: 'assets/audio/sfx/pack_bleach.mp3', start: 2.3, dur: 0.836 },
+  { id: 'dance_halloween', buf: true, sprite: 'assets/audio/sfx/pack_bleach.mp3', start: 3.35, dur: 0.94 },
   { id: 'transform_dragons', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 0.0, dur: 1.437 },   // v4.43 용기사단: 기 워리어즈 팩 재사용
   { id: 'move_dragons', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 1.65, dur: 0.549 },
   { id: 'capture_dragons', buf: true, sprite: 'assets/audio/sfx/pack_kiwarriors.mp3', start: 2.4, dur: 0.836 },

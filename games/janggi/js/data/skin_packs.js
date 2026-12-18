@@ -660,3 +660,26 @@ MJ.register('king', [{
   sprite: { base: MJ.SPRITE_CARDS.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_CARDS.manifest.cho_K } },
   quotes: {"select":["패를 돌려라!","왕의 패를 보여 주지."],"check":["에이스를 꺼내 들었다!","올인이다, 장군!"],"capture":["한 장 가져가마.","이번 판은 내가 딴다!"],"checked":["이런, 패가 읽혔나…!","조커는 어디 있느냐!"],"win":["로열 플러시! 내가 이겼다!"],"lose":["…이번 판은 접겠네."]},
 }]);
+
+// ===== skins_pack47.js =====
+/* =========================================================
+ * 기물 스킨 팩 47 — 핼러윈 몬스터즈 (사용자 제공 시트 21장 가공, v4.46)
+ *  궁: 흡혈귀 백작 · 차: 프랑켄슈타인 · 포: 꼬마 마녀 · 마: 목 없는 기사 · 상: 미라 · 사: 꼬마 늑대인간 · 졸: 호박 소녀
+ *  - 시트 3장(A 대기·이동·공격 / B 원거리·탄환·폭발 / T 변신·피격·쓰러짐) → 칸 시트 한 장
+ *  - 전용 연출(박쥐 떼·보름달·유령)은 js/ui/skinfx2.js 끝의 핼러윈 구역
+ * ========================================================= */
+MJ.SPRITE_HALLOWEEN = { base: 'assets/images/pieces/halloween/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
+  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":3},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":3},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":3},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":6},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}}} };
+MJ.register('skin', [{
+  id: 'halloween', name: '핼러윈 몬스터즈', desc: '흡혈귀 백작·프랑켄슈타인·꼬마 마녀·목 없는 기사·미라·꼬마 늑대인간·호박 소녀 — 잡을 때마다 박쥐가 날고, 세 번째 잡기마다 보름달이 떠올라요', tags: ["핼러윈","몬스터"],
+  shape: 'octagon', face: ["#3a2a4a","#140c1e"], rim: '#ff8a1a', rimWidth: 0.08, inner: true,
+  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
+  projGlow: {"K":"#ff3a4a","R":"#b8ff6a","C":"#b46aff","H":"#ff8a1a","E":"#ffe0a0","A":"#d8e4ff","P":"#ffa030"}, projScale: 1.15,
+  sprite: MJ.SPRITE_HALLOWEEN,
+}]);
+MJ.register('king', [{
+  id: 'halloween-king', side: 'any', skin: 'halloween', headBox: [116, 64, 58], name: '흡혈귀 백작', title: '영원한 밤을 다스리는 핼러윈의 주인', glyph: { cho: '楚', han: '漢' }, emoji: '🧛',
+  colors: { face: ["#3a2a4a","#140c1e"], rim: '#ff8a1a', glyph: '#ffd9a0', aura: '#ff3a4a' },
+  sprite: { base: MJ.SPRITE_HALLOWEEN.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_HALLOWEEN.manifest.cho_K } },
+  quotes: {"select":["밤은 이제부터다.","내 가족들이여, 깨어나라!"],"check":["피의 계약이다, 장군!","도망칠 곳은 없다."],"capture":["맛있는 피로군.","관 속에서 쉬어라."],"checked":["햇빛인가…?! 막아라!","박쥐들아, 나를 지켜라!"],"win":["핼러윈의 밤은 영원하다!"],"lose":["…새벽이 오는구나."]},
+}]);

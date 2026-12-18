@@ -46,6 +46,8 @@ MJ.SkillFX = (function () {
       n: ['황동 장갑판', '톱니 잠금', '태엽 재가동', '기관 교체', '증기 과부하', '비행선 수송', '증기 세척', '자동인형 행진', '보일러 요새', '증기 대포'] },
     dragons: { c: '#ffb43a', c2: '#4ac8ff', shape: 'flame', bind: 'ice', fall: { shape: 'flame', col: '#ff5a1a', n: 9, trail: 1 }, hit: 'fireBreath', ult: 'dragonUlt', fin: '일곱 용의 최후의 숨결',
       n: ['용의 비늘', '얼음룡의 숨결', '용알 부화', '기수 교대', '번개룡의 질주', '바람룡의 비행', '수정룡의 정화', '용기사단 출격', '용의 둥지', '용암 브레스'] },
+    halloween: { c: '#ff8a1a', c2: '#b46aff', shape: 'emoji', emo: ['🎃', '🦇', '👻'], bind: 'chains', fall: { shape: 'emoji', emo: ['🎃', '🦇'], n: 6, trail: 1 }, hit: 'pumpkinPop', ult: 'hallowUlt', fin: '영원한 밤 · 백귀야행',
+      n: ['관 뚜껑 방패', '저주의 봉인', '되살아난 시체', '가면 바꿔치기', '빗자루 질주', '박쥐 순간이동', '성수 정화', '유령 행진', '저주받은 성', '호박 폭탄'] },
     cards: { c: '#ffd86a', c2: '#ff4a5a', shape: 'emoji', emo: ['♠️', '♥️', '♦️', '♣️'], bind: 'cards', fall: { shape: 'emoji', emo: ['🃏', '🔥', '♠️'], n: 6, trail: 1 }, hit: 'cardBurst', ult: 'cardUlt', fin: '마지막 패 · 로열 플러시',
       n: ['카드 방패', '봉인된 패', '버린 패 되살리기', '패 바꿔치기', '연속 뽑기', '소매 속 순간이동', '새 카드 뭉치', '잭의 행진', '카드로 쌓은 성', '불타는 조커'] },
     beasts: { c: '#ffd86a', c2: '#5ab8ff', shape: 'glow', bind: 'ice', fall: { shape: 'flame', col: '#ff5a1a', n: 9, trail: 1 }, hit: 'phoenix', fin: '오방신수 강림',

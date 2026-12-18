@@ -140,6 +140,14 @@ MJ.ThemeFX = (function () {
   function heart(g, r) { g.beginPath(); g.moveTo(0, r * 0.35); g.bezierCurveTo(r * 1.1, -r * 0.4, r * 0.45, -r * 1.1, 0, -r * 0.45); g.bezierCurveTo(-r * 0.45, -r * 1.1, -r * 1.1, -r * 0.4, 0, r * 0.35); g.closePath(); }
   function gear(g, r, n) { g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2, rr = i % 2 ? r * 0.78 : r; const a2 = a + Math.PI / (n * 2); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); g.lineTo(Math.cos(a2) * rr, Math.sin(a2) * rr); } g.closePath(); }
   function crane(g, r) { g.beginPath(); g.moveTo(-r, 0); g.lineTo(0, -r * 0.15); g.lineTo(r * 0.3, -r * 0.9); g.lineTo(r * 0.2, -r * 0.05); g.lineTo(r, -r * 0.35); g.lineTo(r * 0.35, r * 0.25); g.lineTo(-r * 0.2, r * 0.25); g.closePath(); }
+  const glyphs = new Map();
+  function glyphImg(shape, txt, col) {
+    const key = shape + '|' + txt + '|' + col; let c = glyphs.get(key); if (c) return c;
+    c = document.createElement('canvas'); c.width = c.height = 96; const q = c.getContext('2d');
+    q.font = `${shape === 'text' ? '900 ' : ''}64px ${shape === 'emoji' ? 'sans-serif' : '"Jua", sans-serif'}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = col; q.fillText(txt, 48, 50);
+    if (shape === 'text' && document.fonts && !document.fonts.check('64px Jua')) return c;   // 글꼴이 아직이면 저장하지 않음
+    glyphs.set(key, c); if (glyphs.size > 120) glyphs.delete(glyphs.keys().next().value); return c;
+  }
   function drawP(g, p) {
     const u = p.age / p.life, fi = p.fadeIn > 0 ? clamp(u / p.fadeIn, 0, 1) : 1;
     const a = p.a * fi * (u > 0.6 ? (1 - u) / 0.4 : 1); if (a <= 0.01) return;
@@ -163,7 +171,7 @@ MJ.ThemeFX = (function () {
           case 'coin': { const w = Math.abs(Math.cos(p.age * 6 + p.ph)); g.scale(Math.max(0.12, w), 1); g.fillStyle = '#e8a820'; g.beginPath(); g.arc(0, 0, s, 0, 7); g.fill(); g.fillStyle = '#ffe27a'; g.beginPath(); g.arc(0, 0, s * 0.78, 0, 7); g.fill(); g.strokeStyle = '#b87810'; g.lineWidth = 1; g.strokeRect(-s * 0.3, -s * 0.3, s * 0.6, s * 0.6); break; }
           case 'square': { g.scale(Math.max(0.15, Math.abs(Math.cos(p.age * 4 + p.ph))), 1); g.fillStyle = p.col; g.fillRect(-s, -s * 0.6, s * 2, s * 1.2); break; }
           case 'paper': { g.scale(Math.max(0.2, Math.abs(Math.cos(p.age * 2 + p.ph))), 1); g.fillStyle = p.col; g.fillRect(-s, -s, s * 2, s * 2); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-s, -s); g.lineTo(s, s); g.stroke(); break; }
-          case 'note': case 'emoji': case 'text': { g.font = `${p.shape === 'text' ? '900 ' : ''}${Math.round(s * 2.2)}px ${p.shape === 'emoji' ? 'sans-serif' : '"Jua", sans-serif'}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = p.col; g.fillText(p.txt || '♪', 0, 0); break; }
+          case 'note': case 'emoji': case 'text': { const im = glyphImg(p.shape, p.txt || '♪', p.col), z = s * 2.2 / 64; g.drawImage(im, -im.width * z / 2, -im.height * z / 2, im.width * z, im.height * z); break; }   // v4.46 글자·그림 글자는 한 번 그려 두고 찍음 (매번 글자를 그리면 느림)
           case 'shard': { g.fillStyle = p.col; g.beginPath(); g.moveTo(0, -s); g.lineTo(s * 0.6, s * 0.7); g.lineTo(-s * 0.5, s * 0.4); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1; g.stroke(); break; }
           case 'drop': { g.fillStyle = p.col; g.beginPath(); g.moveTo(0, -s); g.quadraticCurveTo(s * 0.8, s * 0.2, 0, s * 0.8); g.quadraticCurveTo(-s * 0.8, s * 0.2, 0, -s); g.fill(); break; }
           case 'gear': { g.strokeStyle = p.col; g.lineWidth = Math.max(1, s * 0.14); gear(g, s, 8); g.stroke(); g.beginPath(); g.arc(0, 0, s * 0.3, 0, 7); g.stroke(); break; }
@@ -190,10 +198,22 @@ MJ.ThemeFX = (function () {
     g.strokeStyle = '#ffffff'; g.lineWidth = w * 0.35; g.stroke();
     if (br) for (let k = 2; k < n - 1; k += 3) { const [bx, by2] = pts[k]; g.lineWidth = w * 0.4; g.strokeStyle = col; g.beginPath(); g.moveTo(bx, by2); g.lineTo(bx + (r() - 0.5) * w * 14, by2 + r() * w * 8); g.stroke(); }
   }
+  function wordImg(s, cell) {   // v4.46.1 큰 대사 글자는 한 번만 그려 둠 (테두리·색 그러데이션 그대로)
+    const px = Math.round(cell * (s.k || 0.62)), font = `900 ${px}px "Black Han Sans", "Jua", sans-serif`;
+    if (s._c && s._px === px) return s._c;
+    if (document.fonts && !document.fonts.check(`900 ${px}px "Black Han Sans"`)) return null;
+    const q = MJ.LITE ? 2 : 3, c = document.createElement('canvas'), x = c.getContext('2d'); x.font = font;
+    const lw = cell * 0.14, w = Math.ceil(x.measureText(s.text).width + lw * 2 + 6), h = Math.ceil(px * 1.5 + lw * 2);
+    c.width = w * q; c.height = h * q; x.scale(q, q); x.translate(w / 2, h / 2);
+    x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = lw; x.strokeStyle = s.stroke || '#1a0a20'; x.strokeText(s.text, 0, 0);
+    const gr = x.createLinearGradient(0, -cell * 0.3, 0, cell * 0.3); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, s.col); gr.addColorStop(1, s.col2 || s.col);
+    x.fillStyle = gr; x.fillText(s.text, 0, 0); s._c = c; s._px = px; s._w = w; s._h = h; return c;
+  }
   function words(g, s, e, cell) {
     const k = e < 0.18 ? easeOut(e / 0.18) * 1.25 : e < 0.3 ? 1.25 - (e - 0.18) / 0.12 * 0.25 : 1;
     const a = e > s.dur - 0.35 ? (s.dur - e) / 0.35 : 1;
     g.save(); g.globalAlpha = clamp(a, 0, 1); g.translate(s.x, s.y - (e > s.dur - 0.35 ? (0.35 - (s.dur - e)) * cell : 0)); g.rotate(s.rot || 0); g.scale(k, k);
+    const wi = wordImg(s, cell); if (wi) { g.drawImage(wi, -s._w / 2, -s._h / 2, s._w, s._h); g.restore(); return; }
     g.font = `900 ${Math.round(cell * (s.k || 0.62))}px "Black Han Sans", "Jua", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.lineJoin = 'round'; g.lineWidth = cell * 0.14; g.strokeStyle = s.stroke || '#1a0a20'; g.strokeText(s.text, 0, 0);
     const gr = g.createLinearGradient(0, -cell * 0.3, 0, cell * 0.3); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, s.col); gr.addColorStop(1, s.col2 || s.col);

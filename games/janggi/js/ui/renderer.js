@@ -254,7 +254,7 @@ MJ.Renderer = function (canvas, opt) {
       if (gxs && gys) { const p2 = cell * 0.5, x0 = Math.min(...gxs) - p2, y0 = Math.min(...gys) - p2; veil(b, B, im, x0, y0, Math.max(...gxs) + p2 - x0, Math.max(...gys) + p2 - y0, imgRect.x, imgRect.y, imgRect.w, imgRect.h); }
       else veil(b, B, im, imgRect.x, imgRect.y, imgRect.w, imgRect.h, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
       decorate(b, imgRect.x, imgRect.y, imgRect.w, imgRect.h, true);
-      bgCache = c; bgDirty = false;
+      bgCache = c; bgDirty = false; bgGen++;
       return;
     }
     if (im) {
@@ -320,7 +320,7 @@ MJ.Renderer = function (canvas, opt) {
       });
     });
     decorate(b, ox - pad, oy - pad, cell * 8 + pad * 2, cell * 9 + pad * 2, false);
-    bgCache = c; bgDirty = false;
+    bgCache = c; bgDirty = false; bgGen++;
   }
 
   /* 판 테두리(금장식) + 조명(가운데 밝고 가장자리 어둡게) — 설정에서 끌 수 있음 */
@@ -1311,6 +1311,20 @@ MJ.Renderer = function (canvas, opt) {
     if (MJ.Festa && S.dayT != null) { try { MJ.Festa.under(self, tg, W, H, cell); } catch (e) {} }
     if (MJ.ThemeFX) MJ.ThemeFX.under(self, tg, dt, now, W, H, cell, S, 'amb');
   }
+  /* v4.46.1 판 그림 + 시간대 빛 + 그림자 층은 바뀔 때만 한 장으로 다시 만듦 (배경 효과를 새로 그릴 때마다 전체 화면을 칠하던 것) */
+  let bgGen = 0, baseC = null, baseKey = '';
+  function baseLayer(S) {
+    const tod = MJ.Mood && !intro ? MJ.Mood.tod(S) : null;
+    let key = bgGen + '|' + canvas.width + 'x' + canvas.height + '|' + (tod ? tod.col + tod.a + tod.glow + tod.night : '') + '|' + MJ.Store.get().settings.gfx + MJ.Store.get().settings.vfx + (MJ.Style ? MJ.Style.ver() : 0) + '|';
+    if (MJ.GFX && MJ.GFX.ground && S.board) for (let i = 0; i < 90; i++) { const p = S.board[i]; key += p && !hiddenIdx.has(i) ? p.s[0] : '.'; }
+    if (!baseC) baseC = document.createElement('canvas');
+    if (key !== baseKey || baseC.width !== canvas.width || baseC.height !== canvas.height) {
+      baseKey = key; baseC.width = canvas.width; baseC.height = canvas.height;
+      const b = baseC.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0); b.imageSmoothingQuality = 'high';
+      backdrop(b, S); if (MJ.GFX && MJ.GFX.ground) MJ.GFX.ground(self, b, W, H, cell, S);
+    }
+    return baseC;
+  }
   function backdrop(g, S) {
     g.drawImage(bgCache, 0, 0, W, H);
     // v4.26 대국 중 시간대 변화: 수가 진행될수록 낮 → 노을 → 밤 (판 배경에만 칠함 — 선·기물은 그 위에 그려져 가려지지 않음)
@@ -1334,7 +1348,7 @@ MJ.Renderer = function (canvas, opt) {
     if (re || now - ambT >= gap2) {
       const ag = ambC.getContext('2d');
       ag.setTransform(1, 0, 0, 1, 0, 0); ag.globalAlpha = 1; ag.globalCompositeOperation = 'source-over'; ag.clearRect(0, 0, ambC.width, ambC.height); ag.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ag.imageSmoothingQuality = 'high'; backdrop(ag, S); if (MJ.GFX && MJ.GFX.ground) MJ.GFX.ground(self, ag, W, H, cell, S);
+      ag.drawImage(baseLayer(S), 0, 0, W, H);
       ambient(ag, Math.min(0.2, ambDt), now, S); ambT = now; ambDt = 0;
     }
     full(ambC);
@@ -1342,7 +1356,7 @@ MJ.Renderer = function (canvas, opt) {
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
-    if (!seen || now - seenT > 400) { seenT = now; seen = !!canvas.offsetParent; }   // v4.45 화면 배치 계산을 매번 시키지 않게 0.4초마다만 확인
+    if (now - seenT > (seen ? 400 : 120)) { seenT = now; seen = !!canvas.offsetParent; }   // v4.46.1 안 보이는 판(미리보기 등)도 매 프레임 확인하지 않게   // v4.45 화면 배치 계산을 매번 시키지 않게 0.4초마다만 확인
     if (!seen) { last = now; return; } // 화면에 안 보이면 쉼
     // 성능: 연출이 없을 땐 프레임 수를 낮춰 배터리 절약 (파티클 있으면 30fps, 없으면 20fps)
     const S0 = self.state;
