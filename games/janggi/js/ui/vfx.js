@@ -41,7 +41,7 @@ MJ.VFX = (function () {
   });
   const hotCrack = n => spr('hc' + n, 160, (g, s) => {   // v4.27 용암처럼 빛나는 금 (그을음과 같은 모양)
     const c = s / 2; let seed = n * 977 + 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    g.lineCap = 'round'; g.shadowColor = '#ff7a10'; g.shadowBlur = 8;
+    g.lineCap = 'round'; g.shadowColor = '#ff7a10'; g.shadowBlur = MJ.LITE ? 0 : 8;
     for (let k = 0; k < 7; k++) { let a = rnd() * Math.PI * 2, x = c, y = c, len = s * (0.18 + rnd() * 0.25); g.lineWidth = 2.2; g.strokeStyle = '#ffb040'; g.beginPath(); g.moveTo(x, y);
       for (let j = 0; j < 4; j++) { a += (rnd() - 0.5) * 0.9; x += Math.cos(a) * len / 4; y += Math.sin(a) * len / 4; g.lineTo(x, y); } g.stroke(); g.strokeStyle = '#fff2b0'; g.lineWidth = 0.8; g.stroke(); }
   });

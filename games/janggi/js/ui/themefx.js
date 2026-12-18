@@ -901,21 +901,19 @@ MJ.ThemeFX = (function () {
   }
 
   /* ---------- 그리기 (renderer 선·기물 아래 층) ---------- */
-  function under(rd, g, dt, nowMs, W, H, cell, S0) {
+  /* part(v4.45): 'amb' 늘 나오는 은은한 것만 · 'act' 움직임·잡기 연출만 · 없으면 둘 다 */
+  let ambLast = 0;
+  function under(rd, g, dt, nowMs, W, H, cell, S0, part) {
     const L = S0.loadout || L0(), t = now();
-    const dt2 = Math.min(0.05, lastT ? t - lastT : 0.016); lastT = t;
+    if (part !== 'act') underAmb(rd, g, L, S0, t, cell);
+    if (part !== 'amb') underAct(rd, g, L, S0, t, cell);
+  }
+  function underAmb(rd, g, L, S0, t, cell) {
+    const dt2 = Math.min(0.12, ambLast ? t - ambLast : 0.016); ambLast = t;
     const parts = MJ.Store.get().settings.particles !== false;
     try { drawPads(rd, g, L, S0, t, cell); if (parts) idleTick(rd, L, S0, dt2, cell); } catch (e) {}   // v4.41 받침 문양 · 대기 숨결
     // v4.39 궁성 문양 (그 진영 궁성 바닥)
     ['cho', 'han'].forEach(side => { const th = sideTheme(L, side); if (!th || !th.T.sigil) return; const [x, y] = rd.toXY(side === 'han' ? 13 : 76); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.22; const z = cell * 1.7; g.drawImage(MJ.glowSprite(th.T.col[0]), x - z, y - z * 0.62, z * 2, z * 1.24); g.restore(); drawSigil(g, th.T.sigil, x, y, cell * 1.3, t, th.T.col[0], 0.42 + 0.08 * Math.sin(t * 1.5)); });
-    // v4.39 선택 연출: 고른 기물 밑에 그 스킨 문양 + 고른 순간 그 기물 궤적이 둘레에서 터짐
-    const sel = S0.selected, sp = sel >= 0 ? S0.board[sel] : null, sth = sp ? themeOf(L, sp.s, sp.t) : null;
-    if (sth) {
-      const [x, y] = rd.toXY(sel); drawSigil(g, sth.T.sigil, x, y, cell * 0.62, t * 2, colOf(sth, sp.t), 0.6);
-      if (selKey !== sel + ':' + sp.id) { selKey = sel + ':' + sp.id; const tf = TRAIL[by(sth.T.trail, sp.t)];
-        if (tf) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; try { tf(x + Math.cos(a) * cell * 0.5, y + Math.sin(a) * cell * 0.3, colOf(sth, sp.t), cell, i, a); } catch (e) {} }
-        P({ x, y, shape: 'ring', col: colOf(sth, sp.t), size: cell * 0.3, grow: 1.6, life: 0.5 }); }
-    } else selKey = '';
     // 진영 분위기
     ['cho', 'han'].forEach(side => {
       const th = sideTheme(L, side), arr = AMB[side];
@@ -925,6 +923,17 @@ MJ.ThemeFX = (function () {
       else drawAmbShape(g, type, r, t, cell, th.T.col[0]);
       stepP(arr, dt2); g.save(); arr.forEach(p => drawP(g, p)); g.restore();
     });
+  }
+  function underAct(rd, g, L, S0, t, cell) {
+    const dt2 = Math.min(S0.over && lite() ? 0.16 : 0.05, lastT ? t - lastT : 0.016); lastT = t;
+    // v4.39 선택 연출: 고른 기물 밑에 그 스킨 문양 + 고른 순간 그 기물 궤적이 둘레에서 터짐
+    const sel = S0.selected, sp = sel >= 0 ? S0.board[sel] : null, sth = sp ? themeOf(L, sp.s, sp.t) : null;
+    if (sth) {
+      const [x, y] = rd.toXY(sel); drawSigil(g, sth.T.sigil, x, y, cell * 0.62, t * 2, colOf(sth, sp.t), 0.6);
+      if (selKey !== sel + ':' + sp.id) { selKey = sel + ':' + sp.id; const tf = TRAIL[by(sth.T.trail, sp.t)];
+        if (tf) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; try { tf(x + Math.cos(a) * cell * 0.5, y + Math.sin(a) * cell * 0.3, colOf(sth, sp.t), cell, i, a); } catch (e) {} }
+        P({ x, y, shape: 'ring', col: colOf(sth, sp.t), size: cell * 0.3, grow: 1.6, life: 0.5 }); }
+    } else selKey = '';
     // 이동 궤적
     for (let i = TR.length - 1; i >= 0; i--) {
       const tr = TR[i], u = (t - tr.t0) / tr.dur; if (u >= 1) { TR.splice(i, 1); continue; } if (u < 0) continue;
@@ -945,5 +954,6 @@ MJ.ThemeFX = (function () {
   const busy = () => PS.length > 0 || SH.length > 0 || TR.length > 0 || selKey !== '';
   function reset() { PS = []; SH = []; TR = []; AMB = { cho: [], han: [] }; gen++; for (const k in padPos) delete padPos[k]; }   // v4.41.1 새 판에서 받침이 바로 보이게 + 지난 판의 늦은 연출 취소
   function hasTheme(L) { return !!(sideTheme(L, 'cho') || sideTheme(L, 'han')); }
-  return { move, land, capture, check, finale, under, busy, reset, hasTheme, THEMES: TH, EXTRA: XT, _fx: { TRAIL, AMBS, SIG, P_COL: PIECE_COL, FIN: FINX, DEP, LAND, DIE, IDLE, GFX, GUARD, SHP, PAD, HIT, ULT, CHK, S, P, burst, say, box, now, rnd, pk, by, skinOf, xtOf, BEAST_COL } };
+  const busyHard = () => SH.length > 0 || TR.length > 0 || PS.length > 14;   // v4.45 부드럽게(60장) 그려야 하는 큰 연출
+  return { move, land, capture, check, finale, under, busy, busyHard, reset, hasTheme, THEMES: TH, EXTRA: XT, _fx: { TRAIL, AMBS, SIG, P_COL: PIECE_COL, FIN: FINX, DEP, LAND, DIE, IDLE, GFX, GUARD, SHP, PAD, HIT, ULT, CHK, S, P, burst, say, box, now, rnd, pk, by, skinOf, xtOf, BEAST_COL } };
 })();

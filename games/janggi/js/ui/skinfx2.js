@@ -33,12 +33,15 @@ MJ.SkinFX2 = (function () {
     const sk = MJ.Registry.get('skin', 'dragons'), sp = sk && MJ.spriteFor(sk.sprite, side, t), im = sp && MJ.Assets.img(sp.sheet); if (!im) return false;
     const A = sp.anims[an] || sp.anims.move, f = ((Math.floor(u) % A.n) + A.n) % A.n, w = h * sp.frameW / sp.frameH;
     g.save(); g.globalAlpha = clamp(a, 0, 1); g.translate(x, y); if (rot) g.rotate(rot); if (flip) g.scale(-1, 1);
-    if (an === 'batk') {   // 크게 그릴 때 숨결이 칸 끝에서 잘린 티가 나지 않게 앞쪽 끝을 부드럽게 지움
-      const c = shCache.b || (shCache.b = document.createElement('canvas')); if (c.width !== sp.fw) { c.width = sp.fw; c.height = sp.fh; }
-      const q = c.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, c.width, c.height); q.drawImage(im, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, 0, 0, sp.fw, sp.fh);
-      const gr = q.createLinearGradient(sp.fw * 0.74, 0, sp.fw * 0.94, 0); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); q.globalCompositeOperation = 'destination-in'; q.fillStyle = gr; q.fillRect(0, 0, c.width, c.height);
+    if (an === 'batk') {   // 크게 그릴 때 숨결이 칸 끝에서 잘린 티가 나지 않게 앞쪽 끝을 부드럽게 지움 (v4.45.2 칸마다 한 번만 만들어 둠)
+      const key = 'b|' + sp.sheet + '|' + f; let c = shCache[key];
+      if (!c) {
+        c = shCache[key] = document.createElement('canvas'); c.width = sp.fw; c.height = sp.fh;
+        const q = c.getContext('2d'); q.drawImage(im, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, 0, 0, sp.fw, sp.fh);
+        const gr = q.createLinearGradient(sp.fw * 0.74, 0, sp.fw * 0.94, 0); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); q.globalCompositeOperation = 'destination-in'; q.fillStyle = gr; q.fillRect(0, 0, c.width, c.height);
+      }
       g.drawImage(c, -w / 2, -h * 0.58, w, h);
-    } else g.drawImage(im, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -w / 2, -h * 0.58, w, h);
+    } else MJ.PieceArt.blit(g, im, sp, A.row, f, -w / 2, -h * 0.58, w, h);
     g.restore(); return true;
   }
   function shadowImg() {   // 날개 편 용 그림자 (코드로 그림, 위에서 본 모습)

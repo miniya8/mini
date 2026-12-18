@@ -25,8 +25,9 @@ MJ.Ambient = (function () {
   function frame(now) {
     requestAnimationFrame(frame);
     for (const A of list) {
-      if (!A.sec.classList.contains('active') || !A.sec.offsetParent || MJ.Store.get().settings.particles === false) continue;
+      if (!A.sec.classList.contains('active') || MJ.Store.get().settings.particles === false) continue;
       if (now - A.last < 33) continue;
+      if (now - (A.visT || 0) > 400) { A.visT = now; A.vis = !!A.sec.offsetParent; } if (!A.vis) continue;   // v4.45.2
       const dt = Math.min(0.05, (now - (A.last || now)) / 1000); A.last = now;
       resize(A);
       const g = A.g, W = A.W, H = A.H;

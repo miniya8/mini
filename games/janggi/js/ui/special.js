@@ -68,7 +68,7 @@ MJ.Special = (function () {
   }
   const div = (c, h) => { const d = document.createElement('div'); d.className = c; if (h != null) d.innerHTML = h; return d; };
   const kingSprite = (k, side) => k.sprite ? MJ.spriteFor(k.sprite, side, 'K') : null;
-  let busyUntil = 0;
+  let busyUntil = 0, coverUntil = 0;   // coverUntil(v4.45.1): 전체 컷인이 화면을 다 덮고 있는 때
 
   /* ---------- 전용 필살 컷인 ---------- */
   // o: { king, side, text, quote, mate, entrance }
@@ -79,7 +79,7 @@ MJ.Special = (function () {
     const tx = T.text || {};
     if (o.text === '장군!' && tx.check) o = Object.assign({}, o, { text: tx.check, sub: '장군!' });
     if (o.text === '외통!' && tx.mate) o = Object.assign({}, o, { text: tx.mate, sub: '외통!' });
-    busyUntil = now + dur;
+    busyUntil = now + dur; coverUntil = now + dur - 330;
     const k = o.king, sp = kingSprite(k, o.side);
     const el = div('spc bg-' + T.bgFx + ' enter-' + (T.enter || 'zoom') + ' font-' + (T.font || 'metal') + (SP ? ' th-' + k.special.theme : ' normal') + (o.mate ? ' mate' : ''));
     el.style.setProperty('--m', T.main); el.style.setProperty('--s', T.sub); el.style.setProperty('--d', T.deep);
@@ -101,15 +101,15 @@ MJ.Special = (function () {
     el.appendChild(div('spc-flash'));
     document.body.appendChild(el);
 
-    const W = fx.width = Math.round(innerWidth * Math.min(1.25, devicePixelRatio || 1));
-    const H = fx.height = Math.round(innerHeight * Math.min(1.25, devicePixelRatio || 1));
+    const W = fx.width = Math.round(innerWidth * Math.min(MJ.LITE ? 1 : 1.25, devicePixelRatio || 1));
+    const H = fx.height = Math.round(innerHeight * Math.min(MJ.LITE ? 1 : 1.25, devicePixelRatio || 1));
     const g = fx.getContext('2d'), cg = ch.getContext('2d');
     const parts = Array.from({ length: 46 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.4 + Math.random(), s: 0.5 + Math.random(), a: Math.random() * 6.3 }));
     // 캐릭터 동작 순서: 변신 → 공격 → (외통이면 원거리) → 공격 마지막 동작에서 멈춤
     // 캐릭터 동작: 왕마다 다른 순서 (외통이면 원거리 추가)
     const mot = (T.motion || ['transform', 'attack']).concat(o.mate && !(T.motion || []).includes('ranged') ? ['ranged'] : []);
     const seq = sp ? mot.filter(a => sp.anims[a]).map(a => [a, a === 'dance' ? Math.min(12, sp.anims[a].n * 2) : sp.anims[a].n]) : [];
-    const t0 = performance.now(); let alive = true, lastKey = '';
+    const t0 = performance.now(); let alive = true, lastKey = '', lastF = 0;
     // 소리: 왕마다 다른 효과음
     const S0 = T.sfx || ['slam'];
     const play = (id, o2) => { try { MJ.Audio.play(id, o2); } catch (e) {} };
@@ -119,13 +119,14 @@ MJ.Special = (function () {
     if (o.mate || o.entrance) setTimeout(() => alive && !T.seal && play('slam', { vol: 0.6, rate: 0.8 }), 300);
     function frame(nowMs) {
       if (!alive || !el.isConnected) return;
+      if (MJ.LITE && nowMs - lastF < 30) { requestAnimationFrame(frame); return; } lastF = nowMs;   // v4.45.1 휴대폰은 초당 30장
       const t = Math.max(0, (nowMs - t0) / 1000);
       // 배경: 방사형 속도선 + 입자
       g.clearRect(0, 0, W, H);
       bgDraw(g, T, t, W, H, parts);
       parts.forEach(p => {
         const up = ['flame', 'bubble', 'note', 'spark', 'bolt'].includes(T.particle);
-        p.y += (up ? -1 : 1) * p.v * 3.2; p.x += Math.sin(t * 2 + p.a) * 1.2;
+        p.y += (up ? -1 : 1) * p.v * (MJ.LITE ? 5.5 : 3.2); p.x += Math.sin(t * 2 + p.a) * 1.2;
         if (p.y < -30) { p.y = H + 30; p.x = Math.random() * W; }
         if (p.y > H + 30) { p.y = -30; p.x = Math.random() * W; }
         g.globalAlpha = 0.55 + 0.45 * Math.sin(t * 6 + p.a);
@@ -161,10 +162,11 @@ MJ.Special = (function () {
         }
         f = MJ.PieceArt.frameOf(A, f);
         if (sp.face < 0) cg.scale(-1, 1);
-        cg.shadowColor = T.bgFx === 'paper' ? 'rgba(10,8,4,.55)' : T.main; cg.shadowBlur = T.bgFx === 'paper' ? 18 : 34;
-        cg.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
-        cg.shadowColor = T.glow; cg.shadowBlur = 8;
-        cg.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
+        cg.shadowColor = T.bgFx === 'paper' ? 'rgba(10,8,4,.55)' : T.main; cg.shadowBlur = MJ.LITE ? 0 : T.bgFx === 'paper' ? 18 : 34;
+        if (MJ.LITE) { cg.save(); cg.globalCompositeOperation = 'lighter'; cg.globalAlpha = 0.55; cg.drawImage(MJ.glowSprite(T.bgFx === 'paper' ? '#3a2a14' : T.main), -dw * 0.55, -dh * 0.6, dw * 1.1, dh * 1.2); cg.restore(); }   // v4.45.2 휴대폰: 번짐 대신 빛 그림
+        MJ.PieceArt.blit(cg, sheet, sp, A.row, f, -dw / 2, -dh / 2, dw, dh);
+        cg.shadowColor = T.glow; cg.shadowBlur = MJ.LITE ? 0 : 8;
+        if (!MJ.LITE) cg.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
         cg.restore();
       } else if (lastKey !== 'p') {
         lastKey = 'p'; try { MJ.PieceArt.portrait(cg, 520, 520, k, o.side); } catch (e) {}
@@ -173,7 +175,10 @@ MJ.Special = (function () {
     }
     requestAnimationFrame(frame);
     let gone = false;
-    const end = () => { if (gone) return; gone = true; el.classList.add('out'); setTimeout(() => { alive = false; el.remove(); o.onEnd && o.onEnd(); }, 320); busyUntil = performance.now() + 330; };
+    // v4.45.1 휴대폰: 컷인이 화면을 다 덮으면 뒤의 대국 화면은 잠시 그리지 않음 (끝나기 직전에 되돌림)
+    const uncover = () => document.body.classList.remove('spc-cover');
+    if (MJ.LITE) { setTimeout(() => { if (!gone && el.isConnected) document.body.classList.add('spc-cover'); }, 500); setTimeout(uncover, dur); }
+    const end = () => { if (gone) return; gone = true; coverUntil = 0; uncover(); el.classList.add('out'); setTimeout(() => { alive = false; el.remove(); o.onEnd && o.onEnd(); }, 320); busyUntil = performance.now() + 330; };
     el.addEventListener('click', end);
     setTimeout(end, dur - 320);
     try { navigator.vibrate && navigator.vibrate(o.mate ? [60, 40, 120] : 60); } catch (e) {}
@@ -277,11 +282,11 @@ MJ.Special = (function () {
     switch (type) {
       case 'star': g.restore(); return star(g, x, y, r, rot, c === T.main ? T.main : T.glow);
       case 'flame': g.restore(); return flame(g, x, y, r, c);
-      case 'bolt': g.strokeStyle = T.glow; g.shadowColor = c; g.shadowBlur = r * 2; g.lineWidth = r * 0.35; g.beginPath();
+      case 'bolt': g.strokeStyle = T.glow; g.shadowColor = c; g.shadowBlur = MJ.LITE ? 0 : r * 2; g.lineWidth = r * 0.35; g.beginPath();
         g.moveTo(0, -r * 2); g.lineTo(-r * 0.6, -r * 0.2); g.lineTo(r * 0.5, 0); g.lineTo(-r * 0.3, r * 2); g.stroke(); break;
       case 'coin': g.scale(Math.cos(rot * 1.5), 1); g.fillStyle = '#ffd34d'; g.strokeStyle = '#a86a00'; g.lineWidth = r * 0.2;
         g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(0, 0, r * 0.55, 0, 7); g.stroke(); break;
-      case 'note': g.fillStyle = c; g.shadowColor = c; g.shadowBlur = r; g.font = `900 ${r * 3}px sans-serif`; g.textAlign = 'center'; g.fillText(rot % 2 > 1 ? '♪' : '♫', 0, r); break;
+      case 'note': g.fillStyle = c; g.shadowColor = c; g.shadowBlur = MJ.LITE ? 0 : r; g.font = `900 ${r * 3}px sans-serif`; g.textAlign = 'center'; g.fillText(rot % 2 > 1 ? '♪' : '♫', 0, r); break;
       case 'heart': g.fillStyle = c; g.beginPath(); g.moveTo(0, r * 0.9); g.bezierCurveTo(-r * 1.6, -r * 0.2, -r * 0.6, -r * 1.4, 0, -r * 0.5); g.bezierCurveTo(r * 0.6, -r * 1.4, r * 1.6, -r * 0.2, 0, r * 0.9); g.fill(); break;
       case 'ball': g.rotate(rot); g.fillStyle = '#fff'; g.strokeStyle = '#222'; g.lineWidth = r * 0.12; g.beginPath(); g.arc(0, 0, r * 1.1, 0, 7); g.fill(); g.stroke();
         g.fillStyle = '#222'; g.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; g.lineTo(Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42); } g.fill(); break;
@@ -294,20 +299,20 @@ MJ.Special = (function () {
       case 'petal': g.rotate(rot); g.fillStyle = c === T.main ? '#ff9ab8' : '#ffd0dd'; g.beginPath(); g.ellipse(0, 0, r * 0.7, r * 1.05, 0, 0, 7); g.fill(); break;
       case 'bubble': g.strokeStyle = T.glow; g.lineWidth = r * 0.15; g.globalAlpha *= 0.8; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke();
         g.fillStyle = T.glow; g.beginPath(); g.arc(-r * 0.35, -r * 0.35, r * 0.2, 0, 7); g.fill(); break;
-      case 'spark': g.rotate(rot); g.fillStyle = T.glow; g.shadowColor = c; g.shadowBlur = r * 1.5;
+      case 'spark': g.rotate(rot); g.fillStyle = T.glow; g.shadowColor = c; g.shadowBlur = MJ.LITE ? 0 : r * 1.5;
         g.beginPath(); g.moveTo(0, -r * 1.8); g.lineTo(r * 0.3, 0); g.lineTo(0, r * 1.8); g.lineTo(-r * 0.3, 0); g.fill(); break;
       default: g.fillStyle = c; g.beginPath(); g.arc(0, 0, r * 0.6, 0, 7); g.fill();
     }
     g.restore();
   }
   function star(g, x, y, r, rot, c) {
-    g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = c; g.shadowColor = c; g.shadowBlur = r;
+    g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = c; g.shadowColor = c; g.shadowBlur = MJ.LITE ? 0 : r;
     g.beginPath();
     for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * 0.38 : r; const a = i * Math.PI / 4; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
     g.closePath(); g.fill(); g.restore();
   }
   function flame(g, x, y, r, c) {
-    g.save(); g.translate(x, y); g.fillStyle = c; g.shadowColor = c; g.shadowBlur = r * 1.5;
+    g.save(); g.translate(x, y); g.fillStyle = c; g.shadowColor = c; g.shadowBlur = MJ.LITE ? 0 : r * 1.5;
     g.beginPath(); g.moveTo(0, -r * 1.6); g.quadraticCurveTo(r, -r * 0.2, 0, r); g.quadraticCurveTo(-r, -r * 0.2, 0, -r * 1.6); g.fill(); g.restore();
   }
 
@@ -428,5 +433,5 @@ MJ.Special = (function () {
     g.restore();
   }
 
-  return { of, styleOf, routine, ROUTINES, cutin, banner, entrance, decorateCeremony, ring, isBusy: () => performance.now() < busyUntil };
+  return { of, styleOf, routine, ROUTINES, cutin, banner, entrance, decorateCeremony, ring, isBusy: () => performance.now() < busyUntil, covering: () => performance.now() < coverUntil };
 })();

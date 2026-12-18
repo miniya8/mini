@@ -1259,7 +1259,7 @@ MJ.Renderer = function (canvas, opt) {
   };
 
   /* ---------- v4.12 서 있는 기물 묶음 그림 ---------- */
-  let layerC = null, layerKey = '', layerSet = new Set();
+  let auraInside = false, auraC = null, layerC = null, layerKey = '', layerSet = new Set();
   let ljObj = null, ljT = 0, ljStr = '';
   function standLayer(S) {
     const L = self.state.loadout, st = MJ.Store.get().settings;
@@ -1274,36 +1274,97 @@ MJ.Renderer = function (canvas, opt) {
     const lg = layerC.getContext('2d');
     lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, layerC.width, layerC.height); lg.setTransform(dpr, 0, 0, dpr, 0, 0);
     lg.imageSmoothingEnabled = true; lg.imageSmoothingQuality = 'high';
+    // v4.45 발밑 진영 빛도 한 장으로 묶음 (기물마다 매번 찍던 것)
+    if (!auraC) auraC = document.createElement('canvas');
+    if (auraC.width !== canvas.width || auraC.height !== canvas.height) { auraC.width = canvas.width; auraC.height = canvas.height; }
+    const ug = auraC.getContext('2d');
+    ug.setTransform(1, 0, 0, 1, 0, 0); ug.clearRect(0, 0, auraC.width, auraC.height); ug.setTransform(dpr, 0, 0, dpr, 0, 0);
     layerSet = new Set();
+    const pick = [];
     for (let i = 0; i < 90; i++) {
       const p = S.board[i];
       if (!p || hiddenIdx.has(i) || dancers.has(i) || i === S.selected) continue;
       if (p.t === 'K' && MJ.Special) { const kg = kingFor(p.s); if (kg && kg.special) continue; }   // 움직이는 왕 고리는 따로 그림
-      const [x, y] = toXY(i);
-      if (drawIdle(p, x, y, 1, lg, true)) layerSet.add(i);
+      pick.push(i);
     }
+    // v4.45.2 휴대폰: 발밑 빛을 기물 층에 같이 구움 (화면 전체 크기 그림 한 장 줄임, 빛 깜빡임은 없음)
+    const inside = MJ.LITE && MJ.Store.get().settings.aura !== false;
+    if (inside) { lg.globalAlpha = 0.85; pick.forEach(i => { const p = S.board[i], [x, y] = toXY(i), R = radius(p), S2 = R * 3.2, im = auraImg(p.s, R); if (im.width && im.height) lg.drawImage(im, x - S2 / 2, y - S2 / 2, S2, S2); }); lg.globalAlpha = 1; }
+    auraInside = inside;
+    pick.forEach(i => {
+      const p = S.board[i], [x, y] = toXY(i);
+      if (drawIdle(p, x, y, 1, lg, true)) { layerSet.add(i); if (!inside) { const R = radius(p), S2 = R * 3.2; ug.drawImage(auraImg(p.s, R), x - S2 / 2, y - S2 / 2, S2, S2); } }
+    });
     return layerSet;
   }
   MJ.Assets.onLoad(() => { layerKey = ''; });
 
   /* ---------- 프레임 ---------- */
-  let lastDraw = 0;
+  let lastDraw = 0, seen = false, seenT = 0;
+  /* v4.45 은은한 배경 효과 층 (휴대폰): 파티클·판 효과·명절 장식·스킨 바닥 효과를 따로 그려 두고 1초에 20번만 새로 그림.
+     기물이 움직이는 동안에는 이 한 장만 깔아서, 연출이 부드럽게 나오게 함 */
+  let ambC = null, ambT = 0, ambDt = 0;
+  const pace = { hot: 0, avg: 16, lv: 0, t: 0 };   // 실제 화면 속도를 보고 배경 효과를 더 느긋하게 (연출 자체는 그대로)
+  function ambient(tg, dt, now, S) {
+    if (MJ.Store.get().settings.particles) { tg.save(); tg.globalAlpha = 0.75; MJ.Terrain.updateDraw(tg, effDef(), parts, dt, W, H); tg.restore(); }
+    if (MJ.BoardFX) MJ.BoardFX.under(self, tg, dt, now, W, H, cell, S);
+    if (MJ.Festa && S.dayT != null) { try { MJ.Festa.under(self, tg, W, H, cell); } catch (e) {} }
+    if (MJ.ThemeFX) MJ.ThemeFX.under(self, tg, dt, now, W, H, cell, S, 'amb');
+  }
+  function backdrop(g, S) {
+    g.drawImage(bgCache, 0, 0, W, H);
+    // v4.26 대국 중 시간대 변화: 수가 진행될수록 낮 → 노을 → 밤 (판 배경에만 칠함 — 선·기물은 그 위에 그려져 가려지지 않음)
+    const tod = MJ.Mood && !intro ? MJ.Mood.tod(S) : null;
+    if (tod) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = tod.col; g.globalAlpha = tod.a; g.fillRect(-W * 0.3, -H * 0.3, W * 1.6, H * 1.6);
+      if (tod.glow) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = tod.glow; const gr = g.createLinearGradient(0, tod.night ? 0 : H, 0, tod.night ? H * 0.4 : H * 0.45); gr.addColorStop(0, tod.night ? 'rgba(120,150,255,.35)' : 'rgba(255,140,60,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(-W * 0.3, -H * 0.3, W * 1.6, H * 1.6); }
+      g.restore(); }
+  }
+  /* v4.45.2 화면 전체 크기 층을 그릴 때: 휴대폰은 보간을 '낮게' (확대·회전 연출 중 '높게'는 아주 느림, 1:1 로 그릴 땐 차이 없음) */
+  function full(c) {
+    if (!MJ.LITE) { g.drawImage(c, 0, 0, W, H); return; }
+    g.imageSmoothingQuality = 'low'; g.drawImage(c, 0, 0, W, H); g.imageSmoothingQuality = 'medium';
+  }
+  function ambientLayer(dt, now, S, hard) {
+    ambDt += dt;
+    const gap = MJ.BoardFX && MJ.BoardFX.busy() ? 30 : hard ? [64, 100, 160][pace.lv] : 46;
+    const gap2 = cine || cam ? Math.max(gap, 220) : gap;   // v4.45.2 확대 연출 중에는 배경 효과를 더 느긋하게 (시선은 기물에)
+    if (!ambC) ambC = document.createElement('canvas');
+    const re = ambC.width !== canvas.width || ambC.height !== canvas.height;
+    if (re) { ambC.width = canvas.width; ambC.height = canvas.height; }
+    if (re || now - ambT >= gap2) {
+      const ag = ambC.getContext('2d');
+      ag.setTransform(1, 0, 0, 1, 0, 0); ag.globalAlpha = 1; ag.globalCompositeOperation = 'source-over'; ag.clearRect(0, 0, ambC.width, ambC.height); ag.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ag.imageSmoothingQuality = 'high'; backdrop(ag, S); if (MJ.GFX && MJ.GFX.ground) MJ.GFX.ground(self, ag, W, H, cell, S);
+      ambient(ag, Math.min(0.2, ambDt), now, S); ambT = now; ambDt = 0;
+    }
+    full(ambC);
+  }
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
-    if (!canvas.offsetParent) { last = now; return; } // 화면에 안 보이면 쉼
+    if (!seen || now - seenT > 400) { seenT = now; seen = !!canvas.offsetParent; }   // v4.45 화면 배치 계산을 매번 시키지 않게 0.4초마다만 확인
+    if (!seen) { last = now; return; } // 화면에 안 보이면 쉼
     // 성능: 연출이 없을 땐 프레임 수를 낮춰 배터리 절약 (파티클 있으면 30fps, 없으면 20fps)
     const S0 = self.state;
     const active = intro || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX && MJ.GFX.busy(self)) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busy()) || now < ghostT || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
     const parts0 = MJ.Store.get().settings.particles && parts.length;
-    const minGap = active ? 0 : (parts0 ? 32 : 48);
-    if (now - lastDraw < minGap) return;
+    // v4.45 휴대폰: 큰 연출은 초당 60장까지(120Hz 화면에서 두 배로 일하던 것 막음), 기물 선택·장군 표시·잔잔한 효과만 있을 땐 30장
+    const hard = !MJ.LITE || !!(intro || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || shake > 0 || bgDirty || now < ghostT || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX && MJ.GFX.busy(self) && S0.checkIdx < 0) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busyHard()));
+    const minGap = active ? (!MJ.LITE ? 0 : hard ? 13 : 30) : (parts0 ? (MJ.LITE ? 46 : 32) : 48);
+    // v4.45.1 대국이 끝나고 승리 무대·결과 창이 판을 덮고 있으면 판은 아주 느긋하게 (겹쳐 그리느라 느려지던 것)
+    const back = MJ.LITE && S0.over && canvas.id === 'gameCanvas' && ((MJ.Show && MJ.Show.covering()) || document.body.classList.contains('modal-open'));
+    if (now - lastDraw < (back ? 150 : minGap)) return;
+    if (MJ.LITE) {   // 큰 연출이 이어질 때의 장당 시간 평균 → 느리면 배경 효과 간격을 늘림
+      const gp = now - lastDraw;
+      if (hard && !back && pace.hot && gp < 250) { pace.avg += (gp - pace.avg) * 0.06; if (now - pace.t > 1500) { const lv = pace.avg > 36 ? 2 : pace.avg > 25 ? 1 : pace.avg < 20 ? 0 : pace.lv; if (lv !== pace.lv) { pace.lv = lv; pace.t = now; } } }
+      pace.hot = hard;
+    }
     lastDraw = now;
-    let dt = Math.min(0.05, (now - last) / 1000); last = now;
+    let dt = Math.min(back ? 0.16 : MJ.LITE ? 0.085 : 0.05, (now - last) / 1000); last = now;   // v4.45.2 휴대폰: 화면이 잠깐 느려져도 연출이 늘어지지 않게
     const rdt = dt;   // 실제 시간 (멈춤·슬로모션과 상관없이 카메라가 부드럽게 움직이도록)
     if (now < freezeUntil) dt = 0;
     if (slow) { const u = (now - slow.t0) / 1000; if (u > slow.dur) slow = null; else dt *= slow.k + (1 - slow.k) * Math.pow(u / slow.dur, 2); }
-    if (bgDirty || !bgCache) { layout(); buildBg(); MJ.emit && MJ.emit('board-layout', self); }
+    if (bgDirty || !bgCache) { ambT = -1e9; layout(); buildBg(); MJ.emit && MJ.emit('board-layout', self); }
     const S = self.state;
 
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -1311,7 +1372,7 @@ MJ.Renderer = function (canvas, opt) {
     let sx = 0, sy = 0;
     if (shake > 0) { sx = (Math.random() - 0.5) * shake; sy = (Math.random() - 0.5) * shake; shake = Math.max(0, shake - dt * 40); }
     g.setTransform(dpr, 0, 0, dpr, sx * dpr, sy * dpr);
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = MJ.LITE ? 'medium' : 'high';
     if (cam) {
       const u = (now - cam.t0) / 1000 / cam.dur;
       if (u >= 1) cam = null;
@@ -1326,12 +1387,7 @@ MJ.Renderer = function (canvas, opt) {
       if (cine.done && Math.abs(cine.z - 1) < 0.004 && Math.abs(cine.rz) < 0.002 && lb < 0.02 && sl < 0.02) { cine = null; lb = 0; sl = 0; }
       else { g.translate(cine.x, cine.y); if (cine.rz) g.rotate(cine.rz); g.scale(cine.z, cine.z); g.translate(-cine.x, -cine.y); }
     }
-    g.drawImage(bgCache, 0, 0, W, H);
-    // v4.26 대국 중 시간대 변화: 수가 진행될수록 낮 → 노을 → 밤 (판 배경에만 칠함 — 선·기물은 그 위에 그려져 가려지지 않음)
-    const tod = MJ.Mood && !intro ? MJ.Mood.tod(S) : null;
-    if (tod) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = tod.col; g.globalAlpha = tod.a; g.fillRect(-W * 0.3, -H * 0.3, W * 1.6, H * 1.6);
-      if (tod.glow) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = tod.glow; const gr = g.createLinearGradient(0, tod.night ? 0 : H, 0, tod.night ? H * 0.4 : H * 0.45); gr.addColorStop(0, tod.night ? 'rgba(120,150,255,.35)' : 'rgba(255,140,60,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(-W * 0.3, -H * 0.3, W * 1.6, H * 1.6); }
-      g.restore(); }
+    if (MJ.LITE) ambientLayer(dt, now, S, hard); else backdrop(g, S);   // v4.45.1 휴대폰: 판 그림·시간대 빛·그림자·배경 효과를 한 장으로 (전체 화면 그림을 여러 겹 겹치지 않게)
 
     // 직전 수 경로 표시 (기물이 실제로 지나간 길)
     if (!scripts.length && S.lastMove && S.board[S.lastMove.to]) drawLastPath(S.lastMove, S.board[S.lastMove.to], now);
@@ -1370,15 +1426,13 @@ MJ.Renderer = function (canvas, opt) {
     }
     // ── 그리는 순서: 이펙트·파티클(아래) → 판 선 → 움직이는 기물 → 서 있는 기물 → 선택 표시(맨 위)
     //    → 기물과 판 선은 어떤 연출에도 가려지지 않음 (게임 플레이 우선)
-    if (MJ.Store.get().settings.particles) { g.save(); g.globalAlpha = 0.75; MJ.Terrain.updateDraw(g, effDef(), parts, dt, W, H); g.restore(); }
+    if (!MJ.LITE) ambient(g, dt, now, S);   // 파티클 · v4.44 장기판 전용 효과 · v4.42 명절 장식 · 스킨 바닥 효과
     MJ.Effects.step(fxList, g, dt);
-    if (MJ.BoardFX) MJ.BoardFX.under(self, g, dt, now, W, H, cell, S);   // v4.44 장기판 전용 효과
-    if (MJ.Festa && S.dayT != null) { try { MJ.Festa.under(self, g, W, H, cell); } catch (e) {} }   // v4.42 명절 장식
     if (MJ.GFX) MJ.GFX.under(self, g, dt, now, W, H, cell, S);   // v4.27 극한 그래픽 (광원·그림자·하늘·장군선·불꽃놀이)
     if (MJ.VFX) MJ.VFX.under(self, g, dt, now, W, H, cell, S);   // v4.25 스펙타클 연출 (선·기물 아래)
     if (MJ.Zodiac) MJ.Zodiac.under(self, g, dt, now, W, H, cell, S);
     if (MJ.SkinFX) MJ.SkinFX.under(self, g, dt, now, W, H, cell, S);
-    if (MJ.ThemeFX) MJ.ThemeFX.under(self, g, dt, now, W, H, cell, S);   // v4.38 모든 스킨 테마 연출 (선·기물 아래)   // v4.37 성기사단·크리스마스 연출 (선·기물 아래)   // v4.36 12지신 별자리 스킨 연출 (선·기물 아래)
+    if (MJ.ThemeFX) MJ.ThemeFX.under(self, g, dt, now, W, H, cell, S, 'act');   // v4.38 모든 스킨 테마 연출 (선·기물 아래)   // v4.37 성기사단·크리스마스 연출 (선·기물 아래)   // v4.36 12지신 별자리 스킨 연출 (선·기물 아래)
     if (MJ.Style) MJ.Style.trailStep(trail, g, dt);  // 이동 궤적 (기물·선 아래)
     // v4.11 집중선·흰 번쩍임: 판 선과 기물 아래에 그려서 기물·선은 가리지 않음
     if (sl > 0.02 || flashA > 0.01) {
@@ -1388,7 +1442,7 @@ MJ.Renderer = function (canvas, opt) {
       g.restore();
     }
     flashA = Math.max(0, flashA - rdt * 2.4);
-    if (linesCache) g.drawImage(linesCache, 0, 0, W, H);
+    if (linesCache) full(linesCache);
 
     // 애니메이션 중인 기물 (아래쪽에 있는 것부터)
     for (let i = actors.length - 1; i >= 0; i--) if (actors[i].until && clock > actors[i].until) actors.splice(i, 1);   // 다 터진 폭발 지우기
@@ -1464,13 +1518,13 @@ MJ.Renderer = function (canvas, opt) {
       g.restore();
     }
     if (inLayer && inLayer.size) {
-      if (MJ.Store.get().settings.aura !== false) {
+      if (MJ.Store.get().settings.aura !== false && !auraInside) {
         const pulse = 0.5 + 0.5 * Math.sin(now / 400);
         g.globalAlpha = 0.7 + 0.3 * pulse;
-        inLayer.forEach(i => { const p = S.board[i]; if (!p) return; const [x, y] = toXY(i), R = radius(p), S2 = R * 3.2; g.drawImage(auraImg(p.s, R), x - S2 / 2, y - S2 / 2, S2, S2); });
+        full(auraC);
         g.globalAlpha = 1;
       }
-      g.drawImage(layerC, 0, 0, W, H);
+      full(layerC);
     }
     for (let i = 0; i < 90; i++) {
       const p = S.board[i];
@@ -1602,7 +1656,7 @@ MJ.Renderer = function (canvas, opt) {
     const c0x = cine ? cine.x : W / 2, c0y = cine ? cine.y : H / 2, R0 = Math.min(W, H) * 0.38, R1 = Math.hypot(W, H);
     g.save(); g.globalAlpha = 0.5 * k; g.strokeStyle = '#ffffff'; g.lineCap = 'round';
     const seed = Math.floor(now / 50);
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 46; i += MJ.LITE ? 2 : 1) {
       const r = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453, f = r - Math.floor(r);
       const a = (i / 46) * Math.PI * 2 + f * 0.12, r0 = R0 * (0.85 + f * 0.5);
       g.lineWidth = 1 + f * 2.5;

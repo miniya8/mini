@@ -126,21 +126,63 @@ MJ.PieceArt = (function () {
 
   /* 스프라이트 프레임 + 진영색 외곽선 + 빛을 한 번만 그려 두고 재사용 (시트 원본 크기 기준) */
   const baked = new Map();
-  function bakedFrame(sheet, sp, row, f, color, dS, bS) {
+  /* v4.45.2 한 칸만 오려 둔 그림: 큰 시트(약 20~30MB)를 매 프레임 직접 그리면 휴대폰 그래픽 메모리를 오가며 멈칫함 */
+  const crops = new Map();
+  function crop(sheet, sp, row, f) {
+    const key = sp.sheet + '|' + row + '|' + f;
+    let c = crops.get(key);
+    if (c) { crops.delete(key); crops.set(key, c); return c; }
+    c = document.createElement('canvas'); c.width = sp.fw; c.height = sp.fh;
+    c.getContext('2d').drawImage(sheet, f * sp.fw, row * sp.fh, sp.fw, sp.fh, 0, 0, sp.fw, sp.fh);
+    crops.set(key, c); if (crops.size > 90) crops.delete(crops.keys().next().value);
+    return c;
+  }
+  // 시트 한 칸 그리기 (휴대폰은 오려 둔 그림으로)
+  function blit(g, sheet, sp, row, f, x, y, w, h) {
+    if (MJ.LITE) g.drawImage(crop(sheet, sp, row, f), x, y, w, h);
+    else g.drawImage(sheet, f * sp.fw, row * sp.fh, sp.fw, sp.fh, x, y, w, h);
+  }
+  // 빛 번짐: 휴대폰은 shadowBlur(아주 느림) 대신 작게 줄인 실루엣을 키워서 번지게 함
+  let tiny = null;
+  function softGlow(x, sheet, sp, row, f, pad, color, bS, q) {
+    const d = Math.max(3, Math.min(10, bS * q * 0.55)), w = Math.max(2, Math.round(sp.fw / d)), h = Math.max(2, Math.round(sp.fh / d));
+    tiny = tiny || document.createElement('canvas'); tiny.width = w + 4; tiny.height = h + 4;
+    const t = tiny.getContext('2d'); t.clearRect(0, 0, w + 4, h + 4); t.globalCompositeOperation = 'source-over';
+    t.drawImage(sheet, f * sp.fw, row * sp.fh, sp.fw, sp.fh, 2, 2, w, h);
+    t.globalCompositeOperation = 'source-in'; t.fillStyle = color; t.fillRect(0, 0, w + 4, h + 4);
+    const sx = sp.frameW / w, sy = sp.frameH / h, gw = (w + 4) * sx, gh = (h + 4) * sy;
+    x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'low'; x.globalAlpha = 0.85;
+    x.drawImage(tiny, pad - 2 * sx, pad - 2 * sy, gw, gh); x.globalAlpha = 0.5; x.drawImage(tiny, pad - 2 * sx - bS * 0.25, pad - 2 * sy - bS * 0.25, gw + bS * 0.5, gh + bS * 0.5);
+    x.restore();
+  }
+  // 다음 칸들을 쉬는 틈에 미리 구워 둠 (공격 동작 중간에 처음 보는 칸을 굽느라 멈칫하지 않게)
+  const warmQ = []; let warmOn = false;
+  function warm() {
+    const t0 = performance.now();
+    while (warmQ.length && performance.now() - t0 < 4) { const a = warmQ.shift(); try { bakedFrame.apply(null, a); } catch (e) {} }
+    if (warmQ.length) setTimeout(warm, 30); else warmOn = false;
+  }
+  function bakedFrame(sheet, sp, row, f, color, dS, bS, noWarm) {
     dS = Math.round(dS * 2) / 2; bS = Math.round(bS);
     const key = sp.sheet + '|' + row + '|' + f + '|' + color + '|' + dS + '|' + bS;
     let e = baked.get(key);
     if (e) { baked.delete(key); baked.set(key, e); return e; }   // 최근 사용으로 갱신
-    const pad = Math.ceil(dS + bS * 1.6) + 2, W = sp.frameW + pad * 2, H = sp.frameH + pad * 2;
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const x = c.getContext('2d');
+    if (MJ.LITE && !noWarm) {   // 같은 줄의 나머지 칸 예약
+      const A = Object.values(sp.anims).find(a => a.row === row), n = A ? A.n : 0;
+      for (let i = 1; i < n && warmQ.length < 40; i++) warmQ.push([sheet, sp, row, (f + i) % n, color, dS, bS, true]);
+      if (!warmOn && warmQ.length) { warmOn = true; setTimeout(warm, 40); }
+    }
+    const pad = Math.ceil((dS + bS * 1.6 + 2) / 5) * 5, q = sp.fw / sp.frameW, W = sp.frameW + pad * 2, H = sp.frameH + pad * 2;   // v4.45 시트를 줄여 들고 있으면 구운 그림도 같은 배율 (번짐·메모리 줄임)
+    const c = document.createElement('canvas'); c.width = Math.round(W * q); c.height = Math.round(H * q);
+    const x = c.getContext('2d'); x.setTransform(q, 0, 0, q, 0, 0);
     const one = () => x.drawImage(sheet, f * sp.fw, row * sp.fh, sp.fw, sp.fh, pad, pad, sp.frameW, sp.frameH);
     if (dS > 0) {
       x.shadowColor = color; x.shadowBlur = 0;
-      for (const [ox, oy] of [[dS, 0], [-dS, 0], [0, dS], [0, -dS]]) { x.shadowOffsetX = ox; x.shadowOffsetY = oy; one(); }
+      for (const [ox, oy] of [[dS, 0], [-dS, 0], [0, dS], [0, -dS]]) { x.shadowOffsetX = ox * q; x.shadowOffsetY = oy * q; one(); }
       x.shadowOffsetX = 0; x.shadowOffsetY = 0;
     }
-    if (bS > 0) { x.shadowColor = color; x.shadowBlur = bS; }
+    if (bS > 0 && MJ.LITE) { x.shadowColor = 'transparent'; softGlow(x, sheet, sp, row, f, pad, color, bS, q); }
+    else if (bS > 0) { x.shadowColor = color; x.shadowBlur = bS * q; }
     one();
     e = { c, pad };
     baked.set(key, e);
@@ -201,16 +243,16 @@ MJ.PieceArt = (function () {
         const T = MJ.CONFIG.team || {}, sc = MJ.CONFIG.sides[side].aura || MJ.CONFIG.sides[side].color;
         const body = !isToken && !['transform', 'revert', 'death', 'proj'].includes(an); // 몸이 보이는 프레임만
         // 빠른 길: 외곽선·빛을 미리 구운 프레임 한 장만 그림 (그림자 그리기를 매 프레임 5번씩 하던 것이 랙의 원인)
-        if (!o.selected) {
+        if (!o.selected || MJ.LITE) {   // v4.45.2 휴대폰은 고른 기물도 구운 그림(금빛 테두리)으로
           const dS = body && o.aura !== false && T.unitOutline ? Math.max(1.5, r * 0.07) / k : 0;
-          const bS = o.aura !== false && MJ.CONFIG.aura.outline ? r * (isToken ? 0.25 : 0.45) / k : 0;
-          const fc = bakedFrame(sheet, sp, A.row, f, sc, dS, bS);
+          const bS = o.selected ? r * 0.7 / k : o.aura !== false && MJ.CONFIG.aura.outline ? r * (isToken ? 0.25 : 0.45) / k : 0;
+          const fc = bakedFrame(sheet, sp, A.row, f, o.selected ? '#fff36b' : sc, dS, bS);
           const P = fc.pad * k;
           g.drawImage(fc.c, -dw / 2 - P, -dh / 2 - P, dw + P * 2, dh + P * 2);
           if (o.flash > 0) { // 맞는 순간 하얗게 번쩍 (v4.12: 빠른 길에서도 처리)
             g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, o.flash);
-            g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
-            g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
+            blit(g, sheet, sp, A.row, f, -dw / 2, -dh / 2, dw, dh);
+            blit(g, sheet, sp, A.row, f, -dw / 2, -dh / 2, dw, dh);
             g.restore();
           }
           if (body && o.aura !== false && T.unitBadge && !o.noBadge) {
@@ -225,7 +267,7 @@ MJ.PieceArt = (function () {
           g.shadowColor = sc; g.shadowBlur = 0;
           for (const [ox, oy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {
             g.shadowOffsetX = ox; g.shadowOffsetY = oy;
-            g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
+            blit(g, sheet, sp, A.row, f, -dw / 2, -dh / 2, dw, dh);
           }
           g.shadowOffsetX = 0; g.shadowOffsetY = 0;
         }
@@ -234,11 +276,12 @@ MJ.PieceArt = (function () {
           g.shadowColor = sc;
           g.shadowBlur = r * (isToken ? 0.25 : 0.45);
         }
-        g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
+        if (o.selected && MJ.LITE) g.shadowBlur = r * 0.35;   // 고른 기물 빛 (휴대폰은 약하게)
+        blit(g, sheet, sp, A.row, f, -dw / 2, -dh / 2, dw, dh);
         if (o.flash > 0) { // 맞는 순간 하얗게 번쩍
           g.save(); g.shadowBlur = 0; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, o.flash);
-          g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
-          g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
+          blit(g, sheet, sp, A.row, f, -dw / 2, -dh / 2, dw, dh);
+          blit(g, sheet, sp, A.row, f, -dw / 2, -dh / 2, dw, dh);
           g.restore();
         }
         if (body && o.aura !== false && T.unitBadge && !o.noBadge) {
@@ -247,7 +290,7 @@ MJ.PieceArt = (function () {
           if (!!o.flip !== (sp.face < 0)) g.scale(-1, 1);
           badge(g, 0, -r * 1.55, Math.max(7, r * 0.55), side);
         }
-        if (o.selected) { g.shadowBlur = r * 0.4; g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh); }
+        if (o.selected && !MJ.LITE) { g.shadowBlur = r * 0.4; g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh); }
         g.restore();
         return;
       }
@@ -391,7 +434,7 @@ MJ.PieceArt = (function () {
       }
       const k = (w * 1.05) / (sp.frameW === 240 ? 150 : sp.frameH); // 240x200 시트도 예전(200x150)과 같은 크기로
       const dw = sp.frameW * k, dh = sp.frameH * k;
-      g.drawImage(sheet, fi * sp.fw, A.row * sp.fh, sp.fw, sp.fh, (w - dw) / 2, (h - dh) / 2 + h * 0.04, dw, dh);
+      blit(g, sheet, sp, A.row, fi, (w - dw) / 2, (h - dh) / 2 + h * 0.04, dw, dh);
       return;
     }
     const gr = g.createLinearGradient(0, 0, w, h);
@@ -407,5 +450,5 @@ MJ.PieceArt = (function () {
     g.shadowBlur = 0;
   }
 
-  return { frameOf, isTokenFrame, draw, portrait, shapePath, glyphOf, aura, badge };
+  return { frameOf, isTokenFrame, draw, portrait, shapePath, glyphOf, aura, badge, crop, blit };
 })();

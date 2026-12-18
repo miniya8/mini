@@ -1980,3 +1980,15 @@ body.modal-open .emo-layer, body.modal-open .crisis-edge { opacity: 0; }
   box-shadow: 6px 6px 0 #1a1a2e; text-align: center; }
 .emo-bubtxt::after { content: ''; position: absolute; left: 22%; bottom: -22px; border: 12px solid transparent; border-top: 18px solid #1a1a2e; }
 .emo-bubtxt.me { background: #fff3a8; }
+
+/* ============ v4.45.1 휴대폰: 승리·결과 화면 가볍게 ============ */
+/* 크고 흐린 그림자·가림막이 걸린 채 움직이면 매 프레임 다시 계산됨 → 터치 기기에서는 그림자를 빼고 큰 빛살은 멈춰 둠 */
+@media (pointer: coarse) {
+  .banner.go .txt, .pr-it canvas { filter: none !important; }
+  .spc-cere .spc-rays, .modal .box.result::before { animation: none !important; }
+  .spc-cere .spc-badge { animation: none !important; }
+}
+body.spc-cover #scr-game, body.spc-cover #fxOverlay { visibility: hidden; }
+
+/* v4.45.2 스킬 칸 번개 개수: 번개와 숫자가 위아래로 쌓여 '다음 30수' 글자와 겹치던 것 → 한 줄로 */
+.sp-head b { display: inline-flex; align-items: center; justify-content: center; gap: 1px; line-height: 1; }

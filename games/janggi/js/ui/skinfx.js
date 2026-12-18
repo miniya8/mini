@@ -173,7 +173,7 @@ MJ.SkinFX = (function () {
     ['cho', 'han'].forEach(side => { if (!zp[side]) return; const [x, y] = rd.toXY(palaceIdx(side)); sanctum(g, x, y, cell * 1.3, t, fallen[side], 0.32 + 0.1 * Math.sin(t * 2)); });
     // 눈 + 트리 전구
     if (zx && parts) {
-      const k = [W | 0, H | 0].join(','); if (k !== flKey || !flakes) { flKey = k; flakes = []; for (let i = 0; i < 70; i++) flakes.push({ x: Math.random(), y: Math.random(), r: rnd(0.6, 2.2), sp: rnd(0.025, 0.07), sw: rnd(0.5, 2), ph: rnd(0, 7) }); }
+      const k = [W | 0, H | 0].join(','); if (k !== flKey || !flakes) { flKey = k; flakes = []; for (let i = 0; i < (MJ.LITE ? 36 : 70); i++) flakes.push({ x: Math.random(), y: Math.random(), r: rnd(0.6, 2.2), sp: rnd(0.025, 0.07), sw: rnd(0.5, 2), ph: rnd(0, 7) }); }
       g.save(); g.fillStyle = '#fff';
       flakes.forEach(f => { const y = ((f.y + t * f.sp) % 1.05) * H, x = f.x * W + Math.sin(t * f.sw + f.ph) * 10; g.globalAlpha = 0.45 + 0.35 * Math.sin(t + f.ph); g.beginPath(); g.arc(x, y, f.r * (cell / 40), 0, 7); g.fill(); });
       const m = cell * 0.3, bx0 = B.x0 - m, bx1 = B.x1 + m, by0 = B.y0 - m, by1 = B.y1 + m, per = 2 * (bx1 - bx0 + by1 - by0), n = Math.round(per / (cell * 0.55));

@@ -22,7 +22,7 @@ MJ.Show = (function () {
   function fxCanvas(host, style, mode) {
     const c = document.createElement('canvas'); c.className = 'show-fx';
     host.appendChild(c);
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const LT = !!MJ.LITE, dpr = LT ? 1 : Math.min(2, window.devicePixelRatio || 1);   // v4.45.1 휴대폰: 번지는 빛 위주라 1배로 충분
     let W = 0, H = 0;
     const size = () => { const r = host.getBoundingClientRect(); W = r.width || innerWidth; H = r.height || innerHeight; c.width = W * dpr; c.height = H * dpr; };
     size();
@@ -47,6 +47,7 @@ MJ.Show = (function () {
     function step(now) {
       if (!alive) return;
       if (!c.isConnected) { alive = false; return; }
+      if (LT && now - last < 13) { requestAnimationFrame(step); return; }
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const t = (now - t0) / 1000;
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
@@ -81,7 +82,7 @@ MJ.Show = (function () {
           const n = 13;
           for (let i = 0; i < n; i++) {
             const x = (i + 0.5) / n * W, a = Math.sin(t * 4 + i * 0.7) * 0.5, col = ['#ff5fa2', '#5fd8ff', '#ffe35f', '#b07bff'][i % 4];
-            g.save(); g.translate(x, H + 6); g.rotate(a); g.shadowColor = col; g.shadowBlur = 16; g.fillStyle = col;
+            g.save(); g.translate(x, H + 6); g.rotate(a); if (LT) { g.globalAlpha = 0.6; g.drawImage(MJ.glowSprite(col), -24, -84, 48, 74); g.globalAlpha = 1; } else { g.shadowColor = col; g.shadowBlur = 16; } g.fillStyle = col;
             g.fillRect(-4, -70, 8, 46); g.fillStyle = '#333'; g.fillRect(-4, -24, 8, 26); g.restore();
           }
         }
@@ -98,7 +99,7 @@ MJ.Show = (function () {
           p.t += dt; if (p.t > p.life) { P.splice(i, 1); continue; }
           if (p.k === 'ember') { p.x += p.vx * dt; p.y += p.vy * dt; }
           const a = p.k === 'spark' ? Math.sin(p.t / p.life * Math.PI) : 1 - p.t / p.life;
-          g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.fillStyle = p.c; g.shadowColor = p.c; g.shadowBlur = 10;
+          g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.fillStyle = p.c; if (LT) { const z = p.r * 5 + 4; g.drawImage(MJ.glowSprite(p.c), p.x - z, p.y - z, z * 2, z * 2); } else { g.shadowColor = p.c; g.shadowBlur = 10; }
           if (p.k === 'spark') { g.translate(p.x, p.y); g.rotate(t); g.fillRect(-p.r * 3, -p.r * 0.4, p.r * 6, p.r * 0.8); g.fillRect(-p.r * 0.4, -p.r * 3, p.r * 0.8, p.r * 6); }
           else { g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); }
           g.restore();
@@ -121,7 +122,7 @@ MJ.Show = (function () {
       bolts = bolts.filter(b => (b.t += dt) < b.life);
       bolts.forEach(b => {
         const a = 1 - b.t / b.life;
-        g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(200,230,255,${a})`; g.shadowColor = '#9fd8ff'; g.shadowBlur = 24; g.lineWidth = 5; g.lineJoin = 'round';
+        g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(200,230,255,${a})`; g.shadowColor = '#9fd8ff'; g.shadowBlur = LT ? 0 : 24; g.lineWidth = 5; g.lineJoin = 'round';
         g.beginPath(); b.pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
         g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = 2; g.stroke();
         g.fillStyle = `rgba(200,230,255,${a * 0.18})`; g.fillRect(0, 0, W, H); g.restore();
@@ -197,9 +198,10 @@ MJ.Show = (function () {
     // 캐릭터: 시트가 있으면 변신 → (댄스 또는 공격·이동) 반복, 없으면 초상이 통통
     const g = c.getContext('2d'), sp = kingSprite(k, o.side), t0 = performance.now();
     const seq = sp ? (sp.anims.dance ? [['dance', 99]] : [['attack', 1], ['move', 2], ['attack', 1], ['hit', 0]].filter(x => x[1])) : null;
-    let alive = true;
+    let alive = true, lastD = 0;
     function draw(now) {
       if (!alive || !el.isConnected) return;
+      if (MJ.LITE && now - lastD < 30) { requestAnimationFrame(draw); return; } lastD = now;   // 캐릭터 동작은 초당 30장이면 충분
       const t = (now - t0) / 1000;
       g.clearRect(0, 0, 340, 340);
       if (sp && MJ.Assets.img(sp.sheet)) {
@@ -216,7 +218,7 @@ MJ.Show = (function () {
         const s = 1 + Math.abs(Math.sin(t * 3.2)) * 0.06;
         g.save(); g.translate(170, 170); g.scale(s, s); g.beginPath(); g.arc(0, 0, 130, 0, TAU); g.clip();
         g.translate(-130, -130); MJ.PieceArt.portrait(g, 260, 260, k, o.side); g.restore();
-        g.save(); g.strokeStyle = col; g.lineWidth = 6; g.shadowColor = col; g.shadowBlur = 20; g.beginPath(); g.arc(170, 170, 130 * s, 0, TAU); g.stroke(); g.restore();
+        g.save(); g.strokeStyle = col; g.lineWidth = 6; g.shadowColor = col; g.shadowBlur = MJ.LITE ? 0 : 20; g.beginPath(); g.arc(170, 170, 130 * s, 0, TAU); g.stroke(); g.restore();
       }
       requestAnimationFrame(draw);
     }
@@ -256,5 +258,5 @@ MJ.Show = (function () {
     }
   }
 
-  return { INTROS, CEREMONIES, decorateIntro, cutin, ceremony, stopCeremony, preview };
+  return { INTROS, CEREMONIES, decorateIntro, cutin, ceremony, stopCeremony, preview, covering: () => !!cere || !!(MJ.Special && MJ.Special.covering()) };
 })();

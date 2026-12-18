@@ -21,11 +21,13 @@ MJ.Spectacle = (function () {
   }
   function resize() {
     if (!cv) return;
-    dpr = Math.min(2, window.devicePixelRatio || 1); W = window.innerWidth; H = window.innerHeight;
+    dpr = MJ.LITE ? 1 : Math.min(2, window.devicePixelRatio || 1); W = window.innerWidth; H = window.innerHeight;
     cv.width = W * dpr; cv.height = H * dpr;
   }
   function later(ms, fn) { const t = setTimeout(() => { timers = timers.filter(x => x !== t); fn(); }, ms); timers.push(t); }
+  let over = false;   // 대국이 끝난 뒤의 연출인지
   function stop() {
+    over = false;
     timers.forEach(clearTimeout); timers = []; items = [];
     if (g) g.clearRect(0, 0, cv.width, cv.height);
     if (vig) vig.className = '';
@@ -55,17 +57,26 @@ MJ.Spectacle = (function () {
   }
 
   /* ---------- 오버레이 루프 ---------- */
+  /* v4.45.1 휴대폰: 결과 창이 뜨면(뒤에서 거의 안 보임) 남은 폭죽·금화를 끝내고, 승리 무대에 가려진 동안에는 그리지 않음 */
+  const modalOpen = () => document.body.classList.contains('modal-open');
+  const few = n => (MJ.LITE ? Math.round(n * 0.55) : n);
+  let modalT = 0;
   function add(it) {
+    if (MJ.LITE && over && modalOpen()) return;
     it.t = 0; items.push(it);
     if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); }
   }
   function loop(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (MJ.LITE && now - last < 13) { requestAnimationFrame(loop); return; }
+    const hid = MJ.LITE && MJ.Show && MJ.Show.covering();
+    if (hid && now - last < 100) { requestAnimationFrame(loop); return; }
+    const dt = Math.min(hid ? 0.15 : 0.05, (now - last) / 1000); last = now;
+    if (MJ.LITE && over && modalOpen()) { if (!modalT) modalT = now; if (now - modalT > 350) items = []; } else modalT = 0;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i]; it.t += dt;
       if (it.t >= it.life) { items.splice(i, 1); continue; }
-      it.update && it.update(dt); it.draw(g);
+      it.update && it.update(dt); if (!hid) it.draw(g);
     }
     if (items.length) requestAnimationFrame(loop);
     else { running = false; g.clearRect(0, 0, W, H); }
@@ -91,7 +102,20 @@ MJ.Spectacle = (function () {
       } });
   }
   /* 회전하는 빛줄기 */
+  /* 휴대폰: 빛줄기를 한 번만 그려 두고 그 그림을 돌려서 찍음 */
+  let rayC = null, rayK = '';
+  function rayImg(color) {
+    if (rayC && rayK === color) return rayC;
+    rayK = color; rayC = rayC || document.createElement('canvas'); rayC.width = rayC.height = 512;
+    const q = rayC.getContext('2d'), Z = 256; q.translate(Z, Z); q.globalCompositeOperation = 'lighter';
+    const gr = q.createRadialGradient(0, 0, 0, 0, 0, Z); gr.addColorStop(0, hexA(color, 0.26)); gr.addColorStop(0.7, hexA(color, 0.05)); gr.addColorStop(1, hexA(color, 0));
+    q.fillStyle = gr; for (let i = 0; i < 14; i++) { q.rotate(Math.PI * 2 / 14); q.beginPath(); q.moveTo(0, 0); q.lineTo(Z, -Z * 0.06); q.lineTo(Z, Z * 0.06); q.fill(); }
+    const co = q.createRadialGradient(0, 0, 0, 0, 0, Z * 0.27); co.addColorStop(0, 'rgba(255,250,220,.25)'); co.addColorStop(1, 'rgba(255,250,220,0)'); q.fillStyle = co; q.beginPath(); q.arc(0, 0, Z * 0.27, 0, 7); q.fill();
+    return rayC;
+  }
   function godRays(x, y, color, life) {
+    if (MJ.LITE) { add({ life, draw(g) { const k = this.t / this.life, a = Math.min(1, this.t / 0.5) * (k > 0.8 ? (1 - k) / 0.2 : 1), R = Math.hypot(W, H) * 0.6;
+      g.save(); g.translate(x, y); g.rotate(this.t * 0.35); g.globalAlpha = Math.max(0, a); g.drawImage(rayImg(color), -R, -R, R * 2, R * 2); g.restore(); } }); return; }
     add({ life, draw(g) {
       const k = this.t / this.life, a = Math.min(1, this.t / 0.5) * (k > 0.8 ? (1 - k) / 0.2 : 1), R = Math.hypot(W, H);
       g.save(); g.translate(x, y); g.rotate(this.t * 0.35); g.globalCompositeOperation = 'lighter';
@@ -121,7 +145,7 @@ MJ.Spectacle = (function () {
       g.restore();
     } });
     later(T * 1000, () => {
-      const n = 90 + ((Math.random() * 50) | 0), sp = rand(170, 260), ring = Math.random() < 0.35;
+      const n = few(90 + ((Math.random() * 50) | 0)), sp = rand(170, 260), ring = Math.random() < 0.35;
       const ps = Array.from({ length: n }, (_, i) => {
         const a = ring ? i / n * 6.283 : Math.random() * 6.283, v = ring ? sp : sp * Math.sqrt(Math.random());
         return { x: tx, y: ty, px: tx, py: ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: Math.random() < 0.75 ? cols[0] : cols[1], tw: Math.random() * 6 };
@@ -141,14 +165,17 @@ MJ.Spectacle = (function () {
     });
   }
   /* 금화·꽃가루 비 */
+  let coinC = null;
+  function coinImg() { if (coinC) return coinC; coinC = document.createElement('canvas'); coinC.width = coinC.height = 32; const q = coinC.getContext('2d'); q.translate(16, 16);
+    const gr = q.createLinearGradient(-16, -16, 16, 16); gr.addColorStop(0, '#fff3b0'); gr.addColorStop(0.5, '#ffc93c'); gr.addColorStop(1, '#b07a1c'); q.fillStyle = gr; q.beginPath(); q.arc(0, 0, 15.5, 0, 7); q.fill(); return coinC; }
   function goldRain(life, n, coinRatio) {
-    const ps = Array.from({ length: n || 90 }, () => ({ x: Math.random() * W, y: -Math.random() * H * 0.8, vy: rand(140, 300), vx: rand(-30, 30), a: Math.random() * 6, va: rand(-6, 6), s: rand(5, 10) * (coinRatio ? 1.3 : 1), coin: Math.random() < (coinRatio || 0.45), c: pick(['#ffd34d', '#ff5a5f', '#4dd2ff', '#7dff8a', '#ffffff', '#c77dff']) }));
+    const ps = Array.from({ length: few(n || 90) }, () => ({ x: Math.random() * W, y: -Math.random() * H * 0.8, vy: rand(140, 300), vx: rand(-30, 30), a: Math.random() * 6, va: rand(-6, 6), s: rand(5, 10) * (coinRatio ? 1.3 : 1), coin: Math.random() < (coinRatio || 0.45), c: pick(['#ffd34d', '#ff5a5f', '#4dd2ff', '#7dff8a', '#ffffff', '#c77dff']) }));
     add({ life, update(dt) { ps.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; if (p.y > H + 20 && this.t < this.life - 2) { p.y = -20; p.x = Math.random() * W; } }); },
       draw(g) {
         g.save(); g.globalAlpha = Math.min(1, (this.life - this.t) / 1.2);
         ps.forEach(p => {
           g.save(); g.translate(p.x, p.y); g.rotate(p.a);
-          if (p.coin) { g.scale(Math.cos(p.a * 2), 1); const gr = g.createLinearGradient(-p.s, -p.s, p.s, p.s); gr.addColorStop(0, '#fff3b0'); gr.addColorStop(0.5, '#ffc93c'); gr.addColorStop(1, '#b07a1c'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, p.s * 0.8, 0, 7); g.fill(); }
+          if (p.coin) { g.scale(Math.cos(p.a * 2), 1); const z = p.s * 0.8; g.drawImage(coinImg(), -z, -z, z * 2, z * 2); }
           else { g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); }
           g.restore();
         });
@@ -157,7 +184,7 @@ MJ.Spectacle = (function () {
   }
   /* 벚꽃 폭풍 */
   function petalStorm(life, n) {
-    const ps = Array.from({ length: n }, () => ({ x: rand(-W * 0.3, W), y: rand(-H, 0), vx: rand(40, 120), vy: rand(60, 160), a: Math.random() * 6, va: rand(-4, 4), s: rand(5, 11), c: pick(['#ffc2d6', '#ffb3cc', '#ffe3ee', '#ff8fb8']) }));
+    const ps = Array.from({ length: few(n) }, () => ({ x: rand(-W * 0.3, W), y: rand(-H, 0), vx: rand(40, 120), vy: rand(60, 160), a: Math.random() * 6, va: rand(-4, 4), s: rand(5, 11), c: pick(['#ffc2d6', '#ffb3cc', '#ffe3ee', '#ff8fb8']) }));
     add({ life, update(dt) { ps.forEach(p => { p.x += (p.vx + Math.sin(this.t * 2 + p.a) * 40) * dt; p.y += p.vy * dt; p.a += p.va * dt; if ((p.y > H + 20 || p.x > W + 20) && this.t < this.life - 2) { p.y = rand(-60, -10); p.x = rand(-W * 0.3, W * 0.8); } }); },
       draw(g) {
         g.save(); g.globalAlpha = Math.min(1, (this.life - this.t) / 1.2);
@@ -176,7 +203,7 @@ MJ.Spectacle = (function () {
       gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(255,255,255,0)');
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.strokeStyle = gr; g.lineWidth = 3; g.lineCap = 'round';
       g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(ang) * L0, y - Math.sin(ang) * L0); g.stroke();
-      g.fillStyle = '#fff'; g.shadowColor = c; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); g.restore();
+      g.fillStyle = '#fff'; g.shadowColor = c; g.shadowBlur = MJ.LITE ? 0 : 14; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); g.restore();
     } });
     if (Math.random() < 0.4) MJ.Audio.play('firework', { vol: 0.12, rate: 1.8 });
   }
@@ -228,7 +255,7 @@ MJ.Spectacle = (function () {
     add({ life, update(dt) { ps.forEach(p => { p.x += (p.vx + Math.sin(this.t * 2 + p.ph) * 12) * dt; p.y += (p.ember ? -Math.abs(p.vy) - 20 : Math.abs(p.vy) + 10) * dt; if (p.y < -10) p.y = H + 10; if (p.y > H + 10) p.y = -10; }); },
       draw(g) {
         g.save(); g.globalAlpha = Math.min(1, this.t / 0.8, (this.life - this.t) / 1.2);
-        ps.forEach(p => { g.fillStyle = p.ember ? `rgba(255,${120 + (p.ph * 20 | 0)},60,0.9)` : 'rgba(180,180,190,0.6)'; if (p.ember) { g.shadowColor = '#ff6a00'; g.shadowBlur = 8; } else g.shadowBlur = 0; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); });
+        ps.forEach(p => { g.fillStyle = p.ember ? `rgba(255,${120 + (p.ph * 20 | 0)},60,0.9)` : 'rgba(180,180,190,0.6)'; if (p.ember) { g.shadowColor = '#ff6a00'; g.shadowBlur = MJ.LITE ? 0 : 8; } else g.shadowBlur = 0; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); });
         g.restore();
       } });
   }
@@ -261,6 +288,7 @@ MJ.Spectacle = (function () {
 
   /* ================= 대국 종료 ================= */
   function end(rd, o) {
+    over = true;
     const wcol = C(o.winner).aura || C(o.winner).color;
     const win = o.win;
     MJ.Audio.duck(o.mate ? 9 : 7);

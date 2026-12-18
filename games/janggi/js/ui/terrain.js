@@ -60,7 +60,7 @@ MJ.Terrain = (function () {
       for (let i = 0; i < 30; i++) {
         let x = rnd() * w, y = rnd() * h;
         g.strokeStyle = `rgba(255,${80 + rnd() * 100},0,${0.35 + rnd() * 0.4})`;
-        g.lineWidth = 1 + rnd() * 3; g.shadowColor = '#ff5a00'; g.shadowBlur = 12;
+        g.lineWidth = 1 + rnd() * 3; g.shadowColor = '#ff5a00'; g.shadowBlur = MJ.LITE ? 0 : 12;
         g.beginPath(); g.moveTo(x, y);
         for (let k = 0; k < 6; k++) { x += (rnd() - 0.5) * 70; y += (rnd() - 0.5) * 70; g.lineTo(x, y); }
         g.stroke();

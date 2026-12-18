@@ -40,10 +40,32 @@ MJ.Assets = (function () {
   setInterval(trim, 3000);   // 둘러보기가 끝난 뒤에도 정리
   function pin(paths) { pinned = new Set(paths.filter(Boolean)); }
 
+  /* v4.45 휴대폰용 시트: 화면 처리와 따로(백그라운드) 풀어 크기를 맞춘 그림만 남김. 한꺼번에 풀면 메모리가 치솟아 두 장씩만 */
+  let liteRun = 0; const liteQ = [];
+  function liteNext() { while (liteRun < 2 && liteQ.length) { liteRun++; liteQ.shift()(() => { liteRun--; liteNext(); }); } }
+  function loadLite(path, e) {
+    const src = path.slice(0, -5), k = MJ.LITE_SHEET || 1;
+    liteQ.push(free => {
+      if (cache.get(path) !== e) { free(); return; }
+      const im = new Image();
+      const done = out => { free(); if (cache.get(path) !== e) { if (out.close) out.close(); return; } e.img = out; e.state = 'ok'; setTimeout(trim, 0); listeners.forEach(fn => fn(path)); };
+      im.onerror = () => { free(); e.state = 'missing'; };
+      im.onload = () => {
+        const o = k === 1 ? undefined : { resizeWidth: Math.round(im.naturalWidth * k), resizeHeight: Math.round(im.naturalHeight * k), resizeQuality: 'high' };
+        const mk = x => (o ? createImageBitmap(x, o) : createImageBitmap(x));
+        const viaCanvas = () => { const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); return c; };
+        fetch(src, { cache: 'force-cache' }).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(mk).catch(() => mk(im)).catch(viaCanvas).then(out => { im.onload = im.onerror = null; im.src = ''; done(out); });
+      };
+      im.src = src;
+    });
+    liteNext();
+  }
+
   function img(path) {
     if (!path) return null;
     let e = cache.get(path);
     if (e) e.used = performance.now();
+    if (!e && /#lite$/.test(path)) { e = { state: 'loading', img: null, used: performance.now() }; cache.set(path, e); loadLite(path, e); }
     if (!e && /#half$/.test(path)) {
       /* 절반 시트: 원본을 불러와 가로세로 절반으로 줄인 그림만 남김 (원본은 바로 놓아 줌) */
       const src = path.slice(0, -5), im = new Image();
@@ -56,6 +78,7 @@ MJ.Assets = (function () {
         g.drawImage(im, 0, 0, c.width, c.height); im.src = ''; done(c);
       };
       im.onload = () => {
+        im.onload = im.onerror = null;   // v4.45 비울 때 나는 오류 신호로 '없는 그림' 처리되지 않게
         if (window.createImageBitmap) {
           createImageBitmap(im, { resizeWidth: Math.max(1, im.naturalWidth >> 1), resizeHeight: Math.max(1, im.naturalHeight >> 1), resizeQuality: 'high' })
             .then(b => { im.src = ''; done(b); }, viaCanvas);

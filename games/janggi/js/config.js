@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.44.2',
+  version: '4.45.2',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -172,7 +172,9 @@ MJ.spriteFor = (function () {
       r = Object.assign({}, sp, { sheet: MJ.Assets ? MJ.Assets.fill(sp.sheet, { side, type }) : sp.sheet.replace('{side}', side).replace('{type}', type) });
     }
     if (r) {   // 시트에서 잘라 올 칸 크기 (작은 시트면 절반) — 화면에 그리는 크기는 frameW/H 그대로
+      const k = MJ.LITE_SHEET || 0;
       if (small && MJ.SMALL_SHEETS && MJ.SMALL_SHEETS.has(r.sheet)) { r.sheet = r.sheet + '#half'; r.fw = r.frameW / 2; r.fh = r.frameH / 2; }
+      else if (k && Number.isInteger(r.frameW * k) && Number.isInteger(r.frameH * k)) { r.sheet = r.sheet + '#lite'; r.fw = r.frameW * k; r.fh = r.frameH * k; }   // v4.45 휴대폰: 판에서 보이는 크기에 맞춘 시트
       else { r.fw = r.frameW; r.fh = r.frameH; }
     }
     m.set(key, r);
@@ -184,6 +186,9 @@ MJ.spriteFor = (function () {
 MJ.LITE = (function () {
   try { return matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); } catch (e) { return false; }
 })();
+/* v4.45 휴대폰 기물 시트 배율: 좁은 화면에서는 기물이 시트의 80% 이하 크기로 그려지므로 0.8배로 줄여 듦 (메모리 64%).
+   펼친 폴드·태블릿처럼 넓은 화면은 원래 크기. 어느 쪽이든 미리 풀어 둔 그림(ImageBitmap)으로 쥐고 있어, 대국 중 다시 풀다가 멈칫하지 않음 (assets.js) */
+MJ.LITE_SHEET = !MJ.LITE || !window.createImageBitmap ? 0 : Math.min(screen.width || innerWidth, screen.height || innerHeight) < 560 ? 0.8 : 1;
 
 /* v4.29 조사 붙이기: MJ.josa('차', '이', '가') → '차가', MJ.josa('궁', '을', '를') → '궁을' (받침 따라 자동) */
 MJ.josa = function (w, a, b) {

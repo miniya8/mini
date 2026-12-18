@@ -190,7 +190,7 @@ MJ.SkillFX = (function () {
   };
   SHP.chains = function (g, s, e, cell) {
     const u = e / s.dur, k = 1 - Math.pow(1 - cl(e / 0.4, 0, 1), 3), a = u > 0.8 ? (1 - u) / 0.2 : 1;
-    g.save(); g.globalAlpha = a; g.translate(s.x, s.y); g.strokeStyle = s.col; g.lineWidth = Math.max(1.5, cell * 0.05); g.shadowColor = s.col; g.shadowBlur = cell * 0.12;
+    g.save(); g.globalAlpha = a; g.translate(s.x, s.y); g.strokeStyle = s.col; g.lineWidth = Math.max(1.5, cell * 0.05); g.shadowColor = s.col; g.shadowBlur = MJ.LITE ? 0 : cell * 0.12;
     for (let c = 0; c < 6; c++) { g.save(); g.rotate(c * Math.PI / 3 + 0.3); const far = cell * 2.1, near = cell * 0.5, n = 8;
       for (let i = 0; i < n; i++) { const d = far - (far - near) * (i / (n - 1)) * 1; if (d < far - (far - near) * k) continue; g.beginPath(); g.ellipse(d + Math.sin(e * 22 + i) * cell * 0.015, 0, cell * 0.13, i % 2 ? cell * 0.07 : cell * 0.025, 0, 0, 7); g.stroke(); } g.restore(); }
     g.beginPath(); g.arc(0, 0, cell * 0.55, 0, 7); g.globalAlpha = a * k; g.stroke(); g.restore();

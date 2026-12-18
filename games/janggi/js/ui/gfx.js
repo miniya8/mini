@@ -67,9 +67,8 @@ MJ.GFX = (function () {
     return c;
   }
 
-  /* ---------- 매 프레임 ---------- */
-  function under(rd, g, dt, now, W, H, cell, Sb) {
-    if (!on() || !rd.cellXY || W < 2 || H < 2) return;   // 화면이 접혀 크기가 0일 때는 그리지 않음
+  function ground(rd, g, W, H, cell, Sb) {
+    if (!on() || !rd.cellXY || W < 2 || H < 2) return;
     const S = st(rd), U = ultra(), tod = MJ.Mood && Sb.dayT != null ? MJ.Mood.tod(Sb) : null, inGame = Sb.dayT != null;
     // 2) 그림자 + 밤 발밑 빛 — 판이 바뀔 때만 다시 그려 한 장으로 찍음 (v4.29 최적화)
     if (inGame && Sb.board && (U || (tod && tod.night > 0.05))) {
@@ -79,6 +78,12 @@ MJ.GFX = (function () {
       if (tk !== S.layKey || !S.lay) { S.layKey = tk; S.lay = buildLayer(rd, Sb, W, H, cell, tod, U, S.lay); }
       if (S.lay && S.lay.width && S.lay.height) g.drawImage(S.lay, 0, 0, W, H);
     }
+  }
+  /* ---------- 매 프레임 ---------- */
+  function under(rd, g, dt, now, W, H, cell, Sb) {
+    if (!on() || !rd.cellXY || W < 2 || H < 2) return;   // 화면이 접혀 크기가 0일 때는 그리지 않음
+    const S = st(rd), U = ultra(), tod = MJ.Mood && Sb.dayT != null ? MJ.Mood.tod(Sb) : null, inGame = Sb.dayT != null;
+    if (!MJ.LITE) ground(rd, g, W, H, cell, Sb);   // 휴대폰은 renderer 가 배경 층에 한꺼번에 그림 (v4.45.1)
     g.save(); g.globalCompositeOperation = 'lighter';
     // 3) 하늘 꾸밈
     if (U && tod && set().particles !== false) {
@@ -123,7 +128,7 @@ MJ.GFX = (function () {
     }
     // 6) 불꽃놀이
     if (S.fwUntil && now < S.fwUntil && now > S.fwNext) {
-      S.fwNext = now + 260 + R() * 380;
+      S.fwNext = now + (260 + R() * 380) * (MJ.LITE ? 1.8 : 1);
       const cols = ['#ffd34d', '#ff5a7a', '#5ad8ff', '#9dff6a', '#d07aff', '#ffffff'];
       S.fw.push({ x: W * (0.15 + R() * 0.7), y: H + 10, ty: H * (0.12 + R() * 0.45), t: 0, col: cols[Math.floor(R() * cols.length)] });
     }
@@ -142,5 +147,5 @@ MJ.GFX = (function () {
     g.restore();
   }
   function busy(rd) { const S = states.get(rd); if (!S) return false; return !!(S.lights.length || S.pulses.length || S.fw.length || S.fwSpark.length || (S.fwUntil && performance.now() < S.fwUntil)); }
-  return { under, busy, light, fireworks, endFx, reset };
+  return { under, ground, busy, light, fireworks, endFx, reset };
 })();
