@@ -14,7 +14,7 @@
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;900&family=Black+Han+Sans&family=Noto+Serif+KR:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;900&family=Cinzel:wght@600;700;900&family=Black+Han+Sans&family=Noto+Serif+KR:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: dark;
@@ -533,6 +533,224 @@
       justify-content: center;
       min-width: 210px;
     }
+    /* ===================== 💎 LUXE 프리미엄 그래픽 레이어 ===================== */
+    :root {
+      --gold-1:#fff4cf; --gold-2:#f3d98b; --gold-3:#d4a94f; --gold-4:#8a5f1c;
+      --gold-grad: linear-gradient(135deg,#fff4cf 0%,#f3d98b 22%,#c99a3e 48%,#f6e3a8 68%,#a8772a 100%);
+      --gold-line: linear-gradient(90deg, transparent, rgba(243,217,139,.8), transparent);
+      --hair: rgba(243,217,139,.2);
+      --serif: 'Noto Serif KR', 'Pretendard', serif;
+      --display: 'Cinzel', 'Noto Serif KR', serif;
+      --ink-grad: linear-gradient(180deg, rgba(27,21,42,.82), rgba(10,8,18,.92));
+    }
+    body { background: #06050b radial-gradient(120% 75% at 50% -10%, #221838 0%, #0d0a17 55%, #050409 100%) no-repeat fixed center top; }
+
+    /* 배경: 아르데코 패턴 + 필름 그레인 + 비네트 */
+    #festive-bg::before { content:''; position:absolute; inset:0; opacity:.085; pointer-events:none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='36'%3E%3Cg fill='none' stroke='%23f3d98b' stroke-width='.8'%3E%3Cpath d='M0 36a36 36 0 0 1 72 0M9 36a27 27 0 0 1 54 0M18 36a18 18 0 0 1 36 0M27 36a9 9 0 0 1 18 0'/%3E%3Cpath d='M-36 18a36 36 0 0 1 72 0M-27 18a27 27 0 0 1 54 0M36 18a36 36 0 0 1 72 0M45 18a27 27 0 0 1 54 0'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 72px 36px;
+      -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 10%, transparent 80%);
+              mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 10%, transparent 80%); }
+    #festive-bg::after { content:''; position:absolute; inset:0; pointer-events:none;
+      background:
+        radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(0,0,0,.6) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    .fb-aurora { opacity:.32; filter: blur(60px) saturate(.85); }
+    body.fx-high .fb-aurora { opacity:.48; }
+    .fb-bokeh span { opacity:.13; filter: blur(22px); }
+    body.fx-high .fb-bokeh span { opacity:.22; }
+
+    /* 헤더: 엠블럼 + 금박 타이틀 */
+    .garland { height:22px; opacity:.85; }
+    .garland-wire path { stroke: rgba(243,217,139,.35) !important; }
+    .bulb { width:6px; height:9px; margin-left:-3px; box-shadow: 0 0 5px var(--bc), 0 0 12px var(--bc); }
+    .bulb::before { background:#c9a55a; }
+    .lux-icon-btn { background: rgba(255,255,255,.04); border:1px solid rgba(243,217,139,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); transition: background .2s, transform .15s; z-index:3; }
+    .lux-icon-btn:hover { background: rgba(243,217,139,.12); transform: rotate(-8deg); }
+    .lux-crest-wrap { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:12px; margin-top:2px; }
+    .lux-crest-wrap::before { content:''; position:absolute; left:50%; top:46%; width:180px; height:180px; transform:translate(-50%,-50%); border-radius:50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--t1) 30%, transparent) 0%, rgba(243,217,139,.10) 35%, transparent 68%); filter: blur(6px); z-index:-1; }
+    .lux-crest { width:92px; height:74px; overflow:visible; filter: drop-shadow(0 6px 14px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(212,169,79,.28)); animation: lux-float 6s ease-in-out infinite; }
+    @media (min-width:640px) { .lux-crest { width:120px; height:96px; } }
+    .lux-hdr-emo { font-size:20px; animation: lux-float 4.5s ease-in-out infinite; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+    .lux-hdr-emo.r { animation-delay: -2.2s; }
+    @media (min-width:640px) { .lux-hdr-emo { font-size:28px; } }
+    @keyframes lux-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .lux-title { margin:4px 0 0; line-height:1.02; }
+    .lux-title-text { display:inline-block; font-family: var(--display); font-weight:900; font-size: clamp(32px, 9.4vw, 76px); letter-spacing:.13em; padding-left:.13em;
+      background: linear-gradient(100deg, #9a6a22 0%, #f3d98b 18%, #fff8e0 27%, #d4a94f 40%, #f6e3a8 58%, #a8772a 78%, #f3d98b 100%);
+      background-size: 230% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+      filter: drop-shadow(0 2px 0 rgba(0,0,0,.65)) drop-shadow(0 0 24px rgba(243,217,139,.22)); animation: lux-foil 8s linear infinite; }
+    @keyframes lux-foil { from { background-position: 0% 0; } to { background-position: -230% 0; } }
+    .lux-sub { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:8px; }
+    .lux-sub-en { font-family: var(--display); font-size:9.5px; font-weight:700; letter-spacing:.38em; padding-left:.38em; color:#d9c08a; text-transform:uppercase; white-space:nowrap; }
+    @media (min-width:640px) { .lux-sub-en { font-size:12px; } }
+    .lux-orn-line { position:relative; height:1px; width:min(16vw,130px); background: linear-gradient(90deg, transparent, rgba(243,217,139,.85)); }
+    .lux-orn-line::after { content:''; position:absolute; right:-4px; top:-3.5px; width:8px; height:8px; transform:rotate(45deg); background: var(--gold-grad); box-shadow:0 0 8px rgba(243,217,139,.6); }
+    .lux-orn-line::before { content:''; position:absolute; right:10px; top:-1.5px; width:4px; height:4px; transform:rotate(45deg); background:#d4a94f; opacity:.7; }
+    .lux-orn-line.r { transform: scaleX(-1); }
+    .lux-sub-ko { font-size:11.5px; color:#a69cb9; margin-top:6px; font-weight:600; letter-spacing:.04em; }
+    @media (min-width:640px) { .lux-sub-ko { font-size:13.5px; } }
+
+    /* 패널 · 카드: 유리 + 금빛 헤어라인 테두리 */
+    .fest-panel, .lux-card { background: var(--ink-grad) !important; border:1px solid transparent !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 26px 60px -24px rgba(0,0,0,.85), 0 0 0 1px rgba(0,0,0,.35) !important;
+      backdrop-filter: blur(14px) saturate(1.15); -webkit-backdrop-filter: blur(14px) saturate(1.15); }
+    .fest-panel::before, .lux-card::before { content:''; position:absolute; left:10%; right:10%; top:0; height:1px; background: var(--gold-line); z-index:1; pointer-events:none; }
+    .fest-panel::after, .lux-card::after { content:''; position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none;
+      background: linear-gradient(155deg, rgba(243,217,139,.5), rgba(243,217,139,.06) 30%, rgba(255,255,255,.02) 62%, color-mix(in srgb, var(--t1) 40%, transparent));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+    /* 카드 네 모서리 금장 장식 */
+    .lux-card { background:
+        linear-gradient(var(--gold-3),var(--gold-3)) top 12px left 12px / 16px 1px no-repeat,
+        linear-gradient(var(--gold-3),var(--gold-3)) top 12px left 12px / 1px 16px no-repeat,
+        linear-gradient(var(--gold-3),var(--gold-3)) top 12px right 12px / 16px 1px no-repeat,
+        linear-gradient(var(--gold-3),var(--gold-3)) top 12px right 12px / 1px 16px no-repeat,
+        linear-gradient(var(--gold-3),var(--gold-3)) bottom 12px left 12px / 16px 1px no-repeat,
+        linear-gradient(var(--gold-3),var(--gold-3)) bottom 12px left 12px / 1px 16px no-repeat,
+        linear-gradient(var(--gold-3),var(--gold-3)) bottom 12px right 12px / 16px 1px no-repeat,
+        linear-gradient(var(--gold-3),var(--gold-3)) bottom 12px right 12px / 1px 16px no-repeat,
+        var(--ink-grad) !important; }
+    .lux-card > .absolute.blur-3xl { opacity:.55; }
+    .lux-h2 { font-family: var(--serif); font-weight:900 !important; letter-spacing:-.02em; color:#fbf4e2 !important; }
+    .lux-invite { background: linear-gradient(110deg, rgba(212,169,79,.16), rgba(20,15,30,.75) 45%, rgba(212,169,79,.12)) !important; border-color: rgba(243,217,139,.38) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 14px 40px -20px rgba(212,169,79,.45) !important; }
+    .lux-invite h3 { color:#f6e3a8 !important; }
+    .lux-invite .bg-yellow-400 { background: var(--gold-grad) !important; color:#2a1d05 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 6px 18px -6px rgba(212,169,79,.7) !important; }
+
+    /* 섹션 제목 */
+    .sec-title { font-family: var(--serif); color:#fbf4e2; letter-spacing:-.03em; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+    .sec-title::before { content:''; display:inline-block; width:7px; height:7px; margin:0 9px 0 2px; transform: rotate(45deg) translateY(-2px); background: var(--gold-grad); box-shadow: 0 0 10px rgba(243,217,139,.7); vertical-align:middle; }
+    .live-chip { letter-spacing:.06em; background: rgba(225,29,72,.14); box-shadow: 0 0 14px rgba(244,63,94,.25); }
+    .live-chip.final { background: rgba(212,169,79,.16); color:#f6e3a8; border-color: rgba(243,217,139,.5); box-shadow: 0 0 14px rgba(243,217,139,.2); }
+
+    /* 버튼: 메탈릭 + 광택 스윕 */
+    .neon-btn-pink, .act-btn, .cer-btn { position:relative; overflow:hidden; }
+    .neon-btn-pink { background: linear-gradient(135deg, var(--t1), var(--t2)) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 1px rgba(243,217,139,.4), 0 14px 32px -12px color-mix(in srgb, var(--t1) 75%, transparent) !important; letter-spacing:-.01em; }
+    .neon-btn-pink:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 0 0 1px rgba(243,217,139,.7), 0 18px 40px -12px color-mix(in srgb, var(--t1) 90%, transparent) !important; }
+    .neon-btn-pink::after, .act-yellow::after, .act-gold::after, .cer-btn::after { content:''; position:absolute; top:0; bottom:0; left:-60%; width:38%; pointer-events:none;
+      background: linear-gradient(105deg, transparent, rgba(255,255,255,.4), transparent); transform: skewX(-20deg); animation: lux-sheen 5.5s ease-in-out infinite; }
+    .act-gold::after { animation-delay: 1.4s; }
+    @keyframes lux-sheen { 0%, 72% { left:-60%; } 100% { left:135%; } }
+    .act-btn { border-radius:12px; letter-spacing:-.01em; }
+    .act-yellow { background: var(--gold-grad); color:#2a1d05; box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 6px 16px -6px rgba(212,169,79,.65); }
+    .act-gold { background: linear-gradient(135deg, var(--t1), var(--t2)); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 0 1px rgba(243,217,139,.4); }
+    .act-cyan { background: rgba(255,255,255,.05); color:#f6e3a8; border:1px solid rgba(243,217,139,.38); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+    .act-ghost { background: rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); }
+
+    /* 탭 */
+    #dashboard-tabs-container > button { border-radius:999px !important; }
+    #dashboard-tabs-container > button.border-2 { background: linear-gradient(135deg, color-mix(in srgb, var(--t1) 80%, #0b0814), color-mix(in srgb, var(--t2) 80%, #0b0814)) !important;
+      border:1px solid rgba(243,217,139,.75) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 8px 22px -8px color-mix(in srgb, var(--t1) 70%, transparent) !important; color:#fff !important; }
+    #dashboard-tabs-container > button:not(.border-2):not(.border-dashed) { background: rgba(255,255,255,.035) !important; border-color: rgba(255,255,255,.09) !important; }
+    #dashboard-tabs-container > button:not(.border-2):not(.border-dashed):hover { border-color: rgba(243,217,139,.45) !important; }
+
+    /* 시상대: 2-1-3 배치 + 금·은·동 받침대 */
+    #podium-container { align-items:end; }
+    .lux-pod { padding-bottom:0 !important; isolation:isolate; }
+    .lux-pod.pos-l { order:1; } .lux-pod.pos-c { order:2; padding-top:1.9rem !important; } .lux-pod.pos-r { order:3; }
+    .lux-pod.rank-2 { background: linear-gradient(170deg, rgba(226,232,240,.17), rgba(14,12,24,.94) 58%) !important; border:1px solid rgba(203,213,225,.45) !important; box-shadow: 0 16px 34px -16px rgba(0,0,0,.8) !important; }
+    .lux-pod.rank-3 { background: linear-gradient(170deg, rgba(208,138,69,.2), rgba(14,12,24,.94) 58%) !important; border:1px solid rgba(208,138,69,.5) !important; box-shadow: 0 16px 34px -16px rgba(0,0,0,.8) !important; }
+    .lux-pod.rank-1:not(.leader-glow) { background: linear-gradient(170deg, rgba(243,217,139,.22), rgba(14,12,24,.94) 58%) !important; border:1px solid rgba(243,217,139,.6) !important; }
+    .pod-medal { display:inline-flex; }
+    .pod-plinth { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; margin: 10px -0.625rem 0; font-family: var(--display); font-weight:900; letter-spacing:.25em; padding-left:.25em;
+      color: rgba(30,18,4,.6); text-shadow: 0 1px 0 rgba(255,255,255,.45); background: var(--pl); border-top:1px solid rgba(255,255,255,.55); box-shadow: inset 0 -8px 14px rgba(0,0,0,.22); }
+    @media (min-width:640px) { .pod-plinth { margin: 16px -1.25rem 0; } }
+    .pod-r1 .pod-plinth { --pl: var(--gold-grad); height:36px; font-size:18px; }
+    .pod-r2 .pod-plinth { --pl: linear-gradient(135deg,#f8fafc,#cbd5e1 35%,#8b97a8 62%,#e2e8f0); height:26px; font-size:14px; }
+    .pod-r3 .pod-plinth { --pl: linear-gradient(135deg,#ffd9ad,#d08a45 38%,#8a4b1c 66%,#e9a865); height:18px; font-size:12px; }
+    .leader-glow::after { background: linear-gradient(165deg, rgba(110,74,18,.9), rgba(16,12,8,.97) 62%); }
+    .lux-empty { border-color: rgba(243,217,139,.25) !important; background: radial-gradient(ellipse at 50% 0%, rgba(243,217,139,.08), rgba(0,0,0,.25) 70%); }
+    .lux-empty-art { width:max-content; filter: drop-shadow(0 8px 18px rgba(212,169,79,.3)); animation: lux-float 5s ease-in-out infinite; }
+
+    /* 메달 · 순위 배지 */
+    .lux-medal { display:inline-block; vertical-align:middle; flex-shrink:0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+    .lux-rank-pill { display:inline-flex; align-items:center; gap:3px; padding:1px 9px 1px 3px; border-radius:999px; font-size:12px; border:1px solid; white-space:nowrap; }
+    .lux-rank-pill.r1 { color:#f6e3a8; border-color: rgba(243,217,139,.5); background: rgba(212,169,79,.14); }
+    .lux-rank-pill.r2 { color:#e2e8f0; border-color: rgba(203,213,225,.42); background: rgba(203,213,225,.1); }
+    .lux-rank-pill.r3 { color:#f2b77c; border-color: rgba(208,138,69,.48); background: rgba(208,138,69,.12); }
+    .mr-rank { display:flex; align-items:center; justify-content:center; width:30px; }
+    .mrank { background: linear-gradient(135deg, rgba(255,255,255,.055), rgba(255,255,255,.015)); border-color: rgba(255,255,255,.08); transition: transform .15s, border-color .2s; }
+    .mrank:active { transform: scale(.985); }
+    .mrank.mr-2 { background: linear-gradient(135deg, rgba(203,213,225,.1), rgba(255,255,255,.015)); }
+    .mrank.mr-3 { background: linear-gradient(135deg, rgba(208,138,69,.1), rgba(255,255,255,.015)); }
+    .mr-name { letter-spacing:-.01em; }
+
+    /* 표 */
+    #tab-content-leaderboard thead th, #game-matrix-wrapper thead th { color:#c9b78c !important; font-weight:800; letter-spacing:.02em; }
+    #game-matrix-wrapper { background: rgba(5,4,10,.55) !important; border-color: rgba(243,217,139,.12) !important; }
+
+    /* 모임 목록 · 게임 카드 */
+    .lux-room { background: linear-gradient(135deg, rgba(255,255,255,.055), rgba(255,255,255,.015)) !important; border-radius:14px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+    .lux-room:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 10px 26px -14px rgba(0,0,0,.9); }
+    .lux-gcard { position:relative; overflow:hidden; background: linear-gradient(160deg, rgba(27,21,42,.9), rgba(10,8,18,.94)) !important; }
+    .lux-gcard::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background: linear-gradient(180deg, var(--t1), var(--t3)); opacity:.8; }
+    .lux-gcard:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -18px rgba(0,0,0,.9) !important; }
+
+    /* 모달: 유리 + 금테 */
+    div[id^="modal-"] { background: rgba(4,3,9,.74) !important; backdrop-filter: blur(10px) saturate(1.1); -webkit-backdrop-filter: blur(10px) saturate(1.1); }
+    div[id^="modal-"] > div:first-child { position:relative; background: linear-gradient(180deg, rgba(30,24,47,.97), rgba(11,9,20,.98)) !important; border:1px solid rgba(243,217,139,.28) !important;
+      box-shadow: 0 30px 80px -20px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06) !important; }
+    div[id^="modal-"] > div:first-child::before { content:''; position:absolute; left:12%; right:12%; top:0; height:1px; background: var(--gold-line); pointer-events:none; }
+    div[id^="modal-"] h3 { font-family: var(--serif); letter-spacing:-.02em; }
+    div[id^="modal-"] .border-gray-800 { border-color: rgba(243,217,139,.14) !important; }
+    #view-home input[type=text], #view-home textarea,
+    div[id^="modal-"] input[type=text], div[id^="modal-"] input[type=number], div[id^="modal-"] input[type=password], div[id^="modal-"] textarea, div[id^="modal-"] select {
+      background-color: rgba(255,255,255,.035) !important; border-color: rgba(243,217,139,.16) !important; box-shadow: inset 0 1px 3px rgba(0,0,0,.45); transition: border-color .2s, box-shadow .2s; }
+    #view-home input[type=text]:focus, #view-home textarea:focus,
+    div[id^="modal-"] input:focus, div[id^="modal-"] textarea:focus, div[id^="modal-"] select:focus {
+      outline:none; border-color: rgba(243,217,139,.7) !important; box-shadow: 0 0 0 3px rgba(243,217,139,.13), inset 0 1px 3px rgba(0,0,0,.45) !important; }
+    .fx-opt.on { box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 0 1px rgba(243,217,139,.55), 0 6px 16px -6px color-mix(in srgb, var(--t1) 60%, transparent); }
+
+    /* 하단 시트 · 하단 바 */
+    .sheet-panel { background: linear-gradient(180deg, #1c1530, #0b0914) !important; border-color: rgba(243,217,139,.25) !important; }
+    .sheet-panel::before { content:''; position:absolute; left:15%; right:15%; top:0; height:1px; background: var(--gold-line); }
+    .sheet-handle { background: rgba(243,217,139,.45); }
+    .sheet-group { color:#c9b78c; letter-spacing:.06em; }
+    .sheet-item { background: linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.015)); border:1px solid rgba(255,255,255,.05); }
+    .sheet-ico { background: rgba(243,217,139,.1); box-shadow: inset 0 0 0 1px rgba(243,217,139,.2); }
+    #bottom-bar { background: linear-gradient(180deg, rgba(20,15,32,.9), rgba(7,6,13,.97)); border-top-color: transparent; }
+    #bottom-bar::before { content:''; position:absolute; left:0; right:0; top:0; height:1px; background: var(--gold-line); }
+    .bb-btn { position:relative; }
+    .bb-btn.active { color:#f6e3a8; }
+    .bb-btn.active:not(.bb-main)::after { content:''; position:absolute; bottom:-3px; left:50%; width:4px; height:4px; border-radius:50%; transform:translateX(-50%); background:#f3d98b; box-shadow:0 0 8px #f3d98b; }
+    .bb-main .bb-ico { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 22px -4px color-mix(in srgb, var(--t1) 65%, transparent), 0 0 0 3px rgba(10,8,20,.95), 0 0 0 4.5px rgba(243,217,139,.6); }
+
+    /* 축하 배너 · 오프닝 */
+    #festival-banner > div { background: linear-gradient(135deg, #20182f, #0c0914) !important; border:1px solid rgba(243,217,139,.75) !important;
+      box-shadow: 0 0 0 5px rgba(243,217,139,.1), 0 24px 60px rgba(0,0,0,.65), 0 0 60px rgba(243,217,139,.3) !important; }
+    #festival-banner-title { color:#f6e3a8 !important; text-shadow: 0 0 18px rgba(243,217,139,.45); }
+    #festival-banner-sub { color:#cbb991 !important; }
+    .op-title { font-family: var(--display); font-weight:900; letter-spacing:.1em; background: linear-gradient(100deg,#a8772a,#fff4cf 35%,#d4a94f 60%,#f6e3a8); -webkit-background-clip:text; background-clip:text; }
+    .op-crest .lux-crest { width:34vmin; height:auto; animation:none; margin:0 auto 1vmin; display:block; }
+    .leader-change-toast { background: linear-gradient(135deg, #2a1f3d, #120d1c); border:1px solid rgba(243,217,139,.7); box-shadow: 0 14px 40px rgba(0,0,0,.6), 0 0 30px rgba(243,217,139,.3); color:#f6e3a8; }
+
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #6e5426, #3a2c14); }
+    ::-webkit-scrollbar-thumb:hover { background: #8a6a2e; }
+    ::selection { background: rgba(243,217,139,.35); color:#fff; }
+
+    body.fx-low .lux-title-text, body.fx-low .lux-crest, body.fx-low .lux-hdr-emo, body.fx-low .lux-empty-art { animation:none; }
+    body.fx-low .neon-btn-pink::after, body.fx-low .act-yellow::after, body.fx-low .act-gold::after, body.fx-low .cer-btn::after { display:none; }
+    @media (prefers-reduced-motion: reduce) {
+      .lux-title-text, .lux-crest, .lux-hdr-emo, .lux-empty-art { animation:none !important; }
+      .neon-btn-pink::after, .act-yellow::after, .act-gold::after, .cer-btn::after { display:none; }
+    }
+
+    /* 테마 단색 메탈 (두 색 그라데이션 대신 → 어떤 테마에서도 고급스럽게) */
+    .neon-btn-pink, .act-gold, .bb-main .bb-ico { background: linear-gradient(135deg, color-mix(in srgb, var(--t1) 92%, #fff 8%), color-mix(in srgb, var(--t1) 70%, #000) 55%, color-mix(in srgb, var(--t1) 45%, #120a04)) !important; }
+    #dashboard-tabs-container > button.border-2 { background: linear-gradient(135deg, color-mix(in srgb, var(--t1) 85%, #000), color-mix(in srgb, var(--t1) 45%, #0b0814)) !important; }
+    .fx-opt.on { background: linear-gradient(135deg, color-mix(in srgb, var(--t1) 85%, #000), color-mix(in srgb, var(--t1) 50%, #0b0814)); }
+    .lux-gcard::before { background: linear-gradient(180deg, var(--gold-2), var(--t1)); }
+
+    /* 모임 화면에서는 헤더를 작게 → 순위가 바로 보이게 */
+    body:has(#view-dashboard:not(.hidden)) .lux-header { margin-bottom: 12px; }
+    body:has(#view-dashboard:not(.hidden)) .lux-crest { width:56px; height:45px; }
+    body:has(#view-dashboard:not(.hidden)) .lux-hdr-emo { font-size:16px; }
+    body:has(#view-dashboard:not(.hidden)) .lux-title-text { font-size: clamp(24px, 6.5vw, 44px); }
+    body:has(#view-dashboard:not(.hidden)) .lux-sub-ko { display:none; }
+    body:has(#view-dashboard:not(.hidden)) .lux-sub { margin-top:5px; }
+    body:has(#view-dashboard:not(.hidden)) .lux-crest-wrap::before { width:110px; height:110px; }
+
   </style>
 </head>
 <body class="selection:bg-pink-500 selection:text-white fx-normal">
@@ -602,28 +820,26 @@
   <div class="w-full max-w-6xl">
 
     <!-- HEADER / LOGO (일반 스마트폰 화면 최적화) -->
-    <header class="text-center mb-4 md:mb-6 relative pt-1">
+    <header class="lux-header text-center mb-5 md:mb-8 relative pt-1">
       <div id="garland" class="garland"></div>
-      <button type="button" onclick="openFxModal()" title="화면 꾸미기" class="absolute right-1 top-7 w-9 h-9 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-base cursor-pointer">🎨</button>
-      <div class="inline-flex items-center justify-center gap-1.5 sm:gap-3">
-        <span id="hdr-emo-l" class="text-2xl sm:text-4xl animate-bounce">👑</span>
-        <h1 class="text-2xl sm:text-4xl md:text-6xl font-game tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-amber-400 via-pink-500 to-cyan-400 drop-shadow-xl leading-tight">
-          GAME NIGHT
-        </h1>
-        <span id="hdr-emo-r" class="text-2xl sm:text-4xl animate-bounce" style="animation-delay: 0.25s;">🔥</span>
+      <button type="button" onclick="openFxModal()" title="화면 꾸미기" class="lux-icon-btn absolute right-1 top-7 w-9 h-9 rounded-full text-base cursor-pointer">🎨</button>
+      <div class="lux-crest-wrap">
+        <span id="hdr-emo-l" class="lux-hdr-emo">👑</span>
+        <svg class="lux-crest" viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="lxc-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4cf"/><stop offset=".35" stop-color="#f3d98b"/><stop offset=".6" stop-color="#c99a3e"/><stop offset="1" stop-color="#8a5f1c"/></linearGradient><linearGradient id="lxc-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--t1)"/><stop offset=".55" style="stop-color:var(--t2)"/><stop offset="1" stop-color="#0b0814"/></linearGradient><radialGradient id="lxc-h" cx=".35" cy=".25" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g><path d="M54 88 Q8 76 20 20" fill="none" stroke="url(#lxc-g)" stroke-width="1.6" stroke-linecap="round"/><g fill="url(#lxc-g)"><ellipse cx="42.1" cy="87.4" rx="6.2" ry="2.5" transform="rotate(-197.4 42.1 87.4)"/><ellipse cx="44.3" cy="81.4" rx="6.2" ry="2.5" transform="rotate(-121.4 44.3 81.4)"/><ellipse cx="34.1" cy="82.8" rx="5.9" ry="2.4" transform="rotate(-188.3 34.1 82.8)"/><ellipse cx="37.1" cy="77.5" rx="5.9" ry="2.4" transform="rotate(-112.3 37.1 77.5)"/><ellipse cx="27.5" cy="77.1" rx="5.6" ry="2.3" transform="rotate(-177.7 27.5 77.1)"/><ellipse cx="31.2" cy="72.7" rx="5.6" ry="2.3" transform="rotate(-101.7 31.2 72.7)"/><ellipse cx="22.3" cy="70.6" rx="5.4" ry="2.2" transform="rotate(-166.2 22.3 70.6)"/><ellipse cx="26.7" cy="67.2" rx="5.4" ry="2.2" transform="rotate(-90.2 26.7 67.2)"/><ellipse cx="18.6" cy="63.2" rx="5.1" ry="2.1" transform="rotate(-154.6 18.6 63.2)"/><ellipse cx="23.3" cy="60.8" rx="5.1" ry="2.1" transform="rotate(-78.6 23.3 60.8)"/><ellipse cx="16.3" cy="55.0" rx="4.8" ry="1.9" transform="rotate(-143.8 16.3 55.0)"/><ellipse cx="21.1" cy="53.6" rx="4.8" ry="1.9" transform="rotate(-67.8 21.1 53.6)"/><ellipse cx="15.3" cy="46.1" rx="4.5" ry="1.8" transform="rotate(-134.4 15.3 46.1)"/><ellipse cx="19.9" cy="45.5" rx="4.5" ry="1.8" transform="rotate(-58.4 19.9 45.5)"/><ellipse cx="15.4" cy="36.4" rx="4.2" ry="1.7" transform="rotate(-126.5 15.4 36.4)"/><ellipse cx="19.8" cy="36.5" rx="4.2" ry="1.7" transform="rotate(-50.5 19.8 36.5)"/><ellipse cx="16.8" cy="25.8" rx="4.0" ry="1.6" transform="rotate(-120.0 16.8 25.8)"/><ellipse cx="20.8" cy="26.4" rx="4.0" ry="1.6" transform="rotate(-44.0 20.8 26.4)"/><ellipse cx="20.0" cy="17.0" rx="5" ry="2.3" transform="rotate(-100 20.0 17.0)"/></g></g><g transform="translate(120 0) scale(-1 1)"><path d="M54 88 Q8 76 20 20" fill="none" stroke="url(#lxc-g)" stroke-width="1.6" stroke-linecap="round"/><g fill="url(#lxc-g)"><ellipse cx="42.1" cy="87.4" rx="6.2" ry="2.5" transform="rotate(-197.4 42.1 87.4)"/><ellipse cx="44.3" cy="81.4" rx="6.2" ry="2.5" transform="rotate(-121.4 44.3 81.4)"/><ellipse cx="34.1" cy="82.8" rx="5.9" ry="2.4" transform="rotate(-188.3 34.1 82.8)"/><ellipse cx="37.1" cy="77.5" rx="5.9" ry="2.4" transform="rotate(-112.3 37.1 77.5)"/><ellipse cx="27.5" cy="77.1" rx="5.6" ry="2.3" transform="rotate(-177.7 27.5 77.1)"/><ellipse cx="31.2" cy="72.7" rx="5.6" ry="2.3" transform="rotate(-101.7 31.2 72.7)"/><ellipse cx="22.3" cy="70.6" rx="5.4" ry="2.2" transform="rotate(-166.2 22.3 70.6)"/><ellipse cx="26.7" cy="67.2" rx="5.4" ry="2.2" transform="rotate(-90.2 26.7 67.2)"/><ellipse cx="18.6" cy="63.2" rx="5.1" ry="2.1" transform="rotate(-154.6 18.6 63.2)"/><ellipse cx="23.3" cy="60.8" rx="5.1" ry="2.1" transform="rotate(-78.6 23.3 60.8)"/><ellipse cx="16.3" cy="55.0" rx="4.8" ry="1.9" transform="rotate(-143.8 16.3 55.0)"/><ellipse cx="21.1" cy="53.6" rx="4.8" ry="1.9" transform="rotate(-67.8 21.1 53.6)"/><ellipse cx="15.3" cy="46.1" rx="4.5" ry="1.8" transform="rotate(-134.4 15.3 46.1)"/><ellipse cx="19.9" cy="45.5" rx="4.5" ry="1.8" transform="rotate(-58.4 19.9 45.5)"/><ellipse cx="15.4" cy="36.4" rx="4.2" ry="1.7" transform="rotate(-126.5 15.4 36.4)"/><ellipse cx="19.8" cy="36.5" rx="4.2" ry="1.7" transform="rotate(-50.5 19.8 36.5)"/><ellipse cx="16.8" cy="25.8" rx="4.0" ry="1.6" transform="rotate(-120.0 16.8 25.8)"/><ellipse cx="20.8" cy="26.4" rx="4.0" ry="1.6" transform="rotate(-44.0 20.8 26.4)"/><ellipse cx="20.0" cy="17.0" rx="5" ry="2.3" transform="rotate(-100 20.0 17.0)"/></g></g><path d="M60 22 L80 28 V47 C80 61 71 69 60 74 C49 69 40 61 40 47 V28 Z" fill="url(#lxc-s)" stroke="url(#lxc-g)" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 26.5 L76 31.5 V47 C76 58 69 64.5 60 69 C51 64.5 44 58 44 47 V31.5 Z" fill="none" stroke="#f3d98b" stroke-opacity=".45" stroke-width=".8"/><path d="M60 22 L80 28 V47 C80 61 71 69 60 74 C49 69 40 61 40 47 V28 Z" fill="url(#lxc-h)"/><path d="M60 36 l3.4 7 7.6 1.1 -5.5 5.4 1.3 7.6 -6.8 -3.6 -6.8 3.6 1.3 -7.6 -5.5 -5.4 7.6 -1.1z" fill="url(#lxc-g)" stroke="#5a3d10" stroke-width=".5"/><path d="M45 21 L42.5 8 L51.5 14 L60 3.5 L68.5 14 L77.5 8 L75 21 Z" fill="url(#lxc-g)" stroke="#6b4813" stroke-width=".7" stroke-linejoin="round"/><rect x="44.5" y="19" width="31" height="3.6" rx="1.2" fill="url(#lxc-g)" stroke="#6b4813" stroke-width=".6"/><circle cx="60" cy="3.6" r="2" fill="#fff4cf"/><circle cx="42.5" cy="8" r="1.6" fill="#fff4cf"/><circle cx="77.5" cy="8" r="1.6" fill="#fff4cf"/><circle cx="60" cy="14.5" r="2.1" style="fill:var(--t1)" stroke="#fff4cf" stroke-width=".6"/><circle cx="52" cy="17" r="1.3" style="fill:var(--t3)"/><circle cx="68" cy="17" r="1.3" style="fill:var(--t3)"/><path d="M30 76 Q60 88 90 76 L93 84 Q60 97 27 84 Z" style="fill:var(--t2)" stroke="url(#lxc-g)" stroke-width="1.2" stroke-linejoin="round"/><path d="M30 76 L22 79 L27 84 Z M90 76 L98 79 L93 84 Z" fill="url(#lxc-g)" opacity=".85"/><text x="60" y="87.2" text-anchor="middle" font-family="Cinzel,serif" font-size="6.2" font-weight="900" letter-spacing="1.6" fill="#fff4cf">CHAMPIONS</text></svg>
+        <span id="hdr-emo-r" class="lux-hdr-emo r">🔥</span>
       </div>
-      <p class="text-gray-400 mt-1 text-xs sm:text-sm md:text-base font-medium flex items-center justify-center gap-1.5">
-        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-pink-400 flex-shrink-0"></i>
-        <span>실시간 미니게임 챔피언십 스코어보드</span>
-        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-400 flex-shrink-0"></i>
-      </p>
+      <h1 class="lux-title"><span class="lux-title-text">GAME NIGHT</span></h1>
+      <div class="lux-sub" aria-hidden="true">
+        <span class="lux-orn-line"></span><span class="lux-sub-en">Championship · Scoreboard</span><span class="lux-orn-line r"></span>
+      </div>
+      <p class="lux-sub-ko">실시간 미니게임 챔피언십 스코어보드</p>
     </header>
 
     <!-- VIEW 1: HOME (LOBBY & ROOM SELECTION) -->
     <section id="view-home" class="space-y-8">
       
       <!-- 상단 카카오톡 초대 및 공유 빠른 안내 바 (모바일 최적화) -->
-      <div class="bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-amber-500/20 border border-yellow-500/40 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-lg">
+      <div class="lux-invite bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-amber-500/20 border border-yellow-500/40 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-lg">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-yellow-400 text-gray-950 flex items-center justify-center font-bold text-lg shadow flex-shrink-0">
             💬
@@ -642,7 +858,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         
         <!-- 새 모임 개설 카드 -->
-        <div class="bg-gray-900/95 p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-pink-500/30 neon-border-pink flex flex-col justify-between relative overflow-hidden">
+        <div class="lux-card lux-card-a bg-gray-900/95 p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-pink-500/30 neon-border-pink flex flex-col justify-between relative overflow-hidden">
           <div class="absolute -top-12 -right-12 w-40 h-40 bg-pink-500/20 rounded-full blur-3xl pointer-events-none"></div>
           <div>
             <div class="flex items-center gap-2.5 mb-3">
@@ -650,7 +866,7 @@
                 <i data-lucide="crown" class="w-5 h-5 sm:w-7 sm:h-7"></i>
               </div>
               <div>
-                <h2 class="text-lg sm:text-2xl font-bold text-white">새 모임 개설하기</h2>
+                <h2 class="lux-h2 text-lg sm:text-2xl font-bold text-white">새 모임 개설하기</h2>
                 <p class="text-xs sm:text-sm text-gray-400">모임을 만든 사람이 호스트가 됩니다</p>
               </div>
             </div>
@@ -689,7 +905,7 @@
         </div>
 
         <!-- 모임 목록 카드 (진행 중 / 종료된 모임 2개 탭 분리) -->
-        <div class="bg-gray-900/95 p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-cyan-500/30 neon-border-cyan flex flex-col justify-between relative overflow-hidden">
+        <div class="lux-card lux-card-b bg-gray-900/95 p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-cyan-500/30 neon-border-cyan flex flex-col justify-between relative overflow-hidden">
           <div class="absolute -top-12 -right-12 w-40 h-40 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
           <div>
             <div class="flex items-center gap-2.5 mb-3">
@@ -697,7 +913,7 @@
                 <i data-lucide="history" class="w-5 h-5 sm:w-7 sm:h-7"></i>
               </div>
               <div>
-                <h2 class="text-lg sm:text-2xl font-bold text-white">모임 아카이브</h2>
+                <h2 class="lux-h2 text-lg sm:text-2xl font-bold text-white">모임 아카이브</h2>
                 <p class="text-xs sm:text-sm text-gray-400">진행 중 모임과 명예의 전당 기록</p>
               </div>
             </div>
@@ -920,10 +1136,8 @@
       </div>
 
       <!-- 게임이 전혀 없을 때 빈 화면 가이드 -->
-      <div id="no-games-guide" class="hidden bg-gray-900/80 bg-gray-900/95 rounded-2xl border border-dashed border-gray-700 p-10 text-center space-y-3">
-        <div class="w-16 h-16 bg-pink-500/10 text-pink-400 rounded-2xl flex items-center justify-center mx-auto text-3xl">
-          🎯
-        </div>
+      <div id="no-games-guide" class="hidden lux-card bg-gray-900/95 rounded-2xl border border-dashed border-gray-700 p-10 text-center space-y-3">
+        <div class="lux-empty-art mx-auto" data-lux-trophy="64"></div>
         <h3 class="text-xl font-bold text-white">등록된 게임이 없습니다</h3>
         <p class="text-sm text-gray-400 max-w-md mx-auto">
           '새 게임 추가' 버튼을 눌러 승패 배틀(다전제), 볼링(다세트 합산), 젠가 탈락 순서, 타임어택 등 원하는 미니게임을 등록해보세요!
@@ -1233,12 +1447,37 @@
   <div id="ceremony-overlay" class="hidden"></div>
   <!-- FOOTER -->
   <footer class="mt-12 text-center text-xs text-gray-500 pb-4">
-    Ultimate Game Night Scoreboard • Built for Gathering Hosts & Champions<br><span class="text-gray-500">버전 v6 · 2026-12-15</span>
+    Ultimate Game Night Scoreboard • Built for Gathering Hosts & Champions<br><span class="text-gray-500">버전 v7 · 2026-12-19 · 프리미엄 에디션</span>
   </footer>
   </div><!-- /.app-main-shell -->
 
   <!-- SCRIPT -->
   <script>
+
+    // ===== 💎 LUXE 그래픽 헬퍼 (SVG 메달 · 트로피) =====
+    function luxMedal(rank, size) {
+      rank = Number(rank);
+      if (!(rank >= 1 && rank <= 3)) return String(rank);
+      size = size || 28;
+      var pal = rank === 1 ? ['#fff6d6', '#f3d98b', '#b8862f', '#6e4a12'] : (rank === 2 ? ['#ffffff', '#e2e8f0', '#94a3b8', '#3f4b5e'] : ['#ffe4c7', '#e0a066', '#a35f27', '#552c0c']);
+      var rib = rank === 1 ? ['#e11d48', '#9f1239'] : (rank === 2 ? ['#3b82f6', '#1e3a8a'] : ['#10b981', '#065f46']);
+      var id = 'lxm' + rank;
+      return '<svg class="lux-medal" width="' + size + '" height="' + Math.round(size * 1.15) + '" viewBox="0 0 40 46" role="img" aria-label="' + rank + '위">' +
+        '<defs><radialGradient id="' + id + '" cx="35%" cy="32%" r="75%"><stop offset="0" stop-color="' + pal[0] + '"/><stop offset=".45" stop-color="' + pal[1] + '"/><stop offset=".82" stop-color="' + pal[2] + '"/><stop offset="1" stop-color="' + pal[3] + '"/></radialGradient></defs>' +
+        '<path d="M10 0h8l5 15h-8z" fill="' + rib[0] + '"/><path d="M30 0h-8l-5 15h8z" fill="' + rib[1] + '"/>' +
+        '<circle cx="20" cy="29" r="15.5" fill="url(#' + id + ')" stroke="' + pal[3] + '" stroke-width="1"/>' +
+        '<circle cx="20" cy="29" r="12" fill="none" stroke="' + pal[0] + '" stroke-opacity=".75" stroke-width="1" stroke-dasharray="1.6 1.6"/>' +
+        '<text x="20" y="34.2" text-anchor="middle" font-family="Cinzel,serif" font-weight="900" font-size="14.5" fill="' + pal[3] + '">' + rank + '</text></svg>';
+    }
+    function luxTrophy(size) {
+      size = size || 56;
+      return '<svg class="lux-trophy" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lxt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4cf"/><stop offset=".45" stop-color="#e2bb64"/><stop offset="1" stop-color="#7a5418"/></linearGradient></defs>' +
+        '<path d="M18 12H9c0 9 5 14 11 15M46 12h9c0 9-5 14-11 15" fill="none" stroke="url(#lxt)" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M18 7h28v11c0 10-6 18-14 18S18 28 18 18z" fill="url(#lxt)"/><rect x="28.5" y="35" width="7" height="10" fill="url(#lxt)"/>' +
+        '<path d="M21 53h22l-3-8H24z" fill="url(#lxt)"/><rect x="16" y="53" width="32" height="5.5" rx="1.6" fill="#6e4a12"/>' +
+        '<path d="M32 12l2 4.2 4.6.6-3.3 3.2.8 4.6-4.1-2.2-4.1 2.2.8-4.6-3.3-3.2 4.6-.6z" fill="#fff8e1" opacity=".9"/>' +
+        '<path d="M22 9c0 6 1 11 4 15" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+    }
     var STORAGE_KEY = 'GAME_NIGHT_PRO_DATA_V5';
     var HOST_SESSION_KEY = 'GAME_NIGHT_HOST_ROOMS';
 
@@ -2232,7 +2471,7 @@
 
       item.className = "flex items-center justify-between p-3.5 bg-gray-800/90 hover:bg-gray-800 border " + 
         (isPendingDelete ? 'border-rose-500/50 hover:border-rose-400' : (isCompleted ? 'border-amber-500/40 hover:border-amber-400' : 'border-gray-700 hover:border-cyan-500/50')) + 
-        " rounded-xl cursor-pointer transition group";
+        " rounded-xl cursor-pointer transition group lux-room";
       item.onclick = function() { enterRoom(room.id); };
 
       var gameCount = room.games ? room.games.length : 0;
@@ -2253,7 +2492,7 @@
       }
 
       var leaderTagHtml = (leader && leader.totalRP > 0)
-        ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-pink-500/20 border border-pink-500/35 text-pink-200 text-[10px] font-extrabold">👑 종합1위: ' + leader.member + ' (' + leader.totalRP + 'RP)</span>'
+        ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-pink-500/20 border border-pink-500/35 text-pink-200 text-[10px] font-extrabold">👑 종합1위: ' + escapeHtml(leader.member) + ' (' + leader.totalRP + 'RP)</span>'
         : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-900 border border-gray-700 text-gray-400 text-[10px] font-bold">종합점수 대기</span>';
 
       var gameTagsHtml = '';
@@ -2276,14 +2515,14 @@
           '</div>' +
           '<div class="min-w-0 flex-1 space-y-1">' +
             '<div class="font-bold text-sm sm:text-base text-white group-hover:text-cyan-400 transition flex items-center gap-1.5 flex-wrap">' +
-              '<span class="truncate max-w-[150px] sm:max-w-[230px]">' + room.name + '</span>' + statusTagHtml +
+              '<span class="truncate max-w-[150px] sm:max-w-[230px]">' + escapeHtml(room.name) + '</span>' + statusTagHtml +
             '</div>' +
             '<div class="flex items-center gap-1.5 flex-wrap">' +
               leaderTagHtml +
               '<span class="text-gray-600 text-[10px]">|</span>' +
               gameTagsHtml +
             '</div>' +
-            '<div class="text-[11px] text-gray-400 truncate">👥 ' + room.members.slice(0, 4).join(', ') + (room.members.length > 4 ? ' 외 ' + (room.members.length - 4) + '명' : '') + ' (' + gameCount + '종목)</div>' +
+            '<div class="text-[11px] text-gray-400 truncate">👥 ' + escapeHtml(room.members.slice(0, 4).join(', ')) + (room.members.length > 4 ? ' 외 ' + (room.members.length - 4) + '명' : '') + ' (' + gameCount + '종목)</div>' +
           '</div>' +
         '</div>' +
         '<div class="flex items-center gap-1 flex-shrink-0 ml-1">' +
@@ -4803,13 +5042,13 @@
 
       var noScoresYet = totalStats.every(function(s) { return s.gamesPlayed === 0 && s.totalRP === 0; });
       if (noScoresYet) {
-        podium.innerHTML = '<div class="col-span-3 rounded-2xl border-2 border-dashed border-gray-700 bg-gray-950/50 p-5 text-center">' +
-          '<div class="text-3xl mb-1">🏁</div>' +
+        podium.innerHTML = '<div class="col-span-3 lux-empty rounded-2xl border border-dashed p-5 text-center">' +
+          '<div class="lux-empty-art mx-auto mb-1">' + luxTrophy(54) + '</div>' +
           '<div class="text-sm font-black text-white">아직 기록된 점수가 없어요</div>' +
           '<div class="text-xs text-gray-400 mt-1">게임을 추가하고 첫 점수를 입력하면 순위가 나타납니다</div></div>';
       }
       var top3 = noScoresYet ? [] : totalStats.slice(0, 3);
-      top3.forEach(function(item) {
+      top3.forEach(function(item, pIdx) {
         var card = document.createElement('div');
         var rankClass = "rank-1";
         var badge = "🥇";
@@ -4827,10 +5066,10 @@
         var isWinner = (room.status === 'completed' && item.rank === 1);
         card.setAttribute('data-pod', item.member);
 
-        card.className = rankClass + " p-2.5 sm:p-5 rounded-xl sm:rounded-2xl flex flex-col justify-between bg-gray-900/95 relative overflow-hidden text-center sm:text-left";
+        card.className = rankClass + " lux-pod pod-r" + Math.min(item.rank, 3) + (top3.length === 3 ? " pos-" + ["c", "l", "r"][pIdx] : "") + " p-2.5 sm:p-5 rounded-xl sm:rounded-2xl flex flex-col justify-between bg-gray-900/95 relative overflow-hidden text-center sm:text-left";
         card.innerHTML = 
           '<div class="flex flex-col sm:flex-row items-center justify-between mb-1.5 sm:mb-3 gap-1">' +
-            '<span class="text-2xl sm:text-3xl leading-none">' + badge + '</span>' +
+            '<span class="pod-medal leading-none">' + luxMedal(Math.min(item.rank, 3), 34) + '</span>' +
             '<span class="text-[10px] sm:text-xs uppercase font-extrabold px-1.5 py-0.5 bg-black/40 rounded-md text-gray-200 truncate max-w-full">' + 
               (isWinner ? '🏆 우승' : '종합 ' + item.rank + '위') + 
             '</span>' +
@@ -4845,6 +5084,7 @@
             '<span class="text-[10px] sm:text-xs text-pink-300 font-bold hidden sm:inline">종합 합계</span>' +
             '<span class="text-lg sm:text-3xl font-game ' + rankColor + ' leading-tight">' + fmtNum(item.totalRP) + ' <span class="text-[10px] sm:text-xs font-sans text-gray-300">RP</span></span>' +
           '</div>';
+        card.insertAdjacentHTML('beforeend', '<div class="pod-plinth">' + ['I', 'II', 'III'][Math.min(item.rank, 3) - 1] + '</div>');
         if (item.rank === 1) {
           card.classList.add('leader-glow');
           card.insertAdjacentHTML('afterbegin', '<div class="leader-sparkles"></div><div class="leader-crown">👑</div>');
@@ -4865,9 +5105,7 @@
 
         var badgeHtml = '<span class="font-bold text-gray-400 text-xs sm:text-sm">' + item.rank + '등</span>';
         if (noScoresYet) badgeHtml = '<span class="font-bold text-gray-500 text-xs sm:text-sm">-</span>';
-        else if (item.rank === 1) badgeHtml = '<span class="px-1.5 sm:px-2.5 py-0.5 bg-amber-500/25 text-amber-300 border border-amber-500/40 rounded-md font-bold text-xs sm:text-sm">1등 👑</span>';
-        else if (item.rank === 2) badgeHtml = '<span class="px-1.5 sm:px-2.5 py-0.5 bg-slate-400/25 text-slate-300 border border-slate-400/40 rounded-md font-bold text-xs sm:text-sm">2등 🥈</span>';
-        else if (item.rank === 3) badgeHtml = '<span class="px-1.5 sm:px-2.5 py-0.5 bg-amber-700/25 text-amber-500 border border-amber-700/40 rounded-md font-bold text-xs sm:text-sm">3등 🥉</span>';
+        else if (item.rank <= 3) badgeHtml = '<span class="lux-rank-pill r' + item.rank + '">' + luxMedal(item.rank, 20) + '<b>' + item.rank + '등</b></span>';
 
         var status = '<span class="text-gray-400">추격중 🔥</span>';
         if (noScoresYet) {
@@ -4937,7 +5175,7 @@
         }).join('');
 
         return '<tr class="hover:bg-white/5 transition">' +
-          '<td class="py-2.5 px-2.5 font-bold text-white text-xs sm:text-sm whitespace-nowrap">' + item.member + '</td>' +
+          '<td class="py-2.5 px-2.5 font-bold text-white text-xs sm:text-sm whitespace-nowrap">' + escapeHtml(item.member) + '</td>' +
           '<td class="py-2.5 px-2.5 text-center font-game text-pink-400 text-sm sm:text-base bg-pink-950/20 whitespace-nowrap">' + fmtNum(item.totalRP) + ' RP</td>' +
           gameCells +
         '</tr>';
@@ -5003,17 +5241,17 @@
           topRanksHtml = '<div class="text-xs text-gray-500 py-2">아직 기록된 점수가 없습니다.</div>';
         } else {
           topRanksHtml = '<div class="flex flex-wrap gap-1.5">' + rankedMembers.slice(0, 4).map(function(rm) {
-            var medal = rm.info.rank === 1 ? '🥇' : (rm.info.rank === 2 ? '🥈' : (rm.info.rank === 3 ? '🥉' : (rm.info.rank + '위')));
+            var medal = (rm.info.rank >= 1 && rm.info.rank <= 3) ? luxMedal(rm.info.rank, 15) : (rm.info.rank + '위');
             return '<span class="px-2 py-1 rounded-lg bg-gray-900 border border-gray-800 text-xs flex items-center gap-1">' +
               '<span>' + medal + '</span>' +
-              '<b class="text-white">' + rm.member + '</b>' +
+              '<b class="text-white">' + escapeHtml(rm.member) + '</b>' +
               '<span class="text-cyan-300 tabular-nums text-[11px]">(' + rm.info.displayVal + ')</span>' +
             '</span>';
           }).join('') + '</div>';
         }
 
         var gCard = document.createElement('div');
-        gCard.className = "bg-gray-900/90 border " + borderTheme + " rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-lg transition cursor-pointer";
+        gCard.className = "lux-gcard bg-gray-900/90 border " + borderTheme + " rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-lg transition cursor-pointer";
         gCard.onclick = function() { switchTab(g.id); };
         gCard.innerHTML = 
           '<div class="flex items-start justify-between gap-2">' +
@@ -7408,7 +7646,7 @@
       if (!ov) return;
       var t = THEMES[roomThemeId(room)];
       ov.innerHTML = '<div class="op-bg"></div><div class="op-num">3</div><div class="op-num" style="animation-delay:.42s">2</div><div class="op-num" style="animation-delay:.84s">1</div>' +
-        '<div class="op-title"><div class="op-emo">' + t.emo[0] + '</div>GAME NIGHT!<div class="op-room">' + escapeHtml(room.name) + '</div></div>';
+        '<div class="op-title"><div class="op-crest">' + (document.querySelector('.lux-crest') ? document.querySelector('.lux-crest').outerHTML : '<div class="op-emo">' + t.emo[0] + '</div>') + '</div>GAME NIGHT<div class="op-room">' + escapeHtml(room.name) + '</div></div>';
       ov.classList.remove('hidden');
       ov.onclick = function() { ov.classList.add('hidden'); ov.innerHTML = ''; };
       setTimeout(function() { ov.classList.add('hidden'); ov.innerHTML = ''; }, 2300);
@@ -7609,7 +7847,7 @@
         }
         return '<div class="mrank' + (!noScores && s.rank <= 3 ? ' mr-' + s.rank : '') + (!noScores && s.rank === 1 ? ' leader-glow' : '') + (isMe ? ' me' : '') + '" data-mcard="' + escapeHtml(s.member) + '">' +
           '<div class="mr-main">' +
-            '<div class="mr-rank">' + (noScores ? '-' : (medal[s.rank] || s.rank)) + '</div>' +
+            '<div class="mr-rank">' + (noScores ? '-' : (s.rank <= 3 ? luxMedal(s.rank, 26) : s.rank)) + '</div>' +
             avatarHtml(s.member, 38) +
             '<div class="flex-1 min-w-0">' +
               '<div class="mr-name">' + teamChip(room, s.member) + escapeHtml(s.member) + (isMe ? '<span class="me-tag">나</span>' : '') + rankArrow(delta[s.member]) + '</div>' +
@@ -7731,6 +7969,7 @@
 
     // ---------- 초기화 ----------
     window.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('[data-lux-trophy]').forEach(function(el) { el.innerHTML = luxTrophy(Number(el.getAttribute('data-lux-trophy')) || 56); });
       applyFxLevel();
       syncThemeForView();
     });
