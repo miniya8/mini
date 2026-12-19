@@ -102,6 +102,10 @@ MJ.register('sfx', [
   { id: 'transform_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },   // v4.25 귀여운 인형들: 먹방 팩 재사용
   { id: 'move_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
   { id: 'capture_doll2', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
+  { id: 'transform_magical', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },   // v4.47 마법소녀: 아이돌 팩
+  { id: 'move_magical', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
+  { id: 'capture_magical', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },
+  { id: 'dance_magical', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 3.75, dur: 2.247 },
   { id: 'transform_halloween', buf: true, sprite: 'assets/audio/sfx/pack_bleach.mp3', start: 0.0, dur: 1.332 },   // v4.46 핼러윈: 블리치 팩 재사용
   { id: 'move_halloween', buf: true, sprite: 'assets/audio/sfx/pack_bleach.mp3', start: 1.55, dur: 0.549 },
   { id: 'capture_halloween', buf: true, sprite: 'assets/audio/sfx/pack_bleach.mp3', start: 2.3, dur: 0.836 },
@@ -134,10 +138,6 @@ MJ.register('sfx', [
   { id: 'move_steampunk', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 1.45, dur: 0.731 },
   { id: 'capture_steampunk', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 2.4, dur: 0.94 },
   { id: 'dance_steampunk', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 7.6, dur: 0.836 },
-  { id: 'transform_modernwar', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 0.0, dur: 1.228 },   // v4.32 현대전: 건담 팩 재사용
-  { id: 'move_modernwar', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 1.45, dur: 0.731 },
-  { id: 'capture_modernwar', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 2.4, dur: 0.94 },
-  { id: 'dance_modernwar', buf: true, sprite: 'assets/audio/sfx/pack_gundam.mp3', start: 7.6, dur: 0.836 },
   { id: 'transform_dessert', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 0.0, dur: 1.332 },   // v4.31 디저트 동물들: 아이돌 팩 재사용 (음높이는 voiceOf 가 다르게)
   { id: 'move_dessert', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 1.55, dur: 0.731 },
   { id: 'capture_dessert', buf: true, sprite: 'assets/audio/sfx/pack_idolstar.mp3', start: 2.5, dur: 1.045 },

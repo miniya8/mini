@@ -21,7 +21,7 @@ MJ.SkinFX2 = (function () {
   const F = MJ.ThemeFX._fx, { S, P, burst, say, rnd, pk, HIT } = F, now = F.now;
   const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => 1 - Math.pow(1 - clamp(u, 0, 1), 3), io = u => { u = clamp(u, 0, 1); return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; };
   const DC = F.P_COL.dragons, SUIT = ['♠', '♥', '♦', '♣'], SCOL = ['#1c2030', '#d81e3a', '#d81e3a', '#1c2030'], SLIT = ['#cfd8ff', '#ff6a84', '#ff7a5a', '#a8f0a0'], RK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-  let FX = [], hand = { cho: [], han: [] }, capN = { cho: 0, han: 0 }, hwN = { cho: 0, han: 0 }, gen = 0;
+  let FX = [], hand = { cho: [], han: [] }, capN = { cho: 0, han: 0 }, hwN = { cho: 0, han: 0 }, mgN = { cho: 0, han: 0 }, gen = 0;
   const later = (ms, fn) => { const g0 = gen; setTimeout(() => { if (g0 === gen) { try { fn(); } catch (e) { console.warn('skinfx2', e); } } }, ms); };
   const add = o => { FX.push(Object.assign({ t0: now(), dur: 2 }, o)); if (FX.length > 24) FX.shift(); };
   const K = () => MJ.SkinFX, xy = (rd, i) => rd.toXY(i);
@@ -218,6 +218,65 @@ MJ.SkinFX2 = (function () {
   });
   F.GUARD.coffinLid = { pat: 'shell', col: '#b46aff', fx: 'batFx', word: '관 뚜껑 방어!' };
   F.GFX.batFx = (x, y, c, cell) => batSwarm(x, y, cell, 8, { dur: 1.5, ring: true });
+
+  /* ---------- 부품 붙이기: 마법소녀 수호대 (v4.47) ---------- */
+  const MGC = { K: '#ffd84a', R: '#ff4a5a', C: '#b46aff', H: '#7ad0ff', E: '#e8f0ff', A: '#ffe0ec', P: '#ff8ac8' };
+  const RAIN = ['#ff6a8a', '#ffb44a', '#ffe84a', '#7aff9a', '#6ac8ff', '#b46aff'];
+  let heartC = null;
+  function heartImg() {   // 하트 하나 (흰색, 색은 덧칠) — 한 번만
+    if (heartC) return heartC; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.translate(32, 34); g.fillStyle = '#fff';
+    g.beginPath(); g.moveTo(0, 20); g.bezierCurveTo(-34, -2, -18, -30, 0, -12); g.bezierCurveTo(18, -30, 34, -2, 0, 20); g.fill(); return (heartC = c);
+  }
+  const heartP = (x, y, cell, col, o) => P(Object.assign({ x, y, shape: 'emoji', txt: '♥', col, size: cell * 0.09, add: false, life: 1 }, o || {}));
+  const sparkle = (x, y, cell, o) => P(Object.assign({ x, y, shape: 'star', col: pk(RAIN), size: cell * rnd(0.04, 0.08), vr: rnd(-6, 6), life: rnd(0.6, 1.1) }, o || {}));
+  const prismBurst = (x, y, cell, n, sp) => burst(x, y, n, { p: { shape: 'star', size: cell * 0.07, vr: 6, drag: 1.6 }, f: () => ({ col: pk(RAIN) }), v0: 90 * (sp || 1), v1: 240 * (sp || 1), l0: 0.7, l1: 1.2 });
+  Object.assign(F.TRAIL, {
+    ribbonTrail: (x, y, c, cell, k) => { P({ x, y, shape: 'glow', col: c, size: cell * 0.08, life: 0.5 }); if (k % 2) P({ x, y, shape: 'diamond', col: pk([c, '#ffffff', '#ffb0c0']), size: cell * 0.05, vr: 5, vy: rnd(-25, 25), life: 0.7 }); },
+    heartTrail: (x, y, c, cell, k) => { if (k % 3 === 0) heartP(x, y, cell, pk([c, '#ff5a8a', '#ffd0e0']), { vy: -rnd(20, 50), size: cell * 0.08, life: 0.9 }); else sparkle(x, y, cell, { life: 0.6 }); },
+    moonTrail: (x, y, c, cell, k) => { P({ x, y, shape: 'glow', col: '#cfe0ff', size: cell * 0.07, life: 0.6 }); if (k % 4 === 0) P({ x, y, shape: 'crescent', col: '#ffffff', size: cell * 0.12, rot: rnd(0, 7), vr: 3, life: 0.8 }); },
+    rainbowTrail: (x, y, c, cell, k) => { P({ x, y, shape: 'glow', col: RAIN[k % 6], size: cell * 0.07, life: 0.7 }); if (k % 3 === 0) sparkle(x, y, cell); },
+  });
+  Object.assign(HIT, {
+    crimsonSlash(x, y, c, cell) { [-0.6, 0.6, 0].forEach((a, i) => S({ type: 'slash', x, y, ang: a, col: i === 2 ? '#ffffff' : '#ff4a5a', dur: 0.6, len: 2.6, w: 0.11, t0: now() + i * 0.09 })); later(260, () => { S({ type: 'flash', x, y, col: '#ff6a7a', dur: 0.6, r: 1.9 }); burst(x, y, 14, { p: { shape: 'diamond', size: cell * 0.07, vr: 6, drag: 1.6 }, f: () => ({ col: pk(['#ff3a4a', '#ffb0b8', '#ffffff']) }), v0: 120, v1: 260, l0: 0.6, l1: 1 }); }); },
+    amethystBurst(x, y, c, cell) { S({ type: 'flash', x, y, col: '#c08aff', dur: 0.6, r: 2 }); ringS(x, y, '#b46aff', cell, 1.8); burst(x, y, 16, { p: { shape: 'shard', size: cell * 0.1, vr: 4, drag: 1.4 }, f: () => ({ col: pk(['#b46aff', '#e0c0ff', '#ffffff']) }), v0: 110, v1: 260, l0: 0.7, l1: 1.1 }); prismBurst(x, y, cell, 8); },
+    moonSlash(x, y, c, cell) { S({ type: 'slash', x, y, ang: -0.3, col: '#e8f0ff', dur: 0.7, len: 3, w: 0.16 }); later(200, () => { S({ type: 'flash', x, y, col: '#ffffff', dur: 0.6, r: 1.8 }); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; P({ x, y, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, drag: 2, shape: 'crescent', col: '#ffffff', size: cell * 0.14, rot: a, vr: 4, life: 0.9 }); } prismBurst(x, y, cell, 6); }); },
+    heartPop(x, y, c, cell) { S({ type: 'flash', x, y, col: '#ff8ac8', dur: 0.6, r: 1.8 }); ringS(x, y, '#ff5a9a', cell, 1.6); for (let i = 0; i < 10; i++) { const a = rnd(0, TAU), v = rnd(100, 230); heartP(x, y, cell, pk(['#ff5a8a', '#ff9ac8', '#ffffff']), { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, drag: 1.2, size: cell * rnd(0.08, 0.14), life: rnd(0.9, 1.3) }); } prismBurst(x, y, cell, 8); },
+    prismHit(x, y, c, cell) { S({ type: 'flash', x, y, col: '#ffffff', dur: 0.6, r: 2 }); for (let i = 0; i < 3; i++) ringS(x, y, RAIN[i * 2], cell, 1.2 + i * 0.45, { t0: now() + i * 0.08 }); prismBurst(x, y, cell, 18, 1.2); },
+  });
+  Object.assign(F.CHK, {
+    starPrism(x, y, c, cell, B, mover, rd) { S({ type: 'shade', col: '#14082a', a: 0.28, dur: 2 }); add({ type: 'mcircle', x, y, dur: 2.2, cell }); for (let i = 0; i < 6; i++) later(i * 120, () => sparkle(x + rnd(-1.2, 1.2) * cell, y + rnd(-1, 1) * cell, cell, { size: cell * 0.1 })); later(1200, () => { S({ type: 'flash', x, y, col: '#ffffff', dur: 0.6, r: 2.2 }); prismBurst(x, y, cell, 20, 1.3); try { rd.shake(5); } catch (e) {} }); },
+  });
+  Object.assign(F.ULT, {
+    magicalUlt(x, y, c, cell, k) { S({ type: 'shade', col: '#14082a', a: 0.32, dur: 2 }); add({ type: 'mcircle', x, y, dur: 2.2, cell, big: true }); add({ type: 'prism', x, y, dur: 1.8, t0: now() + 0.5 }); later(900, () => { S({ type: 'flash', x, y, col: '#ffffff', dur: 0.7, r: 2.6 }); for (let i = 0; i < 4; i++) ringS(x, y, RAIN[i], cell, 1.6 + i * 0.5, { t0: now() + i * 0.1 }); prismBurst(x, y, cell, 26, 1.5); for (let i = 0; i < 8; i++) { const a = rnd(0, TAU), v = rnd(140, 300); heartP(x, y, cell, pk(RAIN), { vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 1.4, size: cell * 0.12, life: 1.3 }); } }); },
+  });
+  F.FIN.magicalfin = k => { add({ type: 'prism', x: k.cx, y: k.cy, dur: 2.4, wide: true }); k.fw(RAIN, 8); k.rain('star', RAIN, 46); later(900, () => k.rain('emoji', ['#ff8ac8'], 18, () => ({ txt: '♥', add: false, col: pk(['#ff5a8a', '#ffb0d0', '#ffffff']) }))); };
+  Object.assign(F.AMBS, {
+    sparkleAir: (r, c, cell) => Math.random() < 0.15 ? { x: rnd(r.x0, r.x1), y: r.y1, vy: -rnd(10, 22), shape: 'emoji', txt: '♥', col: pk(['#ff9ac8', '#ffd0e0']), size: cell * 0.06, life: rnd(4, 6), add: false, a: 0.45, wob: 12, wf: 1 } : { x: rnd(r.x0, r.x1), y: rnd(r.y0, r.y1), vy: -rnd(4, 12), shape: 'star', col: pk(RAIN), size: cell * rnd(0.025, 0.05), vr: rnd(-2, 2), life: rnd(2.5, 4), a: 0.75, tw: 1 },
+  });
+  Object.assign(F.SIG, {
+    magicCircle(g, R, t, c) {   // 마법진: 두 겹 원 + 회전하는 육망성 + 별점
+      g.strokeStyle = c; g.lineWidth = R * 0.03; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.lineWidth = R * 0.015; g.beginPath(); g.arc(0, 0, R * 0.84, 0, 7); g.stroke();
+      g.save(); g.rotate(t * 0.2); for (let k = 0; k < 2; k++) { g.beginPath(); for (let i = 0; i <= 3; i++) { const a = i / 3 * TAU + k * Math.PI / 3 - Math.PI / 2; i ? g.lineTo(Math.cos(a) * R * 0.8, Math.sin(a) * R * 0.8) : g.moveTo(Math.cos(a) * R * 0.8, Math.sin(a) * R * 0.8); } g.stroke(); } g.restore();
+      g.fillStyle = c; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU - t * 0.1; g.beginPath(); g.arc(Math.cos(a) * R * 0.92, Math.sin(a) * R * 0.92, R * (i % 3 ? 0.02 : 0.04), 0, 7); g.fill(); }
+    },
+  });
+  Object.assign(F.PAD, {
+    starPad(g, R, c) { g.strokeStyle = c; g.lineWidth = R * 0.06; g.beginPath(); g.arc(0, 0, R * 0.9, 0, 7); g.stroke(); g.fillStyle = c; for (let i = 0; i < 5; i++) { g.save(); g.rotate(i / 5 * TAU); g.beginPath(); for (let j = 0; j <= 10; j++) { const a = j / 10 * TAU - Math.PI / 2, r = j % 2 ? R * 0.05 : R * 0.13; j ? g.lineTo(Math.cos(a) * r, -R * 0.9 + Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, -R * 0.9 + Math.sin(a) * r); } g.fill(); g.restore(); } },
+  });
+  Object.assign(F.IDLE, { twinkle: (x, y, c, cell) => { for (let i = 0; i < 4; i++) sparkle(x + rnd(-12, 12), y - rnd(0, cell * 0.3), cell, { vy: -rnd(10, 30), size: cell * 0.05 }); if (Math.random() < 0.3) heartP(x, y - cell * 0.2, cell, c, { vy: -30, size: cell * 0.07 }); } });
+  Object.assign(F.DEP, { ribbonLeave: (x, y, c, cell) => { ringS(x, y + cell * 0.15, c, cell, 0.9, { sq: 0.4 }); for (let i = 0; i < 8; i++) sparkle(x, y, cell, { vx: rnd(-80, 80), vy: -rnd(30, 100), drag: 1.5 }); } });
+  Object.assign(F.LAND, { starLand: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.95, col: c, dur: 0.5, sq: 0.4 }); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; sparkle(x, y + cell * 0.2, cell, { vx: Math.cos(a) * 90, vy: Math.sin(a) * 30, drag: 2 }); } } });
+  Object.assign(F.DIE, { starDust: (x, y, c, cell) => { for (let i = 0; i < 14; i++) sparkle(x + rnd(-0.4, 0.4) * cell, y + rnd(-0.3, 0.3) * cell, cell, { vy: -rnd(20, 70), life: rnd(1, 1.6), size: cell * rnd(0.04, 0.09) }); heartP(x, y - cell * 0.1, cell, '#ffd0e0', { vy: -40, size: cell * 0.14, life: 1.5 }); } });
+  F.GUARD.prismBarrier = { pat: 'stars', col: '#ff9ac8', fx: 'prismFx', word: '프리즘 배리어!' };
+  F.GFX.prismFx = (x, y, c, cell) => { prismBurst(x, y, cell, 12); ringS(x, y, '#ffffff', cell, 1.3); };
+  Object.assign(MJ.ThemeFX.THEMES, {
+    magical: { col: ['#ff8ac8', '#ffd84a'], amb: 'sparkleAir', sigil: 'magicCircle',
+      trail: { K: 'electric', R: 'ribbonTrail', C: 'sparkle', H: 'feathers', E: 'moonTrail', A: 'rainbowTrail', P: 'heartTrail' },
+      hit: { K: 'lightningChain', R: 'crimsonSlash', C: 'amethystBurst', H: 'featherBurst', E: 'moonSlash', A: 'prismHit', P: 'heartPop' }, chk: 'starPrism', fin: 'magicalfin', ult: 'magicalUlt',
+      words: { cap: ['매지컬 펀치!', '반짝반짝!', '사랑의 힘!'], chk: ['정의의 이름으로!', '마법진 전개!'], win: ['우리 마법은 무적이야!'], ult: ['프리즘 하모니!', '매지컬 피날레!'], combo: ['연속 마법!'] } },
+  });
+  F.P_COL.magical = MGC;
+  MJ.ThemeFX.EXTRA.magical = { pad: 'starPad', pc: null, dep: 'ribbonLeave', land: { all: 'starLand' }, die: 'starDust', guard: 'prismBarrier', idle: 'twinkle' };
   Object.assign(MJ.ThemeFX.THEMES, {
     halloween: { col: ['#ff8a1a', '#b46aff'], amb: 'hauntair', sigil: 'moonsigil',
       trail: { K: 'batTrail', R: 'electric', C: 'witchSpark', H: 'hellfire', E: 'sandTrail', A: 'moonDust', P: 'candyTrail' },
@@ -251,6 +310,11 @@ MJ.SkinFX2 = (function () {
     if (sk === 'dragons') {
       capN[side]++;
       if (capN[side] % 3 === 0) later(1500, () => { add({ type: 'flight', dur: 3.2, side, n: 3, ty: midY(rd) }); say((B.x0 + B.x1) / 2, midY(rd), '용기사단 편대 비행!', '#ffb43a', 0.44, 0.5); });
+    }
+    if (sk === 'magical') {   // v4.47 잡을 때마다 무지개 별 · 세 번째 잡기마다 합동 마법 '프리즘 하모니'
+      mgN[side]++;
+      later(420, () => { prismBurst(x, y, cell, 10); heartP(x, y - cell * 0.3, cell, '#ff8ac8', { vy: -60, size: cell * 0.16, life: 1.2 }); });
+      if (mgN[side] % 3 === 0) later(1300, () => { const cx = (B.x0 + B.x1) / 2, cy = midY(rd); add({ type: 'prism', x: cx, y: cy, dur: 2.4, wide: true }); add({ type: 'mcircle', x: cx, y: cy, dur: 2.4, cell, big: true }); say(cx, cy, '프리즘 하모니!', '#ffe0f0', 0.5, 0.5); });
     }
     if (sk === 'halloween') {   // v4.46 잡을 때마다 박쥐 떼 · 세 번째 잡기마다 보름달
       hwN[side]++;
@@ -331,6 +395,20 @@ MJ.SkinFX2 = (function () {
     g.fillStyle = 'rgba(200,150,80,.35)'; [[-20, -10, 12], [18, 14, 9], [8, -26, 6], [-6, 26, 7], [28, -6, 5]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
     return (moonC = c);
   }
+  Object.assign(DRAW, {   // v4.47 마법소녀: 마법진 · 무지개 빛기둥
+    mcircle(g, f, e, u, cell) { const a = u > 0.75 ? (1 - u) / 0.25 : clamp(e / 0.3, 0, 1), R = cell * (f.big ? 2.2 : 1.5) * (0.6 + 0.4 * ease(e / 0.5));
+      g.save(); g.translate(f.x, f.y); g.scale(1, 0.5); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.lineWidth = cell * 0.04;
+      for (let k = 0; k < 2; k++) { g.save(); g.rotate((k ? -1 : 1) * e * 1.2); g.strokeStyle = RAIN[(k * 3 + Math.floor(e * 6)) % 6]; g.beginPath(); g.arc(0, 0, R * (k ? 0.72 : 1), 0, 7); g.stroke();
+        g.beginPath(); for (let i = 0; i <= 5; i++) { const q = (i * 2 % 5) / 5 * TAU - Math.PI / 2; i ? g.lineTo(Math.cos(q) * R * 0.7, Math.sin(q) * R * 0.7) : g.moveTo(Math.cos(q) * R * 0.7, Math.sin(q) * R * 0.7); } if (!k) g.stroke(); g.restore(); }
+      g.fillStyle = '#ffffff'; for (let i = 0; i < 12; i++) { const q = i / 12 * TAU + e * 0.8; g.beginPath(); g.arc(Math.cos(q) * R * 0.86, Math.sin(q) * R * 0.86, cell * 0.035, 0, 7); g.fill(); }
+      g.restore(); },
+    prism(g, f, e, u, cell, B) { const a = u > 0.7 ? (1 - u) / 0.3 : clamp(e / 0.25, 0, 1), w = cell * (f.wide ? 0.5 : 0.3);
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 6; i++) { const ang = f.wide ? -Math.PI / 2 + (i - 2.5) * 0.28 + Math.sin(e * 1.5) * 0.1 : -Math.PI / 2 + (i - 2.5) * 0.12, L = Math.hypot(B.x1 - B.x0, B.y1 - B.y0);
+        g.save(); g.translate(f.x, f.y); g.rotate(ang); g.globalAlpha = a * 0.55; const gr = g.createLinearGradient(0, 0, L, 0); gr.addColorStop(0, RAIN[i]); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr;
+        g.beginPath(); g.moveTo(0, -w * 0.15); g.lineTo(L, -w); g.lineTo(L, w); g.lineTo(0, w * 0.15); g.fill(); g.restore(); }
+      g.globalAlpha = a; g.drawImage(MJ.glowSprite('#ffffff'), f.x - cell, f.y - cell, cell * 2, cell * 2); g.restore(); },
+  });
   Object.assign(DRAW, {
     moon(g, f, e, u, cell) { const a = u > 0.8 ? (1 - u) / 0.2 : clamp(e / 0.6, 0, 1), R = cell * (f.big ? 2 : 1.4) * (0.8 + 0.2 * ease(e / 0.8)), y = f.y + (1 - ease(e / 0.9)) * cell * 1.2;
       g.save(); g.globalAlpha = a * 0.9; g.imageSmoothingQuality = 'low'; const z = MJ.LITE ? 1.5 : 2.1; g.drawImage(moonImg(), f.x - R * z, y - R * z, R * z * 2, R * z * 2); g.restore();   // 휴대폰은 달무리를 좁게
@@ -347,6 +425,6 @@ MJ.SkinFX2 = (function () {
     FX = FX.filter(f => t < f.t0 + f.dur);
     FX.forEach(f => { const e = t - f.t0; if (e < 0) return; try { DRAW[f.type](g, f, e, clamp(e / f.dur, 0, 1), cell, B, rd); } catch (er) { console.warn('skinfx2', f.type, er); f.dur = 0; } });
   }
-  function reset() { gen++; FX = []; hand = { cho: [], han: [] }; capN = { cho: 0, han: 0 }; hwN = { cho: 0, han: 0 }; }
+  function reset() { gen++; FX = []; hand = { cho: [], han: [] }; capN = { cho: 0, han: 0 }; hwN = { cho: 0, han: 0 }; mgN = { cho: 0, han: 0 }; }
   return { cage: (x, y) => add({ type: 'cage', x, y, dur: 2.2 }), capture, wake, check, finale, under, reset, busy: () => FX.length > 0, _rank: rankHand, _draw: draw1, _card: cardImg };
 })();

@@ -19,12 +19,16 @@ MJ.SkinPick = (function () {
   let box = null;
   const L = () => MJ.Store.get().loadout;
   const curOf = sd => { const c = {}; MJ.CONFIG.skinnableTypes.forEach(t => { const id = L().skins[sd][t]; c[id] = (c[id] || 0) + 1; }); return Object.keys(c).sort((a, z) => c[z] - c[a])[0]; };
-  function close() { if (box) { box.remove(); box = null; } }
+  let blocked = null, blockedBy = '', redraw = null;
+  function close() { if (box) { box.remove(); box = null; } redraw = null; }
+  /* v4.47 멀티: 상대가 고른 스킨은 막음 */
+  function setBlocked(id, by) { blocked = id || null; blockedBy = by || '상대'; if (redraw) redraw(); }
+  function refresh() { if (redraw) redraw(); }
   const isOpen = () => !!box;
   /* v4.25 멀티: 상대 상태(꾸미는 중 / 준비 완료) 표시 바꾸기 */
   function setStatus(html) { const n = box && box.querySelector('.skpk-opp'); if (n) n.innerHTML = html; }
   function open(o) {
-    o = o || {}; close();
+    o = o || {}; close(); blocked = o.blocked || null; blockedBy = o.blockedBy || '상대';
     const sides = o.sides || ['cho', 'han'];
     let side = o.focus && sides.includes(o.focus) ? o.focus : sides[0];
     box = document.createElement('div'); box.className = 'skpk';
@@ -52,15 +56,18 @@ MJ.SkinPick = (function () {
       const cur = curOf(side);
       const list = MJ.Registry.list('skin', s => !s.types && !s.hidden).sort((a, z) => (z.sprite ? 1 : 0) - (a.sprite ? 1 : 0));
       list.forEach(sk => {
-        const c = document.createElement('button'); c.className = 'skpk-card' + (sk.id === cur ? ' on' : '');
+        const blk = sk.id === blocked;
+        const c = document.createElement('button'); c.className = 'skpk-card' + (sk.id === cur ? ' on' : '') + (blk ? ' blk' : '');
         const cv = document.createElement('canvas'); cv.width = cv.height = 120;
         const nm = document.createElement('b'); nm.textContent = sk.name;
         c.appendChild(cv); c.appendChild(nm);
         if (sk.sprite) { const tg = document.createElement('i'); tg.textContent = '🎬'; c.appendChild(tg); }
+        if (blk) { const bl = document.createElement('em'); bl.className = 'skpk-blk'; bl.textContent = blockedBy + ' 선택'; c.appendChild(bl); }
         const piece = { s: side, t: 'H' };
         cv._draw = () => { try { MJ.UI.thumbPiece(cv, piece, sk); } catch (e) {} };
         cvs.push(cv); if (io) io.observe(cv); else cv._draw();
         c.onclick = () => {
+          if (sk.id === blocked) { MJ.Audio.sfx('button'); MJ.UI.toast(`${blockedBy}님이 고른 스킨이에요. 다른 스킨을 골라 주세요`, 2200); return; }
           (o.bothSides ? ['cho', 'han'] : [side]).forEach(sd => MJ.applySkinSide(L(), sd, sk.id));
           MJ.Store.save(); MJ.emit && MJ.emit('loadout');
           try { MJ.Assets.preloadLoadout(L()); } catch (e) {}
@@ -77,7 +84,7 @@ MJ.SkinPick = (function () {
     MJ.Assets.onLoad(() => { if (!box || !grid.isConnected) return; const r = grid.getBoundingClientRect();
       cvs.forEach(cv => { const q = cv.getBoundingClientRect(); if (q.bottom > r.top - 200 && q.top < r.bottom + 200) cv._draw(); }); });
     const rnd = document.createElement('button'); rnd.className = 'btn skpk-rnd'; rnd.textContent = '🎲 랜덤';
-    rnd.onclick = () => { const all = MJ.Registry.list('skin', s => !s.types && !s.hidden && s.sprite); const sk = all[(Math.random() * all.length) | 0];
+    rnd.onclick = () => { const all = MJ.Registry.list('skin', s => !s.types && !s.hidden && s.sprite && s.id !== blocked); const sk = all[(Math.random() * all.length) | 0];
       (o.bothSides ? ['cho', 'han'] : [side]).forEach(sd => MJ.applySkinSide(L(), sd, sk.id)); MJ.Store.save(); MJ.emit && MJ.emit('loadout'); MJ.Audio.sfx('select'); drawTabs(); drawGrid(); o.onPick && o.onPick(sk, side); };
     foot.appendChild(rnd);
     if (o.cancel) { const cb = document.createElement('button'); cb.className = 'btn skpk-no'; cb.textContent = '취소'; cb.onclick = () => { MJ.Audio.sfx('button'); close(); o.onCancel && o.onCancel(); }; foot.appendChild(cb); }
@@ -92,7 +99,8 @@ MJ.SkinPick = (function () {
       const upd = () => { ok.textContent = `${lab} (${left})`; };
       upd(); tmr = setInterval(() => { if (!box) { clearInterval(tmr); return; } left--; if (left <= 0) ok.onclick(); else upd(); }, 1000);
     }
+    redraw = () => { if (box) { drawTabs(); drawGrid(); } };
     drawTabs(); drawGrid();
   }
-  return { open, close, isOpen, setStatus };
+  return { open, close, isOpen, setStatus, setBlocked, refresh };
 })();

@@ -142,12 +142,26 @@ MJ.UI = (function () {
       const m = document.createElement('canvas'); m.width = c.width; m.height = c.height; m.getContext('2d').drawImage(c, 0, 0);
       thumbMemo.set(tk, m); if (thumbMemo.size > 220) thumbMemo.delete(thumbMemo.keys().next().value);
     };
+    // v4.47 휴대폰: 스킨 카드 그림을 기기에 저장해 두고 다시 씀 → 고르기 창을 열 때마다 스킨마다 큰 시트(수십 MB)를 풀지 않음
+    const pk = tk && sp && MJ.LITE ? 'mjthumb|' + MJ.CONFIG.version + '|' + tk : null;
+    if (pk && !thumbMemo.has(tk)) {
+      let url = null; try { url = localStorage.getItem(pk); } catch (e) {}
+      if (url) {
+        const im = new Image(); im.onload = () => { const m = document.createElement('canvas'); m.width = c.width; m.height = c.height; m.getContext('2d').drawImage(im, 0, 0, c.width, c.height); thumbMemo.set(tk, m); g.clearRect(0, 0, c.width, c.height); g.drawImage(m, 0, 0); }; im.src = url;
+        MJ.PieceArt.draw(g, c.width / 2, c.height / 2, c.width * 0.38, piece, { skin, king, aura: false, noSprite: true }); return;
+      }
+    }
     if (sp && !MJ.Assets.img(sp.sheet)) { MJ.PieceArt.draw(g, c.width / 2, c.height / 2, c.width * 0.38, piece, { skin, king, aura: false }); return; }   // 시트 오는 중: 임시 그림(보관 안 함)
     if (sp && MJ.Assets.img(sp.sheet)) {
       // 변신한 모습으로 크게 (칸 크기와 상관없이 캐릭터 키 기준)
       const r = c.width * 0.21;
       MJ.PieceArt.draw(g, c.width / 2, c.height / 2 + c.height * 0.03, r, piece, { skin, anim: anim || sp.thumb, noBadge: true });
-      done(); return;
+      done();
+      if (pk) try {   // 저장 (오래된 버전 것은 지움)
+        for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('mjthumb|') && !k.startsWith('mjthumb|' + MJ.CONFIG.version + '|')) localStorage.removeItem(k); }
+        localStorage.setItem(pk, c.toDataURL('image/webp', 0.86));
+      } catch (e) {}
+      return;
     }
     MJ.PieceArt.draw(g, c.width / 2, c.height / 2, c.width * 0.38, piece, { skin, king, aura: false });
     if (!skin || !skin.image || MJ.Assets.status(MJ.Assets.fill(skin.image, { side: piece.s, type: piece.t, id: skin.id })) !== 'loading') done();

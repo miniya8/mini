@@ -76,6 +76,7 @@ MJ.Lobby = (function () {
       case 'skpick': pillOff(); if (MJ.Net.role() === 'guest') { oppPick = 'picking'; openPick(() => { MJ.Net.send({ t: 'loadout', loadout: store().loadout }); MJ.Net.send({ t: 'skready' }); }); } break;
       case 'skready': oppPick = 'ready'; showOppPick(); if (MJ.Net.role() === 'host') { pickReady.opp = true; hostPickGo(); } break;
       case 'skstate': oppPick = d.s; showOppPick(); break;
+      case 'skcur': oppSkin = { id: d.id, active: !!d.active }; applyBlock(); break;   // v4.47 상대가 고른 스킨
       case 'sync-req': if (MJ.Net.role() === 'host') sendSync(); break;
       case 'rematch':
         rematch.opp = true; rmEmit();
@@ -202,6 +203,25 @@ MJ.Lobby = (function () {
   /* 기물 스킨 고르기 창 (설정에서 끄면 바로 준비 완료) */
   /* v4.25: 상대가 꾸미는 중인지 표시 — 고르기 창 위쪽 줄 + 내가 먼저 끝냈을 땐 화면 가운데 대기 표시 */
   let oppPick = '', waitEl = null;
+  /* v4.47 같은 스킨 막기: 고르는 동안 서로 지금 스킨을 알려 주고, 상대가 쓰는 스킨은 고를 수 없게 함
+     둘이 같으면: 직접 고른 쪽이 우선, 둘 다 직접 골랐거나 둘 다 그대로면 참가자가 다른 스킨으로 바꿈 */
+  let oppSkin = null, myActive = false;
+  const mainSkin = lo => { const c = {}; MJ.CONFIG.skinnableTypes.forEach(t => { const id = lo && lo.skins && lo.skins.cho && lo.skins.cho[t]; if (id) c[id] = (c[id] || 0) + 1; }); return Object.keys(c).sort((a, z) => c[z] - c[a])[0]; };
+  function sendCur() { MJ.Net.send({ t: 'skcur', id: mainSkin(store().loadout), active: myActive }); }
+  function applyBlock() {
+    if (!oppSkin) return;
+    if (MJ.SkinPick && MJ.SkinPick.setBlocked) MJ.SkinPick.setBlocked(oppSkin.id, oppName());
+    const mine = mainSkin(store().loadout);
+    if (mine !== oppSkin.id) return;
+    const yieldMe = oppSkin.active && !myActive ? true : !oppSkin.active && myActive ? false : MJ.Net.role() === 'guest';
+    if (!yieldMe) return;
+    const all = MJ.Registry.list('skin', s => !s.types && !s.hidden && s.sprite && s.id !== oppSkin.id); if (!all.length) return;
+    const sk = all[(Math.random() * all.length) | 0], L = store().loadout;
+    ['cho', 'han'].forEach(sd => MJ.applySkinSide(L, sd, sk.id)); MJ.Store.save(); MJ.emit && MJ.emit('loadout');
+    if (MJ.SkinPick && MJ.SkinPick.isOpen()) MJ.SkinPick.refresh();
+    MJ.UI.toast(`${oppName()}님이 고른 스킨이라 '${sk.name}'(으)로 바꿨어요`, 2600);
+    sendCur();
+  }
   const oppName = () => (opp ? opp.nick : '상대');
   function oppPickHtml() {
     return oppPick === 'ready' ? `<span class="ok">✅ ${oppName()}님 준비 완료</span>`
@@ -221,10 +241,13 @@ MJ.Lobby = (function () {
   function openPick(done0) {
     const done = () => { MJ.Net.send({ t: 'skstate', s: 'ready' }); done0(); showWait(); };
     MJ.Net.send({ t: 'skstate', s: 'picking' });
-    if (store().settings.skinPickStart === false || !MJ.SkinPick) { done(); return; }
+    myActive = false; sendCur();
+    if (store().settings.skinPickStart === false || !MJ.SkinPick) { applyBlock(); done(); return; }
     MJ.UI.closeModal && MJ.UI.closeModal();
     MJ.SkinPick.open({ sides: ['cho', 'han'], focus: 'cho', bothSides: true, okLabel: '✅ 준비 완료', timer: 40,
-      note: '진영은 선공 정하기로 정해져요 · 고른 스킨이 내 기물에 쓰여요', status: oppPickHtml(), onDone: done });
+      note: '진영은 선공 정하기로 정해져요 · 고른 스킨이 내 기물에 쓰여요 · 상대가 고른 스킨은 고를 수 없어요', status: oppPickHtml(),
+      blocked: oppSkin && oppSkin.id, blockedBy: oppName(), onPick: () => { myActive = true; sendCur(); }, onDone: () => { applyBlock(); done(); } });
+    applyBlock();
   }
   function launch(hostSide) {
     const R = store().room;

@@ -1992,3 +1992,7 @@ body.spc-cover #scr-game, body.spc-cover #fxOverlay { visibility: hidden; }
 
 /* v4.45.2 스킬 칸 번개 개수: 번개와 숫자가 위아래로 쌓여 '다음 30수' 글자와 겹치던 것 → 한 줄로 */
 .sp-head b { display: inline-flex; align-items: center; justify-content: center; gap: 1px; line-height: 1; }
+
+/* v4.47 멀티: 상대가 고른 스킨 카드 */
+.skpk-card.blk { opacity: .42; filter: grayscale(.7); }
+.skpk-card .skpk-blk { position: absolute; left: 4px; right: 4px; top: 40%; padding: 3px 2px; border-radius: 6px; background: rgba(20,10,30,.86); color: #ffd2e0; font-style: normal; font-size: 11px; font-weight: 800; text-align: center; }

@@ -23,9 +23,10 @@
 MJ.SkinFX = (function () {
   const BEAST = { K: ['황룡', '#ffd86a'], R: ['청룡', '#5ab8ff'], C: ['주작', '#ff6a2a'], H: ['기린', '#ffe14a'], E: ['현무', '#3ad0d0'], A: ['해태', '#ff9a3a'], P: ['백호', '#eef6ff'] };
   // v4.43 각성하면 바뀌는 동작 (시트에 그 줄이 없으면 원래 동작)
-  const WAKE = { beasts: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, dragons: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, cards: { attack: 'ult', dance: 'bidle' } };
+  const WAKE = { beasts: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, dragons: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, magical: { attack: 'batk', dance: 'bidle', move: 'bidle' }, cards: { attack: 'ult', dance: 'bidle' } };
   const WNAME = { beasts: BEAST,
     dragons: { K: ['황금 화염룡', '#ffb43a'], R: ['번개룡', '#4ac8ff'], C: ['용암룡', '#ff5a1a'], H: ['바람룡', '#b8f4e4'], E: ['얼음룡', '#9fe8ff'], A: ['수정룡', '#d8b8ff'], P: ['꼬마 보라룡', '#b45aff'] },
+    magical: { K: ['황금 번개 소녀', '#ffd84a'], R: ['진홍 검 소녀', '#ff4a5a'], C: ['자수정 포격 소녀', '#b46aff'], H: ['페가수스 기사', '#7ad0ff'], E: ['초승달 소녀', '#e8f0ff'], A: ['수호 천사', '#ffe0ec'], P: ['하트 망치 소녀', '#ff8ac8'] },
     cards: { K: ['킹', '#ffd86a'], R: ['스페이드 에이스', '#9fb4ff'], C: ['클로버 에이스', '#8adf7a'], H: ['다이아 에이스', '#ff6a5a'], E: ['하트 에이스', '#ff8ab8'], A: ['하트 퀸', '#ff5a6a'], P: ['잭', '#ffe08a'] } };
   const pend = new Map();
   let awake = new Set();
