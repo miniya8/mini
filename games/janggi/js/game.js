@@ -508,11 +508,11 @@ MJ.Game = (function () {
     if (m.cap) flying.add(m.cap.id);
     if (MJ.Mood && !m.cap) MJ.Mood.quiet(side);
     // v4.11: 잡으면서 장군이면 필살 연출 (가장 화려한 단계)
-    let givesCheck = false;
-    if (m.cap) { const kI = st.board.findIndex(q => q && q.t === 'K' && q.s !== side); givesCheck = kI >= 0 && R.genMoves(st.board, side).some(x => x.to === kI); }
+    let givesCheck = false, tauntCheck = false;
+    { const kI = st.board.findIndex(q => q && q.t === 'K' && q.s !== side), chk = kI >= 0 && R.genMoves(st.board, side).some(x => x.to === kI); if (m.cap) givesCheck = chk; else tauntCheck = chk; }   // v4.48.1 잡지 않고 장군 → 도발 동작
     if (MJ.Mood && m.cap) MJ.Mood.capture({ ply: st.ply + 1, side, piece, cap: m.cap, check: givesCheck });
     rd.animateMove(m, piece, {
-      check: givesCheck,
+      check: givesCheck, taunt: tauntCheck,
       depart: () => {   // v4.43 변신을 마치고 실제로 달려 나갈 때 궤적·발자국이 시작됨 (전에는 변신 중에 먼저 나왔음)
         if (MJ.Zodiac) MJ.Zodiac.move(rd, m, piece, side, lo());
         if (MJ.SkinFX) MJ.SkinFX.move(rd, m, piece, side, lo());

@@ -643,7 +643,7 @@ MJ.Renderer = function (canvas, opt) {
       lastDanceStart = t;
       const v = speed(), A = sp.anims, D = n => MJ.animDur(sp, n) / v;
       const seq = spk && (!A.dance || Math.random() < 0.8) ? MJ.Special.routine(sp, v)
-        : [{ an: 'transform', dur: D('transform') }, { an: 'dance', dur: 2 * D('dance'), loop: true }, { an: 'revert', dur: D('revert') }];
+        : (mid => [{ an: 'transform', dur: D('transform') }, { an: mid, dur: 2 * D(mid), loop: true }, { an: 'revert', dur: D('revert') }])(A.taunt && Math.random() < 0.4 ? 'taunt' : 'dance');   // v4.48.1 도발 동작이 있으면 가끔 도발
       dancers.set(i, { id: p.id, sp, t0: t, seq, spk, end: t + seq.reduce((a, b) => a + b.dur, 0) });
       if (t - lastDanceSfx > 6 && canvas.id === 'gameCanvas' && canvas.offsetParent) {
         lastDanceSfx = t;
@@ -780,13 +780,13 @@ MJ.Renderer = function (canvas, opt) {
     try { MJ.Audio.play('slam', { vol: 0.28, rate: 1.25 + i * 0.12 }); } catch (e) {}
   }
   /* v4.20 원거리 명중: 시트의 폭발(boom) 줄을 맞은 자리에서 한 번 재생 */
-  function boomAt(piece, sp, x, y, big) {
+  function boomAt(piece, sp, x, y, big, alt) {
     if (!sp || !sp.anims || !sp.anims.boom) {
       const sk = skinFor(piece); if (!big && sk && sk.upg && MJ.VFX && MJ.VFX.skinHit) MJ.VFX.skinHit(x, y, sk.upg.fx, (sk.projGlow && (sk.projGlow[piece.t] || sk.projGlow.all)) || auraOf(piece.s), 1, cell, self);
       return;
     }
     const B = actor(piece, 0); B.x = x; B.y = y; B.sp = sp; B.proj = true; B.rot = 0; B.pscale = big ? 1.45 : 1.05;
-    const d = play(B, big && sp.anims.boom2 ? 'boom2' : 'boom'); B.until = clock + d + 0.05;
+    const d = play(B, alt && sp.anims[alt] ? alt : big && sp.anims.boom2 ? 'boom2' : 'boom'); B.until = clock + d + 0.05;   // v4.48.1 alt: 근접 타격2(boom3)
     const sk = skinFor(piece), c = (sk && sk.projGlow && (sk.projGlow[piece.t] || sk.projGlow.all)) || auraOf(piece.s);
     self.fx('ring', { x, y, color: c, life: big ? 0.55 : 0.35 });
   }
@@ -807,8 +807,8 @@ MJ.Renderer = function (canvas, opt) {
     knock(V, ux, uy);
     cb.impact && cb.impact();
   }
-  function shoot(A, piece, sp, tx, ty, fly, hop) {
-    const P = actor(piece, 0); P.x = A.x; P.y = A.y - radius(piece) * 0.2; P.sp = sp; P.proj = true; P.anim = 'proj'; P.t0 = clock; P.loop = true;
+  function shoot(A, piece, sp, tx, ty, fly, hop, alt) {
+    const P = actor(piece, 0); P.x = A.x; P.y = A.y - radius(piece) * 0.2; P.sp = sp; P.proj = true; P.anim = alt && sp.anims.proj2 ? 'proj2' : 'proj'; P.t0 = clock; P.loop = true;   // v4.48.1 alt: 특수 발사체(proj2)
     if (!sp.anims.proj) { P.orb = (skinFor(piece).projStyle || {})[piece.t] || true; P.proj = false; }
     P.rot = Math.atan2(ty - P.y, tx - P.x); P.scale = 1;
     const sk = skinFor(piece);
@@ -855,7 +855,7 @@ MJ.Renderer = function (canvas, opt) {
         for (let i = 0; i < hits; i++) {
           const lastHit = i === hits - 1;
           const fly = Math.max(0.16, dist / (cell * (lastHit ? 12 : 17))) / spd;
-          const P = shoot(A, piece, sp, V.x, V.y, fly, lastHit ? 0 : cell * 0.25 * (i % 2 ? 1 : -1));
+          const P = shoot(A, piece, sp, V.x, V.y, fly, lastHit ? 0 : cell * 0.25 * (i % 2 ? 1 : -1), lastHit && tier === 3);
           yield fly;
           remove(P);
           boomAt(piece, sp, V.x, V.y, lastHit);
@@ -909,6 +909,7 @@ MJ.Renderer = function (canvas, opt) {
             for (let i = 0; i < hits - 1; i++) {
               yield wait;
               comboHit(V, i + 1, ux, uy, pal);
+              if (sp.anims.boom3) boomAt(piece, sp, V.x, V.y, false, 'boom3');
               if (vari === 2 && i % 2 === 0) { squash(A, 'crouch', 0.12 / spd); tween(A, A.x, A.y, 0.16 / spd, cell * 0.25); } // 변형: 짧게 뛰어 이어치기
               yield 0.05 / spd;
               quick();
@@ -917,6 +918,7 @@ MJ.Renderer = function (canvas, opt) {
               // 상대 띄우기·밀어내기
               yield wait;
               comboHit(V, hits, ux, uy, pal);
+              if (sp.anims.boom3) boomAt(piece, sp, V.x, V.y, false, 'boom3');
               const push = cell * (vari === 1 ? 0.45 : 0.3);
               tween(V, V.x + ux / ul * push, V.y + uy / ul * push, 0.34 / spd, cell * (vari === 0 ? 0.6 : 0.35));
               if (V.sp) play(V, 'hit');
@@ -997,6 +999,7 @@ MJ.Renderer = function (canvas, opt) {
         tween(A, A.x, A.y, pose, cell * (V ? 0.3 : 0.18)); yield pose;
         squash(A, 'land', 0.16 / spd); yield 0.1 / spd;
       }
+      if (sp && !V && cb.taunt && sp.anims.taunt) { A.flip = defaultFlip(piece); yield Math.min(1.4 / spd, play(A, 'taunt')); }   // v4.48.1 장군 부른 기물이 도발
       if (sp) yield play(A, 'revert');
       remove(A);
       hiddenIdx.delete(m.to);
@@ -1489,7 +1492,7 @@ MJ.Renderer = function (canvas, opt) {
       const fl = a.flashT != null ? Math.max(0, 1 - (clock - a.flashT) / 0.22) : 0;
       if (a.orb) drawOrb(a);
       else if (a.proj) {
-        const Lf = a.anim === 'proj' && Math.cos(a.rot || 0) < -0.01;
+        const Lf = (a.anim === 'proj' || a.anim === 'proj2') && Math.cos(a.rot || 0) < -0.01;
         if (a.glow) {   // v4.20 발사체 빛 꼬리: 미리 그린 빛 그림을 지나온 자리에 몇 장 찍음 (가벼움)
           const S = radius(a.piece) * 3.2 * (a.pscale || 1), tr = a.trail || (a.trail = []);
           tr.push([a.x, a.y]); if (tr.length > 7) tr.shift();

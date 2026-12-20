@@ -102,6 +102,7 @@ MJ.Theater = (function () {
     } else {
       S('변신', dur(A, 'transform'), () => play(A, 'transform'));
       if (A.sp.anims.dance) S('대기 댄스', dur(A, 'dance') * 2, () => play(A, 'dance', true));
+      if (A.sp.anims.taunt) S('도발', dur(A, 'taunt') * 2, () => play(A, 'taunt', true));
       S('이동', 1.3, () => play(A, 'move', true), k => { A.x = 0.27 + (0.56 - 0.27) * k; });
       const at = dur(A, 'attack');
       S('공격', at, () => { play(A, 'attack'); }, k => { if (k > 0.45 && B.anim !== 'hit' && B.sp) { play(B, 'hit'); MJ.Audio.sfx('capture'); } });

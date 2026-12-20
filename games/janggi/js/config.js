@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.48.0',
+  version: '4.48.1',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -137,7 +137,7 @@ MJ.ANIM_RATE = {   // [초당 칸, 최소 초, 최대 초]
   // transform·revert(변신·복귀)는 v4.44.1 에서 예전 속도(시트의 fps 그대로)로 되돌림
   attack: [8.6, 0.95, 1.5], ranged: [8, 1.1, 1.6], ult: [7.5, 1.3, 1.8],
   hit: [8, 0.42, 0.8], death: [6.6, 0.8, 1.3], dance: [6.2, 0, 2.2], awake: [4.6, 1.2, 1.8], gift: [6.5, 1.2, 2.0],
-  move: [9.5, 0, 0], proj: [11, 0, 0], boom: [9, 0.45, 0.95], boom2: [7.5, 0.6, 1.0], bidle: [6, 0, 0], didle: [6, 0, 0], batk: [7.2, 0.95, 1.6], datk: [8, 0.95, 1.5],
+  move: [9.5, 0, 0], proj: [11, 0, 0], boom: [9, 0.45, 0.95], boom2: [7.5, 0.6, 1.0], boom3: [9, 0.45, 0.95], proj2: [11, 0, 0], taunt: [6.2, 0.8, 1.6], bidle: [6, 0, 0], didle: [6, 0, 0], batk: [7.2, 0.95, 1.6], datk: [8, 0.95, 1.5],
 };
 MJ.animFps = function (sp, an) {
   const A = sp && sp.anims && sp.anims[an]; if (!A) return 9;

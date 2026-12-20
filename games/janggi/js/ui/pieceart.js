@@ -241,7 +241,7 @@ MJ.PieceArt = (function () {
         if (o.aura !== false) aura(g, r, side, isToken ? 'token' : 'unit', o.glowPulse);
         if (!isToken && !!o.flip !== (sp.face < 0)) g.scale(-1, 1); // 시트가 왼쪽을 보면(face:-1) 반대로, 장기알 상태는 뒤집지 않음
         const T = MJ.CONFIG.team || {}, sc = MJ.CONFIG.sides[side].aura || MJ.CONFIG.sides[side].color;
-        const body = !isToken && !['transform', 'revert', 'death', 'proj'].includes(an); // 몸이 보이는 프레임만
+        const body = !isToken && !['transform', 'revert', 'death', 'proj', 'proj2'].includes(an); // 몸이 보이는 프레임만
         // 빠른 길: 외곽선·빛을 미리 구운 프레임 한 장만 그림 (그림자 그리기를 매 프레임 5번씩 하던 것이 랙의 원인)
         if (!o.selected || MJ.LITE) {   // v4.45.2 휴대폰은 고른 기물도 구운 그림(금빛 테두리)으로
           const dS = body && o.aura !== false && T.unitOutline ? Math.max(1.5, r * 0.07) / k : 0;

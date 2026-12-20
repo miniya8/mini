@@ -23,7 +23,7 @@
 MJ.SkinFX = (function () {
   const BEAST = { K: ['황룡', '#ffd86a'], R: ['청룡', '#5ab8ff'], C: ['주작', '#ff6a2a'], H: ['기린', '#ffe14a'], E: ['현무', '#3ad0d0'], A: ['해태', '#ff9a3a'], P: ['백호', '#eef6ff'] };
   // v4.43 각성하면 바뀌는 동작 (시트에 그 줄이 없으면 원래 동작)
-  const WAKE = { beasts: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, dragons: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, magical: { attack: 'batk', dance: 'bidle', move: 'bidle' }, joseon: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, cards: { attack: 'ult', dance: 'bidle' } };
+  const WAKE = { beasts: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, dragons: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, magical: { attack: 'batk', dance: 'bidle', move: 'bidle' }, joseon: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle', proj: 'proj2' }, cards: { attack: 'ult', dance: 'bidle' } };
   const WNAME = { beasts: BEAST,
     dragons: { K: ['황금 화염룡', '#ffb43a'], R: ['번개룡', '#4ac8ff'], C: ['용암룡', '#ff5a1a'], H: ['바람룡', '#b8f4e4'], E: ['얼음룡', '#9fe8ff'], A: ['수정룡', '#d8b8ff'], P: ['꼬마 보라룡', '#b45aff'] },
     joseon: { K: ['천제 해모수', '#ffd84a'], R: ['웅녀의 장사', '#e0a060'], C: ['해치 화포수', '#ff6a2a'], H: ['삼족오 기수', '#ffb02a'], E: ['바리공주', '#ff7a9a'], A: ['백호 여무사', '#7ad0ff'], P: ['도깨비 대장', '#4ac0ff'] },
