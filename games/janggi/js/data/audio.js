@@ -47,6 +47,7 @@ MJ.register('sfx', [
   { id: 'capture_joseon_C', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 3.85, dur: 1.332 },
   { id: 'capture_joseon_H', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 5.4, dur: 0.94 },
   { id: 'capture_joseon_E', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 6.55, dur: 0.836 },
+  { id: 'dance_joseon', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 0.0, dur: 1.437 },   // v4.48 조선 설화 영웅전 승리 춤
   { id: 'move_joseon_H', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 7.6, dur: 0.94 },
   { id: 'transform_warlord', buf: true, sprite: 'assets/audio/sfx/pack_warlord.mp3', start: 0.0, dur: 1.332 },
   { id: 'transform_mecha', buf: true, sprite: 'assets/audio/sfx/pack_mecha.mp3', start: 0.0, dur: 1.149 },

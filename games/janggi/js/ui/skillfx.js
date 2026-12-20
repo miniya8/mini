@@ -46,6 +46,8 @@ MJ.SkillFX = (function () {
       n: ['용의 비늘', '얼음룡의 숨결', '용알 부화', '기수 교대', '번개룡의 질주', '바람룡의 비행', '수정룡의 정화', '용기사단 출격', '용의 둥지', '용암 브레스'] },
     magical: { c: '#ff8ac8', c2: '#ffd84a', shape: 'star', bind: 'hex', fall: { shape: 'star', n: 7, trail: 1 }, hit: 'prismHit', ult: 'magicalUlt', fin: '프리즘 하모니 · 매지컬 피날레',
       n: ['프리즘 배리어', '반짝 리본 봉인', '사랑의 부활', '변신 체인지', '페가수스 질주', '별빛 순간이동', '정화의 빛', '수호대 출동', '마법의 성', '하트 폭탄'] },
+    joseon: { c: '#ffd84a', c2: '#3a7aff', shape: 'flame', bind: 'chains', fall: { shape: 'flame', col: '#4ac0ff', n: 7, trail: 1 }, hit: 'obangRings', ult: 'joseonUlt', fin: '오방신장 강림 · 천지개벽',
+      n: ['태극 방패', '오랏줄 포박', '바리공주의 생명수', '둔갑술', '삼족오 비상', '도깨비 축지법', '무녀의 정화굿', '영웅들의 행진', '단군의 성벽', '해치 화포'] },
     halloween: { c: '#ff8a1a', c2: '#b46aff', shape: 'emoji', emo: ['🎃', '🦇', '👻'], bind: 'chains', fall: { shape: 'emoji', emo: ['🎃', '🦇'], n: 6, trail: 1 }, hit: 'pumpkinPop', ult: 'hallowUlt', fin: '영원한 밤 · 백귀야행',
       n: ['관 뚜껑 방패', '저주의 봉인', '되살아난 시체', '가면 바꿔치기', '빗자루 질주', '박쥐 순간이동', '성수 정화', '유령 행진', '저주받은 성', '호박 폭탄'] },
     cards: { c: '#ffd86a', c2: '#ff4a5a', shape: 'emoji', emo: ['♠️', '♥️', '♦️', '♣️'], bind: 'cards', fall: { shape: 'emoji', emo: ['🃏', '🔥', '♠️'], n: 6, trail: 1 }, hit: 'cardBurst', ult: 'cardUlt', fin: '마지막 패 · 로열 플러시',

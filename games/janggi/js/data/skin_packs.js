@@ -683,3 +683,25 @@ MJ.register('king', [{
   sprite: { base: MJ.SPRITE_MAGICAL.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_MAGICAL.manifest.cho_K } },
   quotes: {"select":["마법소녀 수호대, 출동!","모두 나만 믿어!"],"check":["정의의 번개, 장군!","도망칠 수 없어!"],"capture":["반짝반짝 승리!","사랑의 힘이야!"],"checked":["꺄! 배리어 전개!","아직 안 끝났어!"],"win":["우리 마법은 무적이야!"],"lose":["…다음엔 꼭 이길 거야."]},
 }]);
+
+// ===== skins_pack49.js =====
+/* =========================================================
+ * 기물 스킨 팩 49 — 조선 설화 영웅전 (사용자 제공 시트 35장 가공, v4.48)
+ *  궁: 천제 검객 해모수 · 차: 곰 장사 · 포: 해치 화포 여포수 · 마: 삼족오 기수 · 상: 바리공주 무녀 · 사: 호랑이 여무사 · 졸: 꼬마 도깨비
+ *  - 기물마다 시트 5장(A 대기·이동·공격 / B 필살기·피격·쓰러짐 / C 변신 / D 신화 각성 / E 이펙트) → 칸 시트 한 장
+ *  - 궁·차·사·졸은 근접 필살기(ult), 포·마·상은 원거리. 처음 잡으면 신화 각성 모습 (skinfx.js WAKE), 전용 연출은 skinfx2.js 조선 설화 구역
+ * ========================================================= */
+MJ.SPRITE_JOSEON = { base: 'assets/images/pieces/joseon/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
+  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"dance":{"row":6,"n":6},"boom":{"row":7,"n":5},"ult":{"row":8,"n":12},"boom2":{"row":9,"n":5},"awake":{"row":10,"n":12},"bidle":{"row":11,"n":6},"batk":{"row":12,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"dance":{"row":6,"n":6},"boom":{"row":7,"n":5},"ult":{"row":8,"n":12},"boom2":{"row":9,"n":5},"awake":{"row":10,"n":12},"bidle":{"row":11,"n":6},"batk":{"row":12,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":4},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"boom2":{"row":10,"n":5},"awake":{"row":11,"n":12},"bidle":{"row":12,"n":6},"batk":{"row":13,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":4},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"boom2":{"row":10,"n":5},"awake":{"row":11,"n":12},"bidle":{"row":12,"n":6},"batk":{"row":13,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"ranged":{"row":6,"n":12},"proj":{"row":7,"n":4},"dance":{"row":8,"n":6},"boom":{"row":9,"n":5},"boom2":{"row":10,"n":5},"awake":{"row":11,"n":12},"bidle":{"row":12,"n":6},"batk":{"row":13,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"dance":{"row":6,"n":6},"boom":{"row":7,"n":5},"ult":{"row":8,"n":12},"boom2":{"row":9,"n":5},"awake":{"row":10,"n":12},"bidle":{"row":11,"n":6},"batk":{"row":12,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":12},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":12},"dance":{"row":6,"n":6},"boom":{"row":7,"n":5},"ult":{"row":8,"n":12},"boom2":{"row":9,"n":5},"awake":{"row":10,"n":12},"bidle":{"row":11,"n":6},"batk":{"row":12,"n":5}},"tokenFrames":{"transform":[0],"revert":[11]}}} };
+MJ.register('skin', [{
+  id: 'joseon', name: '조선 설화 영웅전', desc: '해모수·곰 장사·해치 화포·삼족오·바리공주·호랑이·도깨비 — 처음 잡으면 신화 각성, 세 번째 잡기마다 오방신장 강림', tags: ["설화","한국","판타지"],
+  shape: 'octagon', face: ["#fff6e0","#ecd8b0"], rim: '#c8302a', rimWidth: 0.08, inner: true,
+  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
+  projGlow: {"K":"#ffd84a","R":"#e0a060","C":"#ff6a2a","H":"#ffb02a","E":"#ff7a9a","A":"#7ad0ff","P":"#4ac0ff"}, projScale: 1.15,
+  sprite: MJ.SPRITE_JOSEON,
+}]);
+MJ.register('king', [{
+  id: 'joseon-king', side: 'any', skin: 'joseon', headBox: [122, 66, 54], name: '천제 검객 해모수', title: '조선 설화 영웅전의 우두머리', glyph: { cho: '楚', han: '漢' }, emoji: '☀️',
+  colors: { face: ["#fff6e0","#ecd8b0"], rim: '#ffd84a', glyph: '#8a1a14', aura: '#ffd84a' },
+  quotes: {"select":["하늘의 뜻을 받들어 나아가리라!","영웅들이여, 모여라!"],"check":["천제의 칼이다, 장군!","하늘이 너를 지켜보고 있다!"],"capture":["이 몸의 검을 받아라!","설화가 되어라!"],"checked":["흥, 이 정도로는!","태극 결계를 펼쳐라!"],"win":["설화는 영원하리라!"],"lose":["…다시 하늘로 돌아가겠다."]},
+}]);

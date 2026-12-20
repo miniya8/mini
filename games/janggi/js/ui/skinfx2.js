@@ -1,5 +1,5 @@
 /* =========================================================
- * v4.43 스킨 전용 연출 2 — 용기사단(dragons) · 트럼프 카드 왕국(cards) · v4.46 핼러윈 몬스터즈(halloween)
+ * v4.43 스킨 전용 연출 2 — 용기사단(dragons) · 트럼프 카드 왕국(cards) · v4.46 핼러윈 몬스터즈(halloween) · v4.47 마법소녀 · v4.48 조선 설화 영웅전
  *  themefx.js 의 부품 표(궤적·타격·장군·필살기·문양…)에 두 스킨용 부품을 붙이고, 그림이 큰 연출은 여기서 직접 그림
  *  모든 그림은 renderer '선·기물 아래' 층 → 판 선·기물을 가리지 않음
  *
@@ -21,7 +21,7 @@ MJ.SkinFX2 = (function () {
   const F = MJ.ThemeFX._fx, { S, P, burst, say, rnd, pk, HIT } = F, now = F.now;
   const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => 1 - Math.pow(1 - clamp(u, 0, 1), 3), io = u => { u = clamp(u, 0, 1); return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; };
   const DC = F.P_COL.dragons, SUIT = ['♠', '♥', '♦', '♣'], SCOL = ['#1c2030', '#d81e3a', '#d81e3a', '#1c2030'], SLIT = ['#cfd8ff', '#ff6a84', '#ff7a5a', '#a8f0a0'], RK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-  let FX = [], hand = { cho: [], han: [] }, capN = { cho: 0, han: 0 }, hwN = { cho: 0, han: 0 }, mgN = { cho: 0, han: 0 }, gen = 0;
+  let FX = [], hand = { cho: [], han: [] }, capN = { cho: 0, han: 0 }, hwN = { cho: 0, han: 0 }, mgN = { cho: 0, han: 0 }, jsN = { cho: 0, han: 0 }, gen = 0;
   const later = (ms, fn) => { const g0 = gen; setTimeout(() => { if (g0 === gen) { try { fn(); } catch (e) { console.warn('skinfx2', e); } } }, ms); };
   const add = o => { FX.push(Object.assign({ t0: now(), dur: 2 }, o)); if (FX.length > 24) FX.shift(); };
   const K = () => MJ.SkinFX, xy = (rd, i) => rd.toXY(i);
@@ -277,6 +277,66 @@ MJ.SkinFX2 = (function () {
   });
   F.P_COL.magical = MGC;
   MJ.ThemeFX.EXTRA.magical = { pad: 'starPad', pc: null, dep: 'ribbonLeave', land: { all: 'starLand' }, die: 'starDust', guard: 'prismBarrier', idle: 'twinkle' };
+
+  /* ---------- 부품 붙이기: 조선 설화 영웅전 (v4.48) ---------- */
+  const JSC = { K: '#ffd84a', R: '#e0a060', C: '#ff6a2a', H: '#ffb02a', E: '#ff7a9a', A: '#7ad0ff', P: '#4ac0ff' };
+  const OB = ['#3a7aff', '#ff3a2a', '#ffd42a', '#ffffff', '#6a6aa8'];   // 오방색 청·적·황·백·흑 (흑은 판에서 보이게 남보라)
+  const wisp = (x, y, cell, o) => P(Object.assign({ x, y, shape: 'flame', col: pk(['#4ac0ff', '#9ae0ff', '#2a7aff']), size: cell * rnd(0.06, 0.1), vy: -rnd(20, 50), grow: 0.5, life: rnd(0.7, 1.1) }, o || {}));   // 도깨비불
+  const coinP = (x, y, cell, o) => P(Object.assign({ x, y, shape: 'coin', col: '#ffd84a', size: cell * rnd(0.06, 0.09), vr: rnd(-8, 8), ay: 420, add: false, life: rnd(0.9, 1.3) }, o || {}));
+  const cloudP = (x, y, cell, o) => P(Object.assign({ x, y, shape: 'smoke', col: pk(['#fff4c8', '#ffe08a', '#ffffff']), size: cell * rnd(0.1, 0.16), grow: 0.8, vx: rnd(-20, 20), vy: -rnd(5, 20), life: rnd(0.8, 1.2), a: 0.7 }, o || {}));
+  const obangBurst = (x, y, cell, n, sp) => burst(x, y, n, { p: { shape: 'petal', size: cell * 0.08, vr: 5, drag: 1.5 }, f: () => ({ col: pk(OB) }), v0: 90 * (sp || 1), v1: 230 * (sp || 1), l0: 0.8, l1: 1.3 });
+  Object.assign(F.TRAIL, {
+    wispTrail: (x, y, c, cell, k) => { if (k % 2 === 0) wisp(x, y, cell, { size: cell * 0.07, vy: -rnd(10, 30) }); else P({ x, y, shape: 'glow', col: '#4ac0ff', size: cell * 0.07, life: 0.5 }); },
+    obangTrail: (x, y, c, cell, k) => { P({ x, y, shape: 'glow', col: OB[k % 5], size: cell * 0.07, life: 0.6 }); if (k % 2) P({ x, y, shape: 'paper', col: OB[(k >> 1) % 5], size: cell * 0.06, vr: 6, vy: rnd(-30, 30), vx: rnd(-20, 20), life: 0.9 }); },
+    tigerWind: (x, y, c, cell, k) => { P({ x, y, shape: 'glow', col: '#9ad8ff', size: cell * 0.06, life: 0.45 }); if (k % 3 === 0) P({ x, y, shape: 'crescent', col: '#e8f6ff', size: cell * 0.1, rot: rnd(0, 7), vr: 8, life: 0.6 }); },
+    gunSmoke: (x, y, c, cell, k) => { if (k % 2) P({ x, y, shape: 'smoke', col: '#b8a890', size: cell * 0.09, grow: 1, vy: -15, life: 0.9, add: false, a: 0.5 }); else P({ x, y, shape: 'spark', col: pk(['#ff8a2a', '#ffd04a']), size: cell * 0.05, vx: rnd(-40, 40), vy: rnd(-40, 20), life: 0.5 }); },
+    sunTrail: (x, y, c, cell, k) => { P({ x, y, shape: 'glow', col: '#ffb02a', size: cell * 0.08, life: 0.6 }); if (k % 3 === 0) P({ x, y, shape: 'feather', col: pk(['#ffd84a', '#ff8a2a']), size: cell * 0.09, vr: 3, vy: rnd(10, 40), life: 0.9 }); },
+  });
+  Object.assign(HIT, {
+    heavenSlash(x, y, c, cell) { S({ type: 'slash', x, y, ang: -0.4, col: '#fff4c8', dur: 0.7, len: 3, w: 0.16 }); later(200, () => { S({ type: 'flash', x, y, col: '#ffe08a', dur: 0.6, r: 2 }); S({ type: 'rays', x, y, col: '#ffd84a', dur: 0.8, R: 1.8 }); for (let i = 0; i < 6; i++) cloudP(x + rnd(-0.5, 0.5) * cell, y + rnd(-0.2, 0.3) * cell, cell); obangBurst(x, y, cell, 8); }); },
+    bearQuake(x, y, c, cell) { S({ type: 'cracks', x, y, col: '#e0c090', dur: 1.6, n: 7 }); ringS(x, y, '#e0a060', cell, 1.9, { sq: 0.45 }); later(120, () => ringS(x, y, '#fff0d0', cell, 1.3, { sq: 0.45 })); burst(x, y, 14, { p: { shape: 'shard', size: cell * 0.08, vr: 5, ay: 380, add: false }, f: () => ({ col: pk(['#8a6a4a', '#c0a070', '#5a4030']) }), v0: 120, v1: 260, l0: 0.7, l1: 1.1, an0: -Math.PI / 2, spread: 1.2 }); },
+    cannonFire(x, y, c, cell) { S({ type: 'flash', x, y, col: '#ff8a2a', dur: 0.6, r: 2.1 }); ringS(x, y, '#ff5a1a', cell, 1.8); burst(x, y, 16, { p: { shape: 'flame', size: cell * 0.1, grow: 0.6, drag: 1.8 }, f: () => ({ col: pk(['#ff5a1a', '#ffb02a', '#ffe08a']) }), v0: 100, v1: 240, l0: 0.5, l1: 0.9 }); later(250, () => { for (let i = 0; i < 5; i++) P({ x: x + rnd(-0.4, 0.4) * cell, y, shape: 'smoke', col: '#9a8a78', size: cell * 0.16, grow: 1.2, vy: -rnd(20, 50), add: false, a: 0.45, life: 1.4 }); }); },
+    sunArrow(x, y, c, cell) { S({ type: 'flash', x, y, col: '#ffd84a', dur: 0.6, r: 2 }); S({ type: 'rays', x, y, col: '#ffb02a', dur: 0.9, R: 2 }); burst(x, y, 12, { p: { shape: 'feather', size: cell * 0.1, vr: 4, drag: 1.4 }, f: () => ({ col: pk(['#ffd84a', '#ff8a2a', '#fff4c8']) }), v0: 90, v1: 220, l0: 0.8, l1: 1.3 }); },
+    obangRings(x, y, c, cell) { S({ type: 'flash', x, y, col: '#ffffff', dur: 0.6, r: 1.9 }); for (let i = 0; i < 5; i++) ringS(x, y, OB[i], cell, 1 + i * 0.35, { t0: now() + i * 0.07 }); obangBurst(x, y, cell, 14, 1.1); },
+    tigerClaw(x, y, c, cell) { [-0.25, 0, 0.25].forEach((o, i) => S({ type: 'slash', x: x + o * cell, y: y + o * cell * 0.3, ang: 1.1, col: i === 1 ? '#ffffff' : '#7ad0ff', dur: 0.55, len: 2.2, w: 0.09, t0: now() + i * 0.06 })); later(220, () => { S({ type: 'flash', x, y, col: '#bfe8ff', dur: 0.5, r: 1.7 }); burst(x, y, 12, { p: { shape: 'shard', size: cell * 0.07, vr: 6, drag: 1.6 }, f: () => ({ col: pk(['#7ad0ff', '#e8f6ff', '#ffffff']) }), v0: 120, v1: 250, l0: 0.5, l1: 0.9 }); }); },
+    goblinGold(x, y, c, cell) { S({ type: 'flash', x, y, col: '#ffe08a', dur: 0.5, r: 1.7 }); for (let i = 0; i < 12; i++) { const a = -Math.PI / 2 + rnd(-1.1, 1.1), v = rnd(140, 280); coinP(x, y, cell, { vx: Math.cos(a) * v, vy: Math.sin(a) * v }); } for (let i = 0; i < 6; i++) wisp(x + rnd(-0.5, 0.5) * cell, y + rnd(-0.2, 0.3) * cell, cell); say(x, y - cell * 0.6, '뚝딱!', '#ffe08a', 0.4); },
+  });
+  Object.assign(F.CHK, {
+    taegeukChk(x, y, c, cell, B, mover, rd) { S({ type: 'shade', col: '#0a0a1a', a: 0.28, dur: 2 }); add({ type: 'taegeuk', x, y, dur: 2.2, cell }); later(1150, () => { S({ type: 'flash', x, y, col: '#ffffff', dur: 0.6, r: 2.2 }); for (let i = 0; i < 5; i++) ringS(x, y, OB[i], cell, 1.2 + i * 0.4, { t0: now() + i * 0.06 }); obangBurst(x, y, cell, 18, 1.3); try { rd.shake(5); } catch (e) {} }); },
+  });
+  Object.assign(F.ULT, {
+    joseonUlt(x, y, c, cell, k) { S({ type: 'shade', col: '#0a0a1a', a: 0.32, dur: 2 }); add({ type: 'taegeuk', x, y, dur: 2.2, cell, big: true }); add({ type: 'obang', x, y, dur: 1.9, t0: now() + 0.45 }); later(900, () => { S({ type: 'flash', x, y, col: '#fff4c8', dur: 0.7, r: 2.6 }); S({ type: 'rays', x, y, col: '#ffd84a', dur: 1, R: 2.6 }); for (let i = 0; i < 5; i++) ringS(x, y, OB[i], cell, 1.6 + i * 0.45, { t0: now() + i * 0.1 }); obangBurst(x, y, cell, 24, 1.5); for (let i = 0; i < 8; i++) cloudP(x + rnd(-1, 1) * cell, y + rnd(-0.4, 0.5) * cell, cell, { size: cell * 0.2 }); }); },
+  });
+  F.FIN.joseonfin = k => { add({ type: 'obang', x: k.cx, y: k.cy, dur: 2.6, wide: true }); add({ type: 'taegeuk', x: k.cx, y: k.cy, dur: 2.6, cell: k.cell, big: true }); k.fw(OB.slice(0, 4), 8); k.rain('paper', OB, 44); later(900, () => k.rain('petal', ['#ffc0d0', '#ffffff', '#ffd84a'], 30)); };
+  Object.assign(F.AMBS, {
+    plumAir: (r, c, cell) => Math.random() < 0.2 ? { x: rnd(r.x0, r.x1), y: r.y1, vy: -rnd(8, 18), shape: 'flame', col: pk(['#4ac0ff', '#9ae0ff']), size: cell * rnd(0.04, 0.06), life: rnd(3, 5), a: 0.5, wob: 10, wf: 1.2 } : { x: rnd(r.x0, r.x1), y: r.y0, vy: rnd(8, 16), vx: rnd(-6, 6), shape: 'petal', col: pk(['#ffc0d0', '#ffffff', '#ffe08a']), size: cell * rnd(0.03, 0.05), vr: rnd(-2, 2), life: rnd(4, 6), a: 0.75, add: false, wob: 14, wf: 0.8 },
+  });
+  Object.assign(F.SIG, {
+    taegeukSig(g, R, t, c) {   // 태극 + 둘레 사괘
+      g.save(); g.rotate(t * 0.15); g.globalAlpha *= 0.85;
+      g.fillStyle = '#e8302a'; g.beginPath(); g.arc(0, 0, R * 0.55, Math.PI, 0); g.arc(R * 0.275, 0, R * 0.275, 0, Math.PI, true); g.arc(-R * 0.275, 0, R * 0.275, 0, Math.PI); g.fill();
+      g.fillStyle = '#2a5aff'; g.beginPath(); g.arc(0, 0, R * 0.55, 0, Math.PI); g.arc(-R * 0.275, 0, R * 0.275, Math.PI, 0, true); g.arc(R * 0.275, 0, R * 0.275, Math.PI, 0); g.fill(); g.restore();
+      g.strokeStyle = c; g.lineWidth = R * 0.03; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke();
+      g.fillStyle = c; for (let q = 0; q < 4; q++) { g.save(); g.rotate(q * Math.PI / 2 + Math.PI / 4); for (let b = 0; b < 3; b++) { const y0 = -R * (0.72 + b * 0.08), gap = (q + b) % 2 ? R * 0.04 : 0; g.fillRect(-R * 0.13, y0, R * 0.13 - gap / 2, R * 0.045); g.fillRect(gap / 2, y0, R * 0.13 - gap / 2, R * 0.045); } g.restore(); }
+    },
+  });
+  Object.assign(F.PAD, {
+    dancheongPad(g, R, c) { g.lineWidth = R * 0.07; for (let i = 0; i < 5; i++) { g.strokeStyle = OB[i]; g.beginPath(); g.arc(0, 0, R * 0.9, i / 5 * TAU - Math.PI / 2, (i + 1) / 5 * TAU - Math.PI / 2 - 0.08); g.stroke(); } g.fillStyle = c; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU - Math.PI / 2; g.beginPath(); g.arc(Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9, R * 0.07, 0, 7); g.fill(); } },
+  });
+  Object.assign(F.IDLE, { wispIdle: (x, y, c, cell) => { for (let i = 0; i < 2; i++) wisp(x + rnd(-14, 14), y - rnd(0, cell * 0.25), cell, { size: cell * 0.05, vy: -rnd(15, 35) }); if (Math.random() < 0.4) P({ x: x + rnd(-10, 10), y: y - cell * 0.2, shape: 'petal', col: pk(['#ffc0d0', '#ffffff']), size: cell * 0.04, vy: -20, vr: 2, add: false, life: 1.2 }); } });
+  Object.assign(F.DEP, { cloudLeave: (x, y, c, cell) => { for (let i = 0; i < 6; i++) cloudP(x + rnd(-0.3, 0.3) * cell, y + cell * 0.15, cell, { vx: rnd(-50, 50), size: cell * 0.12 }); } });
+  Object.assign(F.LAND, { cloudLand: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.95, col: c, dur: 0.5, sq: 0.4 }); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; cloudP(x + Math.cos(a) * cell * 0.3, y + cell * 0.2, cell, { vx: Math.cos(a) * 60, vy: -10, size: cell * 0.1 }); } } });
+  Object.assign(F.DIE, { soulPetals: (x, y, c, cell) => { for (let i = 0; i < 12; i++) P({ x: x + rnd(-0.4, 0.4) * cell, y: y + rnd(-0.3, 0.3) * cell, shape: 'petal', col: pk(['#ffc0d0', '#ffffff', '#ffe08a']), size: cell * rnd(0.05, 0.08), vy: -rnd(20, 60), vx: rnd(-20, 20), vr: rnd(-3, 3), add: false, wob: 10, life: rnd(1.2, 1.8) }); for (let i = 0; i < 3; i++) wisp(x, y - cell * 0.1, cell, { vy: -rnd(40, 70), life: 1.4 }); } });
+  F.GUARD.taegeukShield = { pat: 'hex', col: '#ffd84a', fx: 'taegeukFx', word: '태극 방패!' };
+  F.GFX.taegeukFx = (x, y, c, cell) => { add({ type: 'taegeuk', x, y, dur: 1.4, cell, small: true }); obangBurst(x, y, cell, 10); };
+  Object.assign(MJ.ThemeFX.THEMES, {
+    joseon: { col: ['#ffd84a', '#3a7aff'], amb: 'plumAir', sigil: 'taegeukSig',
+      trail: { K: 'goldcloud', R: 'hoofdust', C: 'gunSmoke', H: 'sunTrail', E: 'obangTrail', A: 'tigerWind', P: 'wispTrail' },
+      hit: { K: 'heavenSlash', R: 'bearQuake', C: 'cannonFire', H: 'sunArrow', E: 'obangRings', A: 'tigerClaw', P: 'goblinGold' }, chk: 'taegeukChk', fin: 'joseonfin', ult: 'joseonUlt',
+      words: { cap: ['얍!', '이 몸이 나가신다!', '금 나와라 뚝딱!'], chk: ['천제의 이름으로!', '태극 결계!'], win: ['설화는 영원하리라!'], ult: ['오방신장 강림!', '천지개벽!'], combo: ['연속 일격!'] } },
+  });
+  F.P_COL.joseon = JSC;
+  MJ.ThemeFX.EXTRA.joseon = { pad: 'dancheongPad', pc: null, dep: 'cloudLeave', land: { all: 'cloudLand' }, die: 'soulPetals', guard: 'taegeukShield', idle: 'wispIdle' };
   Object.assign(MJ.ThemeFX.THEMES, {
     halloween: { col: ['#ff8a1a', '#b46aff'], amb: 'hauntair', sigil: 'moonsigil',
       trail: { K: 'batTrail', R: 'electric', C: 'witchSpark', H: 'hellfire', E: 'sandTrail', A: 'moonDust', P: 'candyTrail' },
@@ -315,6 +375,11 @@ MJ.SkinFX2 = (function () {
       mgN[side]++;
       later(420, () => { prismBurst(x, y, cell, 10); heartP(x, y - cell * 0.3, cell, '#ff8ac8', { vy: -60, size: cell * 0.16, life: 1.2 }); });
       if (mgN[side] % 3 === 0) later(1300, () => { const cx = (B.x0 + B.x1) / 2, cy = midY(rd); add({ type: 'prism', x: cx, y: cy, dur: 2.4, wide: true }); add({ type: 'mcircle', x: cx, y: cy, dur: 2.4, cell, big: true }); say(cx, cy, '프리즘 하모니!', '#ffe0f0', 0.5, 0.5); });
+    }
+    if (sk === 'joseon') {   // v4.48 잡을 때마다 도깨비불·금화 · 세 번째 잡기마다 '오방신장 강림'
+      jsN[side]++;
+      later(420, () => { for (let i = 0; i < 6; i++) wisp(x + rnd(-0.4, 0.4) * cell, y + rnd(-0.2, 0.2) * cell, cell); for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + rnd(-1, 1), v = rnd(120, 220); coinP(x, y, cell, { vx: Math.cos(a) * v, vy: Math.sin(a) * v }); } });
+      if (jsN[side] % 3 === 0) later(1300, () => { const cx = (B.x0 + B.x1) / 2, cy = midY(rd); add({ type: 'obang', x: cx, y: cy, dur: 2.4, wide: true }); add({ type: 'taegeuk', x: cx, y: cy, dur: 2.4, cell, big: true }); say(cx, cy, '오방신장 강림!', '#fff0c0', 0.5, 0.5); });
     }
     if (sk === 'halloween') {   // v4.46 잡을 때마다 박쥐 떼 · 세 번째 잡기마다 보름달
       hwN[side]++;
@@ -395,6 +460,20 @@ MJ.SkinFX2 = (function () {
     g.fillStyle = 'rgba(200,150,80,.35)'; [[-20, -10, 12], [18, 14, 9], [8, -26, 6], [-6, 26, 7], [28, -6, 5]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
     return (moonC = c);
   }
+  Object.assign(DRAW, {   // v4.48 조선 설화: 태극 · 오방색 빛기둥
+    taegeuk(g, f, e, u, cell) { const a = u > 0.75 ? (1 - u) / 0.25 : clamp(e / 0.3, 0, 1), R = cell * (f.big ? 1.7 : f.small ? 0.8 : 1.2) * (0.6 + 0.4 * ease(e / 0.5));
+      g.save(); g.translate(f.x, f.y); g.scale(1, 0.55); g.globalAlpha = a * 0.36; g.rotate(e * 2.4);   // 판 선이 비치도록 옅게
+      g.fillStyle = '#e8302a'; g.beginPath(); g.arc(0, 0, R, Math.PI, 0); g.arc(R / 2, 0, R / 2, 0, Math.PI, true); g.arc(-R / 2, 0, R / 2, 0, Math.PI); g.fill();
+      g.fillStyle = '#2a5aff'; g.beginPath(); g.arc(0, 0, R, 0, Math.PI); g.arc(-R / 2, 0, R / 2, Math.PI, 0, true); g.arc(R / 2, 0, R / 2, Math.PI, 0); g.fill();
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.lineWidth = cell * 0.05; g.strokeStyle = '#ffd84a'; g.beginPath(); g.arc(0, 0, R * 1.08, 0, 7); g.stroke();
+      for (let i = 0; i < 5; i++) { const q = i / 5 * TAU - e * 3; g.fillStyle = OB[i]; g.beginPath(); g.arc(Math.cos(q) * R * 1.3, Math.sin(q) * R * 1.3, cell * 0.09, 0, 7); g.fill(); }
+      g.restore(); },
+    obang(g, f, e, u, cell, B) { const a = u > 0.7 ? (1 - u) / 0.3 : clamp(e / 0.25, 0, 1), w = cell * (f.wide ? 0.45 : 0.28), sp = f.wide ? cell * 1.5 : cell * 0.7, top = B.y0 - cell;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 5; i++) { const x = f.x + (i - 2) * sp + Math.sin(e * 2 + i) * cell * 0.1, h = (f.y - top) * ease(e / 0.6 - i * 0.05);
+        if (h <= 0) continue; g.globalAlpha = a * 0.5; const gr = g.createLinearGradient(0, f.y, 0, f.y - h); gr.addColorStop(0, OB[i]); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - w / 2, f.y - h, w, h); }
+      g.globalAlpha = a; g.drawImage(MJ.glowSprite('#fff4c8'), f.x - cell, f.y - cell * 0.6, cell * 2, cell * 1.2); g.restore(); },
+  });
   Object.assign(DRAW, {   // v4.47 마법소녀: 마법진 · 무지개 빛기둥
     mcircle(g, f, e, u, cell) { const a = u > 0.75 ? (1 - u) / 0.25 : clamp(e / 0.3, 0, 1), R = cell * (f.big ? 2.2 : 1.5) * (0.6 + 0.4 * ease(e / 0.5));
       g.save(); g.translate(f.x, f.y); g.scale(1, 0.5); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.lineWidth = cell * 0.04;
@@ -425,6 +504,6 @@ MJ.SkinFX2 = (function () {
     FX = FX.filter(f => t < f.t0 + f.dur);
     FX.forEach(f => { const e = t - f.t0; if (e < 0) return; try { DRAW[f.type](g, f, e, clamp(e / f.dur, 0, 1), cell, B, rd); } catch (er) { console.warn('skinfx2', f.type, er); f.dur = 0; } });
   }
-  function reset() { gen++; FX = []; hand = { cho: [], han: [] }; capN = { cho: 0, han: 0 }; hwN = { cho: 0, han: 0 }; mgN = { cho: 0, han: 0 }; }
+  function reset() { gen++; FX = []; hand = { cho: [], han: [] }; capN = { cho: 0, han: 0 }; hwN = { cho: 0, han: 0 }; mgN = { cho: 0, han: 0 }; jsN = { cho: 0, han: 0 }; }
   return { cage: (x, y) => add({ type: 'cage', x, y, dur: 2.2 }), capture, wake, check, finale, under, reset, busy: () => FX.length > 0, _rank: rankHand, _draw: draw1, _card: cardImg };
 })();
