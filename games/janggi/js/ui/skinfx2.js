@@ -1,5 +1,5 @@
 /* =========================================================
- * v4.43 스킨 전용 연출 2 — 용기사단(dragons) · 트럼프 카드 왕국(cards) · v4.46 핼러윈 몬스터즈(halloween) · v4.47 마법소녀 · v4.48 조선 설화 영웅전
+ * v4.43 스킨 전용 연출 2 — 용기사단(dragons) · 트럼프 카드 왕국(cards) · v4.46 핼러윈 몬스터즈(halloween) · v4.47 마법소녀 · v4.48 조선 설화 영웅전 · v4.49 태엽 인형 병정단
  *  themefx.js 의 부품 표(궤적·타격·장군·필살기·문양…)에 두 스킨용 부품을 붙이고, 그림이 큰 연출은 여기서 직접 그림
  *  모든 그림은 renderer '선·기물 아래' 층 → 판 선·기물을 가리지 않음
  *
@@ -21,7 +21,7 @@ MJ.SkinFX2 = (function () {
   const F = MJ.ThemeFX._fx, { S, P, burst, say, rnd, pk, HIT } = F, now = F.now;
   const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => 1 - Math.pow(1 - clamp(u, 0, 1), 3), io = u => { u = clamp(u, 0, 1); return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; };
   const DC = F.P_COL.dragons, SUIT = ['♠', '♥', '♦', '♣'], SCOL = ['#1c2030', '#d81e3a', '#d81e3a', '#1c2030'], SLIT = ['#cfd8ff', '#ff6a84', '#ff7a5a', '#a8f0a0'], RK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-  let FX = [], hand = { cho: [], han: [] }, capN = { cho: 0, han: 0 }, hwN = { cho: 0, han: 0 }, mgN = { cho: 0, han: 0 }, jsN = { cho: 0, han: 0 }, gen = 0;
+  let FX = [], hand = { cho: [], han: [] }, capN = { cho: 0, han: 0 }, hwN = { cho: 0, han: 0 }, mgN = { cho: 0, han: 0 }, jsN = { cho: 0, han: 0 }, cwN = { cho: 0, han: 0 }, gen = 0;
   const later = (ms, fn) => { const g0 = gen; setTimeout(() => { if (g0 === gen) { try { fn(); } catch (e) { console.warn('skinfx2', e); } } }, ms); };
   const add = o => { FX.push(Object.assign({ t0: now(), dur: 2 }, o)); if (FX.length > 24) FX.shift(); };
   const K = () => MJ.SkinFX, xy = (rd, i) => rd.toXY(i);
@@ -337,6 +337,68 @@ MJ.SkinFX2 = (function () {
   });
   F.P_COL.joseon = JSC;
   MJ.ThemeFX.EXTRA.joseon = { pad: 'dancheongPad', pc: null, dep: 'cloudLeave', land: { all: 'cloudLand' }, die: 'soulPetals', guard: 'taegeukShield', idle: 'wispIdle' };
+
+  /* ---------- 부품 붙이기: 태엽 인형 병정단 (v4.49) ---------- */
+  const CWC = { K: '#ffd86a', R: '#ff6a5a', C: '#ffd08a', H: '#c08aff', E: '#ff9ab8', A: '#e8c070', P: '#ffb04a' };
+  const BRS = ['#ffd86a', '#e0b060', '#b8862e', '#fff0c0'];   // 황동·금빛
+  const CONF = ['#ff5a6a', '#ffd86a', '#8a6aff', '#5ad0ff', '#ffffff'];
+  const noteP = (x, y, cell, o) => P(Object.assign({ x, y, shape: 'note', txt: pk(['♪', '♫', '♩']), col: pk(['#ffe8a0', '#ffffff', '#ffc0d0']), size: cell * rnd(0.06, 0.09), vy: -rnd(30, 60), vx: rnd(-20, 20), wob: 10, add: false, life: rnd(0.9, 1.3) }, o || {}));
+  const gearP = (x, y, cell, o) => P(Object.assign({ x, y, shape: 'gear', col: pk(BRS), size: cell * rnd(0.06, 0.11), vr: rnd(-8, 8), add: false, life: rnd(0.9, 1.3) }, o || {}));
+  const gearBurst = (x, y, cell, n, sp) => { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + rnd(-1.4, 1.4), v = rnd(110, 260) * (sp || 1); gearP(x, y, cell, { vx: Math.cos(a) * v, vy: Math.sin(a) * v, ay: 520 }); } };
+  const confetti = (x, y, cell, n) => burst(x, y, n, { p: { shape: 'paper', size: cell * 0.07, vr: 8, ay: 260, add: false }, f: () => ({ col: pk(CONF) }), v0: 120, v1: 280, l0: 0.9, l1: 1.4, an0: -Math.PI / 2, spread: 1.3 });
+  Object.assign(F.TRAIL, {
+    noteTrail: (x, y, c, cell, k) => { P({ x, y, shape: 'glow', col: c, size: cell * 0.07, life: 0.5 }); if (k % 3 === 0) noteP(x, y, cell, { life: 0.8 }); },
+    marchTrail: (x, y, c, cell, k) => { if (k % 2) P({ x, y: y + cell * 0.25, shape: 'spark', col: pk(['#ffd86a', '#ffffff']), size: cell * 0.05, vx: rnd(-50, 50), vy: -rnd(20, 60), life: 0.4 }); else P({ x, y, shape: 'glow', col: '#ff6a5a', size: cell * 0.06, life: 0.45 }); },
+    confettiTrail: (x, y, c, cell, k) => { P({ x, y, shape: 'paper', col: CONF[k % 5], size: cell * 0.05, vr: 7, vx: rnd(-30, 30), vy: rnd(-30, 10), ay: 120, add: false, life: 0.9 }); },
+    gearTrail: (x, y, c, cell, k) => { if (k % 2 === 0) gearP(x, y, cell, { size: cell * 0.06, vy: rnd(-20, 20), life: 0.7 }); else P({ x, y, shape: 'glow', col: '#ffb04a', size: cell * 0.06, life: 0.45 }); },
+    shieldTrail: (x, y, c, cell, k) => { P({ x, y, shape: 'glow', col: '#e8c070', size: cell * 0.07, life: 0.5 }); if (k % 4 === 0) S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.1, r1: cell * 0.4, col: '#e8c070', dur: 0.4, sq: 0.4 }); },
+  });
+  Object.assign(HIT, {
+    batonChime(x, y, c, cell) { S({ type: 'flash', x, y, col: '#fff0c0', dur: 0.6, r: 1.9 }); for (let i = 0; i < 3; i++) ringS(x, y, i % 2 ? '#ffffff' : '#ffd86a', cell, 1.1 + i * 0.4, { t0: now() + i * 0.09 }); for (let i = 0; i < 8; i++) noteP(x + rnd(-0.4, 0.4) * cell, y + rnd(-0.2, 0.2) * cell, cell, { vy: -rnd(60, 110), size: cell * 0.1 }); gearBurst(x, y, cell, 5); },
+    nutCrack(x, y, c, cell) { [0.7, -0.7].forEach((a, i) => S({ type: 'slash', x, y, ang: a, col: i ? '#ffffff' : '#ff6a5a', dur: 0.55, len: 2.4, w: 0.12, t0: now() + i * 0.07 })); later(200, () => { S({ type: 'flash', x, y, col: '#ffd0a0', dur: 0.5, r: 1.7 }); burst(x, y, 12, { p: { shape: 'shard', size: cell * 0.09, vr: 6, ay: 420, add: false }, f: () => ({ col: pk(['#8a5a2a', '#b07a40', '#5a3818']) }), v0: 120, v1: 260, l0: 0.7, l1: 1.1 }); say(x, y - cell * 0.6, '빠직!', '#ffd0a0', 0.36); }); },
+    musketVolley(x, y, c, cell) { S({ type: 'flash', x, y, col: '#ffe0a0', dur: 0.5, r: 1.8 }); burst(x, y, 14, { p: { shape: 'spark', size: cell * 0.07, drag: 1.8 }, f: () => ({ col: pk(['#ffd08a', '#ffffff', '#ffb04a']) }), v0: 150, v1: 320, l0: 0.4, l1: 0.7 }); later(160, () => { for (let i = 0; i < 6; i++) P({ x: x + rnd(-0.4, 0.4) * cell, y: y + rnd(-0.2, 0.2) * cell, shape: 'smoke', col: '#c8c0b0', size: cell * 0.15, grow: 1.1, vy: -rnd(15, 40), add: false, a: 0.45, life: 1.3 }); gearBurst(x, y, cell, 4, 0.8); }); },
+    jackBox(x, y, c, cell) { S({ type: 'flash', x, y, col: '#e0c0ff', dur: 0.5, r: 1.7 }); confetti(x, y, cell, 22); for (let i = 0; i < 5; i++) P({ x, y, shape: 'star', col: pk(CONF), size: cell * 0.09, vx: rnd(-120, 120), vy: -rnd(160, 280), ay: 380, vr: 8, life: 1.1 }); say(x, y - cell * 0.7, '뾰잉!', '#e0c0ff', 0.4); },
+    pirouette(x, y, c, cell) { S({ type: 'flash', x, y, col: '#ffd0e0', dur: 0.5, r: 1.7 }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; P({ x: x + Math.cos(a) * cell * 0.3, y: y + Math.sin(a) * cell * 0.2, vx: Math.cos(a + 1.3) * 160, vy: Math.sin(a + 1.3) * 110, drag: 1.4, shape: 'petal', col: pk(['#ff9ab8', '#ffd0e0', '#ffffff']), size: cell * 0.08, vr: 6, add: false, life: 1.2 }); } ringS(x, y, '#ff9ab8', cell, 1.5); for (let i = 0; i < 4; i++) noteP(x, y, cell, { vx: rnd(-80, 80) }); },
+    shieldBash(x, y, c, cell, k) { for (let i = 0; i < 3; i++) ringS(x, y, i ? '#e8c070' : '#ffffff', cell, 1 + i * 0.4, { t0: now() + i * 0.08, sq: 0.8 }); burst(x, y, 14, { p: { shape: 'spark', size: cell * 0.06, drag: 1.6 }, f: () => ({ col: pk(['#ffffff', '#ffe0a0']) }), v0: 160, v1: 300, l0: 0.35, l1: 0.6 }); try { k && k.rd && k.rd.shake(5); } catch (e) {} say(x, y - cell * 0.6, '쾅!', '#ffe0a0', 0.36); },
+    windupPop(x, y, c, cell) { S({ type: 'flash', x, y, col: '#ffd890', dur: 0.5, r: 1.6 }); gearBurst(x, y, cell, 10, 1.1); add({ type: 'windkey', x, y: y - cell * 0.3, dur: 1.1, cell, small: true }); say(x, y - cell * 0.75, '끼릭!', '#ffd890', 0.34); },
+    midnightChime(x, y, c, cell) { add({ type: 'clock', x, y, dur: 1.5, cell, small: true }); later(500, () => { S({ type: 'flash', x, y, col: '#fff0c0', dur: 0.6, r: 2 }); for (let i = 0; i < 3; i++) ringS(x, y, '#ffd86a', cell, 1.2 + i * 0.45, { t0: now() + i * 0.12 }); gearBurst(x, y, cell, 8); }); },
+  });
+  Object.assign(F.CHK, {
+    clockChk(x, y, c, cell, B, mover, rd) { S({ type: 'shade', col: '#140a02', a: 0.26, dur: 2 }); add({ type: 'clock', x, y, dur: 2.2, cell, strike: true }); add({ type: 'windkey', x, y: y - cell * 1.15, dur: 2, cell }); later(1250, () => { S({ type: 'flash', x, y, col: '#fff0c0', dur: 0.6, r: 2.2 }); for (let i = 0; i < 4; i++) ringS(x, y, i % 2 ? '#ffffff' : '#ffd86a', cell, 1.2 + i * 0.4, { t0: now() + i * 0.08 }); gearBurst(x, y, cell, 10, 1.2); try { rd.shake(5); } catch (e) {} }); },
+  });
+  Object.assign(F.ULT, {
+    clockworkUlt(x, y, c, cell, k) { S({ type: 'shade', col: '#140a02', a: 0.3, dur: 2 }); add({ type: 'clock', x, y, dur: 2.3, cell, big: true, strike: true }); later(950, () => { S({ type: 'flash', x, y, col: '#fff4d8', dur: 0.7, r: 2.6 }); S({ type: 'rays', x, y, col: '#ffd86a', dur: 1, R: 2.6 }); for (let i = 0; i < 4; i++) ringS(x, y, BRS[i], cell, 1.6 + i * 0.45, { t0: now() + i * 0.1 }); gearBurst(x, y, cell, 18, 1.4); for (let i = 0; i < 8; i++) noteP(x + rnd(-1, 1) * cell, y, cell, { vy: -rnd(80, 150), size: cell * 0.12 }); }); },
+  });
+  F.FIN.clockworkfin = k => { add({ type: 'clock', x: k.cx, y: k.cy, dur: 3, cell: k.cell, big: true, strike: true }); k.fw(BRS, 8); k.rain('gear', BRS, 34); later(800, () => k.rain('note', ['#ffe8a0', '#ffffff', '#ffc0d0'], 26, () => ({ txt: pk(['♪', '♫']), add: false }))); later(1400, () => k.rain('paper', CONF, 30)); };
+  Object.assign(F.AMBS, {
+    musicAir: (r, c, cell) => Math.random() < 0.3 ? { x: rnd(r.x0, r.x1), y: r.y1, vy: -rnd(8, 16), shape: 'note', txt: pk(['♪', '♫']), col: pk(['#ffe8a0', '#ffd0e0']), size: cell * rnd(0.04, 0.06), life: rnd(3.5, 5), add: false, a: 0.5, wob: 12, wf: 1 } : { x: rnd(r.x0, r.x1), y: rnd(r.y0, r.y1), vy: rnd(-6, 6), shape: 'gear', col: pk(BRS), size: cell * rnd(0.03, 0.05), vr: rnd(-1.5, 1.5), life: rnd(3, 5), a: 0.5, add: false },
+  });
+  Object.assign(F.SIG, {
+    clockSig(g, R, t, c) {   // 시계 문자판: 눈금 12개(숫자 없음) + 도는 바늘 두 개 + 바깥 톱니
+      g.strokeStyle = c; g.lineWidth = R * 0.035; g.beginPath(); g.arc(0, 0, R * 0.86, 0, 7); g.stroke();
+      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, l = i % 3 ? 0.08 : 0.16; g.lineWidth = R * (i % 3 ? 0.02 : 0.04); g.beginPath(); g.moveTo(Math.cos(a) * R * 0.8, Math.sin(a) * R * 0.8); g.lineTo(Math.cos(a) * R * (0.8 - l), Math.sin(a) * R * (0.8 - l)); g.stroke(); }
+      g.lineCap = 'round'; g.lineWidth = R * 0.045; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(t * 0.15 - 1.57) * R * 0.38, Math.sin(t * 0.15 - 1.57) * R * 0.38); g.stroke();
+      g.lineWidth = R * 0.025; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(t * 0.9 - 1.57) * R * 0.6, Math.sin(t * 0.9 - 1.57) * R * 0.6); g.stroke();
+      g.save(); g.rotate(-t * 0.1); g.lineWidth = R * 0.03; g.beginPath(); for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU, r = R * (i % 4 < 2 ? 1 : 0.94); i ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); g.restore();
+    },
+  });
+  Object.assign(F.PAD, {
+    musicPad(g, R, c) { g.strokeStyle = c; g.lineWidth = R * 0.06; g.beginPath(); g.arc(0, 0, R * 0.9, 0, 7); g.stroke(); g.lineWidth = R * 0.025; g.beginPath(); g.arc(0, 0, R * 0.78, 0, 7); g.stroke(); g.fillStyle = c; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; g.fillRect(Math.cos(a) * R * 0.9 - R * 0.035, Math.sin(a) * R * 0.9 - R * 0.035, R * 0.07, R * 0.07); } },
+  });
+  Object.assign(F.IDLE, { tickIdle: (x, y, c, cell) => { if (Math.random() < 0.55) noteP(x + rnd(-12, 12), y - cell * 0.25, cell, { size: cell * 0.06, vy: -rnd(20, 40) }); else gearP(x + rnd(-12, 12), y - cell * 0.1, cell, { size: cell * 0.05, vy: -rnd(20, 40), vr: 4 }); } });
+  Object.assign(F.DEP, { windLeave: (x, y, c, cell) => { add({ type: 'windkey', x, y: y - cell * 0.35, dur: 0.8, cell, small: true }); for (let i = 0; i < 4; i++) gearP(x, y + cell * 0.1, cell, { vx: rnd(-70, 70), vy: -rnd(40, 90), ay: 300, size: cell * 0.06 }); } });
+  Object.assign(F.LAND, { chimeLand: (x, y, c, cell) => { S({ type: 'ring', x, y: y + cell * 0.2, r0: cell * 0.2, r1: cell * 0.95, col: c, dur: 0.5, sq: 0.4 }); for (let i = 0; i < 3; i++) noteP(x + rnd(-0.3, 0.3) * cell, y, cell, { size: cell * 0.07 }); } });
+  Object.assign(F.DIE, { unwound: (x, y, c, cell) => { gearBurst(x, y, cell, 9, 0.9); for (let i = 0; i < 3; i++) P({ x, y, shape: 'spark', col: '#e0b060', size: cell * 0.08, vx: rnd(-90, 90), vy: -rnd(80, 160), ay: 360, life: 0.9 }); add({ type: 'windkey', x, y: y - cell * 0.2, dur: 1.2, cell, small: true, stop: true }); say(x, y - cell * 0.55, '끼이익…', '#e8d8b0', 0.3); } });
+  F.GUARD.brassWall = { pat: 'bell', col: '#ffd86a', fx: 'brassFx', word: '태엽 방벽!' };
+  F.GFX.brassFx = (x, y, c, cell) => { add({ type: 'clock', x, y, dur: 1.4, cell, small: true }); gearBurst(x, y, cell, 6, 0.8); };
+  Object.assign(MJ.ThemeFX.THEMES, {
+    clockwork: { col: ['#ffd86a', '#ff9ab8'], amb: 'musicAir', sigil: 'clockSig',
+      trail: { K: 'noteTrail', R: 'marchTrail', C: 'gunSmoke', H: 'confettiTrail', E: 'ribbonTrail', A: 'shieldTrail', P: 'gearTrail' },
+      hit: { K: 'batonChime', R: 'nutCrack', C: 'musketVolley', H: 'jackBox', E: 'pirouette', A: 'shieldBash', P: 'windupPop' }, chk: 'clockChk', fin: 'clockworkfin', ult: 'clockworkUlt',
+      words: { cap: ['박자를 놓쳤군!', '끼릭끼릭!', '태엽 한 바퀴!'], chk: ['똑딱똑딱, 장군!', '자정이 다가온다!'], win: ['오르골은 멈추지 않는다!'], ult: ['자정의 종소리!', '영원의 왈츠!'], combo: ['연속 박자!'] } },
+  });
+  F.P_COL.clockwork = CWC;
+  MJ.ThemeFX.EXTRA.clockwork = { pad: 'musicPad', pc: null, dep: 'windLeave', land: { all: 'chimeLand' }, die: 'unwound', guard: 'brassWall', idle: 'tickIdle' };
   Object.assign(MJ.ThemeFX.THEMES, {
     halloween: { col: ['#ff8a1a', '#b46aff'], amb: 'hauntair', sigil: 'moonsigil',
       trail: { K: 'batTrail', R: 'electric', C: 'witchSpark', H: 'hellfire', E: 'sandTrail', A: 'moonDust', P: 'candyTrail' },
@@ -381,6 +443,11 @@ MJ.SkinFX2 = (function () {
       later(420, () => { for (let i = 0; i < 6; i++) wisp(x + rnd(-0.4, 0.4) * cell, y + rnd(-0.2, 0.2) * cell, cell); for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + rnd(-1, 1), v = rnd(120, 220); coinP(x, y, cell, { vx: Math.cos(a) * v, vy: Math.sin(a) * v }); } });
       if (jsN[side] % 3 === 0) later(1300, () => { const cx = (B.x0 + B.x1) / 2, cy = midY(rd); add({ type: 'obang', x: cx, y: cy, dur: 2.4, wide: true }); add({ type: 'taegeuk', x: cx, y: cy, dur: 2.4, cell, big: true }); say(cx, cy, '오방신장 강림!', '#fff0c0', 0.5, 0.5); });
     }
+    if (sk === 'clockwork') {   // v4.49 잡을 때마다 톱니·음표가 튀고 · 세 번째 잡기마다 '자정의 종소리' (판 가운데 큰 시계가 12시를 치며 종이 울림)
+      cwN[side]++;
+      later(420, () => { gearBurst(x, y, cell, 7); for (let i = 0; i < 4; i++) noteP(x + rnd(-0.3, 0.3) * cell, y, cell, { vy: -rnd(60, 110) }); });
+      if (cwN[side] % 3 === 0) later(1300, () => { const cx = (B.x0 + B.x1) / 2, cy = midY(rd); add({ type: 'clock', x: cx, y: cy, dur: 2.8, cell, big: true, strike: true }); say(cx, cy, '자정의 종소리!', '#fff0c0', 0.5, 0.5); later(1200, () => { try { MJ.Audio.play('dance_clockwork', { vol: 0.5 }); } catch (e) {} for (let i = 0; i < 3; i++) ringS(cx, cy, '#ffd86a', cell, 2 + i * 0.6, { t0: now() + i * 0.25 }); }); });
+    }
     if (sk === 'halloween') {   // v4.46 잡을 때마다 박쥐 떼 · 세 번째 잡기마다 보름달
       hwN[side]++;
       later(450, () => batSwarm(x, y, cell, 7, { dur: 1.4 }));
@@ -409,6 +476,7 @@ MJ.SkinFX2 = (function () {
   function wake(rd, piece, idx, sk, col) {
     const [x, y] = xy(rd, idx), cell = rd.cell();
     if (sk === 'dragons') { S({ type: 'rays', x, y, col, dur: 1.8, R: 3.4, a: 0.45 }); for (let i = 0; i < 4; i++) ringS(x, y, i % 2 ? '#ffffff' : col, cell, 1.6 + i * 0.6, { t0: now() + 0.35 + i * 0.16 }); add({ type: 'soul', x, y, c: col, dur: 2, big: true }); }
+    if (sk === 'clockwork') { add({ type: 'clock', x, y, dur: 1.8, cell, strike: true }); S({ type: 'rays', x, y, col, dur: 1.6, R: 2.6, a: 0.42 }); gearBurst(x, y, cell, 12, 1.2); }   // 태엽 심장 폭주
     if (sk === 'cards') { add({ type: 'storm', x, y, dur: 1.8, small: true }); S({ type: 'rays', x, y, col, dur: 1.6, R: 2.6, a: 0.4 }); }
   }
   const check = () => {}, finale = () => {};   // 장군·피날레는 themefx 부품(CHK·FIN)으로 나옴
@@ -460,6 +528,23 @@ MJ.SkinFX2 = (function () {
     g.fillStyle = 'rgba(200,150,80,.35)'; [[-20, -10, 12], [18, 14, 9], [8, -26, 6], [-6, 26, 7], [28, -6, 5]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
     return (moonC = c);
   }
+  Object.assign(DRAW, {   // v4.49 태엽 인형: 큰 시계 문자판(판 선이 비치게 옅게) · 태엽 열쇠
+    clock(g, f, e, u, cell) { const a = u > 0.75 ? (1 - u) / 0.25 : clamp(e / 0.3, 0, 1), R = cell * (f.big ? 1.9 : f.small ? 0.75 : 1.25) * (0.6 + 0.4 * ease(e / 0.5));
+      const hm = f.strike ? Math.min(1, ease(e / (f.dur * 0.55))) : e * 0.3;   // strike: 바늘이 빙글 돌다 12시에서 멈춤
+      g.save(); g.translate(f.x, f.y); g.scale(1, 0.6); g.globalAlpha = a * 0.3; g.fillStyle = '#fff0c8'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * 0.95; g.strokeStyle = '#ffd86a'; g.lineWidth = cell * 0.06; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke();
+      g.lineWidth = cell * 0.025; g.beginPath(); for (let i = 0; i <= 72; i++) { const q = i / 72 * TAU + e * 0.6, r = R * (i % 3 ? 1.1 : 1.16); i ? g.lineTo(Math.cos(q) * r, Math.sin(q) * r) : g.moveTo(Math.cos(q) * r, Math.sin(q) * r); } g.stroke();
+      for (let i = 0; i < 12; i++) { const q = i / 12 * TAU, l = i % 3 ? 0.1 : 0.2; g.lineWidth = cell * (i % 3 ? 0.025 : 0.05); g.beginPath(); g.moveTo(Math.cos(q) * R * 0.88, Math.sin(q) * R * 0.88); g.lineTo(Math.cos(q) * R * (0.88 - l), Math.sin(q) * R * (0.88 - l)); g.stroke(); }
+      const hA = -Math.PI / 2 + (1 - hm) * TAU * 1.5, mA = -Math.PI / 2 + (1 - hm) * TAU * 6; g.lineCap = 'round'; g.strokeStyle = '#fff4d8';
+      g.lineWidth = cell * 0.07; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(hA) * R * 0.5, Math.sin(hA) * R * 0.5); g.stroke();
+      g.lineWidth = cell * 0.04; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(mA) * R * 0.78, Math.sin(mA) * R * 0.78); g.stroke();
+      if (f.strike && hm >= 1) { const q = (e - f.dur * 0.55) * 2.2; for (let i = 0; i < 3; i++) { const z = (q - i * 0.3) % 1; if (z > 0) { g.globalAlpha = a * (1 - z) * 0.8; g.lineWidth = cell * 0.04; g.beginPath(); g.arc(0, 0, R * (1 + z * 0.8), 0, 7); g.stroke(); } } }
+      g.restore(); },
+    windkey(g, f, e, u, cell) { const a = u > 0.7 ? (1 - u) / 0.3 : clamp(e / 0.2, 0, 1), s = cell * (f.small ? 0.28 : 0.5), rot = f.stop ? (1 - ease(u)) * 9 : e * 7;
+      g.save(); g.translate(f.x, f.y); g.globalAlpha = a; g.scale(Math.cos(rot), 1); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#e0b060'; g.strokeStyle = '#fff0c0'; g.lineWidth = s * 0.08;
+      for (const d of [-1, 1]) { g.beginPath(); g.ellipse(d * s * 0.62, -s * 0.2, s * 0.5, s * 0.38, 0, 0, 7); g.arc(d * s * 0.62, -s * 0.2, s * 0.16, 0, 7, true); g.fill(); g.stroke(); }
+      g.fillRect(-s * 0.1, -s * 0.2, s * 0.2, s * 1.1); g.strokeRect(-s * 0.1, -s * 0.2, s * 0.2, s * 1.1); g.restore(); },
+  });
   Object.assign(DRAW, {   // v4.48 조선 설화: 태극 · 오방색 빛기둥
     taegeuk(g, f, e, u, cell) { const a = u > 0.75 ? (1 - u) / 0.25 : clamp(e / 0.3, 0, 1), R = cell * (f.big ? 1.7 : f.small ? 0.8 : 1.2) * (0.6 + 0.4 * ease(e / 0.5));
       g.save(); g.translate(f.x, f.y); g.scale(1, 0.55); g.globalAlpha = a * 0.36; g.rotate(e * 2.4);   // 판 선이 비치도록 옅게
@@ -504,6 +589,6 @@ MJ.SkinFX2 = (function () {
     FX = FX.filter(f => t < f.t0 + f.dur);
     FX.forEach(f => { const e = t - f.t0; if (e < 0) return; try { DRAW[f.type](g, f, e, clamp(e / f.dur, 0, 1), cell, B, rd); } catch (er) { console.warn('skinfx2', f.type, er); f.dur = 0; } });
   }
-  function reset() { gen++; FX = []; hand = { cho: [], han: [] }; capN = { cho: 0, han: 0 }; hwN = { cho: 0, han: 0 }; mgN = { cho: 0, han: 0 }; jsN = { cho: 0, han: 0 }; }
+  function reset() { gen++; FX = []; hand = { cho: [], han: [] }; capN = { cho: 0, han: 0 }; hwN = { cho: 0, han: 0 }; mgN = { cho: 0, han: 0 }; jsN = { cho: 0, han: 0 }; cwN = { cho: 0, han: 0 }; }
   return { cage: (x, y) => add({ type: 'cage', x, y, dur: 2.2 }), capture, wake, check, finale, under, reset, busy: () => FX.length > 0, _rank: rankHand, _draw: draw1, _card: cardImg };
 })();

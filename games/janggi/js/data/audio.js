@@ -48,6 +48,13 @@ MJ.register('sfx', [
   { id: 'capture_joseon_H', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 5.4, dur: 0.94 },
   { id: 'capture_joseon_E', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 6.55, dur: 0.836 },
   { id: 'dance_joseon', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 0.0, dur: 1.437 },   // v4.48 조선 설화 영웅전 승리 춤
+  { id: 'transform_clockwork', buf: true, sprite: 'assets/audio/sfx/pack_clockwork.mp3', start: 0.0, dur: 1.45 },   // v4.49 태엽 인형: 오르골·태엽 감는 소리 (코드로 만든 팩)
+  { id: 'move_clockwork', buf: true, sprite: 'assets/audio/sfx/pack_clockwork.mp3', start: 1.65, dur: 0.6 },
+  { id: 'capture_clockwork', buf: true, sprite: 'assets/audio/sfx/pack_clockwork.mp3', start: 2.45, dur: 0.9 },
+  { id: 'capture_clockwork_C', buf: true, sprite: 'assets/audio/sfx/pack_clockwork.mp3', start: 3.55, dur: 1.1 },
+  { id: 'capture_clockwork_H', buf: true, sprite: 'assets/audio/sfx/pack_clockwork.mp3', start: 4.85, dur: 0.95 },
+  { id: 'capture_clockwork_E', buf: true, sprite: 'assets/audio/sfx/pack_clockwork.mp3', start: 6.0, dur: 0.95 },
+  { id: 'dance_clockwork', buf: true, sprite: 'assets/audio/sfx/pack_clockwork.mp3', start: 7.15, dur: 2.35 },
   { id: 'move_joseon_H', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 7.6, dur: 0.94 },
   { id: 'transform_warlord', buf: true, sprite: 'assets/audio/sfx/pack_warlord.mp3', start: 0.0, dur: 1.332 },
   { id: 'transform_mecha', buf: true, sprite: 'assets/audio/sfx/pack_mecha.mp3', start: 0.0, dur: 1.149 },

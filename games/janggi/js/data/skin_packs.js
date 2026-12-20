@@ -705,3 +705,26 @@ MJ.register('king', [{
   colors: { face: ["#fff6e0","#ecd8b0"], rim: '#ffd84a', glyph: '#8a1a14', aura: '#ffd84a' },
   quotes: {"select":["하늘의 뜻을 받들어 나아가리라!","영웅들이여, 모여라!"],"check":["천제의 칼이다, 장군!","하늘이 너를 지켜보고 있다!"],"capture":["이 몸의 검을 받아라!","설화가 되어라!"],"checked":["흥, 이 정도로는!","태극 결계를 펼쳐라!"],"win":["설화는 영원하리라!"],"lose":["…다시 하늘로 돌아가겠다."]},
 }]);
+
+/* =========================================================
+ * 기물 스킨 팩 50 — 태엽 인형 병정단 (사용자 제공 시트 35장 가공 + 이펙트는 코드로 그림, v4.49)
+ *  궁: 태엽 지휘관 · 차: 호두까기 근위병 · 포: 오르골 머스킷 총사 · 마: 깜짝 상자 광대 · 상: 오르골 발레리나 · 사: 황동 방패 병정 · 졸: 꼬마 태엽 인형
+ *  - 기물마다 시트 5장(T 오르골 변신·승리 포즈 / D 태엽 심장 폭주 / B 피격·쓰러짐 / X 공격 / A 대기·이동) → 칸 시트 한 장
+ *  - 원본에 이펙트 시트가 없어서 탄환·착탄·필살 폭발(boom·boom2·boom3·proj)은 genfx_cw.py 로 기물마다 다르게 그림
+ *    (지휘봉 음표·시계 문자판 / X자 베기·호두 껍데기 / 황동 탄환·포연 / 저글링 공·깜짝 상자 색종이 / 초승달 검기·리본 / 방패 충격파·미늘창 / 용수철·태엽 열쇠)
+ *  - 궁·차·사·졸 근접 필살기(ult), 포·마·상 원거리. 처음 잡으면 태엽 심장 폭주(황금 날개) 모습 (skinfx.js WAKE), 전용 연출은 skinfx2.js 태엽 인형 구역
+ * ========================================================= */
+MJ.SPRITE_CLOCKWORK = { base: 'assets/images/pieces/clockwork/', frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1,
+  manifest: {"cho_K":{"file":"cho_K","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":6},"dance":{"row":6,"n":5},"ult":{"row":7,"n":11},"awake":{"row":8,"n":6},"bidle":{"row":9,"n":6},"batk":{"row":10,"n":11},"taunt":{"row":11,"n":5},"boom3":{"row":12,"n":5},"boom2":{"row":13,"n":5}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_R":{"file":"cho_R","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":6},"dance":{"row":6,"n":5},"ult":{"row":7,"n":11},"awake":{"row":8,"n":6},"bidle":{"row":9,"n":6},"batk":{"row":10,"n":11},"taunt":{"row":11,"n":5},"boom3":{"row":12,"n":5},"boom2":{"row":13,"n":5}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_C":{"file":"cho_C","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":6},"dance":{"row":6,"n":5},"ranged":{"row":7,"n":12},"awake":{"row":8,"n":6},"bidle":{"row":9,"n":6},"batk":{"row":10,"n":11},"taunt":{"row":11,"n":5},"proj":{"row":12,"n":4},"boom":{"row":13,"n":5},"boom2":{"row":14,"n":5}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_H":{"file":"cho_H","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":6},"dance":{"row":6,"n":5},"ranged":{"row":7,"n":12},"awake":{"row":8,"n":6},"bidle":{"row":9,"n":6},"batk":{"row":10,"n":11},"taunt":{"row":11,"n":5},"proj":{"row":12,"n":4},"boom":{"row":13,"n":5},"boom2":{"row":14,"n":5}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_E":{"file":"cho_E","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":6},"dance":{"row":6,"n":5},"ranged":{"row":7,"n":12},"awake":{"row":8,"n":6},"bidle":{"row":9,"n":6},"batk":{"row":10,"n":11},"taunt":{"row":11,"n":5},"proj":{"row":12,"n":4},"boom":{"row":13,"n":5},"boom2":{"row":14,"n":5}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_A":{"file":"cho_A","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":6},"dance":{"row":6,"n":5},"ult":{"row":7,"n":11},"awake":{"row":8,"n":6},"bidle":{"row":9,"n":6},"batk":{"row":10,"n":11},"taunt":{"row":11,"n":5},"boom3":{"row":12,"n":5},"boom2":{"row":13,"n":5}},"tokenFrames":{"transform":[0],"revert":[5]}},"cho_P":{"file":"cho_P","anims":{"transform":{"row":0,"n":6},"move":{"row":1,"n":6},"attack":{"row":2,"n":11},"hit":{"row":3,"n":4},"death":{"row":4,"n":5},"revert":{"row":5,"n":6},"dance":{"row":6,"n":5},"ult":{"row":7,"n":11},"awake":{"row":8,"n":6},"bidle":{"row":9,"n":6},"batk":{"row":10,"n":11},"taunt":{"row":11,"n":5},"boom3":{"row":12,"n":5},"boom2":{"row":13,"n":5}},"tokenFrames":{"transform":[0],"revert":[5]}}} };
+MJ.register('skin', [{
+  id: 'clockwork', name: '태엽 인형 병정단', desc: '지휘관·호두까기·머스킷 총사·광대·발레리나·방패 병정·꼬마 태엽 인형 — 오르골 상자에서 깨어나고, 처음 잡으면 태엽 심장 폭주, 세 번째 잡기마다 자정의 종소리', tags: ["인형","오르골","귀여움"],
+  shape: 'octagon', face: ["#fff8ea","#ecd6ae"], rim: '#b8862e', rimWidth: 0.08, inner: true,
+  glyphSet: 'hanja', glyphColor: 'side', font: '"Noto Serif KR", serif', codeToken: true,
+  projGlow: {"K":"#ffd86a","R":"#ff6a5a","C":"#ffd08a","H":"#c08aff","E":"#ff9ab8","A":"#e8c070","P":"#ffb04a"}, projScale: 1.1,
+  sprite: MJ.SPRITE_CLOCKWORK,
+}]);
+MJ.register('king', [{
+  id: 'clockwork-king', side: 'any', skin: 'clockwork', headBox: [122, 68, 54], name: '태엽 지휘관', title: '태엽 인형 병정단의 지휘관', glyph: { cho: '楚', han: '漢' }, emoji: '🕰️',
+  colors: { face: ["#fff8ea","#ecd6ae"], rim: '#ffd86a', glyph: '#6a3a10', aura: '#ffd86a' },
+  quotes: {"select":["태엽을 감아라, 행진 시작!","박자에 맞춰 앞으로!"],"check":["똑딱똑딱, 장군!","자정의 종이 울린다!"],"capture":["박자를 놓쳤군!","태엽이 다 풀렸구나!"],"checked":["끼릭, 아직 멈추지 않았다!","방벽을 세워라!"],"win":["오르골은 멈추지 않는다!"],"lose":["…태엽이… 다 풀렸다."]},
+}]);
