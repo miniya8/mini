@@ -24,12 +24,13 @@ MJ.Store = (function () {
       dex: { skin: {}, king: {}, board: {} },   // 스킨 도감 기록 { id: { p: 판수, w: 승 } }
       resume: null,
       presets: [null, null, null, null, null],
-      lastSetup: { mode: 'ai', mySide: 'cho', diff: 'normal', persona: 'balanced', myForm: '마상마상', oppForm: 'random', time: 0 },
+      lastSetup: { mode: 'ai', mySide: 'cho', diff: 'normal', persona: 'balanced', myForm: '마상마상', oppForm: 'random', time: 0, hcWho: 'none', hcDrop: 'C' },
       stats: { played: 0, win: 0, lose: 0, draw: 0 },
       puzzles: { solved: {}, hinted: {} },   // v4.30 묘수풀이 기록
       multiStats: { played: 0, win: 0, lose: 0, vs: {} },
       profile: { nick: '' },
-      room: { side: 'random', form: '마상마상', time: 60 },
+      room: { side: 'random', form: '마상마상', time: 60, hcWho: 'none', hcDrop: 'C' },
+      tower: { cleared: {}, tries: {} },   // v4.50 AI 도전 탑 기록
     };
   }
 

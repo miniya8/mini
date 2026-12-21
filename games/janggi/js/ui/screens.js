@@ -227,7 +227,7 @@ MJ.UI = (function () {
     const nt = $('#menuNotice'), rs = store().resume;
     if (rs) {
       nt.className = 'notice resume'; nt.dataset.act = 'resume';
-      nt.textContent = `▶ 이어하기 — ${rs.setup.mode === 'ai' ? 'AI 대전' : '2인 대전'} ${rs.ply}수째`;
+      nt.textContent = `▶ 이어하기 — ${rs.setup.tower ? `AI 도전 탑 ${rs.setup.tower}층` : rs.setup.mode === 'ai' ? 'AI 대전' : '2인 대전'} ${rs.ply}수째`;
     } else {
       nt.className = 'notice'; delete nt.dataset.act;
       nt.textContent = MJ.Festa ? MJ.Festa.greet() : '';
@@ -785,7 +785,22 @@ MJ.UI = (function () {
       add(`초나라(${kn('cho')}) 차림`, seg(forms, S.myForm, v => { S.myForm = v; }));
       add(`한나라(${kn('han')}) 차림`, seg([{ v: 'random', label: '🎲 랜덤' }].concat(forms), S.oppForm, v => { S.oppForm = v; }));
     }
-    add('한 수 제한시간', seg(MJ.CONFIG.timeLimits.map(t => ({ v: t, label: t ? t + '초' : '없음' })), S.time, v => { S.time = v; }));
+    add('한 수 제한시간 (넘기면 경고만 해요)', seg(MJ.CONFIG.timeLimits.map(t => ({ v: t, label: MJ.timeLabel(t) })), S.time, v => { S.time = v; }));
+    // v4.50 접장기: 실력 차가 날 때 한쪽이 기물을 빼고 시작
+    const hcWho = S.hcWho || 'none', who = S.mode === 'ai'
+      ? [{ v: 'none', label: '없음' }, { v: 'me', label: '내가 접기' }, { v: 'opp', label: 'AI가 접기' }]
+      : [{ v: 'none', label: '없음' }, { v: 'cho', label: '초나라가 접기', cls: 'cho' }, { v: 'han', label: '한나라가 접기', cls: 'han' }];
+    if (!who.some(o => o.v === hcWho)) S.hcWho = 'none';
+    const hcBox = el('div');
+    const drawHc = () => {
+      hcBox.innerHTML = '';
+      if ((S.hcWho || 'none') === 'none') return;
+      hcBox.appendChild(el('div', 'label', '빼고 시작할 기물'));
+      const ds = seg(MJ.CONFIG.handicaps, S.hcDrop || 'C', v => { S.hcDrop = v; });
+      ds.classList.add('wrap'); hcBox.appendChild(ds);
+    };
+    add('접장기 (실력 차 맞추기)', seg(who, S.hcWho || 'none', v => { S.hcWho = v; drawHc(); }));
+    body.appendChild(hcBox); drawHc();
     const tip = el('div', 'label', '💡 꾸미기에서 고른 장기판·왕·기물 스킨이 그대로 적용됩니다.');
     body.appendChild(tip);
   }

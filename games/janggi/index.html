@@ -84,7 +84,10 @@
         <button class="mbtn" data-act="setup-ai"><span class="mi"><i class="ic" data-ic="bot"></i></span><b>AI 대전</b><small>초보 · 중수 · 고수</small></button>
         <button class="mbtn" data-act="setup-local"><span class="mi"><i class="ic" data-ic="users"></i></span><b>2인 대전</b><small>한 기기로 번갈아</small></button>
         <button class="mbtn" data-act="custom"><span class="mi"><i class="ic" data-ic="palette"></i></span><b>꾸미기</b><small>판 · 왕 · 기물 · 스킬</small></button>
-        <button class="mbtn wide" data-act="puzzle"><span class="mi">🧩</span><span class="mt"><b>묘수풀이</b><small>정해진 수 안에 외통 · 56문제</small></span><span class="mgo">›</span></button>
+        <div class="mwide2">
+          <button class="mbtn wide" data-act="puzzle"><span class="mi">🧩</span><span class="mt"><b>묘수풀이</b><small>정해진 수 안에 외통 · 56문제</small></span><span class="mgo">›</span></button>
+          <button class="mbtn wide tower" data-act="tower"><span class="mi">🗼</span><span class="mt"><b>AI 도전 탑</b><small>1층부터 10층 보스까지</small></span><span class="mgo">›</span></button>
+        </div>
       </div>
       <div class="notice" id="menuNotice"></div>
       <div class="menu-foot"><span id="menuNow">🎵 배경음: assets/audio/bgm/ 폴더</span></div>
@@ -254,6 +257,7 @@
 <script src="js/ui/screens.js"></script>
 <script src="js/ui/admin.js"></script>
 <script src="js/game.js"></script>
+<script src="js/ui/tower.js"></script>
 <script src="js/net/net.js"></script>
 <script src="js/net/firstmove.js"></script>
 <script src="js/net/lobby.js"></script>

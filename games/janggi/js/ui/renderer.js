@@ -542,6 +542,31 @@ MJ.Renderer = function (canvas, opt) {
   }
 
   /* 스킬 상태 표시: shield(파란 보호막) / freeze(얼음) + 남은 턴 */
+  function drawNervous(S, now) {
+    g.save();
+    for (let i = 0; i < 90; i++) {
+      const p = S.board[i]; if (!p || p.s !== S.nervous || hiddenIdx.has(i)) continue;
+      const [x, y] = toXY(i), R = radius(p), ph = (now / 900 + i * 0.37) % 1;
+      // 머리 옆 땀방울 두 개가 흘러내리며 옅어짐
+      for (let k = 0; k < 2; k++) {
+        const u = (ph + k * 0.5) % 1, dx = (k ? -1 : 1) * R * 0.58, dy = -R * 0.95 + u * R * 0.6, s2 = R * 0.24 * (1 - u * 0.25);
+        g.globalAlpha = u < 0.12 ? u / 0.12 : Math.min(1, 1.35 - u * 1.2);
+        g.fillStyle = '#8fd8ff'; g.strokeStyle = '#1d5f8a'; g.lineWidth = Math.max(1, R * 0.035);
+        g.beginPath(); g.moveTo(x + dx, y + dy - s2 * 1.6);
+        g.quadraticCurveTo(x + dx + s2, y + dy, x + dx, y + dy + s2);
+        g.quadraticCurveTo(x + dx - s2, y + dy, x + dx, y + dy - s2 * 1.6);
+        g.fill(); g.stroke();
+      }
+      if (p.t === 'K') {   // 궁 머리 위 '!!' 대신 두근거리는 땀 표시
+        const k = 0.5 + 0.5 * Math.sin(now / 140);
+        g.globalAlpha = 0.85; g.fillStyle = '#ffd84a'; g.strokeStyle = '#7a3b00'; g.lineWidth = Math.max(1, R * 0.05);
+        const bx = x + R * 0.75, by = y - R * 1.45, br = R * (0.2 + k * 0.05);
+        g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill(); g.stroke();
+        g.fillStyle = '#7a3b00'; g.fillRect(bx - br * 0.14, by - br * 0.6, br * 0.28, br * 0.75); g.beginPath(); g.arc(bx, by + br * 0.45, br * 0.15, 0, 7); g.fill();
+      }
+    }
+    g.restore();
+  }
   function drawMarks(m, x, y, rr, now) {
     g.save();
     if (m.shield) {
@@ -1601,6 +1626,8 @@ MJ.Renderer = function (canvas, opt) {
       if (S.marks && S.marks.has(p.id)) drawMarks(S.marks.get(p.id), x, y, radius(p), now);
     }
 
+    // v4.50 초읽기: 시간이 얼마 안 남은 진영 기물들이 식은땀을 흘리고 머리 위가 두근두근
+    if (S.nervous && !S.over && !intro) drawNervous(S, now);
     // 스킬 대상 선택 표시
     if (S.skillTargets && S.skillTargets.length) {
       const k = 0.5 + 0.5 * Math.sin(now / 160);

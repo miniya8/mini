@@ -8,6 +8,7 @@
     'resume': () => MJ.Game.resume(),
     'multi': () => MJ.Lobby.open(),
     'puzzle': () => MJ.PuzzleUI.open(),
+    'tower': () => MJ.Tower.open(),   // v4.50 AI 도전 탑
     'multi-back': () => MJ.Lobby.back(),
     'help': () => MJ.UI.help(),
     'chat': () => MJ.Chat.toggle(),
@@ -103,7 +104,8 @@
     // 링크로 들어오면 바로 멀티 참가 (?room=CODE)
     // 카카오톡 안에서도 그대로 방에 들어감 (기본 브라우저로 넘기면 게임 주소가 열리지 않아서 넘기지 않음)
     const linked = MJ.Invite && MJ.Invite.checkLink();
-    if (!linked && MJ.Lobby) setTimeout(() => MJ.Lobby.offerRejoin(), 900);   // 꺼졌던 멀티 대국 이어하기
+    // 꺼졌던 멀티 대국 이어하기 → 없으면 v4.50 AI·2인·탑 대국 이어하기 창
+    if (!linked) setTimeout(() => { if (MJ.Lobby && MJ.Lobby.offerRejoin()) return; offerResume(); }, 900);
     if (window.MJ_IN_KAKAO) kakaoTip();
     // 안드로이드 뒤로가기 대신 화면 내 뒤로
     document.addEventListener('visibilitychange', () => { if (document.hidden) MJ.Audio.pauseBgm(); else if (MJ.Audio.isUnlocked()) MJ.Audio.resumeBgm(); });
@@ -112,6 +114,23 @@
     MJ.Assets.preloadLoadout(MJ.Store.get().loadout);
     MJ.on('loadout', () => MJ.Assets.preloadLoadout(MJ.Store.get().loadout));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { MJ.emit('resize'); MJ.UI.refreshMenu(); });
+  }
+
+  /* v4.50 앱을 다시 열면 하던 판을 바로 이어서 할지 물어봄 (메뉴 위쪽 '이어하기'도 그대로 있음) */
+  function offerResume() {
+    const R0 = MJ.Store.get().resume;
+    if (!R0 || !R0.setup || document.body.classList.contains('modal-open')) return;
+    const mins = Math.max(1, Math.round((Date.now() - (R0.at || Date.now())) / 60000));
+    const ago = mins < 60 ? `${mins}분 전` : mins < 1440 ? `${Math.round(mins / 60)}시간 전` : `${Math.round(mins / 1440)}일 전`;
+    const what = R0.setup.tower ? `AI 도전 탑 ${R0.setup.tower}층` : R0.setup.mode === 'ai' ? 'AI 대전' : '2인 대전';
+    MJ.UI.modal({
+      title: '▶ 하던 대국이 있어요',
+      text: `${what} · ${R0.ply || 0}수째 (${ago}). 이어서 둘까요?`,
+      buttons: [
+        { label: '▶ 이어서 두기', cls: 'primary', fn: () => { MJ.Audio.unlock(); MJ.Game.resume(); } },
+        { label: '나중에', fn: () => {} },
+      ],
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

@@ -181,7 +181,7 @@ MJ.Lobby = (function () {
   }
   function sendRoom() {
     const R = store().room;
-    MJ.Net.send({ t: 'room', side: R.side, time: R.time, form: R.form, nick: store().profile.nick });
+    MJ.Net.send({ t: 'room', side: R.side, time: R.time, form: R.form, hcWho: R.hcWho || 'none', hcDrop: R.hcDrop || 'C', nick: store().profile.nick });
   }
   /* 매 판 시작 전 선공 정하기 미니게임 → 이긴 사람이 고른 진영으로 시작 */
   function hostStart() {
@@ -255,6 +255,7 @@ MJ.Lobby = (function () {
     const gSide = MJ.other(hostSide);
     const forms = { [hostSide]: R.form, [gSide]: opp.form || '마상마상' };
     const base = { mode: 'online', forms, time: R.time };
+    if (R.hcWho === 'host' || R.hcWho === 'guest') base.hc = { side: R.hcWho === 'host' ? hostSide : gSide, drop: R.hcDrop || 'C' };   // v4.50 접장기
     const mine = Object.assign({}, base, { mySide: hostSide, myNick: store().profile.nick, oppNick: opp.nick, oppLoadout: opp.loadout });
     const theirs = Object.assign({}, base, { mySide: gSide, myNick: opp.nick, oppNick: store().profile.nick, oppLoadout: store().loadout });
     MJ.Net.send({ t: 'start', setup: theirs });
@@ -465,7 +466,20 @@ MJ.Lobby = (function () {
       label('내 차림', sec);
       sec.appendChild(MJ.UI.seg(forms, R.form, v => { R.form = v; MJ.Store.save(); sendRoom(); }));
       label('한 수 제한시간', sec);
-      sec.appendChild(MJ.UI.seg(MJ.CONFIG.timeLimits.map(t => ({ v: t, label: t ? t + '초' : '없음' })), R.time, v => { R.time = v; MJ.Store.save(); sendRoom(); }));
+      sec.appendChild(MJ.UI.seg(MJ.CONFIG.timeLimits.map(t => ({ v: t, label: MJ.timeLabel(t) })), R.time, v => { R.time = v; MJ.Store.save(); sendRoom(); }));
+      // v4.50 접장기 (방장이 정함)
+      label('접장기 (실력 차 맞추기)', sec);
+      const hcBox = el('div');
+      const drawHc = () => {
+        hcBox.innerHTML = '';
+        if ((R.hcWho || 'none') === 'none') return;
+        hcBox.appendChild(el('div', 'label', '빼고 시작할 기물'));
+        const ds = MJ.UI.seg(MJ.CONFIG.handicaps, R.hcDrop || 'C', v => { R.hcDrop = v; MJ.Store.save(); sendRoom(); });
+        ds.classList.add('wrap'); hcBox.appendChild(ds);
+      };
+      sec.appendChild(MJ.UI.seg([{ v: 'none', label: '없음' }, { v: 'host', label: '내가 접기' }, { v: 'guest', label: '친구가 접기' }], R.hcWho || 'none',
+        v => { R.hcWho = v; MJ.Store.save(); sendRoom(); drawHc(); }));
+      sec.appendChild(hcBox); drawHc();
       if (opp) sec.appendChild(el('div', 'hint-line', `상대 차림: ${esc(opp.form || '마상마상')}`));
       body.appendChild(sec);
       const go = el('button', 'btn primary big', opp ? '⚔️ 대국 시작' : '⏳ 친구가 들어오면 시작할 수 있어요');
@@ -474,7 +488,8 @@ MJ.Lobby = (function () {
       body.appendChild(go);
     } else {
       if (roomInfo) {
-        sec.appendChild(el('div', 'hint-line', `진영: 선공 정하기 미니게임으로 · 제한시간: ${roomInfo.time ? roomInfo.time + '초' : '없음'}`));
+        sec.appendChild(el('div', 'hint-line', `진영: 선공 정하기 미니게임으로 · 제한시간: ${MJ.timeLabel(roomInfo.time)}`
+          + (roomInfo.hcWho === 'host' || roomInfo.hcWho === 'guest' ? ` · 접장기: ${roomInfo.hcWho === 'host' ? '방장' : '내'}가 ${((MJ.CONFIG.handicaps || []).find(h => h.v === roomInfo.hcDrop) || {}).label || ''} 빼고 시작` : '')));
       }
       label('내 차림', sec);
       sec.appendChild(MJ.UI.seg(forms, R.form, v => { R.form = v; MJ.Store.save(); MJ.Net.send({ t: 'guest-form', form: v }); }));

@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.49.0',
+  version: '4.50.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -85,7 +85,12 @@ MJ.CONFIG = {
 
   /* 이 수(양쪽 합)를 넘으면 점수로 승패 판정 */
   moveLimit: 200,
-  timeLimits: [0, 30, 60, 120],
+  timeLimits: [0, 30, 60, 120, 180],
+  /* v4.50 접장기: 접어 주는 쪽이 빼고 시작하는 기물 */
+  handicaps: [
+    { v: 'E', label: '상 하나' }, { v: 'H', label: '마 하나' }, { v: 'C', label: '포 하나' },
+    { v: 'R', label: '차 하나' }, { v: 'RC', label: '차·포 하나씩' },
+  ],
 
   /* 스킬: 장착 4개, 전체 수가 milestones 에 도달할 때마다 1회 충전
    * mode 'charge' = 충전된 횟수만큼 장착 스킬 중 아무거나 / 'slot' = n번째 칸은 n번째 충전 수부터 */
@@ -198,4 +203,25 @@ MJ.josa = function (w, a, b) {
   else if (/[0-9]$/.test(w)) has = '0136781'.includes(w.slice(-1));
   if (a === '으로' && c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 === 8) has = false;   // ㄹ 받침 + 로
   return w + (has ? a : b);
+};
+/* v4.50 제한시간 글자: 30초 · 1분 · 2분 · 3분 */
+MJ.timeLabel = t => (!t ? '없음' : t < 60 ? t + '초' : (t % 60 ? (t / 60).toFixed(1) : t / 60) + '분');
+/* v4.50 접장기: 그 진영 시점 왼쪽 날개부터 기물을 뺌 (hc = { side, drop: 'E'|'H'|'C'|'R'|'RC' }) */
+MJ.applyHandicap = function (b, hc) {
+  if (!hc || !hc.side || !hc.drop || hc.drop === 'none') return b;
+  hc.drop.split('').forEach(t => {
+    let best = -1, bk = 99;
+    for (let i = 0; i < 90; i++) {
+      const p = b[i]; if (!p || p.s !== hc.side || p.t !== t) continue;
+      const c = i % 9, k = hc.side === 'cho' ? c : 8 - c;
+      if (k < bk) { bk = k; best = i; }
+    }
+    if (best >= 0) b[best] = null;
+  });
+  return b;
+};
+MJ.handicapText = function (hc) {
+  if (!hc || !hc.side || !hc.drop) return '';
+  const it = (MJ.CONFIG.handicaps || []).find(h => h.v === hc.drop);
+  return `${MJ.CONFIG.sides[hc.side].name} ${it ? it.label : hc.drop} 접기`;
 };

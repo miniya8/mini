@@ -9,6 +9,8 @@ MJ.Game = (function () {
 
   const settings = () => MJ.Store.get().settings;
   const myLoadout = () => MJ.Store.get().loadout;
+  /* v4.50 AI 도전 탑: AI 진영은 그 층의 스킨으로 */
+  const gameLoadout = setup => (setup && setup.tower && MJ.Tower ? MJ.Tower.loadout(myLoadout(), setup) : myLoadout());
   const lo = () => (st && st.loadout) || myLoadout();
   /* v4.25: 장기판 — 기본은 매 판 랜덤 (꾸미기에서 판을 고르거나 프리셋을 불러오면 그 판) */
   function gameBoardId() {
@@ -56,7 +58,7 @@ MJ.Game = (function () {
       keepAwake(n === 'game' && st && !st.over);
       if (n !== 'game') return;
       rd.setBoardDef(MJ.Registry.get('board', gameBoardId()));
-      if (st && st.mode !== 'online') st.loadout = myLoadout();
+      if (st && st.mode !== 'online') st.loadout = gameLoadout(st.setup);
       rd.state.loadout = lo(); hud(); fitGame(); rd.resize();
     });
     MJ.on('resize', () => { fitGame(); rd.resize(); });
@@ -69,7 +71,7 @@ MJ.Game = (function () {
       const wrap = $('#gameCanvas').parentElement, a = rd.aspect().toFixed(4);
       if (wrap.dataset.aspect !== a) { wrap.dataset.aspect = a; wrap.style.aspectRatio = a; requestAnimationFrame(() => rd.resize()); }
     });
-    MJ.on('loadout', () => { if (st && st.mode !== 'online') { st.loadout = myLoadout(); rd.state.loadout = lo(); } });
+    MJ.on('loadout', () => { if (st && st.mode !== 'online') { st.loadout = gameLoadout(st.setup); rd.state.loadout = lo(); } });
   }
 
   /* 온라인: 내 진영은 내 꾸미기, 상대 진영은 상대 꾸미기 */
@@ -110,17 +112,25 @@ MJ.Game = (function () {
       const opp = setup.oppForm === 'random' ? forms[Math.floor(Math.random() * forms.length)] : setup.oppForm;
       F = mySide === 'cho' ? { cho: setup.myForm, han: opp } : { cho: opp, han: setup.myForm };
     }
+    // v4.50 접장기: 멀티는 방장이 정한 hc 그대로, AI·2인은 준비 화면 선택(hcWho·hcDrop)으로
+    let hc = setup.hc || null;
+    if (!hc && setup.hcWho && setup.hcWho !== 'none') {
+      const side = setup.hcWho === 'me' ? mySide : setup.hcWho === 'opp' ? MJ.other(mySide) : setup.hcWho;
+      if (side === 'cho' || side === 'han') hc = { side, drop: setup.hcDrop || 'C' };
+    }
+    setup = Object.assign({}, setup, { hc });
     stopTimer();
     inbox = [];
     st = {
       setup: Object.assign({}, setup), mode: setup.mode, mySide, aiSide: setup.mode === 'ai' ? MJ.other(mySide) : null,
-      diff: MJ.CONFIG.difficulties[setup.diff] ? setup.diff : 'normal', persona: setup.persona || 'balanced', board: R.createBoard(F.cho, F.han), turn: 'cho', history: [], over: false,
+      diff: MJ.CONFIG.difficulties[setup.diff] ? setup.diff : 'normal', persona: setup.persona || 'balanced', board: MJ.applyHandicap(R.createBoard(F.cho, F.han), hc), turn: 'cho', history: [], over: false,
       thinking: false, ply: 0, timeLeft: setup.time, forms: F, waitingUndo: false, rematch: {},
-      loadout: setup.mode === 'online' ? mergeLoadout(mySide, setup.oppLoadout) : myLoadout(),
+      loadout: setup.mode === 'online' ? mergeLoadout(mySide, setup.oppLoadout) : gameLoadout(setup),
       nicks: { [mySide]: setup.myNick || '나', [MJ.other(mySide)]: setup.oppNick || '상대' },
       effects: [], extra: { cho: 0, han: 0 }, skillPly: -1, targeting: null,
     };
     st.skills = { cho: { eq: skillSet('cho', mySide, setup), used: [] }, han: { eq: skillSet('han', mySide, setup), used: [] } };
+    if (setup.tower && MJ.Tower) { const bd = MJ.Tower.boardOf(setup.tower); if (bd) st.boardId = bd; }   // v4.50 탑: 층마다 정해진 판
     if (setup.puzzle && MJ.Puzzle) {   // v4.30 묘수풀이: 문제 판으로 바꿈
       const pz = MJ.Puzzle.byId(setup.puzzle);
       if (pz) { st.board = MJ.Puzzle.board(pz); st.puzzle = { id: pz.id, n: pz.n, demo: !!setup.demo, hinted: false, wrong: 0, t0: Date.now() }; st.mySide = 'cho'; st.aiSide = 'han'; }
@@ -153,7 +163,7 @@ MJ.Game = (function () {
         if (st !== me) return;
         boardEntrance(() => specialEntrance(() => {
           if (st !== me) return;
-          MJ.UI.banner('대국 시작!', `초 ${F.cho}  vs  한 ${F.han}`, '#ffcf5a');
+          MJ.UI.banner(startTitle(), startSub(F), '#ffcf5a');
           setTimeout(() => say('cho', 'select'), 700);
           startTurn();
         }));
@@ -164,7 +174,7 @@ MJ.Game = (function () {
       keepAwake(true);
       boardEntrance(() => specialEntrance(() => {
         if (st !== me) return;
-        MJ.UI.banner('대국 시작!', `초 ${F.cho}  vs  한 ${F.han}`, '#ffcf5a');
+        MJ.UI.banner(startTitle(), startSub(F), '#ffcf5a');
         setTimeout(() => say('cho', 'select'), 900);
         startTurn();
       }));
@@ -174,6 +184,9 @@ MJ.Game = (function () {
     startTurn();
   }
 
+  /* v4.50 시작 배너: 탑 층 이름 · 접장기 */
+  function startTitle() { return st && st.setup.tower && MJ.Tower ? MJ.Tower.title(st.setup.tower) : '대국 시작!'; }
+  function startSub(F) { const h = st && st.setup.hc ? MJ.handicapText(st.setup.hc) : ''; return `초 ${F.cho}  vs  한 ${F.han}` + (h ? `  ·  ${h}` : ''); }
   /* 장기판 등장 연출 (크레인·오빗·휙 팬·돌리 줌·낙하·틸트 중 무작위) */
   function boardEntrance(done) {
     if (settings().boardIntro === false || !rd.boardIntro) return done();
@@ -684,7 +697,10 @@ MJ.Game = (function () {
           if (st.timeLeft <= 0) timeout();
         } else st.overtime += 0.25;
         hudTimer();
+        // v4.50 시간이 얼마 안 남으면 그 진영 기물들이 식은땀 (시간이 지나도 수를 대신 두지 않고 경고만)
+        rd.state.nervous = st.overtime > 0 || st.timeLeft <= Math.max(5, st.setup.time * 0.3) ? st.turn : null;
         if (st.overtime > 0 && isMyTurn() && Math.abs(st.overtime % 3) < 0.01) alarmPing();
+        if (st.overtime > 14 && Math.abs(st.overtime % 15) < 0.01) overtimeNag();
       }, 250);
     }
     turnPop();
@@ -695,7 +711,7 @@ MJ.Game = (function () {
     if (st.mode === 'ai' && st.turn === st.aiSide) aiMove();
     if (st.mode === 'online') setTimeout(pumpInbox, 0);
   }
-  function stopTimer() { clearInterval(timerId); timerId = null; timeAlarm(false); }
+  function stopTimer() { clearInterval(timerId); timerId = null; timeAlarm(false); if (rd) rd.state.nervous = null; }
   const isMyTurn = () => st && !st.over && (st.mode === 'local' || st.turn === st.mySide);
 
   /* 시간 초과: 차례를 넘기지 않고 강한 경고만 (수를 둘 때까지 계속) */
@@ -706,6 +722,12 @@ MJ.Game = (function () {
       MJ.UI.banner('⏰ 시간 초과!', '어서 수를 두세요!', '#ff3b3b', 'mate');
       alarmPing();
     } else MJ.UI.toast(`⏰ ${st.mode === 'online' ? '상대' : sideName(st.turn)} 시간 초과 — 기다리는 중`, 2500);
+  }
+  /* v4.50 시간을 넘긴 뒤 15초마다 다시 알림 (수는 대신 두지 않음) */
+  function overtimeNag() {
+    const sec = Math.round(st.overtime);
+    if (isMyTurn()) MJ.UI.toast(`⏰ 시간이 ${sec}초 지났어요 — 어서 두세요!`, 2200);
+    else MJ.UI.toast(`⏰ ${st.mode === 'online' ? '상대' : sideName(st.turn)} 시간 ${sec}초 초과`, 2000);
   }
   function alarmPing() {
     try { MJ.Audio.sfx('check'); } catch (e) {}
@@ -921,6 +943,7 @@ MJ.Game = (function () {
     const iWon = st.mode === 'local' || winner === st.mySide;
     const S = MJ.Store.get();
     if (st.mode === 'ai') { S.stats.played++; iWon ? S.stats.win++ : S.stats.lose++; }
+    if (st.setup.tower && MJ.Tower) MJ.Tower.result(st.setup.tower, iWon);   // v4.50 AI 도전 탑 기록
     if (st.mode === 'online') {
       const m = S.multiStats; m.played++; iWon ? m.win++ : m.lose++;
       const opp = st.nicks[MJ.other(st.mySide)];
@@ -966,6 +989,7 @@ MJ.Game = (function () {
           { label: '🔄 재대결 신청', cls: 'primary', fn: () => MJ.Lobby.requestRematch() },
           { label: '🏠 로비로', fn: () => MJ.Lobby.leaveToMenu() },
         ]
+        : st.setup.tower && MJ.Tower ? MJ.Tower.endButtons(st.setup.tower, iWon, () => MJ.Tower.play(st.setup.tower))   // v4.50 탑: 다음 층·다시 도전
         : [
           { label: '🔄 다시하기', cls: 'primary', fn: () => start(st.setup) },
           { label: '🎨 꾸미고 다시', fn: () => { MJ.UI.show('menu'); MJ.UI.openCustom(); } },
