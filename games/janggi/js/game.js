@@ -58,6 +58,7 @@ MJ.Game = (function () {
       keepAwake(n === 'game' && st && !st.over);
       if (n !== 'game') return;
       rd.setBoardDef(MJ.Registry.get('board', gameBoardId()));
+      if (MJ.Env) MJ.Env.setBoard(gameBoardId());
       if (st && st.mode !== 'online') st.loadout = gameLoadout(st.setup);
       rd.state.loadout = lo(); hud(); fitGame(); rd.resize();
     });
@@ -138,6 +139,9 @@ MJ.Game = (function () {
     puzzleLabels();
     if (MJ.Mood) MJ.Mood.begin(st);
     if (MJ.GFX) MJ.GFX.reset(rd);
+    if (MJ.GFX2) MJ.GFX2.reset(rd);
+    if (MJ.GFX3) MJ.GFX3.reset(rd);
+    if (MJ.Env) MJ.Env.setBoard(gameBoardId());
     refreshFx();
     MJ.Assets.preloadLoadout(st.loadout);
     { const LL = st.loadout || {}; MJ.Audio.warm([].concat(Object.values((LL.skins || {}).cho || {}), Object.values((LL.skins || {}).han || {}))); }
@@ -233,11 +237,12 @@ MJ.Game = (function () {
     el.insertAdjacentHTML('beforeend', '<div class="vs-big">VS</div><div class="vs-flash"></div><div class="skip">눌러서 건너뛰기</div>');
     document.body.appendChild(el);
     MJ.Show.decorateIntro(el, MJ.Store.get().loadout.intro);
-    setTimeout(() => { MJ.Audio.play('slam'); buzz(60); }, 420);
+    let AR = null; if (MJ.Scene) { el.classList.add('v2'); try { AR = MJ.Scene.army(el, view, top, st.loadout); } catch (e) { el.classList.remove('v2'); } }   // v4.53 양쪽 스킨 부대 행진 → 충돌
+    setTimeout(() => { if (fin) return; MJ.Audio.play('slam'); buzz(60); }, AR ? AR.clash : 420);
     let fin = false;
     const finish = () => { if (fin) return; fin = true; el.classList.add('out'); setTimeout(() => el.remove(), 450); done(); };
     el.addEventListener('click', finish);
-    setTimeout(finish, 2300);
+    setTimeout(finish, AR ? AR.total : 2300);
   }
 
   /* 애니메이션 없이 수 적용 (동기화용) */
@@ -495,7 +500,7 @@ MJ.Game = (function () {
       const legal = R.legalFrom(st.board, st.turn, i);
       S.targets = settings().hints ? legal : [];
       S._legal = legal;
-      MJ.Audio.sfx('select', p.s);
+      MJ.Audio.spot(panOf(i)); MJ.Audio.sfx('select', p.s);
       if (p.t === 'K' && Math.random() < 0.5) say(p.s, 'select');
       if (!legal.length) MJ.UI.toast('이 기물은 지금 움직일 수 없어요');
       return;
@@ -503,6 +508,8 @@ MJ.Game = (function () {
     if (S.selected >= 0) MJ.Audio.sfx('invalid');
     clearSel();
   }
+  /* v4.53 판 위 자리 → 소리 좌우 위치 */
+  function panOf(i) { try { const a = rd.toXY(0)[0], b = rd.toXY(8)[0], x = rd.toXY(i)[0], w = Math.abs(b - a) || 1; return ((x - Math.min(a, b)) / w * 2 - 1) * 0.6; } catch (e) { return 0; } }
   function clearSel() { rd.state.selected = -1; rd.state.targets = []; rd.state._legal = null; }
 
   /* ---------- 수 두기 ---------- */
@@ -510,6 +517,7 @@ MJ.Game = (function () {
     const piece = st.board[m.from];
     const side = st.turn, voice = king(side).voice;
     const skinId = piece.t === 'K' ? null : ((lo().skins[side] || {})[piece.t] || null);
+    MJ.Audio.spot(panOf(m.from));
     if (rd.spriteOf(piece)) MJ.Audio.sfx('transform', side, null, skinId, piece.t);
     if (st.mode === 'online' && !remote) MJ.Net.send({ t: 'move', f: m.from, to: m.to, ply: st.ply });
     st.history.push({ m, side, t: piece.t, pid: piece.id, prevLast: rd.state.lastMove, prevCheck: rd.state.checkIdx });
@@ -533,6 +541,8 @@ MJ.Game = (function () {
       },
       vanish: () => flyCapture(m.cap, m.to),
       impact: () => {
+        MJ.Audio.spot(panOf(m.to));   // v4.53 소리가 그 자리에서 남
+        if (MJ.GFX3) MJ.GFX3.capture(rd, m, piece, side, lo(), givesCheck);
         rd.fxAt('slash', m.to, { color: MJ.CONFIG.sides[side].light });
         rd.fxAt('sparks', m.to, { color: MJ.CONFIG.sides[side].color });
         rd.fxAt('text', m.to, { text: `${MJ.pieceName(m.cap.s, m.cap.t)} 격파!`, color: '#fff36b', size: rd.cell() * 0.42 });
@@ -547,6 +557,8 @@ MJ.Game = (function () {
         MJ.Mascot.react(side === rd.state.view ? 'cheer' : 'shock');
       },
       arrive: () => {
+        MJ.Audio.spot(panOf(m.to));
+        if (MJ.GFX3) MJ.GFX3.place(rd, m.to, piece, rd.cell());
         rd.fxAt('ring', m.to, { color: 'rgba(255,255,255,0.7)', life: 0.4 });
         MJ.Audio.sfx('move', side, voice, skinId, piece.t);
         if (MJ.ThemeFX && MJ.ThemeFX.land) MJ.ThemeFX.land(rd, m, piece, side, lo());   // v4.41 스킨별 도착 연출
@@ -822,6 +834,7 @@ MJ.Game = (function () {
       if (h.skill) undoSkillEntry(h);
       else {
         if (!h.pass) R.unmake(st.board, h.m);
+        if (!h.pass && h.m.cap && MJ.GFX3) MJ.GFX3.rewind(rd, h.m.to);
         st.ply--;
         if (h.extraUsed) st.extra[h.side] = 1;
       }

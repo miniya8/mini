@@ -970,5 +970,5 @@ MJ.ThemeFX = (function () {
   function reset() { PS = []; SH = []; TR = []; AMB = { cho: [], han: [] }; gen++; for (const k in padPos) delete padPos[k]; }   // v4.41.1 새 판에서 받침이 바로 보이게 + 지난 판의 늦은 연출 취소
   function hasTheme(L) { return !!(sideTheme(L, 'cho') || sideTheme(L, 'han')); }
   const busyHard = () => SH.length > 0 || TR.length > 0 || PS.length > 14;   // v4.45 부드럽게(60장) 그려야 하는 큰 연출
-  return { move, land, capture, check, finale, under, busy, busyHard, reset, hasTheme, THEMES: TH, EXTRA: XT, _fx: { TRAIL, AMBS, SIG, P_COL: PIECE_COL, FIN: FINX, DEP, LAND, DIE, IDLE, GFX, GUARD, SHP, PAD, HIT, ULT, CHK, S, P, burst, say, box, now, rnd, pk, by, skinOf, xtOf, BEAST_COL } };
+  return { move, land, capture, check, finale, under, busy, busyHard, reset, hasTheme, skinOf, THEMES: TH, EXTRA: XT, _fx: { TRAIL, AMBS, SIG, P_COL: PIECE_COL, FIN: FINX, DEP, LAND, DIE, IDLE, GFX, GUARD, SHP, PAD, HIT, ULT, CHK, S, P, burst, say, box, now, rnd, pk, by, skinOf, xtOf, BEAST_COL } };
 })();

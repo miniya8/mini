@@ -123,6 +123,11 @@ MJ.Mood = (function () {
   function hit(tier, delay) {
     const A = au(); if (!A || !S().sfxOn) return;
     const c = A.c, t = c.currentTime + (delay || 0), V = S().sfxVol;
+    if (MJ.Audio.ready('hit' + tier)) {   // v4.53 실제 녹음 타격음: 1 툭 · 2 북+잔해 · 3 폭발+무너지는 소리 + 아래 깔리는 저음
+      MJ.Audio.play('hit' + tier, { vol: [0, 0.75, 0.9, 1][tier], rate: 0.94 + Math.random() * 0.12, delay: delay || 0, wet: [0, 0.4, 0.8, 1][tier] });
+      if (tier === 3) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(72, t); o.frequency.exponentialRampToValueAtTime(24, t + 1.1); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55 * V, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2); o.connect(g); g.connect(A.out); o.start(t); o.stop(t + 1.25); }
+      return;
+    }
     const burst = (dur, type, freq, vol) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = noiseBuf(c); f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(g); g.connect(A.out); s.start(t); s.stop(t + dur + 0.05); };
     const boom = (f0, f1, dur, vol) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(A.out); o.start(t); o.stop(t + dur + 0.05); };
     if (tier === 1) { burst(0.09, 'highpass', 2200, 0.35 * V); boom(320, 140, 0.08, 0.25 * V); }

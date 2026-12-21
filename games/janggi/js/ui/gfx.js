@@ -115,7 +115,8 @@ MJ.GFX = (function () {
       const kp = Sb.board[Sb.checkIdx], bk = Sb.checkIdx + '|' + key;
       if (bk !== S.beamKey) { S.beamKey = bk; try { const att = MJ.other(kp.s); S.beams = [...new Set(MJ.Rules.genMoves(Sb.board, att, []).filter(m => m.to === Sb.checkIdx).map(m => m.from))]; } catch (e) { S.beams = []; } }
       const [kx, ky] = rd.cellXY(Sb.checkIdx), col = (MJ.CONFIG.sides[MJ.other(kp.s)] || {}).aura || '#ff4040';
-      S.beams.forEach((a, bi) => {
+      if (MJ.GFX2) MJ.GFX2.checkBeams(rd, g, Sb, S.beams, kx, ky, now, cell);   // v4.52 장군을 건 기물의 스킨 컨셉대로 (불길·음표·리본·카드…)
+      else S.beams.forEach((a, bi) => {
         const [ax, ay] = rd.cellXY(a), dx = kx - ax, dy = ky - ay, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
         // 떨리는 전류 선
         g.globalAlpha = 0.55 + 0.25 * Math.sin(now / 70 + bi); g.strokeStyle = col; g.lineWidth = cell * 0.09; g.lineCap = 'round';

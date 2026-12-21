@@ -53,7 +53,9 @@
     MJ.Game.init();
     MJ.Chat.init();
     MJ.Spectacle.init();
+    MJ.Audio.bind(); MJ.Env.bind();   // v4.53 메뉴 음악·환경 소리
     if (MJ.Ambient) MJ.Ambient.init();
+    if (MJ.Scene) MJ.Scene.init();   // v4.53 오프닝·살아 있는 메뉴
     MJ.Audio.preload();
 
     document.addEventListener('click', e => {

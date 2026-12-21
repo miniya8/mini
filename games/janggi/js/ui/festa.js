@@ -98,7 +98,7 @@ MJ.Festa = (function () {
     g.save(); g.globalAlpha = 1; const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, tm.top); gr.addColorStop(1, tm.bot); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     if (th.tint) { g.fillStyle = th.tint; g.fillRect(0, 0, W, H); }
     if (tm.star) { g.fillStyle = '#ffffff'; A.st.forEach(s => { g.globalAlpha = tm.star * (0.35 + 0.5 * Math.abs(Math.sin(t * 0.9 + s[3]))); g.fillRect(s[0], s[1], s[2], s[2]); }); }
-    if (A.ly == null || A.lyW !== W + H) { const lg = A.sec.querySelector('.logo'), r0 = A.sec.getBoundingClientRect(), r1 = lg && lg.getBoundingClientRect(); A.lyW = W + H; A.ly = r1 && r1.height ? r1.bottom - r0.top + 6 : H * 0.2; }   // 장식은 제목 바로 아래
+    if (A.ly == null || A.lyW !== W + H || performance.now() - A.lyT > 700) { A.lyT = performance.now(); const lg = A.sec.querySelector('.logo'); let y = 0; for (let e = lg; e && e !== A.sec; e = e.offsetParent) y += e.offsetTop; A.lyW = W + H; A.ly = lg && lg.offsetHeight ? y + lg.offsetHeight + 6 : H * 0.2; }   // 장식은 제목 바로 아래
     if (th.deco === 'moon' || tm.id === 'night') moon(g, W * 0.82, A.ly + Math.min(W, H) * 0.2, Math.min(W, H) * (th.deco === 'moon' ? 0.13 : 0.06), th.deco === 'moon', t);
     for (const p of A.fs) {
       p.y += p.vy * dt; p.r += p.vr * dt; const x = p.x + Math.sin(t * 0.9 + p.ph) * 14;

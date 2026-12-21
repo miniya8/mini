@@ -254,6 +254,7 @@ MJ.Renderer = function (canvas, opt) {
       if (gxs && gys) { const p2 = cell * 0.5, x0 = Math.min(...gxs) - p2, y0 = Math.min(...gys) - p2; veil(b, B, im, x0, y0, Math.max(...gxs) + p2 - x0, Math.max(...gys) + p2 - y0, imgRect.x, imgRect.y, imgRect.w, imgRect.h); }
       else veil(b, B, im, imgRect.x, imgRect.y, imgRect.w, imgRect.h, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
       decorate(b, imgRect.x, imgRect.y, imgRect.w, imgRect.h, true);
+      if (MJ.GFX2) MJ.GFX2.grade(b, W, H, B);   // v4.52 색감 (한 번만)
       bgCache = c; bgDirty = false; bgGen++;
       return;
     }
@@ -320,6 +321,7 @@ MJ.Renderer = function (canvas, opt) {
       });
     });
     decorate(b, ox - pad, oy - pad, cell * 8 + pad * 2, cell * 9 + pad * 2, false);
+    if (MJ.GFX2) MJ.GFX2.grade(b, W, H, B);   // v4.52 색감 (한 번만)
     bgCache = c; bgDirty = false; bgGen++;
   }
 
@@ -641,16 +643,96 @@ MJ.Renderer = function (canvas, opt) {
     const a = pts[pts.length - 2], b = pts[pts.length - 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.max(0, (l - stop) / l);
     return pts.slice(0, -1).concat([[a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]]);
   }
+  /* ---------- v4.52 잡힌 기물 산산조각 · 기물 무게감 · 장기알 광택 ---------- */
+  let shards = [], sheen = null, sheenNext = 0;
+  const bounce = new Map();
+  function shatter(a) {   // 쓰러진 모습을 조각내 흩뿌림 → true 면 원래 그림은 바로 사라짐
+    if (!a || !a.piece || MJ.Store.get().settings.vfx === false || document.hidden) return false;
+    try {
+      const R0 = radius(a.piece), SZ = Math.ceil(R0 * 4.6), pd = Math.min(2, dpr), up = R0 * 0.4;
+      const c = document.createElement('canvas'); c.width = c.height = Math.ceil(SZ * pd);
+      const cg = c.getContext('2d'), keep = g; g = cg; g.setTransform(pd, 0, 0, pd, 0, 0);
+      try { drawPiece(a.piece, SZ / 2, SZ / 2 + up, { anim: frameOf(a), flip: a.flip, aura: false, noBadge: true }); } finally { g = keep; }
+      let data = null; try { data = cg.getImageData(0, 0, c.width, c.height).data; } catch (e) {}
+      const N = MJ.LITE ? 4 : 5, cs = SZ / N, ox0 = a.x - SZ / 2, oy0 = a.y - SZ / 2 - up, out = [];
+      const solid = (px, py) => { if (!data) return true; const X = Math.min(c.width - 1, Math.max(0, Math.round(px * pd))), Y = Math.min(c.height - 1, Math.max(0, Math.round(py * pd))); return data[(Y * c.width + X) * 4 + 3] > 40; };
+      for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) for (let h = 0; h < 2; h++) {
+        const x0 = gx * cs, y0 = gy * cs, flipD = (gx + gy) % 2, tri = flipD ? (h ? [[x0, y0], [x0 + cs, y0], [x0 + cs, y0 + cs]] : [[x0, y0], [x0, y0 + cs], [x0 + cs, y0 + cs]]) : (h ? [[x0, y0], [x0 + cs, y0], [x0, y0 + cs]] : [[x0 + cs, y0], [x0 + cs, y0 + cs], [x0, y0 + cs]]);
+        const mx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, my = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
+        if (!solid(mx, my) && !solid((tri[0][0] + mx) / 2, (tri[0][1] + my) / 2)) continue;
+        const sc = document.createElement('canvas'), W2 = Math.ceil(cs * pd); sc.width = sc.height = W2; const sg = sc.getContext('2d');
+        sg.beginPath(); tri.forEach((q, j) => { const X = (q[0] - x0) * pd, Y = (q[1] - y0) * pd; j ? sg.lineTo(X, Y) : sg.moveTo(X, Y); }); sg.closePath(); sg.clip();
+        sg.drawImage(c, -x0 * pd, -y0 * pd);
+        const wx = ox0 + x0 + cs / 2, wy = oy0 + y0 + cs / 2, ang = Math.atan2(wy - a.y, wx - a.x) + (Math.random() - 0.5) * 0.8, v = cell * (1.6 + Math.random() * 2.4);
+        out.push({ img: sc, s: cs, x: wx, y: wy, vx: Math.cos(ang) * v + (a.kb ? a.kb.dx * cell * 1.5 : 0), vy: Math.sin(ang) * v * 0.7 - cell * (1.5 + Math.random() * 1.6), vr: (Math.random() - 0.5) * 12, rot: 0, t: 0, life: 0.85 + Math.random() * 0.35, fy: a.y + R0 * (0.6 + Math.random() * 0.5), b: 0 });
+      }
+      if (!out.length) return false;
+      shards.push(...out);
+      if (shards.length > 140) shards.splice(0, shards.length - 140);
+      self.fx('dust', { x: a.x, y: a.y + R0 * 0.8, n: 9 });
+      const gl = (MJ.CONFIG.sides[a.piece.s] || {}).aura || '#fff'; self.fx('ring', { x: a.x, y: a.y, color: gl });
+      return true;
+    } catch (e) { return false; }
+  }
+  function drawShards(dt) {
+    if (!shards.length) return;
+    const gv = cell * 9;
+    shards = shards.filter(s => {
+      s.t += dt; if (s.t >= s.life) return false;
+      s.vy += gv * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt;
+      if (s.y > s.fy && s.vy > 0 && s.b < 2) { s.y = s.fy; s.vy *= -0.32; s.vx *= 0.6; s.vr *= 0.5; s.b++; }   // 바닥에 톡 튀고 멈춤
+      const u = s.t / s.life, z = s.s * (1 - u * 0.35);
+      g.save(); g.globalAlpha = u < 0.65 ? 1 : (1 - u) / 0.35; g.translate(s.x, s.y); g.rotate(s.rot); g.drawImage(s.img, -z / 2, -z / 2, z, z); g.restore();
+      return true;
+    });
+  }
+  function quake(x, y, strength) {   // 큰 기물이 내려앉으면 둘레 기물이 살짝 들썩
+    if (MJ.Store.get().settings.vfx === false) return;
+    const S = self.state, t = performance.now();
+    for (let i = 0; i < 90; i++) {
+      const p = S.board[i]; if (!p || hiddenIdx.has(i)) continue;
+      const [px, py] = toXY(i), d = Math.hypot(px - x, py - y) / cell;
+      if (d < 0.5 || d > 1.75) continue;
+      bounce.set(i, { t0: t + d * 45, h: cell * 0.14 * strength * (1.75 - d) / 1.25 });
+    }
+    self.fx('ring', { x, y: y + cell * 0.3, color: '#ffffff' });
+  }
+  function bounceOff(i, now) {
+    const b = bounce.get(i); if (!b) return null;
+    const u = (now - b.t0) / 320; if (u >= 1) { bounce.delete(i); return null; } if (u < 0) return { h: 0, sx: 1, sy: 1 };
+    const h = Math.sin(u * Math.PI) * b.h, land = u > 0.8 ? Math.sin((u - 0.8) / 0.2 * Math.PI) : 0;
+    return { h, sx: 1 + land * 0.08, sy: 1 - land * 0.1 };
+  }
+  function drawSheen(S, now, inLayer) {   // 장기알 위로 광택이 가끔 스르륵 지나감 (기물 그림 위에 빛만 살짝)
+    if (MJ.Store.get().settings.vfx === false || !inLayer || !inLayer.size) { sheen = null; return; }
+    if (!sheen && now > sheenNext) {
+      const list = [...inLayer].filter(i => S.board[i] && i !== S.selected); if (!list.length) return;
+      sheen = { i: list[Math.floor(Math.random() * list.length)], t0: now }; sheenNext = now + 1600 + Math.random() * 1800;
+    }
+    if (!sheen) return;
+    const u = (now - sheen.t0) / 650, p = S.board[sheen.i];
+    if (u >= 1 || !p || !inLayer.has(sheen.i)) { sheen = null; return; }
+    const [x, y] = toXY(sheen.i), r = radius(p) * 0.98, bx = x - r * 1.6 + u * r * 3.2;
+    g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); g.globalCompositeOperation = 'lighter';
+    const lg = g.createLinearGradient(bx - r * 0.45, y - r, bx + r * 0.45, y + r); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, 'rgba(255,255,255,.42)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.globalAlpha = Math.sin(u * Math.PI); g.fillStyle = lg; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore();
+  }
   /* 연출 도구: 웅크림·착지 눌림, 밀려남+번쩍, 타격 정지 */
   function squash(a, type, dur) { a.sq = { type, t0: clock, dur }; }
   function knock(a, dx, dy) { const l = Math.hypot(dx, dy) || 1; a.kb = { dx: dx / l, dy: dy / l, t0: clock, dur: 0.32 }; a.flashT = clock; }
   let freezeUntil = 0;
   function hitstop(ms) { if (MJ.Store.get().settings.camera === false) return; freezeUntil = performance.now() + ms; }
+  const SMOOTH = { transform: 1, revert: 1, awake: 1, bidle: 1, didle: 1 };
   function frameOf(a) {
     if (!a.sp || !a.anim) return null;
     const A = a.sp.anims[a.anim];
-    let f = a.anim === 'move' && a.stride ? Math.floor(a.walkD / a.stride) : Math.floor((clock - a.t0) * MJ.animFps(a.sp, a.anim) * speed());   // v4.51 걸음 칸 = 간 거리
+    const raw = a.anim === 'move' && a.stride ? a.walkD / a.stride : (clock - a.t0) * MJ.animFps(a.sp, a.anim) * speed();   // v4.51 걸음 칸 = 간 거리
+    let f = Math.floor(raw);
     f = a.loop ? f % A.n : Math.min(A.n - 1, f);
+    if (SMOOTH[a.anim] && MJ.Store.get().settings.vfx !== false) {   // v4.52 동작 칸 보간: 작은 움직임(변신 빛·각성·각성 대기)만 다음 칸을 살짝 겹침
+      const nx = a.loop ? (f + 1) % A.n : Math.min(A.n - 1, f + 1);
+      if (nx !== f) return [a.anim, f, raw - Math.floor(raw), nx];
+    }
     return [a.anim, f];
   }
   /* ---------- 대기 댄스: 시트에 dance 줄이 있는 기물은 쉬는 동안 5~10초마다 변신해 춤을 춤 ---------- */
@@ -919,6 +1001,7 @@ MJ.Renderer = function (canvas, opt) {
         yield travel;
         A.scale = 1; A.ghost = false; A.autoFace = false; A.bob = 0;
         squash(A, 'land', 0.22 / spd);
+        if (!V && (t === 'R' || t === 'C' || SPK === 'jump')) quake(A.x, A.y, t === 'C' || SPK === 'jump' ? 1.15 : 0.85);   // v4.52 기물 무게감
         if (!(MJ.FxPack && MJ.FxPack.land(self, myFx('land'), A.x, A.y + radius(piece) * 0.6, piece.s, cell))) self.fx('dust', { x: A.x, y: A.y + radius(piece) * 0.9, n: jumpy ? 12 : 7 });
         if (jumpy && hopH > cell * 0.5) shake = Math.max(shake, 5);
         if (Math.abs(tx - A.x) > 1) A.flip = tx < A.x;
@@ -991,7 +1074,7 @@ MJ.Renderer = function (canvas, opt) {
         } else {
           yield Math.max(0.2 / spd, rest);
         }
-        V.fade = { t0: clock, dur: 0.3 / spd };
+        V.fade = { t0: clock, dur: shatter(V) ? 0.04 : 0.3 / spd };   // v4.52 산산조각
         cb.vanish && cb.vanish();
         yield 0.2 / spd;
         // v4.43 처음 잡은 기물의 각성: 포효·카드 회오리 동작을 한 번 끝까지 보여 줌
@@ -1062,7 +1145,7 @@ MJ.Renderer = function (canvas, opt) {
       knock(V, dx, dy);
       cb.impact && cb.impact();
       if (V.sp) { yield Math.max(0.35, play(V, 'hit')); yield play(V, 'death') + 0.35 / spd; } else yield 0.9;
-      V.fade = { t0: clock, dur: 0.3 };
+      V.fade = { t0: clock, dur: shatter(V) ? 0.04 : 0.3 };   // v4.52 산산조각
       if (sp && sp.anims.dance) { A.flip = defaultFlip(p); yield Math.min(1.5, play(A, 'dance', true)); } else yield 0.3;
       cineOff();
       if (Math.abs(A.x - ax) + Math.abs(A.y - ay) > 2) { if (sp) play(A, 'move', true); tween(A, ax, ay, 0.28 / spd, 0); yield 0.28 / spd; }
@@ -1096,6 +1179,7 @@ MJ.Renderer = function (canvas, opt) {
     const tierI = cine && !cine.done ? (lb > 0.3 ? 3 : 2) : 1, colI = (MJ.CONFIG.sides[side] || {}).aura || '#fff';
     if (MJ.VFX) MJ.VFX.impact(x, y, colI, tierI, cell, self);
     if (MJ.GFX) MJ.GFX.light(self, x, y, colI, tierI, cell);
+    if (MJ.GFX3) MJ.GFX3.impact(self, x, y, colI, tierI, cell);   // v4.53 비치는 빛·충격파 일그러짐
     if (tierI >= 3) self.ghost(200, 1);
     if (MJ.FxPack && MJ.FxPack.impact(self, myFx('capture'), x, y, side, cell)) { self.fx('shock', { x, y, color: '#ffffff', life: 0.25, max: 1.2 }); return; }
     const c = (MJ.CONFIG.sides[side] || {}).aura || '#fff';
@@ -1294,7 +1378,7 @@ MJ.Renderer = function (canvas, opt) {
     const tN = performance.now();   // v4.25 최적화: 꾸미기 문자열은 매 프레임 만들지 않고 0.5초마다만
     if (L !== ljObj || tN - ljT > 500) { ljObj = L; ljT = tN; ljStr = L ? JSON.stringify(L) : ''; }
     let key = [W, H, dpr, cell, ox, oy, calm.toFixed(2), S.selected, st.pieceBack ? 1 : 0, MJ.Style ? MJ.Style.ver() : 0, ljStr].join(',') + '#';
-    for (let i = 0; i < 90; i++) { const p = S.board[i]; key += p && !hiddenIdx.has(i) && !dancers.has(i) ? p.id + p.s + p.t + ',' : '.'; }
+    for (let i = 0; i < 90; i++) { const p = S.board[i]; key += p && !hiddenIdx.has(i) && !dancers.has(i) && !bounce.has(i) ? p.id + p.s + p.t + ',' : '.'; }
     if (key === layerKey) return layerSet;
     layerKey = key;
     if (!layerC) layerC = document.createElement('canvas');
@@ -1311,7 +1395,7 @@ MJ.Renderer = function (canvas, opt) {
     const pick = [];
     for (let i = 0; i < 90; i++) {
       const p = S.board[i];
-      if (!p || hiddenIdx.has(i) || dancers.has(i) || i === S.selected) continue;
+      if (!p || hiddenIdx.has(i) || dancers.has(i) || bounce.has(i) || i === S.selected) continue;
       if (p.t === 'K' && MJ.Special) { const kg = kingFor(p.s); if (kg && kg.special) continue; }   // 움직이는 왕 고리는 따로 그림
       pick.push(i);
     }
@@ -1338,6 +1422,8 @@ MJ.Renderer = function (canvas, opt) {
     if (MJ.BoardFX) MJ.BoardFX.under(self, tg, dt, now, W, H, cell, S);
     if (MJ.Festa && S.dayT != null) { try { MJ.Festa.under(self, tg, W, H, cell); } catch (e) {} }
     if (MJ.ThemeFX) MJ.ThemeFX.under(self, tg, dt, now, W, H, cell, S, 'amb');
+    if (MJ.GFX3 && !intro) MJ.GFX3.amb(self, tg, now, cell);   // v4.53 타격 자국
+    if (MJ.GFX2 && !intro) MJ.GFX2.amb(self, tg, dt, now, W, H, cell, S);   // v4.52 강 물결·날씨 (선·기물 아래)
   }
   /* v4.46.1 판 그림 + 시간대 빛 + 그림자 층은 바뀔 때만 한 장으로 다시 만듦 (배경 효과를 새로 그릴 때마다 전체 화면을 칠하던 것) */
   let bgGen = 0, baseC = null, baseKey = '';
@@ -1388,10 +1474,10 @@ MJ.Renderer = function (canvas, opt) {
     if (!seen) { last = now; return; } // 화면에 안 보이면 쉼
     // 성능: 연출이 없을 땐 프레임 수를 낮춰 배터리 절약 (파티클 있으면 30fps, 없으면 20fps)
     const S0 = self.state;
-    const active = intro || dancers.size > 0 || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX && MJ.GFX.busy(self)) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busy()) || now < ghostT || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
+    const active = intro || dancers.size > 0 || shards.length > 0 || bounce.size > 0 || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX3 && MJ.GFX3.busy(self)) || (MJ.GFX && MJ.GFX.busy(self)) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busy()) || now < ghostT || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
     const parts0 = MJ.Store.get().settings.particles && parts.length;
     // v4.45 휴대폰: 큰 연출은 초당 60장까지(120Hz 화면에서 두 배로 일하던 것 막음), 기물 선택·장군 표시·잔잔한 효과만 있을 땐 30장
-    const hard = !MJ.LITE || !!(intro || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || shake > 0 || bgDirty || now < ghostT || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX && MJ.GFX.busy(self) && S0.checkIdx < 0) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busyHard()));
+    const hard = !MJ.LITE || !!(intro || shards.length || bounce.size || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || shake > 0 || bgDirty || now < ghostT || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX3 && MJ.GFX3.busy(self)) || (MJ.GFX && MJ.GFX.busy(self) && S0.checkIdx < 0) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busyHard()));
     const minGap = active ? (!MJ.LITE ? 0 : hard ? 13 : 30) : (parts0 ? (MJ.LITE ? 46 : 32) : 48);
     // v4.45.1 대국이 끝나고 승리 무대·결과 창이 판을 덮고 있으면 판은 아주 느긋하게 (겹쳐 그리느라 느려지던 것)
     const back = MJ.LITE && S0.over && canvas.id === 'gameCanvas' && ((MJ.Show && MJ.Show.covering()) || document.body.classList.contains('modal-open'));
@@ -1429,7 +1515,12 @@ MJ.Renderer = function (canvas, opt) {
       if (cine.done && Math.abs(cine.z - 1) < 0.004 && Math.abs(cine.rz) < 0.002 && lb < 0.02 && sl < 0.02) { cine = null; lb = 0; sl = 0; }
       else { g.translate(cine.x, cine.y); if (cine.rz) g.rotate(cine.rz); g.scale(cine.z, cine.z); g.translate(-cine.x, -cine.y); }
     }
-    if (MJ.LITE) ambientLayer(dt, now, S, hard); else backdrop(g, S);   // v4.45.1 휴대폰: 판 그림·시간대 빛·그림자·배경 효과를 한 장으로 (전체 화면 그림을 여러 겹 겹치지 않게)
+    if (MJ.LITE) ambientLayer(dt, now, S, hard); else backdrop(g, S);
+    if (MJ.GFX3 && MJ.GFX3.warping(self) && !intro) MJ.GFX3.warp(self, g, MJ.LITE ? ambC : baseLayer(S), now, W, H);   // v4.53 충격파: 판 그림만 일렁임
+    if (cine && MJ.GFX2 && !intro) {   // v4.52 필살기 확대: 싸우는 두 기물 둘레만 또렷하게, 나머지 판은 흐리게 (판 선·기물은 이 위에 또렷이 그려짐)
+      const amt = Math.max(0, Math.min(1, (cine.z - 1) / 0.12)) * (cine.done ? Math.max(0, Math.min(1, (cine.z - 1) / 0.06)) : 1);
+      if (amt > 0.04) { const src = MJ.LITE ? ambC : baseLayer(S); MJ.GFX2.dof(g, src, MJ.LITE ? 'a' + ambT : 'b' + baseKey, cine.tx != null ? cine.tx : cine.x, cine.ty != null ? cine.ty : cine.y, amt, W, H, cell); }
+    }   // v4.45.1 휴대폰: 판 그림·시간대 빛·그림자·배경 효과를 한 장으로 (전체 화면 그림을 여러 겹 겹치지 않게)
 
     // 직전 수 경로 표시 (기물이 실제로 지나간 길)
     if (!scripts.length && S.lastMove && S.board[S.lastMove.to]) drawLastPath(S.lastMove, S.board[S.lastMove.to], now);
@@ -1471,6 +1562,7 @@ MJ.Renderer = function (canvas, opt) {
     if (!MJ.LITE) ambient(g, dt, now, S);   // 파티클 · v4.44 장기판 전용 효과 · v4.42 명절 장식 · 스킨 바닥 효과
     MJ.Effects.step(fxList, g, dt);
     if (MJ.GFX) MJ.GFX.under(self, g, dt, now, W, H, cell, S);   // v4.27 극한 그래픽 (광원·그림자·하늘·장군선·불꽃놀이)
+    if (MJ.GFX3) MJ.GFX3.under(self, g, dt, now, W, H, cell, S);   // v4.53 고르기·놓기 연출
     if (MJ.VFX) MJ.VFX.under(self, g, dt, now, W, H, cell, S);   // v4.25 스펙타클 연출 (선·기물 아래)
     if (MJ.Zodiac) MJ.Zodiac.under(self, g, dt, now, W, H, cell, S);
     if (MJ.SkinFX) MJ.SkinFX.under(self, g, dt, now, W, H, cell, S);
@@ -1546,6 +1638,8 @@ MJ.Renderer = function (canvas, opt) {
       }
     });
 
+    if (bounce.size) for (const [bi, b] of bounce) if (now - b.t0 > 420) bounce.delete(bi);   // 자리를 떠난 기물의 들썩임 표시 정리
+    drawShards(dt);   // v4.52 산산조각 (판 선 위, 서 있는 기물 아래)
     // 서 있는 기물 (항상 맨 위)
     danceTick(S, now);
     // v4.12: 가만히 서 있는 기물은 한 장으로 묶어 두고, 판이 바뀔 때만 다시 그림
@@ -1572,6 +1666,7 @@ MJ.Renderer = function (canvas, opt) {
         g.globalAlpha = 1;
       }
       full(layerC);
+      if (!intro && !S.over) drawSheen(S, now, inLayer);   // v4.52 장기알 광택
     }
     for (let i = 0; i < 90; i++) {
       const p = S.board[i];
@@ -1627,10 +1722,11 @@ MJ.Renderer = function (canvas, opt) {
           if (dn.fxNow === 'dust') self.fx('dust', { x, y: y + R0 * 0.9, n: 8 });
         }
         drawPiece(p, x + M.ox, y + M.oy, { anim: df.anim, flip: defaultFlip(p) !== M.flipX, sx: M.sx, sy: M.sy, rotate: M.rot || undefined, scale: M.scale !== 1 ? M.scale : undefined });
-      } else drawPiece(p, x, y, { selected: i === S.selected });
+      } else { const bo = bounce.size ? bounceOff(i, now) : null; if (bo) drawPiece(p, x, y - bo.h, { selected: i === S.selected, sx: bo.sx, sy: bo.sy, noCache: true }); else drawPiece(p, x, y - (i === S.selected && MJ.GFX3 && !intro ? MJ.GFX3.lift(self, i, now, cell) : 0), { selected: i === S.selected }); }
       if (S.marks && S.marks.has(p.id)) drawMarks(S.marks.get(p.id), x, y, radius(p), now);
     }
 
+    if (MJ.GFX3 && !intro) MJ.GFX3.rim(self, g, now, cell, S);   // v4.53 폭발 빛이 장기알 테두리에 비침
     // v4.50 초읽기: 시간이 얼마 안 남은 진영 기물들이 식은땀을 흘리고 머리 위가 두근두근
     if (S.nervous && !S.over && !intro) drawNervous(S, now);
     // 스킬 대상 선택 표시

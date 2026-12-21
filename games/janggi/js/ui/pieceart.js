@@ -193,6 +193,22 @@ MJ.PieceArt = (function () {
   /* v4.41.1 실제로 그릴 칸 (map: 잘린 칸을 옆 칸으로 바꿈) · 장기알 칸인지 */
   function frameOf(A, fi) { const f = Math.max(0, Math.min(A.n - 1, fi | 0)); return A.map ? A.map[f] : f; }
   function isTokenFrame(sp, an, f) { const TF = sp.tokenFrames || { transform: [0], revert: [2, 3, 4, 5] }; return !!(TF[an] && TF[an].includes(f)); }
+  /* v4.52 장기알 재질 무늬: 회색 기준 결 그림 (soft-light 로 얹어 색은 그대로, 결만 보임) — 한 번만 만듦 */
+  let grainC = null;
+  const FX2 = () => { const s = MJ.Store && MJ.Store.get().settings; return !s || s.vfx !== false; };
+  function grainTex() {
+    if (grainC) return grainC;
+    const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data;
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const ph = []; for (let i = 0; i < 6; i++) ph.push(rnd() * 6.28);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const u = x / N - 0.35, v = y / N - 0.6, rr = Math.hypot(u * 1.0, v * 2.2) * 26 + Math.sin(x * 0.09 + ph[0]) * 1.6 + Math.sin(y * 0.05 + ph[1]) * 2.2;
+      const ring = 0.5 + 0.5 * Math.sin(rr), fine = 0.5 + 0.5 * Math.sin(x * 0.9 + Math.sin(y * 0.13 + ph[2]) * 3), n = rnd();
+      const val = 128 + (ring - 0.5) * 46 + (fine - 0.5) * 14 + (n - 0.5) * 18;
+      const k = (y * N + x) * 4; d[k] = d[k + 1] = d[k + 2] = Math.max(0, Math.min(255, val)); d[k + 3] = 255;
+    }
+    g.putImageData(im, 0, 0); grainC = c; return c;
+  }
   function draw(g, x, y, r, piece, o) {
     o = o || {};
     if (!(r > 1)) return;
@@ -249,6 +265,9 @@ MJ.PieceArt = (function () {
           const fc = bakedFrame(sheet, sp, A.row, f, o.selected ? '#fff36b' : sc, dS, bS);
           const P = fc.pad * k;
           g.drawImage(fc.c, -dw / 2 - P, -dh / 2 - P, dw + P * 2, dh + P * 2);
+          // v4.52 동작 칸 보간: 다음 칸을 진행 정도만큼 겹쳐 그림 (renderer 가 작은 움직임에만 넘겨 줌)
+          const fr = o.anim && o.anim[2], nf = o.anim && o.anim[3];
+          if (fr > 0.04 && nf != null && an === o.anim[0]) { const f2 = frameOf(A, nf); if (f2 !== f && !isTokenFrame(sp, an, f2)) { const fc2 = bakedFrame(sheet, sp, A.row, f2, o.selected ? '#fff36b' : sc, dS, bS), P2 = fc2.pad * k, a0 = g.globalAlpha; g.globalAlpha = a0 * fr; g.drawImage(fc2.c, -dw / 2 - P2, -dh / 2 - P2, dw + P2 * 2, dh + P2 * 2); g.globalAlpha = a0; } }
           if (o.flash > 0) { // 맞는 순간 하얗게 번쩍 (v4.12: 빠른 길에서도 처리)
             g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, o.flash);
             blit(g, sheet, sp, A.row, f, -dw / 2, -dh / 2, dw, dh);
@@ -354,6 +373,8 @@ MJ.PieceArt = (function () {
     g.fillStyle = gr;
     shapePath(g, skin.shape, r); g.fill();
     g.shadowBlur = 0;
+    // v4.52 재질: 은은한 나뭇결·옥 무늬 (기물마다 결 방향이 다름)
+    if (!skin.pixel && FX2()) { g.save(); shapePath(g, skin.shape, r); g.clip(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha *= 0.6; g.rotate(((piece.id || 0) * 0.83) % 6.28); g.drawImage(grainTex(), -r * 1.3, -r * 1.3, r * 2.6, r * 2.6); g.restore(); }
 
     // 테두리 (재질: 금·은·옥·나무·네온 선택 가능)
     const RP = DS ? MJ.Style.rimPaint(g, r, side) : null;
@@ -362,6 +383,9 @@ MJ.PieceArt = (function () {
     if (RP && RP.neon) { g.lineWidth = r * 0.1; g.shadowColor = RP.color; g.shadowBlur = r * 0.6; }
     if (skin.pixel) g.lineJoin = 'miter';
     shapePath(g, skin.shape, r - g.lineWidth / 2); g.stroke();
+    if (!skin.pixel && !(RP && RP.neon) && FX2()) {   // v4.52 테두리 빗면: 왼쪽 위는 빛, 오른쪽 아래는 그늘
+      g.save(); g.shadowBlur = 0; const bv = g.createLinearGradient(-r, -r, r, r); bv.addColorStop(0, 'rgba(255,255,255,.6)'); bv.addColorStop(0.45, 'rgba(255,255,255,0)'); bv.addColorStop(1, 'rgba(0,0,0,.35)');
+      g.strokeStyle = bv; g.lineWidth = Math.max(1, r * 0.035); shapePath(g, skin.shape, r - r * 0.03); g.stroke(); g.restore(); }
     if (RP && RP.neon) { g.lineWidth = r * 0.035; g.strokeStyle = '#ffffff'; shapePath(g, skin.shape, r - r * 0.05); g.stroke(); g.shadowBlur = 0; }
 
     // 안쪽 링
@@ -403,6 +427,7 @@ MJ.PieceArt = (function () {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = col(skin.glyphColor || 'side');
     if (skin.glow && !skin.isKing) { g.shadowColor = col(skin.glow); g.shadowBlur = r * 0.2; }
+    if (!skin.pixel && FX2()) { g.save(); g.shadowBlur = 0; g.fillStyle = 'rgba(0,0,0,.32)'; g.fillText(ch, 0, r * 0.095); g.fillStyle = 'rgba(255,255,255,.38)'; g.fillText(ch, 0, r * 0.03); g.restore(); }   // v4.52 새긴 글자 (아래 그늘·위 빛)
     if (skin.glyphStroke) { g.lineJoin = 'round'; g.lineWidth = r * 0.16; g.strokeStyle = skin.glyphStroke; g.strokeText(ch, 0, r * 0.06); }
     g.fillText(ch, 0, r * 0.06);
     if (o.flash > 0) { g.save(); g.globalAlpha = Math.min(1, o.flash) * 0.8; g.fillStyle = '#fff'; shapePath(g, skin.shape, r); g.fill(); g.restore(); }

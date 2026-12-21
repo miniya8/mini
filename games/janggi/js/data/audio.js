@@ -21,22 +21,22 @@ MJ.register('bgm', { id: 'battle', name: '결전', src: 'assets/audio/bgm/battle
 */
 
 MJ.register('sfx', [
-  { id: 'select',  src: 'assets/audio/sfx/select.mp3',  synth: { wave: 'triangle', freq: 880, dur: 0.06, vol: 0.25 } },
-  { id: 'move',    src: 'assets/audio/sfx/move.mp3',    synth: { wave: 'wood', freq: 220, dur: 0.12, vol: 0.6 } },
-  { id: 'capture', src: 'assets/audio/sfx/capture.mp3', synth: { wave: 'slash', freq: 600, dur: 0.25, vol: 0.5 } },
+  { id: 'select', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 0.638, dur: 0.71,  synth: { wave: 'triangle', freq: 880, dur: 0.06, vol: 0.25 } },
+  { id: 'move', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 0.05, dur: 0.388,    synth: { wave: 'wood', freq: 220, dur: 0.12, vol: 0.6 } },
+  { id: 'capture', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 2.848, dur: 0.95, synth: { wave: 'slash', freq: 600, dur: 0.25, vol: 0.5 } },
   { id: 'check', preload: true,   src: 'assets/audio/sfx/check.mp3',   synth: { wave: 'gong', freq: 150, dur: 1.2, vol: 0.7 } },
-  { id: 'invalid', src: 'assets/audio/sfx/invalid.mp3', synth: { wave: 'square', freq: 140, dur: 0.12, vol: 0.2 } },
+  { id: 'invalid', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 3.998, dur: 0.5, synth: { wave: 'square', freq: 140, dur: 0.12, vol: 0.2 } },
   { id: 'win', preload: true,     src: 'assets/audio/sfx/win.mp3',     synth: { wave: 'fanfare', freq: 523, dur: 1.4, vol: 0.5 } },
   { id: 'lose', preload: true,    src: 'assets/audio/sfx/lose.mp3',    synth: { wave: 'sad', freq: 330, dur: 1.4, vol: 0.45 } },
-  { id: 'button',  src: 'assets/audio/sfx/button.mp3',  synth: { wave: 'sine', freq: 660, dur: 0.05, vol: 0.2 } },
-  { id: 'skill',   src: 'assets/audio/sfx/skill.mp3',   synth: { wave: 'fanfare', freq: 784, dur: 0.9, vol: 0.4 } },
-  { id: 'pass',    src: 'assets/audio/sfx/pass.mp3',    synth: { wave: 'sine', freq: 392, dur: 0.18, vol: 0.3 } },
+  { id: 'button', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 1.548, dur: 0.199,  synth: { wave: 'sine', freq: 660, dur: 0.05, vol: 0.2 } },
+  { id: 'skill', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 4.698, dur: 2.75,   synth: { wave: 'fanfare', freq: 784, dur: 0.9, vol: 0.4 } },
+  { id: 'pass', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 7.648, dur: 1.1,    synth: { wave: 'sine', freq: 392, dur: 0.18, vol: 0.3 } },
   /* ---------- 스킨별 효과음 (파일이 있으면 파일, 없으면 아래 합성음) ----------
    * 이름 규칙: {종류}_{스킨id} 또는 {종류}_{스킨id}_{기물}
    *   종류: transform(변신) move(이동) capture(공격 명중) dance(대기 댄스)
    *   원본: tools/make_skin_sfx.py (Mixkit 무료 효과음) · buf:true = 미리 디코딩해서 바로 재생
    *   예) assets/audio/sfx/capture_fighters_C.mp3 → 격투가 포(켄)의 공격음 */
-  { id: 'transform', src: 'assets/audio/sfx/transform.mp3', synth: { wave: 'chime', freq: 880, dur: 0.4, vol: 0.25 } },
+  { id: 'transform', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 8.948, dur: 1.4, synth: { wave: 'chime', freq: 880, dur: 0.4, vol: 0.25 } },
   { id: 'move_mecha', buf: true, src: 'assets/audio/sfx/move_mecha.mp3', synth: { wave: 'servo', freq: 160, dur: 0.3, vol: 0.5 } },
   { id: 'capture_mecha', buf: true, src: 'assets/audio/sfx/capture_mecha.mp3', synth: { wave: 'laser', dur: 0.3, vol: 0.5 } },
   { id: 'move_warlord', buf: true, src: 'assets/audio/sfx/move_warlord.mp3', synth: { wave: 'whoosh', dur: 0.25, vol: 0.35 } },
@@ -181,7 +181,7 @@ MJ.register('sfx', [
   { id: 'mate',     preload: true, src: 'assets/audio/sfx/mate.mp3',     synth: { wave: 'gong', freq: 90, dur: 2.0, vol: 0.8 } },
   { id: 'firework', preload: true, src: 'assets/audio/sfx/firework.mp3', synth: { wave: 'boom', dur: 0.5, vol: 0.4 } },
   { id: 'slam',     preload: true, src: 'assets/audio/sfx/slam.mp3',     synth: { wave: 'boom', dur: 0.6, vol: 0.6 } },
-  { id: 'chat', src: 'assets/audio/sfx/chat.mp3', synth: { wave: 'triangle', freq: 1320, dur: 0.08, vol: 0.25 } },
+  { id: 'chat', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 10.548, dur: 0.6, synth: { wave: 'triangle', freq: 1320, dur: 0.08, vol: 0.25 } },
 
   /* 진영/왕 전용 예시 (파일 넣고 주석 해제)
   { id: 'move_han',     src: 'assets/audio/sfx/fire_move.wav' },
@@ -189,3 +189,36 @@ MJ.register('sfx', [
   { id: 'check_hangu',  src: 'assets/audio/voice/hangu_check.mp3' },
   */
 ]);
+
+/* v4.53 공용 소리 묶음 (실제 녹음 효과음을 다듬고 겹쳐 만든 pack_core.mp3 — 버튼·이동·타격 3단계·천둥·전환음) */
+MJ.register('sfx', [
+  { id: 'open', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 1.948, dur: 0.7 },
+  { id: 'hit1', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 11.348, dur: 0.45 },
+  { id: 'hit2', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 11.998, dur: 1.5 },
+  { id: 'hit3', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 13.698, dur: 2.6 },
+  { id: 'thunder', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 16.498, dur: 3.6 },
+  { id: 'clash', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 20.298, dur: 1.2 },
+  { id: 'whoosh', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 21.698, dur: 1.0 },
+  { id: 'swoosh', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 22.898, dur: 0.8 },
+  { id: 'ink', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 23.898, dur: 1.1 },
+  { id: 'warp', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 25.198, dur: 2.0 },
+  { id: 'fire', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 27.398, dur: 1.5 },
+  { id: 'frost', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 29.098, dur: 1.236 },
+  { id: 'zap', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 30.533, dur: 1.2 },
+  { id: 'riser', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 31.933, dur: 1.828 },
+  { id: 'march', preload: true, sprite: 'assets/audio/sfx/pack_core.mp3', start: 33.961, dur: 1.59 },
+]);
+
+/* v4.53 장기판마다 들리는 환경 소리 (assets/audio/sfx/env_이름.mp3, 이음매 없이 반복) · room: 울림 정도 0~1 · low: 물속처럼 먹먹하게 */
+MJ.ENV_SOUND = {
+  len: { water: 14, sea: 14, wind: 14, night: 14, lava: 14, snow: 10.878, garden: 14, city: 14, space: 14, cave: 14, desert: 14, machine: 14, fire: 14, rain: 14, breeze: 11.932 },
+  boards: {
+    wood: ['breeze', 0.25], ocean: ['sea', 0.2], night: ['night', 0.35], sakura: ['garden', 0.2], 'dragon-wood': ['breeze', 0.35], 'sakura-valley': ['water', 0.3],
+    'cyber-holo': ['city', 0.5], 'stone-dragon': ['cave', 0.8], 'spring-garden': ['garden', 0.2], steampunk: ['machine', 0.45], 'heaven-palace': ['wind', 0.7], 'moon-sakura': ['night', 0.3],
+    'neon-dragon': ['city', 0.5], 'fire-dragon': ['lava', 0.5], 'ocean-palace': ['sea', 0.7, 520], 'fairy-forest': ['night', 0.35], 'dokkaebi-market': ['fire', 0.3], 'royal-court': ['garden', 0.4],
+    'heaven-clouds': ['wind', 0.6], 'dragon-sea': ['sea', 0.7, 620], 'ink-scroll': ['water', 0.3], 'lava-forge': ['lava', 0.55], 'snow-glacier': ['snow', 0.5], 'season-spring': ['garden', 0.25],
+    'season-summer': ['water', 0.25], 'season-autumn': ['night', 0.3], 'season-winter': ['snow', 0.6], circuit: ['space', 0.45], 'sky-whale': ['wind', 0.45], 'moon-base': ['space', 0.75],
+    sketchbook: ['breeze', 0.2], arcade: ['city', 0.35, 1400], billiard: ['fire', 0.35], fossil: ['desert', 0.4],
+  },
+  theme: { id: 'theme', name: '메뉴 음악 — 달빛 장기판', src: 'assets/audio/sfx/theme_menu.mp3' },
+};

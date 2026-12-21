@@ -21,12 +21,33 @@ MJ.Audio = (function () {
     return ctx;
   }
 
+  /* v4.53 공간감: 소리마다 좌우 위치(pan) + 판에 맞는 울림(room). spot() 을 부른 바로 그 순간의 소리들은 모두 그 자리에서 남 */
+  let spotPan = 0, rev = null, room = 0.25;
+  function spot(pan) { spotPan = Math.max(-0.7, Math.min(0.7, pan || 0)); Promise.resolve().then(() => { spotPan = 0; }); }
+  function setRoom(k) { room = k == null ? 0.25 : k; if (rev) rev.wet.gain.value = room; }
+  function reverb(c) {
+    if (rev) return rev;
+    const len = Math.floor(c.sampleRate * (MJ.LITE ? 0.9 : 1.6)), b = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; for (let i = 0; i < len; i++) { const e = Math.pow(1 - i / len, 3.2); y += ((Math.random() * 2 - 1) - y) * (0.25 + 0.45 * e); d[i] = i < c.sampleRate * 0.012 ? 0 : y * e; } }
+    const cv = c.createConvolver(), inp = c.createGain(), wet = c.createGain(); cv.buffer = b; wet.gain.value = room;
+    inp.connect(cv); cv.connect(wet); wet.connect(master); rev = { inp, wet }; return rev;
+  }
+  function route(c, node, opts) {   // node → 좌우 위치 → 본 소리 + 울림
+    const pan = opts && opts.pan != null ? opts.pan : spotPan;
+    let out = node;
+    if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; node.connect(p); out = p; }
+    out.connect(master);
+    const w = opts && opts.wet != null ? opts.wet : pan ? 0.7 : 0;
+    if (w > 0 && S().spaceSound !== false) { const s = c.createGain(); s.gain.value = w; out.connect(s); s.connect(reverb(c).inp); }
+  }
+
   /* 첫 터치 때 오디오 잠금 해제 (모바일 자동재생 정책) */
   function unlock() {
     if (unlocked) return;
     unlocked = true;
     const c = ac(); if (c && c.state === 'suspended') c.resume();
     if (S().bgmOn) playBgm();
+    MJ.Env && MJ.Env.sync();
   }
 
   /* ---------------- 효과음 ---------------- */
@@ -120,7 +141,7 @@ MJ.Audio = (function () {
       src.playbackRate.value = (opts && opts.rate || 1) * (vo ? vo.rate : 1);
       let out = src;
       if (vo && vo.filt) { const f = c.createBiquadFilter(); f.type = vo.filt; f.frequency.value = vo.freq; out.connect(f); out = f; }
-      out.connect(gg); gg.connect(master);
+      out.connect(gg); route(c, gg, opts);
       if (vo && vo.echo) { const d = c.createDelay(0.5), fb = c.createGain(), wet = c.createGain(); d.delayTime.value = vo.echo; fb.gain.value = 0.32; wet.gain.value = 0.35;
         out.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(gg); setTimeout(() => { try { d.disconnect(); fb.disconnect(); } catch (e) {} }, (r.buf.duration + 2) * 1000); }
       src.start(c.currentTime + (opts && opts.delay || 0));
@@ -328,9 +349,36 @@ MJ.Audio = (function () {
     current = null;
   }
 
-  function playBgm(id) {
+  /* v4.53 첫 화면·메뉴에서는 전용 음악, 대국에 들어가면 배경음 폴더의 곡으로 */
+  let onGame = false, themeBad = false, fadeT = 0;
+  const wantTheme = () => !onGame && !themeBad && S().menuMusic !== false;
+  function playTheme() {
+    if (current && current.id === 'theme' && bgmEl && !bgmEl.paused) return;
+    stopBgm(); if (!S().bgmOn) return;
+    const t = MJ.ENV_SOUND.theme, el = new Audio(t.src);
+    current = t; bgmEl = el; el.loop = true; el.volume = 0;
+    el.onerror = () => { if (bgmEl !== el) return; themeBad = true; playBgm(); };
+    el.play().catch(() => {}); fade(el, S().bgmVol, 1.2);
+    MJ.emit && MJ.emit('bgm', t);
+  }
+  function fade(el, to, sec, done) {
+    clearInterval(fadeT); const from = el.volume, t0 = performance.now();
+    fadeT = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / (sec * 1000)); try { el.volume = Math.max(0, Math.min(1, from + (to - from) * u)); } catch (e) {} if (u >= 1) { clearInterval(fadeT); done && done(); } }, 50);
+  }
+  function setPlace(game) {
+    if (game === onGame) return; onGame = game;
+    if (!unlocked || !S().bgmOn || S().menuMusic === false || themeBad) return;
+    const isTheme = current && current.id === 'theme';
+    if (game && !isTheme || !game && isTheme) return;
+    if (bgmEl) { const el = bgmEl; fade(el, 0, 0.7, () => { if (bgmEl === el) playBgm(); }); } else playBgm();
+  }
+  function bind() { MJ.on('screen', n => { if (['game', 'title', 'menu', 'multi', 'setup', 'custom', 'dex', 'settings'].includes(n)) setPlace(n === 'game'); }); }
+
+  function playBgm(id, any) {
     if (!unlocked) return;
-    if (!scanDone) { scanWaiters.push(() => playBgm(id)); return; }
+    clearInterval(fadeT);
+    if (!id && !any && wantTheme()) return playTheme();
+    if (!scanDone) { scanWaiters.push(() => playBgm(id, any)); return; }
     stopBgm();
     if (!S().bgmOn) return;
     if (!id) { if (!queue.length) buildQueue(); id = queue.shift(); }
@@ -347,7 +395,7 @@ MJ.Audio = (function () {
   function pauseBgm() { if (bgmEl) bgmEl.pause(); }
   function resumeBgm() { if (bgmEl && S().bgmOn) bgmEl.play().catch(() => {}); else if (S().bgmOn) playBgm(); }
 
-  function next() { playBgm(); }
+  function next() { playBgm(null, true); }
 
   function setVolume(kind, v) {
     S()[kind] = v;
@@ -355,6 +403,50 @@ MJ.Audio = (function () {
     MJ.Store.save();
   }
 
-  return { ctxOut, bgmEl: () => bgmEl, unlock, sfx, play, preload, warm, duck, playBgm, stopBgm, pauseBgm, resumeBgm, next, setVolume, autoScan, tracks,
+  return { bind, ready: id => { const e = sfxCache.get(id); return !!(e && e.state === 'ok'); }, spot, setRoom, route, buffer: src => { const c = ac(); return c ? spriteBuf(src) : Promise.reject(); }, ctxOut, bgmEl: () => bgmEl, unlock, sfx, play, preload, warm, duck, playBgm, stopBgm, pauseBgm, resumeBgm, next, setVolume, autoScan, tracks,
            current: () => current, isUnlocked: () => unlocked, rebuild: buildQueue };
+})();
+
+/* =========================================================
+ * v4.53 환경 소리 (MJ.Env) — 대국 화면에서만: 장기판마다 물가·바람·풀벌레·용암·파도…, 비가 오면 빗소리와 먼 천둥
+ *  - 한 번에 파일 하나만 풀어 두고 이음매 없이 반복 (휴대폰 메모리·성능 부담 거의 없음)
+ *  - 설정: envSound(켜기) · envVol(크기)
+ * ========================================================= */
+MJ.Env = (function () {
+  const S = () => MJ.Store.get().settings;
+  let board = null, wx = null, onGame = false, hush = false, thT = 0;
+  const slot = { base: null, sky: null };   // { name, src, gain }
+  const on = () => onGame && !hush && MJ.Audio.isUnlocked() && S().sfxOn && S().envSound !== false;
+  const vol = () => (S().envVol == null ? 0.5 : S().envVol) * 1.5;
+  function kill(k, sec) {
+    const L = slot[k]; slot[k] = null; if (!L) return; L.dead = true;
+    const A = MJ.Audio.ctxOut(); if (!A || !L.src) return;
+    try { L.gain.gain.setTargetAtTime(0, A.c.currentTime, (sec || 0.8) / 3); L.src.stop(A.c.currentTime + (sec || 0.8) * 1.6); } catch (e) {}
+  }
+  function loop(k, name, v, low) {
+    if (slot[k] && slot[k].name === name) return;
+    kill(k); const L = slot[k] = { name, v };
+    MJ.Audio.buffer('assets/audio/sfx/env_' + name + '.mp3').then(buf => {
+      const A = MJ.Audio.ctxOut(); if (L.dead || !A) return;
+      const c = A.c, s = c.createBufferSource(), g = c.createGain(), n = MJ.ENV_SOUND.len[name] || 14;
+      s.buffer = buf; s.loop = true; s.loopStart = 0.12; s.loopEnd = Math.min(buf.duration, 0.12 + n);
+      let out = s; if (low) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = low; s.connect(f); out = f; }
+      g.gain.value = 0; out.connect(g); g.connect(A.out); s.start(0, 0.12 + Math.random() * (n - 1));
+      g.gain.setTargetAtTime(v * vol(), c.currentTime, 0.9); L.src = s; L.gain = g;
+    }).catch(() => {});
+  }
+  function sync() {
+    clearTimeout(thT);
+    if (!on()) { kill('base'); kill('sky'); return; }
+    const E = MJ.ENV_SOUND.boards[board] || ['breeze', 0.25];
+    MJ.Audio.setRoom(E[1]); loop('base', E[0], wx === 'rain' ? 0.3 : 0.55, E[2]);
+    if (wx === 'rain') { loop('sky', 'rain', 0.7); thunder(); } else if (wx === 'snow') loop('sky', 'snow', 0.4); else if (wx === 'fog') loop('sky', 'wind', 0.45); else kill('sky', 2);
+  }
+  function thunder() { thT = setTimeout(() => { if (on() && wx === 'rain') { MJ.Audio.play('thunder', { vol: 0.28 + Math.random() * 0.2, rate: 0.7 + Math.random() * 0.15, pan: Math.random() - 0.5, wet: 0.9 }); thunder(); } }, 5000 + Math.random() * 11000); }
+  function setBoard(id) { board = id; sync(); }
+  function weather(ty) { if (wx === ty) return; wx = ty; if (slot.base && slot.base.gain) { const A = MJ.Audio.ctxOut(); slot.base.gain.gain.setTargetAtTime((ty === 'rain' ? 0.3 : 0.55) * vol(), A.c.currentTime, 0.8); } sync(); }
+  function level() { const A = MJ.Audio.ctxOut(); ['base', 'sky'].forEach(k => { const L = slot[k]; if (L && L.gain) L.gain.gain.setTargetAtTime(L.v * vol(), A.c.currentTime, 0.1); }); }
+  function bind() { MJ.on('screen', n => { const g = n === 'game'; if (g !== onGame) { onGame = g; if (!g) wx = null; sync(); } }); }
+  document.addEventListener('visibilitychange', () => { hush = document.hidden; sync(); });
+  return { bind, sync, setBoard, weather, level, _slot: slot };
 })();
