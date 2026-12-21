@@ -113,11 +113,17 @@ MJ.Audio = (function () {
 
   /* 큰 효과음 미리 불러오기 (preload:true) */
   /* 큰 연출 동안 배경음 잠시 줄이기 */
-  let duckT = 0;
-  function duck(sec) {
-    if (!bgmEl) return;
-    const v = S().bgmVol; bgmEl.volume = v * 0.25;
-    clearTimeout(duckT); duckT = setTimeout(() => { if (bgmEl) bgmEl.volume = S().bgmVol; }, (sec || 3) * 1000);
+  /* v4.54 배경음 크기 = 설정 × 곡별 맞춤 × 상황(장군 긴장 등) × 타격 순간 눌림 — 모두 여기 한 곳에서 부드럽게 */
+  const mixer = { mood: 1, duck: 1, dip: 1, cur: 0, hold: 0, rel: 0, t: 0 };
+  function trackGain() { const c = current, G = c && (MJ.BGM_GAIN || {})[c.id === 'theme' ? 'theme' : c.name]; if (!G) return 1; const d = bgmEl && bgmEl.duration; return d && isFinite(d) && Math.abs(d - G[1]) > 3 ? 1 : G[0]; }
+  function applyVol(now) { if (!bgmEl || fading) return; try { bgmEl.volume = Math.max(0, Math.min(1, S().bgmVol * trackGain() * mixer.mood * mixer.duck * mixer.dip)); } catch (e) {} }
+  let duckT = 0, fading = false, dipT = 0;
+  function duck(sec) { mixer.duck = 0.3; applyVol(); clearTimeout(duckT); duckT = setTimeout(() => { mixer.duck = 1; applyVol(); }, (sec || 3) * 1000); }
+  function moodVol(k) { mixer.mood = k; applyVol(); }
+  /* 큰 타격 순간: 음악이 재빨리 눌렸다가 스르르 돌아옴 → 타격음이 또렷 (k 눌림 크기, hold·rel 초) */
+  function dip(k, hold, rel) {
+    const t0 = performance.now(), from = Math.min(mixer.dip, 1); clearInterval(dipT);
+    dipT = setInterval(() => { const t = (performance.now() - t0) / 1000; mixer.dip = t < 0.05 ? from + (k - from) * t / 0.05 : t < 0.05 + hold ? k : Math.min(1, k + (1 - k) * (t - 0.05 - hold) / rel); applyVol(); if (t > 0.05 + hold + rel) { mixer.dip = 1; applyVol(); clearInterval(dipT); } }, 30);
   }
   /* 지금 꾸미기에 쓰는 스킨들의 효과음을 미리 불러옴 */
   function warm(ids) {
@@ -358,12 +364,12 @@ MJ.Audio = (function () {
     const t = MJ.ENV_SOUND.theme, el = new Audio(t.src);
     current = t; bgmEl = el; el.loop = true; el.volume = 0;
     el.onerror = () => { if (bgmEl !== el) return; themeBad = true; playBgm(); };
-    el.play().catch(() => {}); fade(el, S().bgmVol, 1.2);
+    el.play().catch(() => {}); fade(el, S().bgmVol * trackGain(), 1.2);
     MJ.emit && MJ.emit('bgm', t);
   }
   function fade(el, to, sec, done) {
-    clearInterval(fadeT); const from = el.volume, t0 = performance.now();
-    fadeT = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / (sec * 1000)); try { el.volume = Math.max(0, Math.min(1, from + (to - from) * u)); } catch (e) {} if (u >= 1) { clearInterval(fadeT); done && done(); } }, 50);
+    clearInterval(fadeT); fading = true; const from = el.volume, t0 = performance.now();
+    fadeT = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / (sec * 1000)); try { el.volume = Math.max(0, Math.min(1, from + (to - from) * u)); } catch (e) {} if (u >= 1) { clearInterval(fadeT); fading = false; done ? done() : applyVol(); } }, 50);
   }
   function setPlace(game) {
     if (game === onGame) return; onGame = game;
@@ -376,7 +382,7 @@ MJ.Audio = (function () {
 
   function playBgm(id, any) {
     if (!unlocked) return;
-    clearInterval(fadeT);
+    clearInterval(fadeT); fading = false;
     if (!id && !any && wantTheme()) return playTheme();
     if (!scanDone) { scanWaiters.push(() => playBgm(id, any)); return; }
     stopBgm();
@@ -386,7 +392,7 @@ MJ.Audio = (function () {
     if (!t) return;
     current = t; lastId = id;
     bgmEl = new Audio(t.src);
-    bgmEl.volume = S().bgmVol;
+    applyVol(); bgmEl.onloadedmetadata = () => applyVol();
     bgmEl.onended = () => playBgm();
     bgmEl.onerror = () => { MJ.Registry.add('bgm', Object.assign({}, t, { hidden: true })); setTimeout(() => playBgm(), 50); };
     bgmEl.play().catch(() => {});
@@ -399,11 +405,11 @@ MJ.Audio = (function () {
 
   function setVolume(kind, v) {
     S()[kind] = v;
-    if (kind === 'bgmVol' && bgmEl) bgmEl.volume = v;
+    if (kind === 'bgmVol') applyVol();
     MJ.Store.save();
   }
 
-  return { bind, ready: id => { const e = sfxCache.get(id); return !!(e && e.state === 'ok'); }, spot, setRoom, route, buffer: src => { const c = ac(); return c ? spriteBuf(src) : Promise.reject(); }, ctxOut, bgmEl: () => bgmEl, unlock, sfx, play, preload, warm, duck, playBgm, stopBgm, pauseBgm, resumeBgm, next, setVolume, autoScan, tracks,
+  return { dip, moodVol, bind, ready: id => { const e = sfxCache.get(id); return !!(e && e.state === 'ok'); }, spot, setRoom, route, buffer: src => { const c = ac(); return c ? spriteBuf(src) : Promise.reject(); }, ctxOut, bgmEl: () => bgmEl, unlock, sfx, play, preload, warm, duck, playBgm, stopBgm, pauseBgm, resumeBgm, next, setVolume, autoScan, tracks,
            current: () => current, isUnlocked: () => unlocked, rebuild: buildQueue };
 })();
 

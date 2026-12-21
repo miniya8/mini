@@ -26,11 +26,11 @@ MJ.Scene = (function () {
     g.save(); g.globalAlpha = (o.alpha == null ? 1 : o.alpha);
     if (o.floor !== false) { g.save(); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, h * 0.3, h * 0.07, 0, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.55; g.drawImage(glow(aura(U.side)), x - h * 0.5, y - h * 0.14, h, h * 0.28); g.restore(); }
     if (U.sp && MJ.Assets.img(U.sp.sheet)) {
-      const A = U.sp.anims; let an = U.an, f = 0, sy = 1;
-      if (an !== 'idle') { const n = A[an].n, q = Math.floor((now - U.at) / 1000 * MJ.animFps(U.sp, an) * (o.rate || 1)); if (an === 'move' || o.loop) f = q % n; else if (q >= n) { U.an = an = 'idle'; } else f = q; }
-      if (an === 'idle') { const th = A.bidle && !A.didle ? null : U.sp.thumb; [an, f] = th || U.sp.thumb; sy = 1 + 0.018 * Math.sin(now / 420 + U.ph); }
+      const A = U.sp.anims; let an = U.an, f = 0, sy = 1, fr = 0, nf = null;
+      if (an !== 'idle') { const n = A[an].n, w = Math.max(0, (now - U.at) / 1000 * MJ.animFps(U.sp, an) * (o.rate || 1)), q = Math.floor(w); fr = w - q; if (an === 'move' || o.loop) f = q % n; else if (q >= n) { U.an = an = 'idle'; } else f = q; nf = an === 'move' || o.loop ? (f + 1) % n : Math.min(n - 1, f + 1); }
+      if (an === 'idle') { const th = A.bidle && !A.didle ? null : U.sp.thumb; [an, f] = th || U.sp.thumb; nf = null; sy = 1 + 0.018 * Math.sin(now / 420 + U.ph); }
       g.translate(x, y); g.scale(1, sy);
-      try { MJ.PieceArt.draw(g, 0, -1.32 * r, r, p, { king: U.king, skin: U.skin, anim: [an, f], noBadge: true, aura: false, flip: !!o.flip }); } catch (e) {}
+      try { MJ.PieceArt.draw(g, 0, -1.32 * r, r, p, { king: U.king, skin: U.skin, anim: nf == null ? [an, f] : [an, f, fr, nf], noBadge: true, aura: false, flip: !!o.flip }); } catch (e) {}
     } else { const R0 = h * 0.27; try { MJ.PieceArt.draw(g, x, y - R0 * 1.05 - (U.an === 'move' ? Math.abs(Math.sin(now / 110 + U.ph)) * h * 0.08 : 0), R0, p, { king: U.king, skin: U.skin, aura: false, noSprite: true }); } catch (e) {} }
     g.restore();
   }

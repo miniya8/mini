@@ -87,19 +87,19 @@ MJ.VFX = (function () {
       if (MJ.Store.get().settings.gfx !== 'normal') S.hot.push({ x, y: y + cell * 0.12, t: 0, life: tier >= 3 ? 3.2 : 1.8, n: dn, s: ds, rot: dr }); }
     if (S.hot.length > 4) S.hot.shift();
     // v4.27 불똥 줄기: 속도 방향으로 늘어난 빛줄 (L 적용)
-    const ns = Math.round((10 + tier * 10) * L);
+    const ns = Math.round((10 + tier * 10) * L * MJ.Perf.k());
     for (let i = 0; i < ns; i++) { const a = R() * Math.PI * 2, v = cell * (4 + R() * 6) * (0.7 + tier * 0.15); S.streaks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - cell * 1.5, t: 0, life: 0.3 + R() * 0.35, col: R() < 0.4 ? '#ffffff' : (R() < 0.5 ? col : '#ffd070') }); }
     if (S.streaks.length > 140) S.streaks.splice(0, S.streaks.length - 140);
     // v4.27 큰 타격: 하늘로 솟는 빛기둥
     if (tier >= 2) S.pills.push({ x, y, t: 0, life: tier >= 3 ? 0.9 : 0.6, col, w: cell * (tier >= 3 ? 1.6 : 1.1) });
     if (S.decals.length > 8) S.decals.shift();
-    const nd = Math.round((6 + tier * 6) * L);
+    const nd = Math.round((6 + tier * 6) * L * MJ.Perf.k());
     for (let i = 0; i < nd; i++) {
       const a = -Math.PI / 2 + (R() - 0.5) * 2.4, v = cell * (2.2 + R() * 3.2) * (0.8 + tier * 0.2);
       S.debris.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: cell * 11, floor: y + cell * (0.25 + R() * 0.25), t: 0, life: 0.9 + R() * 0.6, n: Math.floor(R() * 9), s: cell * (0.09 + R() * 0.1), rot: R() * 6, vr: (R() - 0.5) * 14, b: 0 });
     }
     if (S.debris.length > 80) S.debris.splice(0, S.debris.length - 80);
-    const ne = Math.round((8 + tier * 8) * L);
+    const ne = Math.round((8 + tier * 8) * L * MJ.Perf.k());
     for (let i = 0; i < ne; i++) S.embers.push({ x: x + (R() - 0.5) * cell * 0.8, y: y + (R() - 0.5) * cell * 0.4, vx: (R() - 0.5) * cell * 0.8, vy: -cell * (0.6 + R() * 1.4), t: 0, life: 0.9 + R() * 1.1, s: cell * (0.12 + R() * 0.14), col: R() < 0.5 ? col : '#ffb347', ph: R() * 6 });
     if (S.embers.length > 120) S.embers.splice(0, S.embers.length - 120);
     if (tier >= 3 || (tier >= 2 && R() < 0.5)) S.flares.push({ x, y, t: 0, life: 0.55, col, w: cell * (5 + tier), s: cell * (1.2 + tier * 0.3) });

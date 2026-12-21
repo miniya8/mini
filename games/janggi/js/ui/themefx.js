@@ -295,7 +295,7 @@ MJ.ThemeFX = (function () {
   /* ---------- 공통 도우미 ---------- */
   const XY = (rd, i) => rd.toXY(i);
   function box(rd) { const a = rd.toXY(0), b = rd.toXY(89); return { x0: Math.min(a[0], b[0]), x1: Math.max(a[0], b[0]), y0: Math.min(a[1], b[1]), y1: Math.max(a[1], b[1]) }; }
-  function burst(x, y, n, o) { for (let i = 0; i < n; i++) { const an = (o.an0 != null ? o.an0 + rnd(-o.spread, o.spread) : rnd(0, Math.PI * 2)), sp = rnd(o.v0 || 40, o.v1 || 160); P(Object.assign({ x, y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, rot: rnd(0, 7), vr: rnd(-6, 6), life: rnd(o.l0 || 0.6, o.l1 || 1.2) }, o.p || {}, typeof o.f === 'function' ? o.f(i) : {})); } }
+  function burst(x, y, n, o) { if (MJ.Perf) n = MJ.Perf.n(n); for (let i = 0; i < n; i++) { const an = (o.an0 != null ? o.an0 + rnd(-o.spread, o.spread) : rnd(0, Math.PI * 2)), sp = rnd(o.v0 || 40, o.v1 || 160); P(Object.assign({ x, y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, rot: rnd(0, 7), vr: rnd(-6, 6), life: rnd(o.l0 || 0.6, o.l1 || 1.2) }, o.p || {}, typeof o.f === 'function' ? o.f(i) : {})); } }
   function say(x, y, text, col, k, delay) { S({ type: 'words', x, y, text, col, col2: col, k: k || 0.62, dur: 1.5, t0: now() + (delay || 0), rot: rnd(-0.12, 0.12) }); }
   const C5 = ['#5ab8ff', '#ffffff', '#ff5a3a', '#2a2a4a', '#ffd86a'];
 

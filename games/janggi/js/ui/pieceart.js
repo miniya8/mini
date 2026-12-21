@@ -186,7 +186,7 @@ MJ.PieceArt = (function () {
     one();
     e = { c, pad };
     baked.set(key, e);
-    if (baked.size > 180) baked.delete(baked.keys().next().value);   // 휴대폰 메모리 (한 장 ≈ 0.25MB)
+    if (baked.size > (MJ.LITE ? 200 : 420)) baked.delete(baked.keys().next().value);   // 휴대폰 메모리 (한 장 ≈ 0.25MB)
     return e;
   }
 
@@ -262,12 +262,15 @@ MJ.PieceArt = (function () {
         if (!o.selected || MJ.LITE) {   // v4.45.2 휴대폰은 고른 기물도 구운 그림(금빛 테두리)으로
           const dS = body && o.aura !== false && T.unitOutline ? Math.max(1.5, r * 0.07) / k : 0;
           const bS = o.selected ? r * 0.7 / k : o.aura !== false && MJ.CONFIG.aura.outline ? r * (isToken ? 0.25 : 0.45) / k : 0;
-          const fc = bakedFrame(sheet, sp, A.row, f, o.selected ? '#fff36b' : sc, dS, bS);
+          // v4.54 다음 칸 쪽으로 절반 넘게 갔으면 미리 만들어 둔 중간 그림을 씀
+          const nf0 = o.anim && o.anim[2] != null && o.anim[3] != null && an === o.anim[0] ? frameOf(A, o.anim[3]) : -1;
+          const tw = nf0 >= 0 && nf0 !== f && !isToken && !isTokenFrame(sp, an, nf0) && MJ.Tween ? MJ.Tween.get(sp, A.row, f, nf0) : null;
+          const fc = tw && o.anim[2] >= 0.5 ? bakedFrame(tw.im, tw.sp, 0, 0, o.selected ? '#fff36b' : sc, dS, bS, true) : bakedFrame(sheet, sp, A.row, f, o.selected ? '#fff36b' : sc, dS, bS);
           const P = fc.pad * k;
           g.drawImage(fc.c, -dw / 2 - P, -dh / 2 - P, dw + P * 2, dh + P * 2);
           // v4.52 동작 칸 보간: 다음 칸을 진행 정도만큼 겹쳐 그림 (renderer 가 작은 움직임에만 넘겨 줌)
           const fr = o.anim && o.anim[2], nf = o.anim && o.anim[3];
-          if (fr > 0.04 && nf != null && an === o.anim[0]) { const f2 = frameOf(A, nf); if (f2 !== f && !isTokenFrame(sp, an, f2)) { const fc2 = bakedFrame(sheet, sp, A.row, f2, o.selected ? '#fff36b' : sc, dS, bS), P2 = fc2.pad * k, a0 = g.globalAlpha; g.globalAlpha = a0 * fr; g.drawImage(fc2.c, -dw / 2 - P2, -dh / 2 - P2, dw + P2 * 2, dh + P2 * 2); g.globalAlpha = a0; } }
+          if (!tw && o.anim && o.anim[4] && fr > 0.04 && nf != null && an === o.anim[0]) { const f2 = frameOf(A, nf); if (f2 !== f && !isTokenFrame(sp, an, f2)) { const fc2 = bakedFrame(sheet, sp, A.row, f2, o.selected ? '#fff36b' : sc, dS, bS), P2 = fc2.pad * k, a0 = g.globalAlpha; g.globalAlpha = a0 * fr; g.drawImage(fc2.c, -dw / 2 - P2, -dh / 2 - P2, dw + P2 * 2, dh + P2 * 2); g.globalAlpha = a0; } }
           if (o.flash > 0) { // 맞는 순간 하얗게 번쩍 (v4.12: 빠른 길에서도 처리)
             g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, o.flash);
             blit(g, sheet, sp, A.row, f, -dw / 2, -dh / 2, dw, dh);

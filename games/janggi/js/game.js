@@ -150,6 +150,7 @@ MJ.Game = (function () {
     if (MJ.GFX) MJ.GFX.reset(rd);
     if (MJ.GFX2) MJ.GFX2.reset(rd);
     if (MJ.GFX3) MJ.GFX3.reset(rd);
+    if (MJ.Tween) { const me0 = st; setTimeout(() => { if (st === me0) MJ.Tween.warm(st.loadout); }, 7000); }   // v4.54 시작 연출이 끝난 뒤 조용히 중간 그림 준비
     if (MJ.Env) MJ.Env.setBoard(gameBoardId());
     refreshFx();
     MJ.Assets.preloadLoadout(st.loadout);

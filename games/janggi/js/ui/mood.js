@@ -87,7 +87,7 @@ MJ.Mood = (function () {
       nextBeat += gap; step++;
     }
   }
-  function duckBgm(k) { const el = MJ.Audio.bgmEl && MJ.Audio.bgmEl(); if (el) el.volume = S().bgmVol * k; }
+  function duckBgm(k) { MJ.Audio.moodVol(k); }
   function setMode(m) {
     if (!musicOn() && (m === 'tension' || m === 'climax')) m = 'normal';
     if (m === mode && (m !== 'normal' || !layer)) return;
@@ -123,6 +123,7 @@ MJ.Mood = (function () {
   function hit(tier, delay) {
     const A = au(); if (!A || !S().sfxOn) return;
     const c = A.c, t = c.currentTime + (delay || 0), V = S().sfxVol;
+    if (tier >= 2) MJ.Audio.dip(tier === 3 ? 0.35 : 0.6, tier === 3 ? 0.45 : 0.15, tier === 3 ? 1.1 : 0.6);   // v4.54 타격 순간 음악을 살짝 누름
     if (MJ.Audio.ready('hit' + tier)) {   // v4.53 실제 녹음 타격음: 1 툭 · 2 북+잔해 · 3 폭발+무너지는 소리 + 아래 깔리는 저음
       MJ.Audio.play('hit' + tier, { vol: [0, 0.75, 0.9, 1][tier], rate: 0.94 + Math.random() * 0.12, delay: delay || 0, wet: [0, 0.4, 0.8, 1][tier] });
       if (tier === 3) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(72, t); o.frequency.exponentialRampToValueAtTime(24, t + 1.1); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55 * V, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2); o.connect(g); g.connect(A.out); o.start(t); o.stop(t + 1.25); }

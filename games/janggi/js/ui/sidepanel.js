@@ -86,7 +86,7 @@ MJ.SidePanel = (function () {
     return { p, skin, king, sp, A: sp && sp.anims, fps: (sp && sp.fps) || fps0 };
   }
   const dur = (U, an, k) => (U.A && U.A[an] ? MJ.animDur(U.sp, an) * (k || 1) : 0);
-  const frameAt = (U, an, e, hold) => { const n = U.A[an].n, i = Math.floor(e * MJ.animFps(U.sp, an)); return [an, hold && i >= n ? n - 1 : i % n]; };
+  const frameAt = (U, an, e, hold) => { const n = U.A[an].n, w = e * MJ.animFps(U.sp, an), i = Math.floor(w), f = hold && i >= n ? n - 1 : i % n; return [an, f, hold && i >= n ? 0 : w - i, hold ? Math.min(n - 1, f + 1) : (f + 1) % n]; };
 
   function closeup(force) {
     const st = G(), lm = RD().state.lastMove, box = root.querySelector('.gs-close');

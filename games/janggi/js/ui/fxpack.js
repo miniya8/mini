@@ -133,7 +133,7 @@ MJ.FxPack = (function () {
   };
 
   function burst(rd, x, y, o) {
-    const ps = Array.from({ length: o.n }, () => {
+    const ps = Array.from({ length: MJ.Perf ? MJ.Perf.n(o.n) : o.n }, () => {
       const a = o.ang != null ? o.ang + R(-o.spread, o.spread) : Math.random() * Math.PI * 2, v = R(o.v0, o.v1);
       return { x: x + R(-1, 1) * (o.jit || 0), y: y + R(-1, 1) * (o.jit || 0), vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: R(o.s0, o.s1), c: o.cols[(Math.random() * o.cols.length) | 0],
         k: Array.isArray(o.k) ? o.k[(Math.random() * o.k.length) | 0] : o.k, rot: Math.random() * 7, vr: R(-1, 1) * (o.vr || 0), g: o.g || 0, drag: o.drag, life0: R(o.l0 || 0.7, 1), fade: o.fade, grow: o.grow, pull: o.pull };

@@ -834,6 +834,11 @@ MJ.UI = (function () {
     row('📱 전체화면으로 실행', toggle(S.fullscreen, v => { S.fullscreen = v; MJ.Store.save(); v ? MJ.fullscreen(true) : MJ.fullscreen(false); }));
     row('🔆 대국 중 화면 꺼짐 방지', toggle(S.wakeLock, v => { S.wakeLock = v; MJ.Store.save(); }));
     row('✨ 지형 파티클(눈·꽃잎 등)', toggle(S.particles, v => { S.particles = v; MJ.Store.save(); }));
+    body.appendChild(el('div', 'label', '💎 장기알 재질'));
+    body.appendChild(seg([{ v: 'gem', label: '옥 (기본)' }, { v: 'metal', label: '금속' }, { v: 'wood', label: '옻칠 나무' }, { v: 'off', label: '예전' }], S.tokenMat || 'gem', v => { S.tokenMat = v; MJ.Store.save(); }));
+    row('🎞️ 동작 중간 그림 (움직임 2배 부드럽게)', toggle(S.tween !== false, v => { S.tween = v; MJ.Store.save(); }));
+    row('🌟 이펙트 빛 번짐', toggle(S.bloom !== false, v => { S.bloom = v; MJ.Store.save(); }));
+    row('⚙️ 느려지면 자동으로 입자 줄이기', toggle(S.autoQ !== false, v => { S.autoQ = v; MJ.Store.save(); }));
     row('🎬 게임 켤 때 오프닝', toggle(S.opening !== false, v => { S.opening = v; MJ.Store.save(); }));
     row('🤺 메뉴에서 왕·기물 대치', toggle(S.menuStage !== false, v => { S.menuStage = v; MJ.Store.save(); }));
     row('🖌️ 화면 전환 효과', toggle(S.screenFx !== false, v => { S.screenFx = v; MJ.Store.save(); }));

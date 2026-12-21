@@ -193,7 +193,7 @@ MJ.Effects = (function () {
 
   function create(type, opts) {
     const T = types[type]; if (!T) return null;
-    const e = Object.assign({ type, t: 0, life: 1 }, opts);
+    const e = Object.assign({ type, t: 0, life: 1 }, opts); if (MJ.Perf && MJ.Perf.level() && type !== 'text') e.n = MJ.Perf.n(e.n || ({ sparks: 22, burst: 26, dust: 10 })[type] || 0) || undefined;
     T.init && T.init(e);
     return e;
   }

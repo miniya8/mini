@@ -429,13 +429,14 @@ MJ.Renderer = function (canvas, opt) {
       else need = ms.sprite ? MJ.spriteFor(ms.sprite, p.s, p.t) : null;
     }
     if (need && !MJ.Assets.img(need.sheet)) return null;
-    const key = [p.s, p.t, sk.id, ms.id, kg ? kg.id : '', Math.round(R * dpr), MJ.Style ? MJ.Style.ver() : 0].join('|');
+    const key = [p.s, p.t, sk.id, ms.id, kg ? kg.id : '', Math.round(R * dpr), MJ.Style ? MJ.Style.ver() : 0, MJ.Token ? MJ.Token.mode() : ''].join('|');
     let c = pcache.get(key);
     if (!c) {
       const S2 = R * 5; c = document.createElement('canvas');
       c.width = c.height = Math.ceil(S2 * dpr);
       const cg = c.getContext('2d'); cg.setTransform(dpr, 0, 0, dpr, 0, 0); cg.imageSmoothingQuality = 'high';
       MJ.PieceArt.draw(cg, S2 / 2, S2 / 2, R, p, { skin: sk, king: kg, tokenSkin: ms, aura: false, glowPulse: 0.5 });
+      if (MJ.Token) { try { c = MJ.Token.shade(c, R * dpr, p.s, p.t); } catch (e) {} }   // v4.54 재질·두께·빛 반사
       pcache.set(key, c);
       if (pcache.size > 120) pcache.delete(pcache.keys().next().value);
     }
@@ -480,6 +481,13 @@ MJ.Renderer = function (canvas, opt) {
   function drawPiece(p, x, y, extra) {
     if (extra && !extra.anim && !extra.selected && extra.alpha == null && !extra.scale && !extra.rotate && !extra.noCache && !extra.sx && !extra.flash) {
       if (drawIdle(p, x, y, 0.5 + 0.5 * Math.sin(performance.now() / 400))) return;
+    }
+    if (extra && extra.selected && !extra.anim) {   // v4.54 고른 장기알도 같은 재질로 (금빛 + 진영 빛)
+      const R0 = radius(p), im = idleImg(p, R0);
+      if (im) {
+        const pu = 0.5 + 0.5 * Math.sin(performance.now() / 260), z = R0 * (2.1 + pu * 0.12), S2 = R0 * 5; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.75 + pu * 0.25; g.drawImage(MJ.glowSprite('#ffe14d'), x - z, y - z, z * 2, z * 2); g.restore();
+        if (MJ.Store.get().settings.aura !== false) { const a = auraImg(p.s, R0), s3 = R0 * 3.2; g.drawImage(a, x - s3 / 2, y - s3 / 2, s3, s3); } g.drawImage(im, x - S2 / 2, y - S2 / 2, S2, S2); return;
+      }
     }
     // v4.53.1 판 등장·들썩임: 미리 그려 둔 장기알을 크기·투명도만 바꿔 찍음 (기물마다 번짐을 새로 그리던 것 → 모습은 같고 훨씬 가벼움)
     if (extra && !extra.anim && !extra.selected) {
@@ -739,9 +747,9 @@ MJ.Renderer = function (canvas, opt) {
     const raw = a.anim === 'move' && a.stride ? a.walkD / a.stride : (clock - a.t0) * MJ.animFps(a.sp, a.anim) * speed();   // v4.51 걸음 칸 = 간 거리
     let f = Math.floor(raw);
     f = a.loop ? f % A.n : Math.min(A.n - 1, f);
-    if (SMOOTH[a.anim] && MJ.Store.get().settings.vfx !== false) {   // v4.52 동작 칸 보간: 작은 움직임(변신 빛·각성·각성 대기)만 다음 칸을 살짝 겹침
+    {   // v4.54 모든 동작: 칸과 칸 사이에 중간 그림(MJ.Tween). 아직 없으면 작은 움직임(SMOOTH)만 다음 칸을 살짝 겹침 (v4.52)
       const nx = a.loop ? (f + 1) % A.n : Math.min(A.n - 1, f + 1);
-      if (nx !== f) return [a.anim, f, raw - Math.floor(raw), nx];
+      if (nx !== f) return [a.anim, f, raw - Math.floor(raw), nx, !!SMOOTH[a.anim] && MJ.Store.get().settings.vfx !== false];
     }
     return [a.anim, f];
   }
@@ -784,11 +792,11 @@ MJ.Renderer = function (canvas, opt) {
       const q = d.seq[j];
       if (el < q.dur) {
         const n = d.sp.anims[q.an].n;
-        let f;
+        let f, fr = 0;
         if (q.hold != null) f = q.hold;
-        else { f = Math.floor(el * MJ.animFps(d.sp, q.an) * speed()) + (q.from || 0); f = q.loop ? f % n : Math.min(n - 1, f); }
+        else { const rw = el * MJ.animFps(d.sp, q.an) * speed(); fr = rw - Math.floor(rw); f = Math.floor(rw) + (q.from || 0); f = q.loop ? f % n : Math.min(n - 1, f); }
         if (q.fx && d.fxDone !== j) { d.fxDone = j; d.fxNow = q.fx; } else d.fxNow = null;
-        return { anim: [q.an, Math.max(0, Math.min(n - 1, f))], mo: q.mo, u: el / q.dur, el };
+        const f1 = Math.max(0, Math.min(n - 1, f)); return { anim: q.hold != null ? [q.an, f1] : [q.an, f1, fr, q.loop ? (f1 + 1) % n : Math.min(n - 1, f1 + 1)], mo: q.mo, u: el / q.dur, el };
       }
       el -= q.dur;
     }
@@ -1387,7 +1395,7 @@ MJ.Renderer = function (canvas, opt) {
     const L = self.state.loadout, st = MJ.Store.get().settings;
     const tN = performance.now();   // v4.25 최적화: 꾸미기 문자열은 매 프레임 만들지 않고 0.5초마다만
     if (L !== ljObj || tN - ljT > 500) { ljObj = L; ljT = tN; ljStr = L ? JSON.stringify(L) : ''; }
-    let key = [W, H, dpr, cell, ox, oy, calm.toFixed(2), S.selected, st.pieceBack ? 1 : 0, MJ.Style ? MJ.Style.ver() : 0, ljStr].join(',') + '#';
+    let key = [W, H, dpr, cell, ox, oy, calm.toFixed(2), S.selected, st.pieceBack ? 1 : 0, st.tokenMat || '', MJ.Style ? MJ.Style.ver() : 0, ljStr].join(',') + '#';
     for (let i = 0; i < 90; i++) { const p = S.board[i]; key += p && !hiddenIdx.has(i) && !dancers.has(i) && !bounce.has(i) ? p.id + p.s + p.t + ',' : '.'; }
     if (key === layerKey) return layerSet;
     layerKey = key;
@@ -1497,11 +1505,7 @@ MJ.Renderer = function (canvas, opt) {
     // v4.45.1 대국이 끝나고 승리 무대·결과 창이 판을 덮고 있으면 판은 아주 느긋하게 (겹쳐 그리느라 느려지던 것)
     const back = MJ.LITE && S0.over && canvas.id === 'gameCanvas' && ((MJ.Show && MJ.Show.covering()) || document.body.classList.contains('modal-open'));
     if (now - lastDraw < (back ? 150 : minGap)) return;
-    if (MJ.LITE) {   // 큰 연출이 이어질 때의 장당 시간 평균 → 느리면 배경 효과 간격을 늘림
-      const gp = now - lastDraw;
-      if (hard && !back && pace.hot && gp < 250) { pace.avg += (gp - pace.avg) * 0.06; if (now - pace.t > 1500) { const lv = pace.avg > 36 ? 2 : pace.avg > 25 ? 1 : pace.avg < 20 ? 0 : pace.lv; if (lv !== pace.lv) { pace.lv = lv; pace.t = now; } } }
-      pace.hot = hard;
-    }
+    if (canvas.id === 'gameCanvas') { MJ.Perf.frame(now, now - lastDraw, !back && !held && (MJ.LITE ? hard : !!(active && (scripts.length || fxList.length || cine)))); pace.lv = MJ.Perf.level(); }   // v4.54 자동 화질 조절 (휴대폰·PC 모두)
     lastDraw = now;
     let dt = Math.min(back ? 0.16 : MJ.LITE ? 0.085 : 0.05, (now - last) / 1000); last = now;   // v4.45.2 휴대폰: 화면이 잠깐 느려져도 연출이 늘어지지 않게
     const rdt = dt;   // 실제 시간 (멈춤·슬로모션과 상관없이 카메라가 부드럽게 움직이도록)
@@ -1575,6 +1579,8 @@ MJ.Renderer = function (canvas, opt) {
     // ── 그리는 순서: 이펙트·파티클(아래) → 판 선 → 움직이는 기물 → 서 있는 기물 → 선택 표시(맨 위)
     //    → 기물과 판 선은 어떤 연출에도 가려지지 않음 (게임 플레이 우선)
     if (!MJ.LITE) ambient(g, dt, now, S);   // 파티클 · v4.44 장기판 전용 효과 · v4.42 명절 장식 · 스킨 바닥 효과
+    const blm = MJ.Bloom && canvas.id === 'gameCanvas' && !intro && !!(fxList.length || scripts.length || flashA > 0.01 || (MJ.GFX && MJ.GFX.busy(self) && S.checkIdx < 0) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busyHard()));
+    if (blm) MJ.Bloom.before(canvas);   // v4.54 이 뒤로 더해지는 빛만 번짐
     MJ.Effects.step(fxList, g, dt);
     if (MJ.GFX) MJ.GFX.under(self, g, dt, now, W, H, cell, S);   // v4.27 극한 그래픽 (광원·그림자·하늘·장군선·불꽃놀이)
     if (MJ.GFX3) MJ.GFX3.under(self, g, dt, now, W, H, cell, S);   // v4.53 고르기·놓기 연출
@@ -1583,6 +1589,7 @@ MJ.Renderer = function (canvas, opt) {
     if (MJ.SkinFX) MJ.SkinFX.under(self, g, dt, now, W, H, cell, S);
     if (MJ.ThemeFX) MJ.ThemeFX.under(self, g, dt, now, W, H, cell, S, 'act');   // v4.38 모든 스킨 테마 연출 (선·기물 아래)   // v4.37 성기사단·크리스마스 연출 (선·기물 아래)   // v4.36 12지신 별자리 스킨 연출 (선·기물 아래)
     if (MJ.Style) MJ.Style.trailStep(trail, g, dt);  // 이동 궤적 (기물·선 아래)
+    if (blm) MJ.Bloom.after(canvas, g);
     // v4.11 집중선·흰 번쩍임: 판 선과 기물 아래에 그려서 기물·선은 가리지 않음
     if (sl > 0.02 || flashA > 0.01) {
       g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
