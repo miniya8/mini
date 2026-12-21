@@ -20,6 +20,20 @@ MJ.Scene = (function () {
   }
   const ready = U => !U.sp || !!MJ.Assets.img(U.sp.sheet);
   function act(U, an, now) { U.an = U.sp && U.sp.anims[an] ? an : 'idle'; U.at = now; return U.an === an ? MJ.animDur(U.sp, an) : 0; }
+  /* v4.56 배경과 어울리는 조명: 바깥쪽 테두리에 진영 빛, 위쪽에 달빛, 아래는 살짝 그늘 — 같은 자세는 한 번만 만들어 재사용 */
+  const litC = new Map(); let ta = null;
+  function lit(U, p, opt, r, side, h) {
+    const tn = MJ.Backdrop && MJ.Backdrop.light(), q = Math.min(MJ.LITE ? 1.25 : 1.75, devicePixelRatio || 1), [an, f, fr, nf] = opt.anim, A = U.sp.anims[an], PA = MJ.PieceArt;
+    const mid = nf != null && fr >= 0.5 && MJ.Tween && PA.frameOf(A, f) !== PA.frameOf(A, nf) && MJ.Tween.get(U.sp, A.row, PA.frameOf(A, f), PA.frameOf(A, nf)), key = [U.sp.sheet, side, U.t, an, f, mid ? 1 : 0, Math.round(h), opt.flip ? 1 : 0, tn ? Math.round(tn.m[0] * 6) : 0].join('|');
+    let c = litC.get(key); if (c) { litC.delete(key); litC.set(key, c); return c; }
+    const S = Math.ceil(h * 2.1), W = Math.ceil(S * q), mk = () => { const o = document.createElement('canvas'); o.width = o.height = W; return o; }; c = mk(); const g = c.getContext('2d'), bx = S / 2, by = S * 0.72; g.setTransform(q, 0, 0, q, 0, 0); PA.draw(g, bx, by - 1.32 * r, r, p, Object.assign({}, opt, mid ? {} : { anim: [an, f] }));
+    ta = ta || mk(); if (ta.width !== W) ta.width = ta.height = W; const t = ta.getContext('2d'), rim = (col, dx, dy, a) => { t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'copy'; t.drawImage(c, 0, 0); t.globalCompositeOperation = 'source-in'; t.fillStyle = col; t.fillRect(0, 0, W, W); t.globalCompositeOperation = 'destination-out'; t.drawImage(c, dx * q, dy * q); return a; };
+    const w = Math.max(1.6, h * 0.016), L = side === 'cho' ? 1 : -1, lays = [[side === 'cho' ? '#35ffd0' : '#ff5a4a', L * w * 1.5, w * 0.3, 0.75], ['#cfe0ff', 0, w, 0.55]], rims = lays.map(l => { rim(l[0], l[1], l[2]); const o = mk(); o.getContext('2d').drawImage(ta, 0, 0); return [o, l[3]]; });
+    g.globalCompositeOperation = 'source-atop'; const gd = g.createLinearGradient(0, by - h, 0, by); gd.addColorStop(0, 'rgba(20,26,60,0)'); gd.addColorStop(1, 'rgba(14,10,30,.42)'); g.fillStyle = gd; g.fillRect(0, 0, S, S);
+    const sd = g.createLinearGradient(bx - L * h * 0.5, 0, bx + L * h * 0.2, 0); sd.addColorStop(0, side === 'cho' ? 'rgba(40,255,205,.26)' : 'rgba(255,70,50,.26)'); sd.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sd; g.fillRect(0, 0, S, S);
+    g.globalCompositeOperation = 'lighter'; g.setTransform(1, 0, 0, 1, 0, 0); rims.forEach(([o, a]) => { g.globalAlpha = a; g.drawImage(o, 0, 0); }); c._s = S; c._x = bx; c._y = by;
+    litC.set(key, c); if (litC.size > (MJ.LITE ? 44 : 110)) litC.delete(litC.keys().next().value); return c;
+  }
   /* (x, y) = 발 자리, h = 키 */
   function draw(g, U, x, y, h, now, o) {
     o = o || {}; const r = h / 2.7 * U.k, p = { s: U.side, t: U.t };
@@ -30,7 +44,8 @@ MJ.Scene = (function () {
       if (an !== 'idle') { const n = A[an].n, w = Math.max(0, (now - U.at) / 1000 * MJ.animFps(U.sp, an) * (o.rate || 1)), q = Math.floor(w); fr = w - q; if (an === 'move' || o.loop) f = q % n; else if (q >= n) { U.an = an = 'idle'; } else f = q; nf = an === 'move' || o.loop ? (f + 1) % n : Math.min(n - 1, f + 1); }
       if (an === 'idle') { const th = A.bidle && !A.didle ? null : U.sp.thumb; [an, f] = th || U.sp.thumb; nf = null; sy = 1 + 0.018 * Math.sin(now / 420 + U.ph); }
       g.translate(x, y); g.scale(1, sy);
-      try { MJ.PieceArt.draw(g, 0, -1.32 * r, r, p, { king: U.king, skin: U.skin, anim: nf == null ? [an, f] : [an, f, fr, nf], noBadge: true, aura: false, flip: !!o.flip }); } catch (e) {}
+      const opt = { king: U.king, skin: U.skin, anim: nf == null ? [an, f] : [an, f, fr, nf], noBadge: true, aura: false, flip: !!o.flip };
+      try { if (o.lit) { const c = lit(U, p, opt, r, U.side, h); g.drawImage(c, -c._x, -c._y, c._s, c._s); } else MJ.PieceArt.draw(g, 0, -1.32 * r, r, p, opt); } catch (e) {}
     } else { const R0 = h * 0.27; try { MJ.PieceArt.draw(g, x, y - R0 * 1.05 - (U.an === 'move' ? Math.abs(Math.sin(now / 110 + U.ph)) * h * 0.08 : 0), R0, p, { king: U.king, skin: U.skin, aura: false, noSprite: true }); } catch (e) {} }
     g.restore();
   }
@@ -75,13 +90,15 @@ MJ.Scene = (function () {
     const d = Math.min(MJ.LITE ? 1.25 : 1.75, devicePixelRatio || 1);
     if (W !== A.W || H !== A.H) { A.W = W; A.H = H; A.c.width = Math.round(W * d); A.c.height = Math.round(H * d); A.g.setTransform(d, 0, 0, d, 0, 0); }
     const wide = W > H * 1.05, r0 = { left: 0, top: 0 };
-    if (A.id === 'scr-title') { A.gy = H * (wide ? 0.8 : 0.755); A.h = wide ? Math.min(H * 0.42, W * 0.26) : Math.min(W * 0.5, H * 0.27); A.xl = W * (wide ? 0.17 : 0.21); A.xr = W - A.xl; }
+    // v4.55 배경 그림 속 장기판 위에 서도록: 그림이 화면에 맞춰진 만큼 계산 (f = 그림 높이에서 발이 놓일 자리)
+    const duo = A.sec.classList.contains('duo-img'), land = W >= H, onBoard = f => { const iw = land ? 1920 : 1080, ih = land ? 1080 : 1920, bw = W + 40, bh = H + 40, s = Math.max(bw / iw, bh / ih); return -20 + (bh - ih * s) / 2 + f * ih * s; };
+    if (A.id === 'scr-title') { A.gy = H * (wide ? 0.8 : 0.755); A.h = wide ? Math.min(H * 0.42, W * 0.26) : Math.min(W * 0.5, H * 0.27); A.xl = W * (wide ? 0.17 : 0.21); A.xr = W - A.xl; if (duo) { A.gy = onBoard(land ? 0.745 : 0.645); if (!land) A.h = Math.min(W * 0.46, H * 0.25); } }
     else {
       const lg = A.sec.querySelector('.logo'), vs = A.sec.querySelector('.vs'), hr = A.sec.querySelector('.mbtn.hero'), a = boxOf(lg, A.sec), b = boxOf(vs, A.sec), q = boxOf(hr, A.sec);
       const top = a.bottom - r0.top, gap = b.top - r0.top - top, side = (W - b.width) / 2;
       A.hero = { x: q.left - r0.left, y: q.top - r0.top, w: q.width };
       A.logo = { x: a.left - r0.left, y: a.top - r0.top, w: a.width, h: a.height };
-      if (side > 170) { A.gy = H * 0.84; A.h = Math.min(H * 0.42, side * 0.86); A.uy = b.top - 8; A.uh = Math.min(gap * 0.62, 120); A.uw = b.width; A.xl = side * 0.5; A.xr = W - A.xl; A.show = true; }
+      if (side > 170) { A.gy = duo && land ? Math.min(H * 0.86, onBoard(0.76)) : H * 0.84; A.h = Math.min(H * 0.42, side * 0.86); A.uy = b.top - 8; A.uh = Math.min(gap * 0.62, 120); A.uw = b.width; A.xl = side * 0.5; A.xr = W - A.xl; A.show = true; }
       else { A.gy = b.top - r0.top - 8; A.h = Math.min(gap * 0.72, W * 0.34); A.xl = b.left - r0.left + A.h * 0.42; A.xr = W - A.xl; A.show = gap > 84; }
       A.small = side > 170;
     }
@@ -130,7 +147,7 @@ MJ.Scene = (function () {
   function drawStage(A, now) {
     const g = A.g, dt = Math.min(0.06, (now - (A.last || now)) / 1000); A.last = now; build(A);
     if (!A.lt || now - A.lt > (A.id === 'scr-menu' ? 500 : 900)) { A.lt = now; if (!layout(A)) { A.lt = 0; return; } }
-    const { W, H } = A, title = A.id === 'scr-title';
+    const { W, H } = A, title = A.id === 'scr-title'; if (MJ.Backdrop) MJ.Backdrop.draw(A.sec, W, H, now, tilt);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, A.c.width, A.c.height); g.restore(); g.save();
     if (A.shake > 0) { g.translate((R() - 0.5) * A.shake, (R() - 0.5) * A.shake); A.shake = Math.max(0, A.shake - dt * 38); }
     const px = tilt.x * 9, py = tilt.y * 4;
@@ -139,8 +156,8 @@ MJ.Scene = (function () {
     if (stageOn && pos && (title || A.show)) {
       if (A.units.length) { const n = A.units.length / 2, cx = W / 2;
         A.units.forEach((U, i) => { const j = Math.floor(i / 2), L = U.side === 'cho', hh = A.small ? A.uh : A.h * 0.66, x = A.small ? W / 2 - A.uw * (0.18 + j * 0.2) : A.xl + A.h * (0.52 + j * 0.42); if (!A.small && x + hh * 0.35 > cx) return;
-          if (U.an === 'idle' && R() < dt * 0.06) act(U, U.sp && U.sp.anims.dance ? 'dance' : 'attack', now); draw(g, U, (L ? x : W - x) - px * 0.5, A.small ? A.uy : A.gy - A.h * 0.07, hh, now, { flip: !L }); }); }
-      draw(g, A.kc, pos[0] - px, A.gy + py, A.h, now, { flip: false }); draw(g, A.kh, pos[1] - px, A.gy + py, A.h, now, { flip: true });
+          if (U.an === 'idle' && R() < dt * 0.06) act(U, U.sp && U.sp.anims.dance ? 'dance' : 'attack', now); draw(g, U, (L ? x : W - x) - px * 0.5, A.small ? A.uy : A.gy - A.h * 0.07, hh, now, { flip: !L, lit: true }); }); }
+      draw(g, A.kc, pos[0] - px, A.gy + py, A.h, now, { flip: false, lit: true }); draw(g, A.kh, pos[1] - px, A.gy + py, A.h, now, { flip: true, lit: true });
       shots(A, g, now);
     }
     if (A.rg) { const u = (now - A.rg.t) / (A.rg.big ? 900 : 520); if (u >= 1) A.rg = null; else { ring(g, A.rg.x, A.rg.y, u, A.h * (A.rg.big ? 2.4 : 0.8), A.rg.c, A.h * 0.06); if (A.rg.big) ring(g, A.rg.x, A.rg.y, u * 1.35 - 0.2, A.h * 1.7, '#ffffff', A.h * 0.04); } }
@@ -214,6 +231,7 @@ MJ.Scene = (function () {
   }
 
   function init() {
+    if (MJ.LogoArt) MJ.LogoArt.init();
     mount('scr-title'); mount('scr-menu'); const h = $('.mbtn.hero'); if (h && !h.querySelector('.flame')) h.insertAdjacentHTML('afterbegin', '<i class="flame"></i>');
     addEventListener('pointermove', e => { tilt.tx = clamp(e.clientX / innerWidth * 2 - 1, -1, 1); tilt.ty = clamp(e.clientY / innerHeight * 2 - 1, -1, 1); }, { passive: true });
     if (MJ.LITE) addEventListener('deviceorientation', e => { if (e.gamma == null) return; tilt.tx = clamp(e.gamma / 28, -1, 1); tilt.ty = clamp((e.beta - 45) / 32, -1, 1); }, { passive: true });

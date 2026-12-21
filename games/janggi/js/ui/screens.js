@@ -243,6 +243,16 @@ MJ.UI = (function () {
   /* 이미지 슬롯: data-slot="경로(확장자 없이)" → webp/png/jpg 중 있는 파일을 배경으로 */
   function slots() {
     document.querySelectorAll('[data-slot],[data-slot-logo]').forEach(node => {
+      if (node.dataset.duo && !node._duo) {   // v4.55 가로·세로 그림 한 쌍: 지금 화면 방향의 그림만 불러옴 (돌리면 그때 다른 쪽)
+        node._duo = true; const [w, t] = node.dataset.duo.split('|'), abs = p => `url("${new URL(p, location.href).href}")`, im = new Image();
+        im.onload = () => { node.style.setProperty('--im-wide', abs(w)); node.style.setProperty('--im-tall', abs(t)); node.classList.add('has-img', 'wide-img', 'duo-img'); MJ.emit('resize'); };
+        im.onerror = () => slotOf(node); im.src = innerWidth >= innerHeight ? w : t; return;
+      }
+      slotOf(node);
+    });
+  }
+  function slotOf(node) {
+    {
       // "a|b" → a 가 없으면 b 사용 (예: title_bg 가 없으면 main_bg)
       const bases = (node.dataset.slot || node.dataset.slotLogo).split('|');
       const exts = ['webp', 'png', 'jpg', 'gif'];
@@ -264,7 +274,7 @@ MJ.UI = (function () {
         im.src = list[i];
       };
       tryN(0);
-    });
+    }
   }
 
   /* ================= 타이틀 ================= */
@@ -841,6 +851,7 @@ MJ.UI = (function () {
     row('⚙️ 느려지면 자동으로 입자 줄이기', toggle(S.autoQ !== false, v => { S.autoQ = v; MJ.Store.save(); }));
     row('🎬 게임 켤 때 오프닝', toggle(S.opening !== false, v => { S.opening = v; MJ.Store.save(); }));
     row('🤺 메뉴에서 왕·기물 대치', toggle(S.menuStage !== false, v => { S.menuStage = v; MJ.Store.save(); }));
+    row('🌫️ 메뉴 배경 움직임 (깃발·안개·달빛·시간대 색)', toggle(S.liveBg !== false, v => { S.liveBg = v; MJ.Store.save(); }));
     row('🖌️ 화면 전환 효과', toggle(S.screenFx !== false, v => { S.screenFx = v; MJ.Store.save(); }));
     row('💥 타격 자국 남기기', toggle(S.scars !== false, v => { S.scars = v; MJ.Store.save(); }));
     row('🌧️ 대국 중 날씨 변화 (비 파문·눈 쌓임·안개)', toggle(S.weatherFx !== false, v => { S.weatherFx = v; MJ.Store.save(); }));

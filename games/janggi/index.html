@@ -33,7 +33,7 @@
 
   <!-- ================= 타이틀 (첫 화면) =================
        이미지 슬롯: assets/images/ui/title_bg.(webp|png|jpg) · logo.(webp|png) 를 넣으면 자동 적용 -->
-  <section id="scr-title" class="screen active" data-slot="assets/images/ui/title_bg|assets/images/ui/main_bg">
+  <section id="scr-title" class="screen active" data-duo="assets/images/ui/main_wide.webp|assets/images/ui/main_tall.webp" data-slot="assets/images/ui/title_bg|assets/images/ui/main_bg">
     <canvas id="titleCanvas"></canvas>
     <div class="menu-shade"></div>
     <div class="title-inner" data-act="enter">
@@ -49,7 +49,7 @@
 
   <!-- ================= 메인 메뉴 =================
        이미지 슬롯: assets/images/ui/main_bg.(webp|png|jpg) -->
-  <section id="scr-menu" class="screen" data-slot="assets/images/ui/main_bg">
+  <section id="scr-menu" class="screen" data-duo="assets/images/ui/main_wide.webp|assets/images/ui/main_tall.webp" data-slot="assets/images/ui/main_bg">
     <canvas id="menuCanvas"></canvas>
     <div class="menu-shade"></div>
     <div class="menu-fx" aria-hidden="true"><i class="mf-ray"></i><i class="mf-ray r2"></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
@@ -95,7 +95,7 @@
   </section>
 
   <!-- ================= 멀티 대전 로비 ================= -->
-  <section id="scr-multi" class="screen" data-slot="assets/images/ui/lobby_bg|assets/images/ui/main_bg">
+  <section id="scr-multi" class="screen" data-duo="assets/images/ui/main_wide.webp|assets/images/ui/main_tall.webp" data-slot="assets/images/ui/lobby_bg|assets/images/ui/main_bg">
     <div class="menu-shade lobby"></div>
     <div class="topbar lobby-top">
       <button class="icon-btn gold" data-act="multi-back"><i class="ic" data-ic="back"></i></button>
@@ -246,6 +246,7 @@
 <script src="js/ui/gfx.js"></script>
 <script src="js/ui/gfx2.js"></script>
 <script src="js/ui/gfx3.js"></script>
+<script src="js/ui/backdrop.js"></script>
 <script src="js/ui/scene.js"></script>
 <script src="js/ui/puzzle.js"></script>
 <script src="js/ui/style.js"></script>
