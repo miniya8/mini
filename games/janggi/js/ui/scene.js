@@ -164,20 +164,23 @@ MJ.Scene = (function () {
   }
 
   /* ---------- 3) 대국 시작 VS: 부대 행진·충돌 ---------- */
-  function army(el, left, right, L) {   // left·right = 진영
+  function army(el, left, right, L, cb) {   // left·right = 진영, cb = { ready(), clash(), end() }
     const c = document.createElement('canvas'); c.className = 'vs-army'; el.appendChild(c); const g = c.getContext('2d'), W = innerWidth, H = el.clientHeight || innerHeight, d = Math.min(MJ.LITE ? 1.25 : 1.75, devicePixelRatio || 1);
     c.width = Math.round(W * d); c.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
     const ty = MJ.LITE ? ['R', 'H', 'C', 'P'] : ['R', 'H', 'C', 'E', 'A', 'P'], mk = s => ty.map(t => unit(s, t, L)), a = mk(left), b = mk(right), P = [], B = [], h = Math.min(H * 0.2, W * 0.27), CL = 1.5, slope = H * 0.05;
     const lane = x => H / 2 + slope * (1 - 2 * x / W), bh = h * 0.78; let t0 = 0, last = 0, hit = false, sh = 0;
-    MJ.Audio.play('march', { vol: 0.75, delay: 0.1, wet: 0.5 }); MJ.Audio.play('riser', { vol: 0.35 });
+    // 뒤에서 판 준비가 끝나고 화면이 안정될 때까지 기다렸다가 행진 시작 (그동안 두 왕이 미끄러져 들어오는 CSS 애니메이션이 보임)
+    const w0 = performance.now(); let good = 0, prev = 0, ended = false;
     (function frame(now) {
-      if (!el.isConnected) { c.width = 0; return; } requestAnimationFrame(frame); if (!now) return; if (!t0) t0 = now; if (MJ.LITE && now - last < 24) return;
+      if (!el.isConnected) { c.width = 0; return; } if (el.classList.contains('out')) return; requestAnimationFrame(frame); if (!now) return;
+      if (!t0) { good = now - prev < 45 && cb.ready() && a.concat(b).every(ready) ? good + 1 : 0; prev = now; if (good < 3 && now - w0 < 1100) return; t0 = now; el.classList.add('go'); MJ.Audio.play('march', { vol: 0.75, delay: 0.1, wet: 0.5 }); MJ.Audio.play('riser', { vol: 0.35 }); }
+      if (!ended && now - t0 >= 3300) { ended = true; cb.end(); } if (MJ.LITE && now - last < 15) return;
       const dt = Math.min(0.06, (now - (last || now)) / 1000), t = (now - t0) / 1000; last = now; g.clearRect(0, 0, W, H); g.save(); if (sh > 0) { g.translate((R() - 0.5) * sh, (R() - 0.5) * sh); sh = Math.max(0, sh - dt * 40); }
       // 가운데 길
       const op = outE((t - 0.15) / 0.35), e = bh * op; g.beginPath(); g.moveTo(-20, lane(0) - e); g.lineTo(W + 20, lane(W) - e); g.lineTo(W + 20, lane(W) + e * 0.72); g.lineTo(-20, lane(0) + e * 0.72); g.closePath();
       const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, MJ.CONFIG.sides[left].dark); gr.addColorStop(0.5, '#0c0716'); gr.addColorStop(1, MJ.CONFIG.sides[right].dark); g.globalAlpha = 0.94; g.fillStyle = gr; g.fill(); g.globalAlpha = 1; g.strokeStyle = '#ffd36b'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-20, lane(0) - e); g.lineTo(W + 20, lane(W) - e); g.moveTo(-20, lane(0) + e * 0.72); g.lineTo(W + 20, lane(W) + e * 0.72); g.stroke();
       g.globalAlpha = 0.16; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < 10; i++) { const s = i % 2 ? 1 : -1, x = ((now * 0.9 + i * 173) % (W * 1.6)) - W * 0.3, xx = s > 0 ? x : W - x, y = lane(xx) - e * 0.85 + (i / 10) * e * 1.5; g.moveTo(xx, y); g.lineTo(xx - s * W * 0.2, y); } g.stroke(); g.globalAlpha = 1;
-      if (!hit && t >= CL) { hit = true; sh = 18; const y = lane(W / 2) - h * 0.3; [-0.3, 0.05, 0.32].forEach(k => B.push(bolt(W * (0.5 + k), -10, W / 2, y, W * 0.14))); spark(P, W / 2, y, MJ.LITE ? 46 : 90, h * 3.4, ['#ffffff', aura(left), aura(right), '#ffd36b'], { s: h * 0.06, life: 1 }); MJ.Audio.play('clash', { vol: 0.9 }); MJ.Audio.play('hit3', { vol: 0.8, wet: 0.8 }); }
+      if (!hit && t >= CL) { hit = true; sh = 18; cb.clash(); const y = lane(W / 2) - h * 0.3; [-0.3, 0.05, 0.32].forEach(k => B.push(bolt(W * (0.5 + k), -10, W / 2, y, W * 0.14))); spark(P, W / 2, y, MJ.LITE ? 46 : 90, h * 3.4, ['#ffffff', aura(left), aura(right), '#ffd36b'], { s: h * 0.06, life: 1 }); MJ.Audio.play('clash', { vol: 0.9 }); MJ.Audio.play('hit3', { vol: 0.8, wet: 0.8 }); }
       const u = clamp((t - 0.25) / (CL - 0.25), 0, 1), kb = hit ? Math.sin(Math.min(1, (t - CL) / 0.5) * Math.PI) * h * 0.22 : 0;
       for (let row = 0; row < 2; row++) for (let i = a.length - 1; i >= 0; i--) { if (i % 2 !== row) continue; [[a[i], 1], [b[i], -1]].forEach(([U, s]) => {
         const back = h * 0.3 + i * h * 0.44, x0 = (s > 0 ? -h * 0.4 : W + h * 0.4) - s * i * h * 0.5, x1 = W / 2 - s * (back + kb), x = x0 + (x1 - x0) * (u * 0.75 + outE(u) * 0.25), y = lane(x) + h * (row ? 0.3 : 0.12);
@@ -187,11 +190,10 @@ MJ.Scene = (function () {
       if (hit) { const q = (t - CL) / 0.8; ring(g, W / 2, lane(W / 2), q, W * 0.7, '#ffe9b0', h * 0.12); ring(g, W / 2, lane(W / 2), q * 1.3 - 0.2, W * 0.5, '#ffffff', h * 0.07); }
       parts(g, P, dt); bolts(g, B, dt, Math.max(2, W * 0.005), '#bcd4ff'); g.restore();
     })(0);
-    return { clash: CL * 1000, total: 3300 };
   }
 
   /* ---------- 4) 화면 전환 ---------- */
-  let brush = '', cur = null;
+  let brush = '', cur = null, skip = false;
   function brushUrl() {   // 붓 자국 한 줄 (한 번만 그림)
     if (brush) return brush; const c = document.createElement('canvas'); c.width = 200; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#0b0812';
     g.beginPath(); g.moveTo(70, 0); for (let y = 0; y <= 512; y += 16) g.lineTo(46 + Math.sin(y * 0.05) * 14 + R() * 26, y); for (let y = 512; y >= 0; y -= 16) g.lineTo(140 + Math.sin(y * 0.04 + 1) * 14 + R() * 30, y); g.closePath(); g.fill();
@@ -202,7 +204,7 @@ MJ.Scene = (function () {
   function endTr() { if (!cur) return; clearTimeout(cur.to); cur.old.classList.remove('leaving', 'lv-ink', 'lv-split', 'lv-burst'); cur.ov.remove(); cur = null; }
   function transit(name) {   // screens.js show() 가 화면을 바꾸기 직전에 부름
     try {
-      const old = $('.screen.active'), next = document.getElementById('scr-' + name); if (!old || !next || old === next) return; endTr(); old.style.animation = '';
+      const old = $('.screen.active'), next = document.getElementById('scr-' + name); if (!old || !next || old === next) return; endTr(); old.style.animation = ''; const sk = skip; skip = false; if (sk) return;   // 대국 시작: VS 장면이 바로 덮음
       if (set().screenFx === false || calm() || document.hidden) return;
       const kind = old.id === 'scr-title' ? 'burst' : name === 'game' ? 'split' : 'ink', ov = document.createElement('div'); ov.className = 'tr-ov tr-' + kind; if (kind === 'ink') ov.style.setProperty('--br', `url(${brushUrl()})`);
       ov.innerHTML = '<i></i>'; document.body.appendChild(ov); old.classList.add('leaving', 'lv-' + kind); next.style.animation = 'none'; const dur = { ink: 430, split: 560, burst: 620 }[kind];
@@ -220,5 +222,5 @@ MJ.Scene = (function () {
     MJ.on('screen', () => stages.forEach(A => { A.lt = 0; A.key = ''; A.duel = performance.now() + 1600; }));
     setTimeout(brushUrl, 1500); opStart(); requestAnimationFrame(tick);
   }
-  return { init, transit, army, _op: op, _stages: stages };
+  return { skipOnce: () => { skip = true; }, init, transit, army, _op: op, _stages: stages };
 })();

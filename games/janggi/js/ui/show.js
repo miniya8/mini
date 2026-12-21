@@ -24,7 +24,7 @@ MJ.Show = (function () {
     host.appendChild(c);
     const LT = !!MJ.LITE, dpr = LT ? 1 : Math.min(2, window.devicePixelRatio || 1);   // v4.45.1 휴대폰: 번지는 빛 위주라 1배로 충분
     let W = 0, H = 0;
-    const size = () => { const r = host.getBoundingClientRect(); W = r.width || innerWidth; H = r.height || innerHeight; c.width = W * dpr; c.height = H * dpr; };
+    const size = () => { const r = mode === 'intro' && host.parentNode === document.body ? { width: innerWidth, height: innerHeight } : host.getBoundingClientRect(); W = r.width || innerWidth; H = r.height || innerHeight; c.width = W * dpr; c.height = H * dpr; };
     size();
     const g = c.getContext('2d');
     const P = [], t0 = performance.now();

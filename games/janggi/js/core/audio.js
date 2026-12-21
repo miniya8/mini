@@ -417,7 +417,11 @@ MJ.Env = (function () {
   let board = null, wx = null, onGame = false, hush = false, thT = 0;
   const slot = { base: null, sky: null };   // { name, src, gain }
   const on = () => onGame && !hush && MJ.Audio.isUnlocked() && S().sfxOn && S().envSound !== false;
-  const vol = () => (S().envVol == null ? 0.5 : S().envVol) * 1.5;
+  /* v4.53.1 배경음악이 주인공: 전체를 낮추고, 음악이 나오는 동안에는 더 아래로 깔림. 튀는 소리(새·도시·기계)는 따로 더 낮춤 */
+  const TRIM = { garden: 0.4, night: 0.6, city: 0.6, machine: 0.6, water: 0.8, sea: 0.8, lava: 0.7, fire: 0.8 };
+  const music = () => { const b = MJ.Audio.bgmEl(); return !!(b && !b.paused && S().bgmOn && S().bgmVol > 0.02); };
+  const vol = () => (S().envVol == null ? 0.5 : S().envVol) * (music() ? 0.42 : 0.8);
+  const tr = n => TRIM[n] || 1;
   function kill(k, sec) {
     const L = slot[k]; slot[k] = null; if (!L) return; L.dead = true;
     const A = MJ.Audio.ctxOut(); if (!A || !L.src) return;
@@ -432,7 +436,7 @@ MJ.Env = (function () {
       s.buffer = buf; s.loop = true; s.loopStart = 0.12; s.loopEnd = Math.min(buf.duration, 0.12 + n);
       let out = s; if (low) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = low; s.connect(f); out = f; }
       g.gain.value = 0; out.connect(g); g.connect(A.out); s.start(0, 0.12 + Math.random() * (n - 1));
-      g.gain.setTargetAtTime(v * vol(), c.currentTime, 0.9); L.src = s; L.gain = g;
+      g.gain.setTargetAtTime(v * vol() * tr(name), c.currentTime, 0.9); L.src = s; L.gain = g;
     }).catch(() => {});
   }
   function sync() {
@@ -442,11 +446,11 @@ MJ.Env = (function () {
     MJ.Audio.setRoom(E[1]); loop('base', E[0], wx === 'rain' ? 0.3 : 0.55, E[2]);
     if (wx === 'rain') { loop('sky', 'rain', 0.7); thunder(); } else if (wx === 'snow') loop('sky', 'snow', 0.4); else if (wx === 'fog') loop('sky', 'wind', 0.45); else kill('sky', 2);
   }
-  function thunder() { thT = setTimeout(() => { if (on() && wx === 'rain') { MJ.Audio.play('thunder', { vol: 0.28 + Math.random() * 0.2, rate: 0.7 + Math.random() * 0.15, pan: Math.random() - 0.5, wet: 0.9 }); thunder(); } }, 5000 + Math.random() * 11000); }
+  function thunder() { thT = setTimeout(() => { if (on() && wx === 'rain') { MJ.Audio.play('thunder', { vol: 0.16 + Math.random() * 0.12, rate: 0.7 + Math.random() * 0.15, pan: Math.random() - 0.5, wet: 0.9 }); thunder(); } }, 5000 + Math.random() * 11000); }
   function setBoard(id) { board = id; sync(); }
-  function weather(ty) { if (wx === ty) return; wx = ty; if (slot.base && slot.base.gain) { const A = MJ.Audio.ctxOut(); slot.base.gain.gain.setTargetAtTime((ty === 'rain' ? 0.3 : 0.55) * vol(), A.c.currentTime, 0.8); } sync(); }
-  function level() { const A = MJ.Audio.ctxOut(); ['base', 'sky'].forEach(k => { const L = slot[k]; if (L && L.gain) L.gain.gain.setTargetAtTime(L.v * vol(), A.c.currentTime, 0.1); }); }
-  function bind() { MJ.on('screen', n => { const g = n === 'game'; if (g !== onGame) { onGame = g; if (!g) wx = null; sync(); } }); }
+  function weather(ty) { if (wx === ty) return; wx = ty; if (slot.base && slot.base.gain) { const A = MJ.Audio.ctxOut(); slot.base.gain.gain.setTargetAtTime((ty === 'rain' ? 0.3 : 0.55) * vol() * tr(slot.base.name), A.c.currentTime, 0.8); } sync(); }
+  function level() { const A = MJ.Audio.ctxOut(); ['base', 'sky'].forEach(k => { const L = slot[k]; if (L && L.gain) L.gain.gain.setTargetAtTime(L.v * vol() * tr(L.name), A.c.currentTime, 0.3); }); }
+  function bind() { MJ.on('bgm', () => setTimeout(level, 400)); MJ.on('screen', n => { const g = n === 'game'; if (g !== onGame) { onGame = g; if (!g) wx = null; sync(); } }); }
   document.addEventListener('visibilitychange', () => { hush = document.hidden; sync(); });
   return { bind, sync, setBoard, weather, level, _slot: slot };
 })();

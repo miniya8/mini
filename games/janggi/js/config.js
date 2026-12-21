@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.53.0',
+  version: '4.53.1',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -193,7 +193,7 @@ MJ.LITE = (function () {
 })();
 /* v4.45 휴대폰 기물 시트 배율: 좁은 화면에서는 기물이 시트의 80% 이하 크기로 그려지므로 0.8배로 줄여 듦 (메모리 64%).
    펼친 폴드·태블릿처럼 넓은 화면은 원래 크기. 어느 쪽이든 미리 풀어 둔 그림(ImageBitmap)으로 쥐고 있어, 대국 중 다시 풀다가 멈칫하지 않음 (assets.js) */
-MJ.LITE_SHEET = !MJ.LITE || !window.createImageBitmap ? 0 : Math.min(screen.width || innerWidth, screen.height || innerHeight) < 560 ? 0.8 : 1;
+MJ.LITE_SHEET = !window.createImageBitmap ? 0 : !MJ.LITE ? 1 : Math.min(screen.width || innerWidth, screen.height || innerHeight) < 560 ? 0.8 : 1;
 
 /* v4.29 조사 붙이기: MJ.josa('차', '이', '가') → '차가', MJ.josa('궁', '을', '를') → '궁을' (받침 따라 자동) */
 MJ.josa = function (w, a, b) {

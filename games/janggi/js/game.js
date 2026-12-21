@@ -17,9 +17,17 @@ MJ.Game = (function () {
     if (!st) return myLoadout().board;
     if (!st.boardId) {
       const list = MJ.Registry.list('board').filter(b => !b.hidden);
-      st.boardId = MJ.Store.get().settings.boardRandom !== false && list.length ? list[Math.floor(Math.random() * list.length)].id : myLoadout().board;
+      st.boardId = MJ.Store.get().settings.boardRandom !== false && list.length ? (nextBoard && list.some(b => b.id === nextBoard) ? nextBoard : list[Math.floor(Math.random() * list.length)].id) : myLoadout().board;
+      nextBoard = null;
     }
     return st.boardId;
+  }
+  /* v4.53.1 다음 판에 나올 장기판을 메뉴·준비 화면에서 미리 뽑아 그림까지 풀어 둠 (대국 시작 순간에 몰리지 않게) */
+  let nextBoard = null;
+  function prepare() {
+    if (nextBoard) return; const list = MJ.Registry.list('board').filter(b => !b.hidden); if (!list.length) return;
+    const B = MJ.Store.get().settings.boardRandom !== false ? list[Math.floor(Math.random() * list.length)] : MJ.Registry.get('board', myLoadout().board);
+    if (B) { nextBoard = B.id; if (B.image) MJ.Assets.img(B.image); }
   }
   const king = side => MJ.Registry.get('king', lo().kings[side]) || MJ.Registry.first('king');
   const pick = arr => (arr && arr.length ? arr[Math.floor(Math.random() * arr.length)] : '');
@@ -54,6 +62,7 @@ MJ.Game = (function () {
       const r = cv.getBoundingClientRect();
       onTap(rd.hit(e.clientX - r.left, e.clientY - r.top));
     });
+    MJ.on('screen', n => { if (n === 'menu' || n === 'setup' || n === 'multi') setTimeout(prepare, 600); });
     MJ.on('screen', n => {
       keepAwake(n === 'game' && st && !st.over);
       if (n !== 'game') return;
@@ -146,6 +155,8 @@ MJ.Game = (function () {
     MJ.Assets.preloadLoadout(st.loadout);
     { const LL = st.loadout || {}; MJ.Audio.warm([].concat(Object.values((LL.skins || {}).cho || {}), Object.values((LL.skins || {}).han || {}))); }
     Object.assign(rd.state, { dayT: 0, board: st.board, view: mySide, selected: -1, targets: [], lastMove: null, checkIdx: -1, loadout: st.loadout, skillTargets: null, over: false });
+    const vsOn = settings().vsIntro !== false && !st.puzzle && !(opts.replay && opts.replay.length) && !!MJ.Scene;
+    if (vsOn) { rd.hold(true); MJ.Scene.skipOnce(); } else rd.hold(false);
     document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; });
     try { rd.setBoardDef(MJ.Registry.get('board', gameBoardId())); } catch (e) {}
     MJ.UI.show('game');
@@ -237,12 +248,15 @@ MJ.Game = (function () {
     el.insertAdjacentHTML('beforeend', '<div class="vs-big">VS</div><div class="vs-flash"></div><div class="skip">눌러서 건너뛰기</div>');
     document.body.appendChild(el);
     MJ.Show.decorateIntro(el, MJ.Store.get().loadout.intro);
-    let AR = null; if (MJ.Scene) { el.classList.add('v2'); try { AR = MJ.Scene.army(el, view, top, st.loadout); } catch (e) { el.classList.remove('v2'); } }   // v4.53 양쪽 스킨 부대 행진 → 충돌
-    setTimeout(() => { if (fin) return; MJ.Audio.play('slam'); buzz(60); }, AR ? AR.clash : 420);
-    let fin = false;
-    const finish = () => { if (fin) return; fin = true; el.classList.add('out'); setTimeout(() => el.remove(), 450); done(); };
+    let AR = false, fin = false; if (MJ.Scene) { el.classList.add('v2'); try { MJ.Scene.army(el, view, top, st.loadout, { ready: () => rd.holdReady(), clash: () => { if (fin) return; MJ.Audio.play('slam'); buzz(60); }, end: () => finish() }); AR = true; document.body.classList.add('vs-cover'); } catch (e) { el.classList.remove('v2'); } }   // v4.53 양쪽 스킨 부대 행진 → 충돌
+    if (!AR) setTimeout(() => { if (fin) return; MJ.Audio.play('slam'); buzz(60); }, 420);
+    const finish = () => {
+      if (fin) return; fin = true; document.body.classList.remove('vs-cover'); rd.hold(false);
+      // 판이 두 장 그려진 다음에 걷어 냄 → 걷히는 순간부터 매끄럽게
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('out'); setTimeout(() => el.remove(), 450); done(); }));
+    };
     el.addEventListener('click', finish);
-    setTimeout(finish, AR ? AR.total : 2300);
+    setTimeout(finish, AR ? 5500 : 2300);   // AR 은 스스로 끝남 (5.5초는 안전장치)
   }
 
   /* 애니메이션 없이 수 적용 (동기화용) */

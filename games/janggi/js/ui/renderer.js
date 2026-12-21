@@ -481,6 +481,16 @@ MJ.Renderer = function (canvas, opt) {
     if (extra && !extra.anim && !extra.selected && extra.alpha == null && !extra.scale && !extra.rotate && !extra.noCache && !extra.sx && !extra.flash) {
       if (drawIdle(p, x, y, 0.5 + 0.5 * Math.sin(performance.now() / 400))) return;
     }
+    // v4.53.1 판 등장·들썩임: 미리 그려 둔 장기알을 크기·투명도만 바꿔 찍음 (기물마다 번짐을 새로 그리던 것 → 모습은 같고 훨씬 가벼움)
+    if (extra && !extra.anim && !extra.selected) {
+      const R0 = radius(p), im = idleImg(p, R0);
+      if (im) {
+        const S2 = R0 * 5, k = extra.scale || 1; g.save(); g.translate(x, y); if (extra.rotate) g.rotate(extra.rotate); g.scale(k * (extra.sx || 1), k * (extra.sy || 1));
+        g.globalAlpha *= extra.alpha == null ? 1 : extra.alpha; g.drawImage(im, -S2 / 2, -S2 / 2, S2, S2);
+        if (extra.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha *= Math.min(1, extra.flash); g.drawImage(im, -S2 / 2, -S2 / 2, S2, S2); }
+        g.restore(); return;
+      }
+    }
     MJ.PieceArt.draw(g, x, y, radius(p), p, Object.assign({
       skin: skinFor(p), king: p.t === 'K' ? kingFor(p.s) : null, tokenSkin: mainSkinFast(p.s),
       glowPulse: 0.5 + 0.5 * Math.sin(performance.now() / 400),
@@ -1467,11 +1477,16 @@ MJ.Renderer = function (canvas, opt) {
     }
     full(ambC);
   }
+  /* v4.53.1 VS 장면이 판을 완전히 덮는 동안: 판을 몇 장 그려 준비만 해 두고 쉼 (안 보이는 판을 계속 그리느라 시작이 끊기던 것) */
+  let held = false, heldN = 0;
+  this.hold = v => { held = !!v; heldN = 0; };
+  this.holdReady = () => heldN >= 3 && !bgDirty;
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
     if (now - seenT > (seen ? 400 : 120)) { seenT = now; seen = !!canvas.offsetParent; }   // v4.46.1 안 보이는 판(미리보기 등)도 매 프레임 확인하지 않게   // v4.45 화면 배치 계산을 매번 시키지 않게 0.4초마다만 확인
     if (!seen) { last = now; return; } // 화면에 안 보이면 쉼
+    if (held) { if (heldN >= 3 && !bgDirty && bgCache) { last = now; return; } heldN++; }
     // 성능: 연출이 없을 땐 프레임 수를 낮춰 배터리 절약 (파티클 있으면 30fps, 없으면 20fps)
     const S0 = self.state;
     const active = intro || dancers.size > 0 || shards.length > 0 || bounce.size > 0 || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX3 && MJ.GFX3.busy(self)) || (MJ.GFX && MJ.GFX.busy(self)) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busy()) || now < ghostT || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;

@@ -134,7 +134,7 @@ MJ.PieceArt = (function () {
     if (c) { crops.delete(key); crops.set(key, c); return c; }
     c = document.createElement('canvas'); c.width = sp.fw; c.height = sp.fh;
     c.getContext('2d').drawImage(sheet, f * sp.fw, row * sp.fh, sp.fw, sp.fh, 0, 0, sp.fw, sp.fh);
-    crops.set(key, c); if (crops.size > 90) crops.delete(crops.keys().next().value);
+    crops.set(key, c); if (crops.size > 170) crops.delete(crops.keys().next().value);
     return c;
   }
   // 시트 한 칸 그리기 (휴대폰은 오려 둔 그림으로)
