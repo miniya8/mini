@@ -926,7 +926,7 @@ MJ.Renderer = function (canvas, opt) {
   function finisher(V, ux, uy, tier, pal, piece, cb) {
     const x = V.x, y = V.y;
     self.camHit(x, y, tier >= 2);
-    fxImpact(x, y, piece.s);
+    fxImpact(x, y, piece.s, piece);
     { const sk = skinFor(piece); if (sk && sk.upg && MJ.VFX && MJ.VFX.skinHit) MJ.VFX.skinHit(x, y, sk.upg.fx, (sk.projGlow && (sk.projGlow[piece.t] || sk.projGlow.all)) || auraOf(piece.s), tier, cell, self); }
     if (tier >= 2) {
       slowmo(0.22, tier === 3 ? 0.9 : 0.6); flash(tier === 3 ? 0.55 : 0.32);
@@ -1018,7 +1018,7 @@ MJ.Renderer = function (canvas, opt) {
         if (SPK === 'jump') { A.twirl = { t0: clock, dur: travel }; self.fx('ring', { x: A.x, y: A.y, color: (MJ.Special.of(kingFor(piece.s)) || {}).main }); }
         yield travel;
         A.scale = 1; A.ghost = false; A.autoFace = false; A.bob = 0;
-        squash(A, 'land', 0.22 / spd);
+        squash(A, 'land', 0.22 / spd); if (canvas.id === 'gameCanvas' && MJ.Step) MJ.Step.land(self, piece, (A.x / W - 0.5) * 1.1, jumpy || SPK === 'jump' || t === 'R');   // v4.57 재질별 착지음
         if (!V && (t === 'R' || t === 'C' || SPK === 'jump')) quake(A.x, A.y, t === 'C' || SPK === 'jump' ? 1.15 : 0.85);   // v4.52 기물 무게감
         if (!(MJ.FxPack && MJ.FxPack.land(self, myFx('land'), A.x, A.y + radius(piece) * 0.6, piece.s, cell))) self.fx('dust', { x: A.x, y: A.y + radius(piece) * 0.9, n: jumpy ? 12 : 7 });
         if (jumpy && hopH > cell * 0.5) shake = Math.max(shake, 5);
@@ -1159,7 +1159,7 @@ MJ.Renderer = function (canvas, opt) {
         if (sp) { const ul = !!sp.anims.ult, tot = play(A, ul ? 'ult' : 'attack'), hitAt = (ul ? 0.62 : sp.impact / sp.anims.attack.n) * tot; yield hitAt * 0.6; slowmo(0.22, 1.1); yield hitAt * 0.4; if (ul) boomAt(p, sp, kx, ky, true); }
         else { slowmo(0.3, 0.8); tween(A, kx - ux * cell * 0.35, ky - uy * cell * 0.35, 0.14, cell * 0.3); yield 0.14; }
       }
-      fxImpact(kx, ky, p.s); hitstop(200); shake = Math.max(shake, 20); flash(0.6); slowmo(0.3, 1);
+      fxImpact(kx, ky, p.s, p); hitstop(200); shake = Math.max(shake, 20); flash(0.6); slowmo(0.3, 1);
       knock(V, dx, dy);
       cb.impact && cb.impact();
       if (V.sp) { yield Math.max(0.35, play(V, 'hit')); yield play(V, 'death') + 0.35 / spd; } else yield 0.9;
@@ -1192,12 +1192,13 @@ MJ.Renderer = function (canvas, opt) {
   function remove(a) { const i = actors.indexOf(a); if (i >= 0) actors.splice(i, 1); }
   /* 타격 순간 섬광 + 파편 */
   const myFx = k => { const L0 = MJ.Store.get().loadout || {}; return L0[k]; };   // 효과 꾸미기는 내 화면 설정
-  function fxImpact(x, y, side) {
+  function fxImpact(x, y, side, piece) {
     if (cine && !cine.done) impactFrame(lb > 0.3);
     const tierI = cine && !cine.done ? (lb > 0.3 ? 3 : 2) : 1, colI = (MJ.CONFIG.sides[side] || {}).aura || '#fff';
     if (MJ.VFX) MJ.VFX.impact(x, y, colI, tierI, cell, self);
     if (MJ.GFX) MJ.GFX.light(self, x, y, colI, tierI, cell);
     if (MJ.GFX3) MJ.GFX3.impact(self, x, y, colI, tierI, cell);   // v4.53 비치는 빛·충격파 일그러짐
+    if (MJ.GFX4) { const sk = piece && skinFor(piece), sp = piece && spriteOf(piece), gc = sk && sk.projGlow && (sk.projGlow[piece.t] || sk.projGlow.all); MJ.GFX4.impact(self, x, y, gc || colI, tierI, cell, sk && sk.id, !!(sp && sp.anims && sp.anims.boom)); }   // v4.57 폭발·연기·빛
     if (tierI >= 3) self.ghost(200, 1);
     if (MJ.FxPack && MJ.FxPack.impact(self, myFx('capture'), x, y, side, cell)) { self.fx('shock', { x, y, color: '#ffffff', life: 0.25, max: 1.2 }); return; }
     const c = (MJ.CONFIG.sides[side] || {}).aura || '#fff';
@@ -1255,6 +1256,7 @@ MJ.Renderer = function (canvas, opt) {
     g.restore();
   }
   this.fx = function (type, o) {
+    if (type === 'dust' && MJ.GFX4 && MJ.GFX4.puff(self, o.x, o.y, cell, o.n || 8)) return;   // v4.57 진짜 같은 먼지
     const e = MJ.Effects.create(type, Object.assign({ r: cell * 0.5, w: W, h: H }, o));
     if (e) fxList.push(e);
   };
@@ -1467,7 +1469,7 @@ MJ.Renderer = function (canvas, opt) {
   }
   /* v4.45.2 화면 전체 크기 층을 그릴 때: 휴대폰은 보간을 '낮게' (확대·회전 연출 중 '높게'는 아주 느림, 1:1 로 그릴 땐 차이 없음) */
   function full(c) {
-    if (!MJ.LITE) { g.drawImage(c, 0, 0, W, H); return; }
+    if (!MJ.LITE) { if (cine || cam) { g.imageSmoothingQuality = 'medium'; g.drawImage(c, 0, 0, W, H); g.imageSmoothingQuality = 'high'; } else g.drawImage(c, 0, 0, W, H); return; }   // v4.57 확대·회전 중에만 보간을 가볍게
     g.imageSmoothingQuality = 'low'; g.drawImage(c, 0, 0, W, H); g.imageSmoothingQuality = 'medium';
   }
   function ambientLayer(dt, now, S, hard) {
@@ -1497,11 +1499,12 @@ MJ.Renderer = function (canvas, opt) {
     if (held) { if (heldN >= 3 && !bgDirty && bgCache) { last = now; return; } heldN++; }
     // 성능: 연출이 없을 땐 프레임 수를 낮춰 배터리 절약 (파티클 있으면 30fps, 없으면 20fps)
     const S0 = self.state;
-    const active = intro || dancers.size > 0 || shards.length > 0 || bounce.size > 0 || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX3 && MJ.GFX3.busy(self)) || (MJ.GFX && MJ.GFX.busy(self)) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busy()) || now < ghostT || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
+    const active = intro || dancers.size > 0 || shards.length > 0 || bounce.size > 0 || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX3 && MJ.GFX3.busy(self)) || (MJ.GFX4 && MJ.GFX4.busy(self)) || (MJ.GFX && MJ.GFX.busy(self)) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busy()) || now < ghostT || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
     const parts0 = MJ.Store.get().settings.particles && parts.length;
     // v4.45 휴대폰: 큰 연출은 초당 60장까지(120Hz 화면에서 두 배로 일하던 것 막음), 기물 선택·장군 표시·잔잔한 효과만 있을 땐 30장
-    const hard = !MJ.LITE || !!(intro || shards.length || bounce.size || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || shake > 0 || bgDirty || now < ghostT || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX3 && MJ.GFX3.busy(self)) || (MJ.GFX && MJ.GFX.busy(self) && S0.checkIdx < 0) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busyHard()));
-    const minGap = active ? (!MJ.LITE ? 0 : hard ? 13 : 30) : (parts0 ? (MJ.LITE ? 46 : 32) : 48);
+    const hard = !MJ.LITE || !!(intro || shards.length || bounce.size || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || shake > 0 || bgDirty || now < ghostT || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX3 && MJ.GFX3.busy(self)) || (MJ.GFX4 && MJ.GFX4.busy(self)) || (MJ.GFX && MJ.GFX.busy(self) && S0.checkIdx < 0) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busyHard()));
+    const calmPC = !MJ.LITE && !(intro || shards.length || bounce.size || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || shake > 0 || bgDirty);   // v4.57 PC: 큰 연출이 아니면 초당 약 70장까지만 (144Hz 모니터에서 두 배로 일하던 것)
+    const minGap = active ? (!MJ.LITE ? (calmPC ? 12 : 0) : hard ? 13 : 30) : (parts0 ? (MJ.LITE ? 46 : 32) : 48);
     // v4.45.1 대국이 끝나고 승리 무대·결과 창이 판을 덮고 있으면 판은 아주 느긋하게 (겹쳐 그리느라 느려지던 것)
     const back = MJ.LITE && S0.over && canvas.id === 'gameCanvas' && ((MJ.Show && MJ.Show.covering()) || document.body.classList.contains('modal-open'));
     if (now - lastDraw < (back ? 150 : minGap)) return;
@@ -1534,8 +1537,12 @@ MJ.Renderer = function (canvas, opt) {
       if (cine.done && Math.abs(cine.z - 1) < 0.004 && Math.abs(cine.rz) < 0.002 && lb < 0.02 && sl < 0.02) { cine = null; lb = 0; sl = 0; }
       else { g.translate(cine.x, cine.y); if (cine.rz) g.rotate(cine.rz); g.scale(cine.z, cine.z); g.translate(-cine.x, -cine.y); }
     }
-    if (MJ.LITE) ambientLayer(dt, now, S, hard); else backdrop(g, S);
+    // v4.57 휴대폰: 가만히 있을 때는 배경 효과를 화면에 바로 그림 (중간 그림 한 장을 거치지 않아 칠하는 양이 1/4 줄어듦). 연출이 시작되면 다시 한 장으로 모아 둠
+    if (MJ.LITE && active) ambientLayer(dt, now, S, hard);
+    else if (MJ.LITE) { g.drawImage(baseLayer(S), 0, 0, W, H); ambient(g, Math.min(0.2, dt + ambDt), now, S); ambDt = 0; ambT = -1e9; }
+    else g.drawImage(baseLayer(S), 0, 0, W, H);
     if (MJ.GFX3 && MJ.GFX3.warping(self) && !intro) MJ.GFX3.warp(self, g, MJ.LITE ? ambC : baseLayer(S), now, W, H);   // v4.53 충격파: 판 그림만 일렁임
+    if (MJ.GFX4 && canvas.id === 'gameCanvas') { MJ.GFX4.frameStart(self); if (!intro && !held) MJ.GFX4.relief(self, g, bgCache, bgGen, now, W, H); }   // v4.57 빛에 반응하는 판 굴곡
     if (cine && MJ.GFX2 && !intro) {   // v4.52 필살기 확대: 싸우는 두 기물 둘레만 또렷하게, 나머지 판은 흐리게 (판 선·기물은 이 위에 또렷이 그려짐)
       const amt = Math.max(0, Math.min(1, (cine.z - 1) / 0.12)) * (cine.done ? Math.max(0, Math.min(1, (cine.z - 1) / 0.06)) : 1);
       if (amt > 0.04) { const src = MJ.LITE ? ambC : baseLayer(S); MJ.GFX2.dof(g, src, MJ.LITE ? 'a' + ambT : 'b' + baseKey, cine.tx != null ? cine.tx : cine.x, cine.ty != null ? cine.ty : cine.y, amt, W, H, cell); }
@@ -1579,11 +1586,12 @@ MJ.Renderer = function (canvas, opt) {
     // ── 그리는 순서: 이펙트·파티클(아래) → 판 선 → 움직이는 기물 → 서 있는 기물 → 선택 표시(맨 위)
     //    → 기물과 판 선은 어떤 연출에도 가려지지 않음 (게임 플레이 우선)
     if (!MJ.LITE) ambient(g, dt, now, S);   // 파티클 · v4.44 장기판 전용 효과 · v4.42 명절 장식 · 스킨 바닥 효과
-    const blm = MJ.Bloom && canvas.id === 'gameCanvas' && !intro && !!(fxList.length || scripts.length || flashA > 0.01 || (MJ.GFX && MJ.GFX.busy(self) && S.checkIdx < 0) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busyHard()));
+    const blm = MJ.Bloom && canvas.id === 'gameCanvas' && !intro && !!((MJ.GFX4 && MJ.GFX4.busy(self)) || fxList.length || scripts.length || flashA > 0.01 || (MJ.GFX && MJ.GFX.busy(self) && S.checkIdx < 0) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busyHard()));
     if (blm) MJ.Bloom.before(canvas);   // v4.54 이 뒤로 더해지는 빛만 번짐
     MJ.Effects.step(fxList, g, dt);
     if (MJ.GFX) MJ.GFX.under(self, g, dt, now, W, H, cell, S);   // v4.27 극한 그래픽 (광원·그림자·하늘·장군선·불꽃놀이)
     if (MJ.GFX3) MJ.GFX3.under(self, g, dt, now, W, H, cell, S);   // v4.53 고르기·놓기 연출
+    if (MJ.GFX4) MJ.GFX4.under(self, g, dt, now, cell);   // v4.57 폭발·연기·불꽃
     if (MJ.VFX) MJ.VFX.under(self, g, dt, now, W, H, cell, S);   // v4.25 스펙타클 연출 (선·기물 아래)
     if (MJ.Zodiac) MJ.Zodiac.under(self, g, dt, now, W, H, cell, S);
     if (MJ.SkinFX) MJ.SkinFX.under(self, g, dt, now, W, H, cell, S);
@@ -1610,7 +1618,7 @@ MJ.Renderer = function (canvas, opt) {
         const [px, py] = along(a.tw.pts, e), mvx = px - a.x, mvd = Math.hypot(mvx, py - a.y); a.x = px; a.y = py;
         hop = Math.sin(u * Math.PI) * a.tw.hop;
         if (a.tw.ease === 'walk') {
-          if (a.stride) a.walkD = (a.walkD || 0) + mvd;
+          if (a.stride) { a.walkD = (a.walkD || 0) + mvd; if (a.anim === 'move' && canvas.id === 'gameCanvas' && MJ.Step) { const q = Math.floor(a.walkD / (a.stride * (a.sp.anims.move ? a.sp.anims.move.n : 6) / 2) + 0.5); if (q !== a.stepN) { a.stepN = q; if (q > 0 && !(a.tw.hop > cell * 0.3)) MJ.Step.walk(self, a.piece, (a.x / W - 0.5) * 1.1); } } }   // v4.57 걸음에 맞춘 발소리
           if (a.bob && a.stride && a.anim === 'move') hop += Math.abs(Math.sin(Math.PI * a.walkD / (a.stride * (a.sp.anims.move ? a.sp.anims.move.n : 6) / 2))) * a.bob;   // 걸음마다 살짝 들썩
           if (a.autoFace && dt > 0 && Math.abs(mvx) > cell * 0.3 * dt) a.flip = mvx < 0;   // 실제로 가는 쪽을 봄 (마·상 꺾이는 곳에서 제때 돌아섬)
         }
@@ -1640,7 +1648,7 @@ MJ.Renderer = function (canvas, opt) {
         if (a.glow) {   // v4.20 발사체 빛 꼬리: 미리 그린 빛 그림을 지나온 자리에 몇 장 찍음 (가벼움)
           const S = radius(a.piece) * 3.2 * (a.pscale || 1), tr = a.trail || (a.trail = []);
           tr.push([a.x, a.y]); if (tr.length > 7) tr.shift();
-          const gi = MJ.glowSprite(a.glow);
+          const gi = MJ.glowSprite(a.glow); if (MJ.GFX4) MJ.GFX4.point(self, a.x, a.y, a.glow, 0.7, cell * 2.4);   // v4.57 탄환 빛이 판·캐릭터를 비춤
           g.save(); g.globalCompositeOperation = 'lighter';
           tr.forEach((q, i) => { const k = (i + 1) / tr.length; g.globalAlpha = 0.55 * k; const s2 = S * (0.45 + 0.55 * k); g.drawImage(gi, q[0] - s2 / 2, q[1] - s2 / 2, s2, s2); });
           g.restore();
@@ -1651,12 +1659,12 @@ MJ.Renderer = function (canvas, opt) {
         const R0 = radius(a.piece);
         // 바닥 그림자: 높이 뛸수록 작고 옅게
         const hk = Math.max(0.35, 1 - hop / (cell * 1.4));
-        g.save(); g.globalAlpha = 0.38 * hk * alpha; g.fillStyle = '#000';
+        g.save(); g.globalAlpha = 0.34 * hk * alpha; g.fillStyle = '#000';
         g.beginPath(); g.ellipse(a.x + ox, a.y + oy + R0 * 0.98, R0 * 0.95 * hk, R0 * 0.28 * hk, 0, 0, 7); g.fill(); g.restore();
         // 잔상
         if (a.hist && a.hist.length > 2) a.hist.forEach((h, i) => { if (i % 2) return; drawPiece(a.piece, h[0], h[1], { anim: frameOf(a), flip: a.flip, alpha: alpha * 0.07 * (i + 1), aura: false, noBadge: true }); });
         if (a.twirl) { const u = (clock - a.twirl.t0) / a.twirl.dur; if (u >= 1) a.twirl = null; else { const c = Math.cos(u * Math.PI * 2); sx *= (c < 0 ? -1 : 1) * Math.max(0.15, Math.abs(c)); } }
-        drawPiece(a.piece, a.x + ox, a.y - hop + oy, { anim: frameOf(a), flip: a.flip, alpha, scale: a.scale, sx, sy, flash: fl });
+        drawPiece(a.piece, a.x + ox, a.y - hop + oy, Object.assign({ anim: frameOf(a), flip: a.flip, alpha, scale: a.scale, sx, sy, flash: fl }, MJ.GFX4 && MJ.GFX4.look(self, S, a.x + ox, a.y + oy, hop, cell, now)));   // v4.57 실루엣 그림자·조명
       }
     });
 
@@ -1743,7 +1751,7 @@ MJ.Renderer = function (canvas, opt) {
           if (dn.fxNow === 'ring') self.fx('ring', { x, y, color: col });
           if (dn.fxNow === 'dust') self.fx('dust', { x, y: y + R0 * 0.9, n: 8 });
         }
-        drawPiece(p, x + M.ox, y + M.oy, { anim: df.anim, flip: defaultFlip(p) !== M.flipX, sx: M.sx, sy: M.sy, rotate: M.rot || undefined, scale: M.scale !== 1 ? M.scale : undefined });
+        drawPiece(p, x + M.ox, y + M.oy, { anim: df.anim, flip: defaultFlip(p) !== M.flipX, sx: M.sx, sy: M.sy, rotate: M.rot || undefined, scale: M.scale !== 1 ? M.scale : undefined, ...(MJ.GFX4 ? MJ.GFX4.look(self, S, x + M.ox, y, -M.oy, cell, now) : null) });
       } else { const bo = bounce.size ? bounceOff(i, now) : null; if (bo) drawPiece(p, x, y - bo.h, { selected: i === S.selected, sx: bo.sx, sy: bo.sy, noCache: true }); else drawPiece(p, x, y - (i === S.selected && MJ.GFX3 && !intro ? MJ.GFX3.lift(self, i, now, cell) : 0), { selected: i === S.selected }); }
       if (S.marks && S.marks.has(p.id)) drawMarks(S.marks.get(p.id), x, y, radius(p), now);
     }

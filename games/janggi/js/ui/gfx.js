@@ -83,7 +83,7 @@ MJ.GFX = (function () {
   function under(rd, g, dt, now, W, H, cell, Sb) {
     if (!on() || !rd.cellXY || W < 2 || H < 2) return;   // 화면이 접혀 크기가 0일 때는 그리지 않음
     const S = st(rd), U = ultra(), tod = MJ.Mood && Sb.dayT != null ? MJ.Mood.tod(Sb) : null, inGame = Sb.dayT != null;
-    if (!MJ.LITE) ground(rd, g, W, H, cell, Sb);   // 휴대폰은 renderer 가 배경 층에 한꺼번에 그림 (v4.45.1)
+    // v4.57 PC 도 그림자 층을 판 그림과 한 장으로 합쳐 그림 (renderer baseLayer) · 휴대폰은 renderer 가 배경 층에 한꺼번에 그림 (v4.45.1)
     g.save(); g.globalCompositeOperation = 'lighter';
     // 3) 하늘 꾸밈
     if (U && tod && set().particles !== false) {

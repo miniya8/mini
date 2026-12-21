@@ -151,8 +151,8 @@ MJ.ThemeFX = (function () {
     g.globalAlpha = a; g.globalCompositeOperation = p.add ? 'lighter' : 'source-over';
     switch (p.shape) {
       case 'glow': { const z = s * 2; g.drawImage(MJ.glowSprite(p.col), x - z, y - z, z * 2, z * 2); break; }
-      case 'flame': { const c = u < 0.3 ? '#fff2a0' : u < 0.6 ? p.col : '#a02a10', z = s * 2; g.drawImage(MJ.glowSprite(c), x - z, y - z, z * 2, z * 2); break; }
-      case 'smoke': { const z = s * 2; g.globalCompositeOperation = 'source-over'; g.drawImage(MJ.glowSprite(p.col), x - z, y - z, z * 2, z * 2); break; }
+      case 'flame': { const c = u < 0.3 ? '#fff2a0' : u < 0.6 ? p.col : '#a02a10', z = s * 2; if (MJ.GFX4 && s > 3 && MJ.GFX4.ready() && (g.globalCompositeOperation = 'source-over') && MJ.GFX4.drawFlame(g, p.col, p.ph / 7, p.age * 1000, x, y + s, s * 1.5 * (1 - u * 0.45))) break; g.drawImage(MJ.glowSprite(c), x - z, y - z, z * 2, z * 2); break; }   // v4.57 진짜 불꽃·연기 그림
+      case 'smoke': { const z = s * 2; g.globalCompositeOperation = 'source-over'; if (MJ.GFX4 && s > 2 && p.col[0] === '#' && MJ.GFX4.drawSmoke(g, p.col, p.ph * 10, 0.15 + u * 0.8, x, y, z * 0.8)) break; g.drawImage(MJ.glowSprite(p.col), x - z, y - z, z * 2, z * 2); break; }
       case 'spark': { const sp = Math.hypot(p.vx, p.vy) || 1, L = s * 3; g.strokeStyle = p.col; g.lineWidth = Math.max(1, s * 0.35); g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - p.vx / sp * L, y - p.vy / sp * L); g.stroke(); break; }
       case 'dot': g.fillStyle = p.col; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); break;
       case 'ring': g.strokeStyle = p.col; g.lineWidth = Math.max(1, s * 0.15); g.beginPath(); g.arc(x, y, s, 0, 7); g.stroke(); break;

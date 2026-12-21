@@ -266,11 +266,13 @@ MJ.PieceArt = (function () {
           const nf0 = o.anim && o.anim[2] != null && o.anim[3] != null && an === o.anim[0] ? frameOf(A, o.anim[3]) : -1;
           const tw = nf0 >= 0 && nf0 !== f && !isToken && !isTokenFrame(sp, an, nf0) && MJ.Tween ? MJ.Tween.get(sp, A.row, f, nf0) : null;
           const fc = tw && o.anim[2] >= 0.5 ? bakedFrame(tw.im, tw.sp, 0, 0, o.selected ? '#fff36b' : sc, dS, bS, true) : bakedFrame(sheet, sp, A.row, f, o.selected ? '#fff36b' : sc, dS, bS);
-          const P = fc.pad * k;
+          const P = fc.pad * k, half = tw && o.anim[2] >= 0.5, fl4 = !!o.flip !== (sp.face < 0);
+          if (body && o.cast && MJ.GFX4) MJ.GFX4.cast(g, half ? tw.im : sheet, half ? tw.sp : sp, half ? 0 : A.row, half ? 0 : f, dw, dh, r, fl4, o.cast, o.rotate);   // v4.57 실루엣 그림자
           g.drawImage(fc.c, -dw / 2 - P, -dh / 2 - P, dw + P * 2, dh + P * 2);
           // v4.52 동작 칸 보간: 다음 칸을 진행 정도만큼 겹쳐 그림 (renderer 가 작은 움직임에만 넘겨 줌)
           const fr = o.anim && o.anim[2], nf = o.anim && o.anim[3];
           if (!tw && o.anim && o.anim[4] && fr > 0.04 && nf != null && an === o.anim[0]) { const f2 = frameOf(A, nf); if (f2 !== f && !isTokenFrame(sp, an, f2)) { const fc2 = bakedFrame(sheet, sp, A.row, f2, o.selected ? '#fff36b' : sc, dS, bS), P2 = fc2.pad * k, a0 = g.globalAlpha; g.globalAlpha = a0 * fr; g.drawImage(fc2.c, -dw / 2 - P2, -dh / 2 - P2, dw + P2 * 2, dh + P2 * 2); g.globalAlpha = a0; } }
+          if (body && o.lit && MJ.GFX4) MJ.GFX4.lit(g, half ? tw.im : sheet, half ? tw.sp : sp, half ? 0 : A.row, half ? 0 : f, dw, dh, fl4, o.lit);   // v4.57 폭발·시간대 빛
           if (o.flash > 0) { // 맞는 순간 하얗게 번쩍 (v4.12: 빠른 길에서도 처리)
             g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, o.flash);
             blit(g, sheet, sp, A.row, f, -dw / 2, -dh / 2, dw, dh);

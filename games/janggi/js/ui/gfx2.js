@@ -144,11 +144,11 @@ MJ.GFX2 = (function () {
       const b = dS2.getContext('2d'); b.imageSmoothingEnabled = true; b.imageSmoothingQuality = 'high'; b.drawImage(dS1, 0, 0, w2, h2);
     }
     dS3.width = w2; dS3.height = h2; const c = dS3.getContext('2d'); c.drawImage(dS2, 0, 0);
+    c.globalCompositeOperation = 'multiply'; c.globalAlpha = 0.2 * amt; c.drawImage(dS2, 0, 0); c.globalAlpha = 1;   // v4.57 흐린 곳 살짝 어둡게: 작은 그림에서 미리 섞음 (화면 전체를 두 번 칠하던 것 → 한 번)
     const sx = w2 / W, sy = h2 / H, X = cx * sx, Y = cy * sy, r0 = cell * 1.5 * sx, r1 = cell * 3.4 * sx;
     c.globalCompositeOperation = 'destination-out'; const gr = c.createRadialGradient(X, Y, r0, X, Y, r1); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     c.save(); c.translate(X, Y); c.scale(1, 0.8); c.translate(-X, -Y); c.fillStyle = gr; c.fillRect(0, 0, w2, h2 / 0.8 + h2); c.restore();
-    g.save(); g.globalAlpha = Math.min(0.92, amt); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium'; g.drawImage(dS3, 0, 0, W, H);
-    g.globalAlpha = 0.18 * amt; g.globalCompositeOperation = 'multiply'; g.drawImage(dS3, 0, 0, W, H); g.restore();   // 흐린 곳은 살짝 어둡게 → 싸우는 기물이 도드라짐
+    g.save(); g.globalAlpha = Math.min(0.92, amt); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium'; g.drawImage(dS3, 0, 0, W, H); g.restore();
   }
 
   /* ---------- 5) 장군 이펙트: 스킨 컨셉대로 ---------- */

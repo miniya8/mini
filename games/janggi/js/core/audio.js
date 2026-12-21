@@ -2,7 +2,7 @@
  * 오디오 매니저 — BGM 재생목록 + 효과음 (파일 없으면 합성음)
  * ========================================================= */
 MJ.Audio = (function () {
-  let ctx = null, master = null, unlocked = false;
+  let ctx = null, master = null, music = null, muf = null, unlocked = false;
   const sfxCache = new Map(); // id -> {state, el}
   let bgmEl = null, current = null, queue = [];
 
@@ -13,10 +13,15 @@ MJ.Audio = (function () {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       ctx = new AC();
-      master = ctx.createGain(); master.gain.value = 1;
-      // v4.29 소리가 겹쳐도 찢어지지 않게 압축기 (타격음·음악 층·효과음이 한꺼번에 날 때)
-      try { const cp = ctx.createDynamicsCompressor(); cp.threshold.value = -14; cp.knee.value = 10; cp.ratio.value = 6; cp.attack.value = 0.004; cp.release.value = 0.2; master.connect(cp); cp.connect(ctx.destination); }
-      catch (e) { master.connect(ctx.destination); }
+      master = ctx.createGain(); master.gain.value = 1; music = ctx.createGain();
+      // v4.57 음질 보정: 저음 조금 + 뭉치는 중저음 줄임 + 또렷함 → 부드러운 압축 → 마지막에 넘치는 소리만 막음
+      try {
+        const eq = (type, f, gain, q) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.gain.value = gain; if (q) b.Q.value = q; return b; };
+        const comp = (th, kn, ra, at, re) => { const c = ctx.createDynamicsCompressor(); c.threshold.value = th; c.knee.value = kn; c.ratio.value = ra; c.attack.value = at; c.release.value = re; return c; };
+        const chain = [master, eq('lowshelf', 95, 1.8), eq('peaking', 330, -2.2, 0.9), eq('highshelf', 5200, 1.8), comp(-16, 14, 3.2, 0.006, 0.18)], lim = comp(-3, 1, 20, 0.001, 0.09);
+        for (let i = 1; i < chain.length; i++) chain[i - 1].connect(chain[i]); chain[chain.length - 1].connect(lim); lim.connect(ctx.destination);
+        muf = ctx.createBiquadFilter(); muf.type = 'lowpass'; muf.frequency.value = 20000; muf.Q.value = 0.5; music.connect(muf); muf.connect(lim);
+      } catch (e) { master.connect(ctx.destination); music.connect(ctx.destination); }
     }
     return ctx;
   }
@@ -24,13 +29,24 @@ MJ.Audio = (function () {
   /* v4.53 공간감: 소리마다 좌우 위치(pan) + 판에 맞는 울림(room). spot() 을 부른 바로 그 순간의 소리들은 모두 그 자리에서 남 */
   let spotPan = 0, rev = null, room = 0.25;
   function spot(pan) { spotPan = Math.max(-0.7, Math.min(0.7, pan || 0)); Promise.resolve().then(() => { spotPan = 0; }); }
-  function setRoom(k) { room = k == null ? 0.25 : k; if (rev) rev.wet.gain.value = room; }
+  /* v4.57 공간마다 다른 울림: [길이(초), 줄어드는 정도, 밝기, 처음 되돌아오는 시간들(ms), 되울림 크기] */
+  const SPACE = { room: [0.55, 4.2, 0.5, [7, 13, 19, 27], 0.7], open: [0.9, 6.5, 0.34, [38, 71, 118], 0.32], hall: [1.9, 2.6, 0.42, [21, 34, 49, 67, 88], 0.5], cave: [2.4, 2.1, 0.2, [29, 55, 83, 131, 190], 0.65], metal: [1.0, 3.4, 0.82, [9, 15, 22, 31, 41], 0.8], deep: [1.6, 2.6, 0.08, [17, 39, 66], 0.55], void: [2.6, 1.7, 0.3, [60, 120, 180], 0.3] };
+  let space = 'room'; const irs = new Map();
+  function impulse(c, kind) {
+    if (irs.has(kind)) return irs.get(kind);
+    const S1 = SPACE[kind] || SPACE.room, sr = c.sampleRate, len = Math.floor(sr * Math.min(S1[0], MJ.LITE ? 1.3 : 2.6)), b = c.createBuffer(2, len, sr), pre = Math.floor(sr * S1[3][0] / 1000);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch); let y = 0;
+      for (let i = pre; i < len; i++) { const u = i / len, e = Math.pow(1 - u, S1[1]); y += ((Math.random() * 2 - 1) - y) * (S1[2] * (0.35 + 0.65 * e)); d[i] = y * e; }
+      S1[3].forEach((ms, k) => { const p = Math.floor(sr * ms * (1 + ch * 0.07 * (k % 2 ? 1 : -1)) / 1000), g = S1[4] * Math.pow(0.74, k); for (let i = 0; i < 40 && p + i < len; i++) d[p + i] += (k % 2 ? -g : g) * Math.pow(1 - i / 40, 2) * (S1[2] < 0.25 ? 0.5 : 1); });
+    }
+    irs.set(kind, b); return b;
+  }
+  function setRoom(k, kind) { room = k == null ? 0.25 : k; if (kind && SPACE[kind]) space = kind; if (rev) { rev.wet.gain.value = room; if (rev.kind !== space) { rev.kind = space; try { rev.cv.buffer = impulse(ctx, space); } catch (e) {} } } }
   function reverb(c) {
     if (rev) return rev;
-    const len = Math.floor(c.sampleRate * (MJ.LITE ? 0.9 : 1.6)), b = c.createBuffer(2, len, c.sampleRate);
-    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; for (let i = 0; i < len; i++) { const e = Math.pow(1 - i / len, 3.2); y += ((Math.random() * 2 - 1) - y) * (0.25 + 0.45 * e); d[i] = i < c.sampleRate * 0.012 ? 0 : y * e; } }
-    const cv = c.createConvolver(), inp = c.createGain(), wet = c.createGain(); cv.buffer = b; wet.gain.value = room;
-    inp.connect(cv); cv.connect(wet); wet.connect(master); rev = { inp, wet }; return rev;
+    const cv = c.createConvolver(), inp = c.createGain(), wet = c.createGain(); cv.buffer = impulse(c, space); wet.gain.value = room;
+    inp.connect(cv); cv.connect(wet); wet.connect(master); rev = { inp, wet, cv, kind: space }; return rev;
   }
   function route(c, node, opts) {   // node → 좌우 위치 → 본 소리 + 울림
     const pan = opts && opts.pan != null ? opts.pan : spotPan;
@@ -65,11 +81,8 @@ MJ.Audio = (function () {
     // 묶음 효과음(스킨마다 한 파일): 묶음을 한 번 불러와 필요한 구간만 잘라 씀 (tools/pack_sfx.py)
     if (def.sprite && location.protocol !== 'file:' && ac()) {
       e.state = 'loading';
-      spriteBuf(def.sprite).then(all => {
-        const sr = all.sampleRate, a = Math.floor(def.start * sr), n = Math.max(1, Math.min(all.length - a, Math.ceil(def.dur * sr)));
-        const b = ctx.createBuffer(all.numberOfChannels, n, sr);
-        for (let ch = 0; ch < all.numberOfChannels; ch++) b.copyToChannel(all.getChannelData(ch).subarray(a, a + n), ch);
-        e.buf = b; e.state = 'ok';
+      spriteBuf(def.sprite).then(all => {   // v4.57 구간을 따로 복사하지 않고 묶음 원본에서 그 자리만 재생 (메모리 절반)
+        e.buf = all; e.off = def.start; e.dur = Math.max(0.01, Math.min(def.dur, all.duration - def.start)); e.state = 'ok';
       }).catch(() => { e.state = 'missing'; });
       return e;
     }
@@ -105,7 +118,7 @@ MJ.Audio = (function () {
       const d = MJ.Registry.get('sfx', id);
       if (!d) continue;
       const e = probeSfx(d);
-      if (e.state === 'ok') return { file: e.el, buf: e.buf, def: d };
+      if (e.state === 'ok') return { file: e.el, buf: e.buf, off: e.off || 0, dur: e.dur || (e.buf ? e.buf.duration : 0), def: d };
       if (id === key || d.synth) return { def: d, synthOnly: e.state !== 'ok' };
     }
     return null;
@@ -134,6 +147,17 @@ MJ.Audio = (function () {
   function preload() { MJ.Registry.list('sfx').forEach(d => { if (d.preload) probeSfx(d); }); }
   /* 효과음 + 옵션 (vol, rate, delay) */
   function play(key, opts) { sfx(key, null, null, null, null, opts); }
+  /* v4.57 같은 소리가 거의 동시에 겹치면 하나만, 한꺼번에 너무 많이 울리면 작은 소리부터 거름 (찢어짐·끊김 방지) */
+  let live = 0; const lastAt = new Map(), MAXV = MJ.LITE ? 22 : 36;
+  const VARY = /^(capture|hit|move|slam|clash|whoosh|swoosh|fire|frost|zap)/;   // 매번 조금씩 다르게
+  function started(src) { live++; src.onended = () => { live = Math.max(0, live - 1); try { src.disconnect(); } catch (e) {} }; }
+  /* 낮은 단계 재생: 정확한 시각·출력 자리를 직접 정함 (국악 장단). 소리가 없으면 null */
+  function raw(id, o) {
+    const d = MJ.Registry.get('sfx', id), c = ac(); if (!d || !c) return null; const e = probeSfx(d); if (e.state !== 'ok' || !e.buf) return null;
+    const src = c.createBufferSource(), g = c.createGain(), t = o.when || c.currentTime, off = e.off || 0; src.buffer = e.buf; src.playbackRate.value = o.rate || 1; g.gain.value = o.vol == null ? 1 : o.vol; src.connect(g); g.connect(o.out || master);
+    if (o.loop) { src.loop = true; src.loopStart = off + o.loop[0]; src.loopEnd = off + o.loop[1]; src.start(t, off + o.loop[0]); } else src.start(t, off, e.dur || e.buf.duration);
+    started(src); return src;
+  }
   function sfx(key, side, voice, skin, type, opts) {
     if (!S().sfxOn) return;
     const r = resolve(key, side, voice, skin, type);
@@ -141,16 +165,20 @@ MJ.Audio = (function () {
     if (r.buf) {
       const c = ac(); if (!c) return;
       if (c.state === 'suspended') c.resume();
+      const vv = opts && opts.vol != null ? opts.vol : 1, at = c.currentTime + (opts && opts.delay || 0), pv = lastAt.get(r.def.id);
+      if (pv != null && Math.abs(at - pv) < 0.03 || live > MAXV && vv < 0.5 || live > MAXV * 1.5) return; lastAt.set(r.def.id, at);
+      const vary = VARY.test(key) ? 1 : 0;
       const src = c.createBufferSource(), gg = c.createGain();
-      src.buffer = r.buf; gg.gain.value = S().sfxVol * (opts && opts.vol != null ? opts.vol : 1);
+      src.buffer = r.buf; gg.gain.value = S().sfxVol * vv * (vary ? 0.9 + Math.random() * 0.18 : 1);
       const vo = skin && r.def.sprite ? voiceOf(skin, r.def.sprite) : null;   // v4.26 같은 소리 묶음을 쓰는 스킨은 음높이·울림을 달리함
-      src.playbackRate.value = (opts && opts.rate || 1) * (vo ? vo.rate : 1);
+      src.playbackRate.value = (opts && opts.rate || 1) * (vo ? vo.rate : 1) * (vary ? 0.95 + Math.random() * 0.1 : 1);
       let out = src;
+      if (vary) { const f = c.createBiquadFilter(); f.type = 'highshelf'; f.frequency.value = 2600; f.gain.value = Math.random() * 7 - 4; out.connect(f); out = f; }   // v4.57 밝기도 조금씩
       if (vo && vo.filt) { const f = c.createBiquadFilter(); f.type = vo.filt; f.frequency.value = vo.freq; out.connect(f); out = f; }
       out.connect(gg); route(c, gg, opts);
       if (vo && vo.echo) { const d = c.createDelay(0.5), fb = c.createGain(), wet = c.createGain(); d.delayTime.value = vo.echo; fb.gain.value = 0.32; wet.gain.value = 0.35;
-        out.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(gg); setTimeout(() => { try { d.disconnect(); fb.disconnect(); } catch (e) {} }, (r.buf.duration + 2) * 1000); }
-      src.start(c.currentTime + (opts && opts.delay || 0));
+        out.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(gg); setTimeout(() => { try { d.disconnect(); fb.disconnect(); } catch (e) {} }, (r.dur + 2) * 1000); }
+      src.start(at, r.off, r.dur); started(src);
       return;
     }
     if (r.file) {
@@ -350,8 +378,15 @@ MJ.Audio = (function () {
     if (queue.length > 1 && queue[0] === lastId) queue.push(queue.shift());
   }
 
+  /* v4.57 배경음을 소리 길에 연결: 위기 때 먹먹하게. 웹 주소로 열었고 소리 장치가 켜져 있을 때만 (아니면 예전처럼 그냥 재생) */
+  function hook(el) {
+    if (!/^http/.test(location.protocol) || !ctx || ctx.state !== 'running' || el._n) return;
+    try { el._n = ctx.createMediaElementSource(el); el._n.connect(music); } catch (e) {}
+  }
+
+  function muffle(k) { if (muf) muf.frequency.setTargetAtTime(k > 0 ? 20000 * Math.pow(0.045, k) : 20000, ctx.currentTime, 0.5); }
   function stopBgm() {
-    if (bgmEl) { bgmEl.pause(); bgmEl.onended = null; bgmEl.onerror = null; bgmEl = null; }
+    if (bgmEl) { bgmEl.pause(); if (bgmEl._n) { try { bgmEl._n.disconnect(); } catch (e) {} } bgmEl.onended = null; bgmEl.onerror = null; bgmEl = null; }
     current = null;
   }
 
@@ -364,7 +399,7 @@ MJ.Audio = (function () {
     const t = MJ.ENV_SOUND.theme, el = new Audio(t.src);
     current = t; bgmEl = el; el.loop = true; el.volume = 0;
     el.onerror = () => { if (bgmEl !== el) return; themeBad = true; playBgm(); };
-    el.play().catch(() => {}); fade(el, S().bgmVol * trackGain(), 1.2);
+    hook(el); el.play().catch(() => {}); fade(el, S().bgmVol * trackGain(), 1.2);
     MJ.emit && MJ.emit('bgm', t);
   }
   function fade(el, to, sec, done) {
@@ -395,9 +430,10 @@ MJ.Audio = (function () {
     applyVol(); bgmEl.onloadedmetadata = () => applyVol();
     bgmEl.onended = () => playBgm();
     bgmEl.onerror = () => { MJ.Registry.add('bgm', Object.assign({}, t, { hidden: true })); setTimeout(() => playBgm(), 50); };
-    bgmEl.play().catch(() => {});
+    hook(bgmEl); bgmEl.play().catch(() => {});
     MJ.emit && MJ.emit('bgm', t);
   }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running' && unlocked) ctx.resume().catch(() => {}); });   // 다른 앱에 갔다 오면 소리 길을 다시 켬
   function pauseBgm() { if (bgmEl) bgmEl.pause(); }
   function resumeBgm() { if (bgmEl && S().bgmOn) bgmEl.play().catch(() => {}); else if (S().bgmOn) playBgm(); }
 
@@ -409,7 +445,7 @@ MJ.Audio = (function () {
     MJ.Store.save();
   }
 
-  return { dip, moodVol, bind, ready: id => { const e = sfxCache.get(id); return !!(e && e.state === 'ok'); }, spot, setRoom, route, buffer: src => { const c = ac(); return c ? spriteBuf(src) : Promise.reject(); }, ctxOut, bgmEl: () => bgmEl, unlock, sfx, play, preload, warm, duck, playBgm, stopBgm, pauseBgm, resumeBgm, next, setVolume, autoScan, tracks,
+  return { raw, muffle, dip, moodVol, bind, ready: id => { const e = sfxCache.get(id); return !!(e && e.state === 'ok'); }, spot, setRoom, route, buffer: src => { const c = ac(); return c ? spriteBuf(src) : Promise.reject(); }, ctxOut, bgmEl: () => bgmEl, unlock, sfx, play, preload, warm, duck, playBgm, stopBgm, pauseBgm, resumeBgm, next, setVolume, autoScan, tracks,
            current: () => current, isUnlocked: () => unlocked, rebuild: buildQueue };
 })();
 
@@ -449,7 +485,7 @@ MJ.Env = (function () {
     clearTimeout(thT);
     if (!on()) { kill('base'); kill('sky'); return; }
     const E = MJ.ENV_SOUND.boards[board] || ['breeze', 0.25];
-    MJ.Audio.setRoom(E[1]); loop('base', E[0], wx === 'rain' ? 0.3 : 0.55, E[2]);
+    MJ.Audio.setRoom(E[1], (MJ.ENV_SOUND.space || {})[board] || 'open'); loop('base', E[0], wx === 'rain' ? 0.3 : 0.55, E[2]);
     if (wx === 'rain') { loop('sky', 'rain', 0.7); thunder(); } else if (wx === 'snow') loop('sky', 'snow', 0.4); else if (wx === 'fog') loop('sky', 'wind', 0.45); else kill('sky', 2);
   }
   function thunder() { thT = setTimeout(() => { if (on() && wx === 'rain') { MJ.Audio.play('thunder', { vol: 0.16 + Math.random() * 0.12, rate: 0.7 + Math.random() * 0.15, pan: Math.random() - 0.5, wet: 0.9 }); thunder(); } }, 5000 + Math.random() * 11000); }

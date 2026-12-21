@@ -116,6 +116,7 @@ MJ.GFX3 = (function () {
   /* ---------- 4) 고르기·놓기 ---------- */
   const MAT = { stone: ['#d8d4cc', '#8a857c', '#b8b2a6'], wood: ['#e8c48a', '#8a5a2a', '#c8925a'], snow: ['#ffffff', '#dff0ff', '#b8dcff'], lava: ['#ffb04a', '#ff5a1a', '#5a2a1a'], neon: ['#60f0ff', '#ff5ae0', '#ffffff'], water: ['#e8faff', '#8fdcff', '#ffffff'], cloud: ['#ffffff', '#f0e8ff', '#ffe9b0'], paper: ['#fffaf0', '#c8bfae', '#3a3a44'], petal: ['#ffc2d6', '#ff8fb0', '#fff0f5'], leaf: ['#ff9a4a', '#e05a2a', '#ffcf6a'], metal: ['#ffd890', '#c08a3a', '#8a8f98'] };
   const MAT_BY = { ocean: 'water', night: 'cloud', sakura: 'petal', 'sakura-valley': 'petal', 'cyber-holo': 'neon', 'stone-dragon': 'stone', 'spring-garden': 'petal', steampunk: 'metal', 'heaven-palace': 'cloud', 'moon-sakura': 'petal', 'neon-dragon': 'neon', 'fire-dragon': 'lava', 'ocean-palace': 'water', 'fairy-forest': 'petal', 'royal-court': 'stone', 'heaven-clouds': 'cloud', 'dragon-sea': 'water', 'ink-scroll': 'paper', 'lava-forge': 'lava', 'snow-glacier': 'snow', 'season-spring': 'petal', 'season-summer': 'water', 'season-autumn': 'leaf', 'season-winter': 'snow', circuit: 'neon', 'sky-whale': 'cloud', 'moon-base': 'stone', sketchbook: 'paper', arcade: 'neon', fossil: 'stone' };
+  const matOf = rd => MAT_BY[((rd && rd.state && rd.state.boardDef) || {}).id] || 'wood';   // v4.57 판 재질 (먼지 색·발소리)
   function place(rd, idx, piece, cell) {
     if (!on() || !rd.cellXY) return; const S = st(rd), [x, y] = rd.cellXY(idx), B = rd.state.boardDef || {}, cols = MAT[MAT_BY[B.id] || 'wood'], n = Math.round((piece.t === 'R' || piece.t === 'C' ? 20 : 13) * (MJ.LITE ? 0.6 : 1));
     for (let i = 0; i < n; i++) { const a = R() * TAU, v = cell * (1.4 + R() * 2.4); S.bits.push({ k: 'chip', x: x + Math.cos(a) * cell * 0.3, y: y + cell * 0.22 + Math.sin(a) * cell * 0.12, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.45, h: 0, vh: cell * (1.6 + R() * 2.6), s: cell * (0.03 + R() * 0.055), r: R() * 7, vr: (R() - 0.5) * 16, col: cols[i % cols.length], t: 0, life: 0.55 + R() * 0.35 }); }
@@ -186,5 +187,5 @@ MJ.GFX3 = (function () {
   function busy(rd) { const S = states.get(rd); return !!(S && (S.lights.length || S.warp || S.bits.length)); }
   function reset(rd) { const S = states.get(rd); if (S) { S.scars.length = S.lights.length = S.bits.length = 0; S.warp = null; S.sel = -1; S.tg = null; } }
   function rewind(rd, i) { const S = states.get(rd); if (S) S.scars = S.scars.filter(q => q.i !== i); }
-  return { capture, impact, amb, under, rim, warp, lift, place, busy, reset, rewind, warping: rd => { const S = states.get(rd); return !!(S && S.warp); }, _st: st, _scar: scarImg };
+  return { matOf, capture, impact, amb, under, rim, warp, lift, place, busy, reset, rewind, warping: rd => { const S = states.get(rd); return !!(S && S.warp); }, _st: st, _scar: scarImg };
 })();

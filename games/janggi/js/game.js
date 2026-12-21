@@ -150,6 +150,7 @@ MJ.Game = (function () {
     if (MJ.GFX) MJ.GFX.reset(rd);
     if (MJ.GFX2) MJ.GFX2.reset(rd);
     if (MJ.GFX3) MJ.GFX3.reset(rd);
+    if (MJ.GFX4) { MJ.GFX4.load(); MJ.GFX4.reset(rd); MJ.GFX4.prepare(rd); }
     if (MJ.Tween) { const me0 = st; setTimeout(() => { if (st === me0) MJ.Tween.warm(st.loadout); }, 7000); }   // v4.54 시작 연출이 끝난 뒤 조용히 중간 그림 준비
     if (MJ.Env) MJ.Env.setBoard(gameBoardId());
     refreshFx();
@@ -574,6 +575,7 @@ MJ.Game = (function () {
       arrive: () => {
         MJ.Audio.spot(panOf(m.to));
         if (MJ.GFX3) MJ.GFX3.place(rd, m.to, piece, rd.cell());
+        if (MJ.GFX4) MJ.GFX4.glint(rd, ...rd.cellXY(m.to), (MJ.CONFIG.sides[piece.s] || {}).aura || '#ffe0a0', rd.cell());
         rd.fxAt('ring', m.to, { color: 'rgba(255,255,255,0.7)', life: 0.4 });
         MJ.Audio.sfx('move', side, voice, skinId, piece.t);
         if (MJ.ThemeFX && MJ.ThemeFX.land) MJ.ThemeFX.land(rd, m, piece, side, lo());   // v4.41 스킨별 도착 연출

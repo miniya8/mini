@@ -834,7 +834,8 @@ MJ.UI = (function () {
     row('🍃 장기판 환경 소리 (물가·바람·풀벌레·비·천둥)', toggle(S.envSound !== false, v => { S.envSound = v; MJ.Store.save(); MJ.Env.sync(); }));
     body.appendChild(slider(S.envVol == null ? 0.5 : S.envVol, v => { S.envVol = v; MJ.Store.save(); MJ.Env.level(); }));
     row('🎧 공간 울림', toggle(S.spaceSound !== false, v => { S.spaceSound = v; MJ.Store.save(); }));
-    row('🎼 상황별 음악 (장군·외통 직전 긴장음, 승리 팡파르)', toggle(S.moodMusic !== false, v => { S.moodMusic = v; MJ.Store.save(); if (!v && MJ.Mood) MJ.Mood.music('normal'); }));
+    row('👣 발소리·착지음 (판 재질마다 다르게)', toggle(S.stepSound !== false, v => { S.stepSound = v; MJ.Store.save(); }));
+    row('🥁 국악 전투 음악 (장군·외통 직전 북 장단, 승리 가락)', toggle(S.moodMusic !== false, v => { S.moodMusic = v; MJ.Store.save(); if (!v && MJ.Mood) MJ.Mood.music('normal'); }));
     body.appendChild(el('div', 'label', '화면'));
     row('🔴🟢 진영 오라 (한/초 구분 빛)', toggle(S.aura !== false, v => { S.aura = v; MJ.Store.save(); }));
     row('📳 진동', toggle(S.vibrate, v => { S.vibrate = v; MJ.Store.save(); if (v && navigator.vibrate) navigator.vibrate(30); }));
@@ -848,6 +849,9 @@ MJ.UI = (function () {
     body.appendChild(seg([{ v: 'gem', label: '옥 (기본)' }, { v: 'metal', label: '금속' }, { v: 'wood', label: '옻칠 나무' }, { v: 'off', label: '예전' }], S.tokenMat || 'gem', v => { S.tokenMat = v; MJ.Store.save(); }));
     row('🎞️ 동작 중간 그림 (움직임 2배 부드럽게)', toggle(S.tween !== false, v => { S.tween = v; MJ.Store.save(); }));
     row('🌟 이펙트 빛 번짐', toggle(S.bloom !== false, v => { S.bloom = v; MJ.Store.save(); }));
+    row('👤 캐릭터 모양 그림자', toggle(S.unitShadow !== false, v => { S.unitShadow = v; MJ.Store.save(); }));
+    row('🔦 싸우는 캐릭터에 빛 비침', toggle(S.unitLight !== false, v => { S.unitLight = v; MJ.Store.save(); }));
+    row('🪵 폭발 빛에 반응하는 장기판', toggle(S.relief !== false, v => { S.relief = v; MJ.Store.save(); }));
     row('⚙️ 느려지면 자동으로 입자 줄이기', toggle(S.autoQ !== false, v => { S.autoQ = v; MJ.Store.save(); }));
     row('🎬 게임 켤 때 오프닝', toggle(S.opening !== false, v => { S.opening = v; MJ.Store.save(); }));
     row('🤺 메뉴에서 왕·기물 대치', toggle(S.menuStage !== false, v => { S.menuStage = v; MJ.Store.save(); }));

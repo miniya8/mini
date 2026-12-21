@@ -497,7 +497,7 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 @keyframes nudge { 50% { transform: translateX(4px); } }
 .mbtn.hero::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
   background: linear-gradient(100deg, transparent, rgba(255,240,200,.35), transparent); transform: skewX(-18deg); animation: shine 3.6s ease-in-out infinite; pointer-events: none; }
-@keyframes shine { 0%, 55% { left: -60%; } 85%, 100% { left: 130%; } }
+@keyframes shine { 0%, 55% { transform: translateX(0) skewX(-18deg); } 85%, 100% { transform: translateX(640%) skewX(-18deg); } }   /* v4.57 left → transform (배치 계산 없이 부드럽게) */
 .notice { background: rgba(20,10,24,.7); border: 1px solid rgba(242,193,78,.35); color: #ffe7ad; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 .notice:empty { display: none; }
 .menu-foot { color: rgba(240,225,200,.6); }

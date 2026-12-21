@@ -60,6 +60,10 @@ MJ.Mood = (function () {
     const A = au(); if (!A || layer) return;
     const c = A.c, out = c.createGain(); out.gain.value = 0.0001; out.connect(A.out);
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260; lp.connect(out);
+    if (MJ.Gukak && MJ.Gukak.ready()) {   // v4.57 국악 장단 + 아쟁 저음
+      const g1 = c.createGain(), dg = c.createGain(); g1.gain.value = 0; dg.gain.value = 0.34; dg.connect(out); const d = MJ.Gukak.drone(dg, 1);
+      layer = { c, out, oscs: d ? [d] : [], hi: g1, lg: c.createGain(), gk: true, dg }; MJ.Gukak.begin(c.currentTime, mode === 'climax'); clearInterval(sched); sched = setInterval(tick, 100); return;
+    }
     const oscs = [55, 55.6, 82.4].map((f, i) => { const o = c.createOscillator(); o.type = i === 2 ? 'triangle' : 'sawtooth'; o.frequency.value = f; o.connect(lp); o.start(); return o; });
     // 절정용 떨리는 현악 느낌 (평소엔 0)
     const hi = c.createGain(); hi.gain.value = 0; hi.connect(out);
@@ -80,6 +84,7 @@ MJ.Mood = (function () {
     const scr = document.getElementById('scr-game');
     if (!layer || !st || st.over || !musicOn() || (scr && !scr.classList.contains('active'))) { setMode('normal'); return; }
     const c = layer.c, gap = mode === 'climax' ? 0.42 : 0.78;
+    if (layer.gk) { MJ.Gukak.tick(c, layer.out, mode === 'climax', 1); return; }
     while (nextBeat < c.currentTime + 0.25) {
       const v = mVol() * (mode === 'climax' ? 0.75 : 0.55);
       kick(c, layer.out, nextBeat, Math.max(0.001, v));
@@ -94,11 +99,11 @@ MJ.Mood = (function () {
     mode = m;
     if (m === 'tension' || m === 'climax') {
       startLayer(); if (!layer) return;
-      const t = layer.c.currentTime, v = mVol() * (m === 'climax' ? 0.5 : 0.35);
+      const t = layer.c.currentTime, v = mVol() * (layer.gk ? (m === 'climax' ? 0.62 : 0.5) : m === 'climax' ? 0.5 : 0.35); if (layer.dg) layer.dg.gain.setTargetAtTime(m === 'climax' ? 0.5 : 0.34, t, 0.5); MJ.Audio.muffle(m === 'climax' ? 0.8 : 0.4);
       layer.out.gain.cancelScheduledValues(t); layer.out.gain.setValueAtTime(Math.max(0.0001, layer.out.gain.value), t); layer.out.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + 1.2);
       layer.hi.gain.setTargetAtTime(m === 'climax' ? 0.09 : 0, t, 0.4); layer.lg.gain.setTargetAtTime(m === 'climax' ? 0.08 : 0, t, 0.4);
       duckBgm(m === 'climax' ? 0.35 : 0.55);
-    } else { stopLayer(); duckBgm(1); }
+    } else { stopLayer(); duckBgm(1); MJ.Audio.muffle(0); }
   }
   /* 승리 팡파르 · 패배 음 */
   function fanfare(win) {
@@ -106,6 +111,7 @@ MJ.Mood = (function () {
     const A = au(); if (!A || !musicOn()) return;
     const c = A.c, t0 = c.currentTime + 0.1, v = mVol() * 0.5;
     MJ.Audio.duck && MJ.Audio.duck(4);
+    if (MJ.Audio.ready('gk_nori_win')) { MJ.Audio.raw(win ? 'gk_nori_win' : 'gk_nori_lose', { when: t0 + 0.2, vol: v * 3 }); return; }   // v4.57 가야금·북 가락
     const note = (f, t, d, type, vol) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.03); g.gain.setValueAtTime(vol, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(A.out); o.start(t); o.stop(t + d + 0.05); };
     if (win) {
       const seq = [[523.3, 0, 0.16], [523.3, 0.18, 0.12], [523.3, 0.32, 0.12], [659.3, 0.46, 0.3], [587.3, 0.8, 0.16], [659.3, 0.98, 0.16], [784, 1.16, 0.9]];
@@ -126,6 +132,8 @@ MJ.Mood = (function () {
     if (tier >= 2) MJ.Audio.dip(tier === 3 ? 0.35 : 0.6, tier === 3 ? 0.45 : 0.15, tier === 3 ? 1.1 : 0.6);   // v4.54 타격 순간 음악을 살짝 누름
     if (MJ.Audio.ready('hit' + tier)) {   // v4.53 실제 녹음 타격음: 1 툭 · 2 북+잔해 · 3 폭발+무너지는 소리 + 아래 깔리는 저음
       MJ.Audio.play('hit' + tier, { vol: [0, 0.75, 0.9, 1][tier], rate: 0.94 + Math.random() * 0.12, delay: delay || 0, wet: [0, 0.4, 0.8, 1][tier] });
+      const any = (k, n, vol, dl, wet) => MJ.Audio.play(k + Math.floor(Math.random() * n), { vol, rate: 0.92 + Math.random() * 0.16, delay: (delay || 0) + dl, wet });   // v4.57 매번 다른 조합으로 겹침
+      any('gk_crk', 4, [0, 0.35, 0.5, 0.7][tier], 0, 0.5); if (tier > 1) { any('gk_sub', 3, tier === 3 ? 0.95 : 0.7, 0, 0); any('gk_deb', 3, tier === 3 ? 0.5 : 0.28, 0.09 + Math.random() * 0.07, 0.8); }
       if (tier === 3) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(72, t); o.frequency.exponentialRampToValueAtTime(24, t + 1.1); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55 * V, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2); o.connect(g); g.connect(A.out); o.start(t); o.stop(t + 1.25); }
       return;
     }
