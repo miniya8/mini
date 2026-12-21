@@ -12,7 +12,8 @@ MJ.SidePanel = (function () {
   let root = null, raf = 0, last = { key: '', t0: 0, seq: null }, capKey = '', kingKey = '', bubbleT = {};
   const el = (tag, cls, html) => { const d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; };
   const G = () => MJ.Game.state(), RD = () => MJ.Game.rd();
-  const shown = () => root && root.offsetParent !== null && root.clientHeight > 60;
+  let shownT = -1e9, shownV = false;   // v4.51 화면 배치 확인(강제 레이아웃)을 매 프레임 하지 않고 0.3초마다만
+  const shown = () => { const n = performance.now(); if (n - shownT > 300) { shownT = n; shownV = !!(root && root.offsetParent !== null && root.clientHeight > 60); } return shownV; };
 
   function ensure() {
     if (root) return root;
@@ -400,6 +401,7 @@ MJ.SidePanel = (function () {
 
   function update() {
     const st = G(); if (!st) return;
+    shownT = -1e9;   // 판이 바뀌면 바로 다시 확인
     if (!ensure()) return;
     background();
     if (!shown()) { cancelAnimationFrame(raf); raf = 0; return; }

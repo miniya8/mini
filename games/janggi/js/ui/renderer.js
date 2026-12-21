@@ -611,12 +611,19 @@ MJ.Renderer = function (canvas, opt) {
   }
   function play(a, name, loop) {
     if (!a.sp) { a.anim = null; return 0; }
-    a.anim = name; a.t0 = clock; a.loop = !!loop;
+    a.anim = name; a.t0 = clock; a.loop = !!loop; a.stride = null; a.walkD = 0;
     return MJ.animDur(a.sp, name) / speed();
   }
-  function tween(a, x, y, dur, hop) { a.tw = { pts: [[a.x, a.y], [x, y]], t0: clock, dur, hop: hop || 0 }; }
-  /* 여러 점을 잇는 길을 따라 이동 (마·상 꺾이는 행마) */
-  function tweenPath(a, pts, dur, hop, ease) { a.tw = { pts, t0: clock, dur, hop: hop || 0, ease: ease || 'io' }; }
+  function tween(a, x, y, dur, hop) { tweenPath(a, [[a.x, a.y], [x, y]], dur, hop, null); }
+  /* 여러 점을 잇는 길을 따라 이동 (마·상 꺾이는 행마)
+   * v4.51 걷는 중(move 동작)이면 'walk': 천천히 출발 → 일정한 속도 → 천천히 멈춤(사다리꼴 속도), 걸음 칸은 실제로 간 거리에 맞춰 넘김(발 미끄러짐 없음) */
+  const WALK_A = 0.22;   // 출발·멈춤에 쓰는 시간 비율
+  function walkEase(u) { const v = 1 / (1 - WALK_A); return u < WALK_A ? v * u * u / (2 * WALK_A) : u < 1 - WALK_A ? v * (u - WALK_A / 2) : 1 - v * (1 - u) * (1 - u) / (2 * WALK_A); }
+  function tweenPath(a, pts, dur, hop, ease) {
+    const walk = !ease && a.sp && a.anim === 'move' && dur > 0;
+    a.tw = { pts, t0: clock, dur, hop: hop || 0, ease: ease || (walk ? 'walk' : 'io') };
+    if (walk) { const L = pathLen(pts); if (L > 1) { a.walkD = a.walkD || 0; a.stride = (L / dur) / (1 - WALK_A) / Math.max(1, MJ.animFps(a.sp, 'move') * speed()); } }
+  }
   function along(pts, e) {
     let L = 0; const seg = [];
     for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); L += l; }
@@ -642,7 +649,7 @@ MJ.Renderer = function (canvas, opt) {
   function frameOf(a) {
     if (!a.sp || !a.anim) return null;
     const A = a.sp.anims[a.anim];
-    let f = Math.floor((clock - a.t0) * MJ.animFps(a.sp, a.anim) * speed());
+    let f = a.anim === 'move' && a.stride ? Math.floor(a.walkD / a.stride) : Math.floor((clock - a.t0) * MJ.animFps(a.sp, a.anim) * speed());   // v4.51 걸음 칸 = 간 거리
     f = a.loop ? f % A.n : Math.min(A.n - 1, f);
     return [a.anim, f];
   }
@@ -894,7 +901,7 @@ MJ.Renderer = function (canvas, opt) {
         const L = pathLen(pts);
         const t = piece.t;
         const jumpy = t === 'H' || t === 'E' || t === 'C';
-        let hopH = t === 'C' ? cell * 1.05 : (t === 'H' || t === 'E') ? cell * 0.55 : (sp ? cell * 0.07 : cell * 0.22);
+        let hopH = t === 'C' ? cell * 1.05 : (t === 'H' || t === 'E') ? cell * 0.55 : (sp ? 0 : cell * 0.22);   // v4.51 걷는 기물은 한 번 크게 뜨지 않고 걸음마다 들썩(bob)
         A.ghost = L >= cell * 2.4 || t === 'R' || !!V;   // 잡으러 갈 때는 항상 잔상 돌진
         const SPK = sp && specialK(piece) ? ['jump', 'dash', 'step'][Math.floor(Math.random() * 3)] : null;
         if (SPK === 'jump') { hopH = cell * 0.5; }
@@ -906,18 +913,11 @@ MJ.Renderer = function (canvas, opt) {
         if (SPK === 'jump') travel *= 1.6;
         if (SPK === 'dash') travel *= 0.8;
         if (sp) play(A, 'move', true); else A.scale = 1.08;
+        A.bob = sp && !jumpy && !SPK ? cell * 0.035 : 0; A.autoFace = true;
         tweenPath(A, pts, travel, hopH);
         if (SPK === 'jump') { A.twirl = { t0: clock, dur: travel }; self.fx('ring', { x: A.x, y: A.y, color: (MJ.Special.of(kingFor(piece.s)) || {}).main }); }
-        if (pts.length > 2 && sp) {
-          const segs = [];
-          for (let i = 1; i < pts.length; i++) segs.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-          for (let i = 0; i < segs.length; i++) {
-            const ddx = pts[i + 1][0] - pts[i][0];
-            if (Math.abs(ddx) > 1) A.flip = ddx < 0;
-            yield travel * segs[i] / L;
-          }
-        } else yield travel;
-        A.scale = 1; A.ghost = false;
+        yield travel;
+        A.scale = 1; A.ghost = false; A.autoFace = false; A.bob = 0;
         squash(A, 'land', 0.22 / spd);
         if (!(MJ.FxPack && MJ.FxPack.land(self, myFx('land'), A.x, A.y + radius(piece) * 0.6, piece.s, cell))) self.fx('dust', { x: A.x, y: A.y + radius(piece) * 0.9, n: jumpy ? 12 : 7 });
         if (jumpy && hopH > cell * 0.5) shake = Math.max(shake, 5);
@@ -1388,7 +1388,7 @@ MJ.Renderer = function (canvas, opt) {
     if (!seen) { last = now; return; } // 화면에 안 보이면 쉼
     // 성능: 연출이 없을 땐 프레임 수를 낮춰 배터리 절약 (파티클 있으면 30fps, 없으면 20fps)
     const S0 = self.state;
-    const active = intro || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX && MJ.GFX.busy(self)) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busy()) || now < ghostT || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
+    const active = intro || dancers.size > 0 || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX && MJ.GFX.busy(self)) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busy()) || now < ghostT || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || (S0.selected >= 0) || shake > 0 || (S0.skillTargets && S0.skillTargets.length) || S0.checkIdx >= 0 || bgDirty;
     const parts0 = MJ.Store.get().settings.particles && parts.length;
     // v4.45 휴대폰: 큰 연출은 초당 60장까지(120Hz 화면에서 두 배로 일하던 것 막음), 기물 선택·장군 표시·잔잔한 효과만 있을 땐 30장
     const hard = !MJ.LITE || !!(intro || scripts.length || fxList.length || trail.length || cam || slow || cine || cutin || flashA > 0 || shake > 0 || bgDirty || now < ghostT || (MJ.BoardFX && MJ.BoardFX.busy()) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.GFX && MJ.GFX.busy(self) && S0.checkIdx < 0) || (MJ.Zodiac && MJ.Zodiac.busy()) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busyHard()));
@@ -1492,9 +1492,14 @@ MJ.Renderer = function (canvas, opt) {
       let hop = 0;
       if (a.tw) {
         const u = Math.min(1, (clock - a.tw.t0) / a.tw.dur);
-        const e = a.tw.ease === 'out' ? 1 - Math.pow(1 - u, 3) : (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
-        const [px, py] = along(a.tw.pts, e); a.x = px; a.y = py;
+        const e = a.tw.ease === 'out' ? 1 - Math.pow(1 - u, 3) : a.tw.ease === 'walk' ? walkEase(u) : (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+        const [px, py] = along(a.tw.pts, e), mvx = px - a.x, mvd = Math.hypot(mvx, py - a.y); a.x = px; a.y = py;
         hop = Math.sin(u * Math.PI) * a.tw.hop;
+        if (a.tw.ease === 'walk') {
+          if (a.stride) a.walkD = (a.walkD || 0) + mvd;
+          if (a.bob && a.stride && a.anim === 'move') hop += Math.abs(Math.sin(Math.PI * a.walkD / (a.stride * (a.sp.anims.move ? a.sp.anims.move.n : 6) / 2))) * a.bob;   // 걸음마다 살짝 들썩
+          if (a.autoFace && dt > 0 && Math.abs(mvx) > cell * 0.3 * dt) a.flip = mvx < 0;   // 실제로 가는 쪽을 봄 (마·상 꺾이는 곳에서 제때 돌아섬)
+        }
         a.hop = hop;
         if (u >= 1) { a.tw = null; a.hop = 0; }
         if (MJ.Style) { const tt = MJ.Store.get().loadout.trail; if (tt && tt !== 'none') MJ.Style.trailEmit(trail, tt, a.x, a.y - hop, cell * 0.5, a.piece.s, a.lx, a.ly); }

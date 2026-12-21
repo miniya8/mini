@@ -27,9 +27,9 @@ MJ.Ambient = (function () {
     for (const A of list) {
       if (!A.sec.classList.contains('active') || MJ.Store.get().settings.particles === false) continue;
       if (now - A.last < 33) continue;
-      if (now - (A.visT || 0) > 400) { A.visT = now; A.vis = !!A.sec.offsetParent; } if (!A.vis) continue;   // v4.45.2
+      if (now - (A.visT || 0) > 400) { A.visT = now; A.vis = !!A.sec.offsetParent; if (A.vis) resize(A); } if (!A.vis) continue;   // v4.45.2 · v4.51 크기 확인도 0.4초마다만
       const dt = Math.min(0.05, (now - (A.last || now)) / 1000); A.last = now;
-      resize(A);
+      if (!A.W) resize(A);
       const g = A.g, W = A.W, H = A.H;
       g.clearRect(0, 0, W, H);
       const fe = MJ.Festa ? MJ.Festa.ambient(A, g, W, H, dt) : false;   // v4.42 날짜·시간 테마
