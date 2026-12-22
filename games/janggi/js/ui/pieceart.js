@@ -194,7 +194,7 @@ MJ.PieceArt = (function () {
       } catch (e) { bad = true; console.warn('hd', e); }
     }
     return {
-      on(scale) { if (bad || MJ.LITE || scale < 1.2) return false; const S = MJ.Store.get().settings; return S.pieceHD !== false && S.gfx !== 'normal'; },
+      on(scale) { if (bad || (MJ.LITE && !MJ.hdForce) || scale < 1.2) return false; const S = MJ.Store.get().settings; return S.pieceHD !== false && S.gfx !== 'normal'; },
       up(sheet, sx, sy, w, h) {
         if (!gl && !bad) init(); if (bad) return null;
         try {

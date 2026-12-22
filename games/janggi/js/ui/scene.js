@@ -208,5 +208,5 @@ MJ.Scene = (function () {
     MJ.on('screen', () => stages.forEach(A => { A.lt = 0; A.key = ''; A.duel = performance.now() + 1600; }));
     setTimeout(brushUrl, 1500); opStart(); requestAnimationFrame(tick);
   }
-  return { skipOnce: () => { skip = true; }, init, transit, army, _op: op, _stages: stages };
+  return { _h: { unit, ready, act, draw, spark, dust, parts, bolt, bolts, ring }, skipOnce: () => { skip = true; }, init, transit, army, _op: op, _stages: stages };
 })();

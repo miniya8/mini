@@ -61,7 +61,7 @@ MJ.Store = (function () {
       });
     });
     L.weather = L.weather || 'auto'; L.trail = L.trail || 'stars'; L.victory = L.victory || 'fireworks';
-    L.intro = L.intro || 'thunder'; L.ceremony = L.ceremony || 'stage'; L.mascot = L.mascot || 'king';
+    if (!L.vs472) { L.vs472 = 1; L.intro = 'auto'; } L.intro = L.intro || 'auto'; L.ceremony = L.ceremony || 'stage'; L.mascot = L.mascot || 'king';
     L.token = Object.assign({ shape: 'skin', rim: 'team', glyph: 'skin' }, L.token || {});
     if (!Array.isArray(L.skills)) L.skills = MJ.CONFIG.skills.playerDefault.slice();
     L.skills = L.skills.filter(id => Rg.get('skill', id)).slice(0, MJ.CONFIG.skills.slots);

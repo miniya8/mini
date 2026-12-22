@@ -175,6 +175,7 @@ MJ.Game = (function () {
     { const LL = st.loadout || {}; MJ.Audio.warm([].concat(Object.values((LL.skins || {}).cho || {}), Object.values((LL.skins || {}).han || {}))); }
     Object.assign(rd.state, { dayT: 0, board: st.board, view: mySide, selected: -1, targets: [], lastMove: null, checkIdx: -1, loadout: st.loadout, skillTargets: null, over: false });
     const vsOn = settings().vsIntro !== false && !st.puzzle && !(opts.replay && opts.replay.length) && !!MJ.Scene;
+    if (vsOn && MJ.VS) MJ.VS.prepare(st.loadout);   // v4.72 이번 컷인을 미리 골라 배경 그림을 불러 둠
     if (vsOn) { rd.hold(true); MJ.Scene.skipOnce(); } else rd.hold(false);
     document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; });
     try { rd.setBoardDef(MJ.Registry.get('board', gameBoardId())); } catch (e) {}
@@ -253,30 +254,17 @@ MJ.Game = (function () {
       if (st.mode === 'ai') return side === st.mySide ? '나' : aiName();
       return MJ.CONFIG.sides[side].name;
     };
-    const half = (side, cls) => {
-      const k = king(side), S = MJ.CONFIG.sides[side];
-      const h = document.createElement('div'); h.className = 'half ' + cls;
-      h.style.setProperty(cls === 'top' ? '--c2' : '--c1', S.color); h.style.setProperty('--ring', S.aura || S.color);
-      const c = document.createElement('canvas'); c.width = 320; c.height = 320;
-      try { MJ.PieceArt.portrait(c.getContext('2d'), 320, 320, k, side); } catch (e) {}
-      const w = document.createElement('div'); w.className = 'who';
-      w.innerHTML = `<small>${S.name} · ${who(side)}</small><b></b><q></q>`;
-      w.querySelector('b').textContent = k.name; w.querySelector('q').textContent = pick(MJ.quotesOf(k, 'select'));
-      h.appendChild(c); h.appendChild(w); return h;
-    };
-    el.appendChild(half(top, 'top')); el.appendChild(half(view, 'bot'));
-    el.insertAdjacentHTML('beforeend', '<div class="vs-big">VS</div><div class="vs-flash"></div><div class="skip">눌러서 건너뛰기</div>');
     document.body.appendChild(el);
-    MJ.Show.decorateIntro(el, MJ.Store.get().loadout.intro);
-    let AR = false, fin = false; if (MJ.Scene) { el.classList.add('v2'); try { MJ.Scene.army(el, view, top, st.loadout, { ready: () => rd.holdReady(), clash: () => { if (fin) return; MJ.Audio.play('slam'); buzz(60); }, end: () => finish() }); AR = true; document.body.classList.add('vs-cover'); } catch (e) { el.classList.remove('v2'); } }   // v4.53 양쪽 스킨 부대 행진 → 충돌
-    if (!AR) setTimeout(() => { if (fin) return; MJ.Audio.play('slam'); buzz(60); }, 420);
+    let AR = false, fin = false; const I = side => { const k = king(side); return { name: k.name, who: who(side), quote: pick(MJ.quotesOf(k, 'select')) }; };
+    // v4.72 시작 컷인 네 가지(js/ui/vsintro.js). 못 쓰면 그냥 넘어감
+    try { MJ.VS.play(el, st.loadout, { left: view, right: top, info: { [view]: I(view), [top]: I(top) } }, { ready: () => rd.holdReady(), clash: () => { if (fin) return; MJ.Audio.play('slam'); buzz(60); }, end: () => finish() }); AR = true; document.body.classList.add('vs-cover'); } catch (e) { console.warn(e); }
     const finish = () => {
       if (fin) return; fin = true; document.body.classList.remove('vs-cover'); rd.hold(false);
       // 판이 두 장 그려진 다음에 걷어 냄 → 걷히는 순간부터 매끄럽게
       requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('out'); setTimeout(() => el.remove(), 450); done(); }));
     };
     el.addEventListener('click', finish);
-    setTimeout(finish, AR ? 5500 : 2300);   // AR 은 스스로 끝남 (5.5초는 안전장치)
+    setTimeout(finish, AR ? 7000 : 50);   // AR 은 스스로 끝남 (7초는 안전장치)
   }
 
   /* 애니메이션 없이 수 적용 (동기화용) */

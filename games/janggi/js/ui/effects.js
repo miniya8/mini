@@ -210,6 +210,8 @@ MJ.Effects = (function () {
       if (e.type !== 'text') T.draw(g, e);   // v4.58 글자는 texts() 가 빛 위에 따로 그림
     }
   }
-  function texts(list, g) { for (const e of list) if (e.type === 'text') types.text.draw(g, e); }
+  function texts(list, g, v) {   // v4.72 v = 눕힌 판: 글자는 똑바로 세워 보임
+    for (const e of list) if (e.type === 'text') { if (!v) { types.text.draw(g, e); continue; } g.save(); g.translate(e.x, e.y); g.rotate(-v.rz); g.scale(1, Math.min(1.55, 1 / Math.max(0.5, Math.cos(v.rx)))); g.translate(-e.x, -e.y); types.text.draw(g, e); g.restore(); }
+  }
   return { types, create, step, texts };
 })();

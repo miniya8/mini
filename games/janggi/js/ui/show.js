@@ -10,7 +10,7 @@ MJ.Show = (function () {
     { id: 'stage', name: '무대 조명', icon: '🎤' },
     { id: 'ink', name: '수묵화', icon: '🖌️' },
   ];
-  const INTROS = [{ id: 'classic', name: '기본', icon: '🆚' }].concat(STYLES);
+  const INTROS = [['auto', '번갈아', '🔀'], ['war', '전장', '🏯'], ['fight', '격투', '🥊'], ['ink', '수묵화', '🖌️'], ['skin', '스킨 배경', '🎭']].map(([id, name, icon]) => ({ id, name, icon }));   // v4.72
   const CEREMONIES = [{ id: 'none', name: '없음', icon: '🚫' }].concat(STYLES);
   const rand = (a, b) => a + Math.random() * (b - a);
   const TAU = Math.PI * 2;
@@ -238,24 +238,7 @@ MJ.Show = (function () {
       setTimeout(() => cutin({ side, king: k, text: '외통!', mate: true, quote: (MJ.quotesOf(k, 'win') || [''])[0] }), 1700);
     }
     else if (kind === 'ceremony') { if (ceremony({ side, king: k, style, quote: (MJ.quotesOf(k, 'win') || [''])[0] })) setTimeout(stopCeremony, 3800); }
-    else if (kind === 'intro') {
-      const el = div('vs-intro preview');
-      const half = (s, cls) => {
-        const kk = MJ.Registry.get('king', L.kings[s]) || k, SS = MJ.CONFIG.sides[s];
-        const h = div('half ' + cls); h.style.setProperty(cls === 'top' ? '--c2' : '--c1', SS.color); h.style.setProperty('--ring', SS.aura || SS.color);
-        const c = document.createElement('canvas'); c.width = c.height = 320;
-        try { MJ.PieceArt.portrait(c.getContext('2d'), 320, 320, kk, s); } catch (e) {}
-        const w = div('who', `<small>${SS.name}</small><b></b><q></q>`); w.querySelector('b').textContent = kk.name;
-        h.appendChild(c); h.appendChild(w); return h;
-      };
-      el.appendChild(half('han', 'top')); el.appendChild(half('cho', 'bot'));
-      el.insertAdjacentHTML('beforeend', '<div class="vs-big">VS</div><div class="vs-flash"></div>');
-      document.body.appendChild(el);
-      decorateIntro(el, style);
-      setTimeout(() => sfx('slam'), 420);
-      const fin = () => { el.classList.add('out'); setTimeout(() => el.remove(), 450); };
-      el.addEventListener('click', fin); setTimeout(fin, 2300);
-    }
+    else if (kind === 'intro') MJ.VS.preview(style, L);
   }
 
   return { INTROS, CEREMONIES, decorateIntro, cutin, ceremony, stopCeremony, preview, covering: () => !!cere || !!(MJ.Special && MJ.Special.covering()) };

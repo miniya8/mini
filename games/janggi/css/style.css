@@ -2344,3 +2344,58 @@ html:not(.wide) #scr-setup .scr-bg, html:not(.wide) #scr-multi .scr-bg { backgro
 html.wide .v2 .pcard.strip.bottom .skmini { display: none; } html.wide .v2 .pcard.strip.bottom { gap: 4px; }
 .gside .gi-log small { display: none; } .gside .gi-log li > .ml-cap { flex: 0 0 auto; font-size: 0; overflow: visible; } .gside .gi-log .ml-cap::before { content: '⚔'; font-size: 12px; margin-right: 2px; } .gside .gi-log .ml-cap img { width: 22px; height: 22px; margin: 0; }
 .gside .mv-t > b:first-child { display: none; } .gside .gs-mvp { gap: 4px; }
+
+/* ============ v4.72 대국 시작 컷인 (js/ui/vsintro.js) ============ */
+.vs-intro.v3 { background: #0b0714; display: block; }
+.vs-intro.v3 canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; box-shadow: none; background: none; pointer-events: none; }
+.v3 .vb { position: absolute; inset: 0; overflow: hidden; }
+.v3 .vb i { position: absolute; inset: -4%; background: center / cover no-repeat; opacity: 0; transition: opacity .3s; will-change: transform; } .v3 .vb i.on { opacity: 1; }
+.v3.go .vb i { animation: vbZoom 5s ease-out both; } @keyframes vbZoom { from { transform: scale(1.22); } to { transform: scale(1); } }
+.v3 .vb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,3,12,.62), transparent 30%, transparent 62%, rgba(6,3,12,.55)); }
+/* 전장 */
+.v3 .vfog { position: absolute; left: -60%; width: 220%; bottom: -6%; height: 46%; opacity: .55; pointer-events: none; background: radial-gradient(closest-side at 18% 70%, rgba(255,205,150,.7), transparent), radial-gradient(closest-side at 42% 62%, rgba(255,180,120,.55), transparent), radial-gradient(closest-side at 66% 72%, rgba(255,215,165,.65), transparent), radial-gradient(closest-side at 88% 64%, rgba(255,190,130,.55), transparent); animation: vfog 9s linear infinite alternate; }
+.v3 .vfog.two { bottom: 14%; opacity: .3; animation-duration: 13s; animation-direction: alternate-reverse; } @keyframes vfog { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+/* 격투 */
+.v3.k-fight .vb i { filter: brightness(.62) saturate(1.2); }
+.v3 .vray { position: absolute; left: 50%; top: 50%; width: 230vmax; height: 230vmax; margin: -115vmax 0 0 -115vmax; opacity: 0; background: repeating-conic-gradient(rgba(255,240,200,.16) 0 5deg, transparent 5deg 12deg); }
+.v3.hit .vray { opacity: 1; animation: vray 14s linear infinite; } @keyframes vray { to { transform: rotate(360deg); } }
+/* 수묵화 */
+.v3.k-ink { background: #efe2c8; } .v3.k-ink .vb::after { background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(90,60,30,.32)); } .v3 .vcov { transition: opacity .25s; }
+.v3 .vseal { position: absolute; right: 9%; bottom: 7%; z-index: 4; writing-mode: vertical-rl; padding: 10px 7px; border: 4px solid #b3231b; border-radius: 8px; color: #b3231b; font: 900 26px/1 "Noto Serif KR", serif; letter-spacing: 4px; opacity: 0; background: rgba(239,226,200,.6); }
+.v3.hit .vseal { animation: vseal .28s .75s cubic-bezier(.3,1.6,.5,1) both; } @keyframes vseal { from { opacity: 0; transform: scale(2.6) rotate(14deg); } to { opacity: .92; transform: rotate(-7deg); } }
+/* 스킨 배경: 비스듬히 맞닿은 두 장 */
+.v3.k-skin .vb.b { clip-path: polygon(0 0, 100% 0, 100% 44%, 0 56%); } .v3.k-skin .vb.a { clip-path: polygon(0 56%, 100% 44%, 100% 100%, 0 100%); }
+.v3.k-skin .vb.b i { inset: -4% -4% 40%; } .v3.k-skin .vb.a i { inset: 40% -4% -4%; }
+html.wide .v3.k-skin .vb.a { clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%); } html.wide .v3.k-skin .vb.b { clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%); }
+html.wide .v3.k-skin .vb.a i { inset: -4% 40% -4% -4%; } html.wide .v3.k-skin .vb.b i { inset: -4% -4% -4% 40%; }
+.v3.k-skin .vb::after { background: linear-gradient(180deg, rgba(6,3,12,.45), rgba(6,3,12,.12)); }
+.v3.k-skin.go .vb.a { animation: vsBot .45s cubic-bezier(.2,1.2,.4,1) both; } .v3.k-skin.go .vb.b { animation: vsTop .45s cubic-bezier(.2,1.2,.4,1) both; }
+/* 이름표 */
+.vplate { position: absolute; z-index: 3; top: calc(4% + var(--safe-t)); width: 46%; padding: 9px 16px 10px; display: flex; flex-direction: column; gap: 3px; box-sizing: border-box; opacity: 0; color: #fff; text-shadow: 0 2px 4px #000; }
+.vplate::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, var(--cd), color-mix(in srgb, var(--cd) 55%, #08040e) 70%, transparent); border-left: 4px solid var(--c); clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); opacity: .9; }
+.vplate.a { left: 0; } .vplate.b { right: 0; text-align: right; align-items: flex-end; } .vplate.b::before { transform: scaleX(-1); }
+.vplate small { font-size: 12px; letter-spacing: 1.5px; opacity: .85; } .vplate b { font-family: var(--font-title); font-weight: 400; font-size: clamp(19px, 4.6vw, 36px); line-height: 1.1; word-break: keep-all; } .vplate q { font-size: 12.5px; color: #fff3cf; quotes: '“' '”'; opacity: 0; } .vplate u { display: none; }
+.v3.go .vplate { animation: vplA .4s .3s cubic-bezier(.2,1.2,.4,1) both; } .v3.go .vplate.b { animation-name: vplB; animation-delay: .5s; } @keyframes vplA { from { opacity: 0; transform: translateX(-60%); } to { opacity: 1; transform: none; } } @keyframes vplB { from { opacity: 0; transform: translateX(60%); } to { opacity: 1; transform: none; } }
+.v3.go .vplate q { animation: vsQ .4s 1.1s forwards; }
+.v3.k-fight .vplate { top: calc(2.5% + var(--safe-t)); } .v3.k-fight.go .vplate { animation-delay: 1.35s; } .v3.k-fight.go .vplate q { animation-delay: 2.7s; }
+.v3.k-fight .vplate u { display: block; order: -1; width: 100%; height: 16px; border: 2px solid #ffe9b0; border-radius: 3px; background: rgba(0,0,0,.65); overflow: hidden; box-sizing: border-box; } .v3.k-fight .vplate u i { display: block; height: 100%; background: linear-gradient(180deg, #fff6b0, #ffc42e 45%, #ff7a1a); transform: scaleX(0); transform-origin: 100% 50%; } .v3.k-fight .vplate.b u i { transform-origin: 0 50%; }
+.v3.k-fight.hit .vplate u i { animation: vbar .7s .15s ease-out forwards; } @keyframes vbar { to { transform: none; } }
+.v3.k-ink .vplate { color: #17120f; text-shadow: 0 0 6px #efe2c8, 0 0 10px #efe2c8; } .v3.k-ink .vplate::before { display: none; } .v3.k-ink .vplate b { font-family: "Nanum Brush Script", var(--font-title); font-size: clamp(30px, 7.4vw, 58px); line-height: .95; } .v3.k-ink .vplate q { color: #3a2a1c; } .v3.k-ink.go .vplate { animation-delay: .95s; } .v3.k-ink.go .vplate.b { animation-delay: 1.15s; } .v3.k-ink.go .vplate q { animation-delay: 1.7s; }
+html:not(.wide) .v3.k-skin .vplate.b { top: calc(2.5% + var(--safe-t)); } html:not(.wide) .v3.k-skin .vplate.a { top: 57.5%; } html:not(.wide) .v3.k-skin .vplate.a { left: auto; right: 0; text-align: right; align-items: flex-end; } html:not(.wide) .v3.k-skin .vplate.b { right: auto; left: 0; text-align: left; align-items: flex-start; } html:not(.wide) .v3.k-skin .vplate.b::before { transform: none; } html:not(.wide) .v3.k-skin .vplate.a::before { transform: scaleX(-1); }
+html:not(.wide) .v3.k-skin.go .vplate.a { animation-name: vplB; } html:not(.wide) .v3.k-skin.go .vplate.b { animation-name: vplA; }
+/* 대결 글자 */
+.vmark { position: absolute; left: 50%; top: 50%; z-index: 4; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; line-height: 1; }
+.vmark b { display: block; font: 400 clamp(86px, 24vmin, 190px)/1 var(--font-title); letter-spacing: -.04em; padding: 0 .12em; background: linear-gradient(176deg, #ffffff 8%, #ffe9a6 30%, #c97a12 50%, #fff3c4 54%, #e59a26 78%, #7a3c06 96%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 #fff2c0) drop-shadow(0 6px 0 #5a2705) drop-shadow(0 0 26px rgba(255,140,30,.95)); }
+.v3.hit .vmark { animation: vmk .5s .05s cubic-bezier(.2,1.7,.4,1) both, vmk2 .16s .55s ease-in-out 3 alternate; } @keyframes vmk { from { opacity: 0; transform: translate(-50%, -50%) scale(4.2) rotate(-16deg); } 55% { opacity: 1; } to { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-5deg); } } @keyframes vmk2 { from { transform: translate(-50%, -50%) rotate(-5deg); } to { transform: translate(-50%, -50%) scale(1.07) rotate(-4deg); } }
+.v3.k-war .vmark { top: 25%; } .v3.k-fight .vmark { top: 68%; } .v3.k-war .vb i { background-position: 64% 50%; } .v3.k-ink .vmark { top: 28.5%; font: 400 clamp(110px, 30vmin, 230px)/1 "Nanum Brush Script", var(--font-title); color: #f6ecd6; } html.wide .v3.k-ink .vmark { top: 33%; } html.wide .v3.k-fight .vmark { top: 56%; } html.wide .v3.k-war .vmark { top: 30%; }
+.v3 .vfl { position: absolute; inset: 0; z-index: 3; opacity: 0; background: radial-gradient(circle, #fff, rgba(255,235,190,.75) 60%, rgba(255,220,160,.4)); pointer-events: none; } .v3.hit .vfl { animation: vsFl .45s ease-out; } .v3.k-ink.hit .vfl { animation: none; }
+.v3 .skip { z-index: 5; text-shadow: 0 1px 3px #000; } .v3.k-ink .skip { color: rgba(40,25,15,.75); text-shadow: none; }
+
+/* ============ v4.72 공격 카메라 (js/ui/camfx.js · renderer) ============ */
+.board-wrap.cam3 { background: radial-gradient(ellipse at 50% 0%, #2b2440, #0b0714 70%); }
+.board-wrap > .cbar { position: absolute; left: 0; right: 0; height: 6%; background: #000; z-index: 4; pointer-events: none; transform: scaleY(0); } .board-wrap > .cbar.t { top: 0; transform-origin: 50% 0; } .board-wrap > .cbar.b { bottom: 0; transform-origin: 50% 100%; }
+.board-wrap > .ccrack { position: absolute; z-index: 5; pointer-events: none; }
+.board-wrap > .cpan { position: absolute; left: -4%; width: 108%; height: 27%; z-index: 5; pointer-events: none; overflow: hidden; will-change: transform; }
+.board-wrap > .cpan canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.board-wrap > .cword { position: absolute; left: 50%; top: 16%; z-index: 6; pointer-events: none; white-space: nowrap; font: 400 clamp(34px, 9vw, 66px)/1 var(--font-title); color: #fff7d0; -webkit-text-stroke: 2px #5a1a05; paint-order: stroke fill; text-shadow: 0 4px 0 #5a1a05, 0 0 22px rgba(255,120,30,.95); }
+.board-wrap > .cflash { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; }
