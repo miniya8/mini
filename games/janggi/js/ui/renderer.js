@@ -197,7 +197,7 @@ MJ.Renderer = function (canvas, opt) {
       if (im) {   // 판 영역에 해당하는 그림 부분만 작게 줄여서
         const sx = (rx - dx) / dw * im.width, sy = (ry - dy) / dh * im.height;
         t.drawImage(im, sx, sy, rw / dw * im.width, rh / dh * im.height, 0, 0, w, h);
-      } else t.drawImage(bgSrc, rx * dpr, ry * dpr, rw * dpr, rh * dpr, 0, 0, w, h);
+      } else t.drawImage(bgSrc, rx * ad(), ry * ad(), rw * ad(), rh * ad(), 0, 0, w, h);
       const d = t.getImageData(0, 0, w, h).data, L = new Float32Array(w * h);
       for (let i = 0; i < w * h; i++) { const r = d[i * 4], g2 = d[i * 4 + 1], b2 = d[i * 4 + 2]; L[i] = (0.3 * r + 0.59 * g2 + 0.11 * b2) / 255; avg[0] += r; avg[1] += g2; avg[2] += b2; }
       let e = 0, sat = 0;
@@ -208,7 +208,7 @@ MJ.Renderer = function (canvas, opt) {
     } catch (err) { v = 0; }
     const r = { v, avg }; busyMemo.set(key, r); return r;
   }
-  let bgSrc = null;
+  let bgSrc = null; const ad = () => (LAY ? hd : dpr), aw = () => (LAY ? Math.max(1, Math.round(W * hd)) : canvas.width), ah = () => (LAY ? Math.max(1, Math.round(H * hd)) : canvas.height);   // v4.73 판 배경 층의 해상도: 대국 판은 선·기물과 같게 또렷하게
   function veil(b, B, im, rx, ry, rw, rh, dx, dy, dw, dh) {
     const mode = MJ.Store.get().settings.boardCalm || 'auto';
     calm = 0;
@@ -223,7 +223,7 @@ MJ.Renderer = function (canvas, opt) {
     const dark = avg.map(x => Math.round(x * 0.45));
     b.save();
     const off = 20000, soft = cell * 0.45;
-    b.shadowOffsetX = off; b.shadowBlur = soft;
+    b.shadowOffsetX = off * ad(); b.shadowBlur = soft * ad();   // v4.73 그림자 거리는 화면 배율을 안 따라가서, 폰에서는 이 정리가 빗나가 안 보이던 것
     // 1) 색 빼기(덜 알록달록하게)  2) 판 평균색의 어두운 톤으로 살짝 덮기
     b.globalCompositeOperation = 'saturation'; b.shadowColor = `rgba(128,128,128,${Math.min(0.75, a * 1.9)})`;
     b.fillRect(rx - off, ry, rw, rh);
@@ -236,9 +236,9 @@ MJ.Renderer = function (canvas, opt) {
     buildLines();
     const B = self.state.boardDef;
     const c = document.createElement('canvas');
-    c.width = canvas.width; c.height = canvas.height;
+    c.width = aw(); c.height = ah();
     const b = c.getContext('2d');
-    b.scale(dpr, dpr);
+    b.scale(ad(), ad()); b.imageSmoothingQuality = 'high';
     const im = MJ.Assets.img(B.image);
     if (im && B.grid && imgRect) {
       // 이미지 장기판: 여백은 배경색, 이미지는 통째로 (격자는 이미지에 그려져 있음)
@@ -1551,13 +1551,13 @@ MJ.Renderer = function (canvas, opt) {
   let bgGen = 0, baseC = null, baseKey = '';
   function baseLayer(S) {
     const tod = MJ.Mood && !intro ? MJ.Mood.tod(S) : null;
-    let key = bgGen + '|' + canvas.width + 'x' + canvas.height + '|' + (tod ? tod.col + tod.a + tod.glow + tod.night : '') + '|' + MJ.Store.get().settings.gfx + MJ.Store.get().settings.vfx + (MJ.Style ? MJ.Style.ver() : 0) + '|';
+    let key = bgGen + '|' + aw() + 'x' + ah() + '|' + (tod ? tod.col + tod.a + tod.glow + tod.night : '') + '|' + MJ.Store.get().settings.gfx + MJ.Store.get().settings.vfx + (MJ.Style ? MJ.Style.ver() : 0) + '|';
     const shd = !LAY && MJ.GFX && MJ.GFX.ground;   // v4.67 판에 드리운 그림자 층은 대국에서 뺌 (기물이 움직일 때마다 판을 다시 칠하던 것)
     if (shd && S.board) for (let i = 0; i < 90; i++) { const p = S.board[i]; key += p && !hiddenIdx.has(i) ? p.s[0] : '.'; }
     if (!baseC) baseC = document.createElement('canvas');
-    if (key !== baseKey || baseC.width !== canvas.width || baseC.height !== canvas.height) {
-      baseKey = key; baseC.width = canvas.width; baseC.height = canvas.height;
-      const b = baseC.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0); b.imageSmoothingQuality = 'high';
+    if (key !== baseKey || baseC.width !== aw() || baseC.height !== ah()) {
+      baseKey = key; baseC.width = aw(); baseC.height = ah();
+      const b = baseC.getContext('2d'); b.setTransform(ad(), 0, 0, ad(), 0, 0); b.imageSmoothingQuality = 'high';
       backdrop(b, S); if (shd) MJ.GFX.ground(self, b, W, H, cell, S);
     }
     return baseC;
@@ -1583,7 +1583,7 @@ MJ.Renderer = function (canvas, opt) {
     ambDt += dt;
     const gap = MJ.BoardFX && MJ.BoardFX.busy() ? 30 : hard ? (MJ.LITE ? [100, 150, 240] : [80, 120, 200])[pace.lv] : 46;
     const gap2 = cine || cam ? Math.max(gap, 220) : gap;   // v4.45.2 확대 연출 중에는 배경 효과를 더 느긋하게 (시선은 기물에)
-    if (now - ambT >= gap2 || !ambC || ambC.width !== canvas.width || ambC.height !== canvas.height) paintAmb(now, S, false);
+    if (now - ambT >= gap2 || !ambC || ambC.width !== aw() || ambC.height !== ah()) paintAmb(now, S, false);
     full(ambC);
   }
   /* v4.53.1 VS 장면이 판을 완전히 덮는 동안: 판을 몇 장 그려 준비만 해 두고 쉼 (안 보이는 판을 계속 그리느라 시작이 끊기던 것) */
@@ -1778,7 +1778,7 @@ MJ.Renderer = function (canvas, opt) {
   function layered(now, dt, S) {
     moving(true); step3(dt, now); const M = g.getTransform(); [fxC, actC].forEach(c => { if (c.width !== canvas.width || c.height !== canvas.height) { c.width = canvas.width; c.height = canvas.height; } }); wipe(fxG, M); wipe(actG, M); setCam(M); paintLines();
     ambDt += dt; const k = [...hiddenIdx].join() + '|' + bgGen;
-    if (k !== ambK || now - ambT >= (scripts.length || cine ? 1e9 : 220) || ambC.width !== canvas.width || ambC.height !== canvas.height) { ambK = k; paintAmb(now, S, 'glow'); }
+    if (k !== ambK || now - ambT >= (scripts.length || cine ? 1e9 : 220) || ambC.width !== aw() || ambC.height !== ah()) { ambK = k; paintAmb(now, S, 'glow'); }
   }
   /* v4.71 평소에는 비어 있는 두 층(이펙트·움직이는 기물)을 화면 합치기에서 뺌 */
   let mvOn = true; const moving = v => { if (mvOn !== v) { mvOn = v; fxC.style.display = actC.style.display = v ? '' : 'none'; } };
@@ -1795,7 +1795,7 @@ MJ.Renderer = function (canvas, opt) {
     if (!calmNow) { calmNow = true; ambT = -1e9; topT = 0; hidden(false); wipe(fxG); wipe(actG); reset3(); setCam(null); moving(false); }
     ambDt += real;
     const lv = pace.lv, gap = S.checkIdx >= 0 ? 60 : MJ.Store.get().settings.particles === false ? 150 : MJ.LITE ? [80, 120, 180][lv] : [64, 90, 140][lv];
-    if (now - ambT >= gap || ambC.width !== canvas.width || ambC.height !== canvas.height) paintAmb(now, S, true);
+    if (now - ambT >= gap || ambC.width !== aw() || ambC.height !== ah()) paintAmb(now, S, true);
     danceTick(S, now);
     standLayer(S); paintLines();
     const hot = S.selected >= 0 || (S.targets && S.targets.length) || (S.skillTargets && S.skillTargets.length), tg = hot ? (MJ.LITE ? 30 : 15) : dancers.size ? (MJ.LITE ? 40 : 30) : MJ.LITE ? 66 : 48;
@@ -1806,9 +1806,9 @@ MJ.Renderer = function (canvas, opt) {
   }
   /* 판 + 은은한 효과 한 장. calm 이면 평소 화면에 바로 그리던 선 아래 효과(받침 무늬·길 표시·장군 표시)까지 */
   function paintAmb(now, S, still) {
-    if (!ambC) ambC = document.createElement('canvas'); if (ambC.width !== canvas.width || ambC.height !== canvas.height) { ambC.width = canvas.width; ambC.height = canvas.height; }
+    if (!ambC) ambC = document.createElement('canvas'); if (ambC.width !== aw() || ambC.height !== ah()) { ambC.width = aw(); ambC.height = ah(); }
     const ag = ambC.getContext('2d', LAY ? { alpha: false } : undefined), d = Math.min(0.2, ambDt); ambT = now; ambDt = 0;
-    ag.setTransform(1, 0, 0, 1, 0, 0); ag.globalAlpha = 1; ag.globalCompositeOperation = 'source-over'; ag.imageSmoothingQuality = 'low'; ag.drawImage(baseLayer(S), 0, 0); ag.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ag.setTransform(1, 0, 0, 1, 0, 0); ag.globalAlpha = 1; ag.globalCompositeOperation = 'source-over'; ag.imageSmoothingQuality = 'low'; ag.drawImage(baseLayer(S), 0, 0); ag.setTransform(ad(), 0, 0, ad(), 0, 0);
     ambient(ag, d, now, S); if (!LAY && MJ.GFX && MJ.GFX.sky) MJ.GFX.sky(self, ag, d, now, W, H, cell, S);
     if (!still) return;
     const keep = g; g = ag;

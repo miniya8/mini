@@ -356,7 +356,7 @@ MJ.PieceArt = (function () {
     if ((o.sx && o.sx !== 1) || (o.sy && o.sy !== 1)) { g.translate(0, r * 0.95); g.scale(o.sx || 1, o.sy || 1); g.translate(0, -r * 0.95); } // 발밑 기준 눌림/늘어남
 
     // 스프라이트(애니메이션 시트) 우선
-    const sp = skin.sprite ? MJ.spriteFor(skin.sprite, side, piece.t) : null;
+    const sp = o.sprite || (skin.sprite ? MJ.spriteFor(skin.sprite, side, piece.t) : null);
     if (sp) {
       const sheet = MJ.Assets.img(sp.sheet);
       if (sheet) {
@@ -577,6 +577,13 @@ MJ.PieceArt = (function () {
     if (im) { g.drawImage(im, 0, 0, w, h); return; }
     const c = MJ.CONFIG.sides[side];
     const sp = king.sprite ? MJ.spriteFor(king.sprite, side, 'K') : null;
+    const hdS = !anim && MJ.kingHD(king, side), one = hdS && MJ.Assets.img(hdS.one);
+    if (one) {   // v4.73 서 있는 큰 그림 한 장(약 25KB)으로 또렷하게
+      const z = hdS.fw / hdS.frameW, gr0 = g.createRadialGradient(w / 2, h * 0.45, 4, w / 2, h / 2, w * 0.75); gr0.addColorStop(0, c.light); gr0.addColorStop(1, c.dark); g.fillStyle = gr0; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high';
+      if (king.headBox) { const [bx, by, bs] = king.headBox; g.drawImage(one, (bx - bs / 2) * z, (by - bs / 2) * z, bs * z, bs * z, 0, 0, w, h); return; }
+      const k = (w * 1.05) / (hdS.frameW === 240 ? 150 : hdS.frameH), dw = hdS.frameW * k, dh = hdS.frameH * k; g.drawImage(one, (w - dw) / 2, (h - dh) / 2 + h * 0.04, dw, dh); return;
+    }
+    if (hdS && g.canvas && MJ.Assets.onLoad) { const tf = g.getTransform ? g.getTransform() : null; if (!tf || (tf.e === 0 && tf.f === 0)) { const o = { g, w, h, king, side, anim, path: hdS.one, n: 0 }; g.canvas._want = o; waitP.add(o); if (!waitOn) { waitOn = true; MJ.Assets.onLoad(redrawP); } } }
     const sheet = sp && MJ.Assets.img(sp.sheet);
     if (sheet) {
       const gr0 = g.createRadialGradient(w / 2, h * 0.45, 4, w / 2, h / 2, w * 0.75);
@@ -594,7 +601,7 @@ MJ.PieceArt = (function () {
       blit(g, sheet, sp, A.row, frameOf(A, fi), (w - dw) / 2, (h - dh) / 2 + h * 0.04, dw, dh);
       return;
     }
-    if (sp && g.canvas && MJ.Assets.onLoad) {
+    if (sp && !hdS && g.canvas && MJ.Assets.onLoad) {
       const tf = g.getTransform ? g.getTransform() : null;
       if (!tf || (tf.e === 0 && tf.f === 0)) { const o = { g, w, h, king, side, anim, path: sp.sheet, n: 0 }; g.canvas._want = o; waitP.add(o); if (!waitOn) { waitOn = true; MJ.Assets.onLoad(redrawP); } }
     }

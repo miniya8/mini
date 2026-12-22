@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.72.0',
+  version: '4.73.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -181,9 +181,9 @@ MJ.spriteFor = (function () {
     }
     if (r) {   // 시트에서 잘라 올 칸 크기 (작은 시트면 절반) — 화면에 그리는 크기는 frameW/H 그대로
       const k = MJ.LITE_SHEET || 0;
-      if (small && MJ.SMALL_SHEETS && MJ.SMALL_SHEETS.has(r.sheet)) { r.sheet = r.sheet + '#half'; r.fw = r.frameW / 2; r.fh = r.frameH / 2; }
-      else if (k && Number.isInteger(r.frameW * k) && Number.isInteger(r.frameH * k)) { r.sheet = r.sheet + '#lite'; r.fw = r.frameW * k; r.fh = r.frameH * k; }   // v4.45 휴대폰: 판에서 보이는 크기에 맞춘 시트
-      else { r.fw = r.frameW; r.fh = r.frameH; }
+      if (small && MJ.SMALL_SHEETS && MJ.SMALL_SHEETS.has(r.sheet)) { r.sheet = r.sheet + '#half'; r.fw = r.frameW * (r.px || 1) / 2; r.fh = r.frameH * (r.px || 1) / 2; }
+      else if (k && Number.isInteger(r.frameW * k) && Number.isInteger(r.frameH * k)) { r.sheet = r.sheet + '#lite'; r.fw = r.frameW * k * (r.px || 1); r.fh = r.frameH * k * (r.px || 1); }   // v4.45 휴대폰: 판에서 보이는 크기에 맞춘 시트
+      else { r.fw = r.frameW * (r.px || 1); r.fh = r.frameH * (r.px || 1); }   // px: 시트 그림이 칸 크기의 몇 배인지 (삼국 무장 2)
     }
     m.set(key, r);
     return r;
@@ -196,6 +196,18 @@ MJ.LITE = (function () {
 })();
 /* v4.45 휴대폰 기물 시트 배율: 좁은 화면에서는 기물이 시트의 80% 이하 크기로 그려지므로 0.8배로 줄여 듦 (메모리 64%).
    펼친 폴드·태블릿처럼 넓은 화면은 원래 크기. 어느 쪽이든 미리 풀어 둔 그림(ImageBitmap)으로 쥐고 있어, 대국 중 다시 풀다가 멈칫하지 않음 (assets.js) */
+/* v4.73 왕 큰 그림: 컷인·승리 무대·결과·준비 화면처럼 왕이 크게 나오는 곳은 2배로 키운 시트(js/data/king_hd.js)를 씀.
+   MJ.kingHD(왕, 진영) = 큰 시트 정의(없으면 null) · MJ.hdPick(왕, 진영, 원래 시트, 동작) = 지금 쓸 수 있으면 큰 것, 아니면 원래 것 */
+MJ.kingHD = (function () {
+  const memo = new Map();
+  return (k, side) => {
+    if (!k || !k.sprite || !MJ.KING_HD) return null; const key = k.id + side; if (memo.has(key)) return memo.get(key);
+    const sp = MJ.spriteFor(k.sprite, side, 'K'); let r = null;
+    if (sp) { const nm = sp.sheet.replace('assets/images/', '').replace(/\.webp.*$/, '').replace(/\//g, '_'), M = MJ.KING_HD[nm]; if (M) { const an = {}; M.r.forEach(([a, n], i) => { an[a] = Object.assign({}, sp.anims[a] || {}, { row: i, n }); delete an[a].map; }); r = Object.assign({}, sp, { sheet: `assets/images/kings/hd/${nm}.webp`, one: `assets/images/kings/hd/${nm}_s.webp`, fw: M.w, fh: M.h, anims: an, thumb: ['still', 0], idle: ['still', 0], tokenFrames: {}, tokenCode: false, preFlat: null }); } }
+    memo.set(key, r); return r;
+  };
+})();
+MJ.hdPick = (k, side, sp, an) => { const h = MJ.kingHD(k, side); return h && h.anims[an] && MJ.Assets.img(h.sheet) ? h : sp; };
 MJ.LITE_SHEET = !window.createImageBitmap ? 0 : !MJ.LITE ? 1 : Math.min(screen.width || innerWidth, screen.height || innerHeight) < 560 ? 0.8 : 1;
 
 /* v4.29 조사 붙이기: MJ.josa('차', '이', '가') → '차가', MJ.josa('궁', '을', '를') → '궁을' (받침 따라 자동) */

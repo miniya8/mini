@@ -53,8 +53,8 @@ MJ.UI = (function () {
     const m = $('#modal'), box = m.querySelector('.box');
     box.innerHTML = '';
     box.className = 'box' + (o.cls ? ' ' + o.cls : ''); if (MJ.Bgs) MJ.Bgs.modal(m, o.cls);
-    if (o.king) { const c = el('canvas'); c.width = 180; c.height = 180; MJ.PieceArt.portrait(c.getContext('2d'), 180, 180, o.king, o.side); box.appendChild(c); }
-    if (o.title) box.appendChild(el('h3', null, o.title));
+    if (o.hero && MJ.HeroArt) box.appendChild(MJ.HeroArt.result(o.hero)); else if (o.king) { const c = el('canvas'); c.width = 180; c.height = 180; MJ.PieceArt.portrait(c.getContext('2d'), 180, 180, o.king, o.side); box.appendChild(c); }
+    if (o.title && !o.hero) box.appendChild(el('h3', null, o.title));
     if (o.text) { const p = el('p'); p.textContent = o.text; box.appendChild(p); }
     if (o.html) box.appendChild(el('div', 'help', o.html));
     if (o.node) box.appendChild(o.node);
@@ -228,8 +228,11 @@ MJ.UI = (function () {
     const nt = $('#menuNotice'), rs = store().resume;
     if (rs) {
       nt.className = 'notice resume'; nt.dataset.act = 'resume';
-      nt.textContent = `▶ 이어하기 — ${rs.setup.tower ? `AI 도전 탑 ${rs.setup.tower}층` : rs.setup.mode === 'ai' ? 'AI 대전' : '2인 대전'} ${rs.ply}수째`;
-      const x = document.createElement('button'); x.type = 'button'; x.className = 'nt-end'; x.dataset.act = 'resume-end'; x.textContent = '종료'; nt.appendChild(x);
+      const nx = `▶ 이어하기 — ${rs.setup.tower ? `AI 도전 탑 ${rs.setup.tower}층` : rs.setup.mode === 'ai' ? 'AI 대전' : '2인 대전'} ${rs.ply}수째`;
+      if (nt.dataset.k !== nx || !nt.querySelector('.nt-end')) {   // 같은 내용이면 다시 만들지 않음 (누르는 사이에 단추가 바뀌면 '이어하기'가 눌림)
+        nt.dataset.k = nx; nt.textContent = nx;
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'nt-end'; x.dataset.act = 'resume-end'; x.textContent = '종료'; nt.appendChild(x);
+      }
     } else {
       nt.className = 'notice'; delete nt.dataset.act;
       nt.textContent = MJ.Festa ? MJ.Festa.greet() : '';
@@ -239,7 +242,7 @@ MJ.UI = (function () {
     if (titleRd) titleRd.state.loadout = L();
   }
   MJ.on('bgm', t => { const n = $('#menuNow'); if (n) n.textContent = '🎵 ' + t.name; });
-  MJ.on('bgm-list', list => { const n = $('#menuNow'); if (n && !list.length && !MJ.Audio.current()) n.textContent = '🎵 배경음: assets/audio/bgm/ 에 mp3 를 넣으면 자동 재생'; });
+  MJ.on('bgm-list', list => { const n = $('#menuNow'); if (n && !list.length && !MJ.Audio.current()) n.textContent = ''; });
 
   /* 이미지 슬롯: data-slot="경로(확장자 없이)" → webp/png/jpg 중 있는 파일을 배경으로 */
   function slots() {
@@ -777,20 +780,25 @@ MJ.UI = (function () {
     $('#setupTitle').textContent = S.mode === 'ai' ? '🤖 AI 대전 준비' : '👥 2인 대전 준비';
     const kn = s => MJ.Registry.get('king', L().kings[s]).name;
     const forms = Object.keys(MJ.CONFIG.formations).map(f => ({ v: f, label: f }));
-    const add = (label, node) => { body.appendChild(el('div', 'label', label)); body.appendChild(node); };
+    /* v4.73 한 항목 = 한 칸(.st). 넓은 화면에서는 두 줄로, full 은 한 줄을 다 씀 */
+    const add = (label, node, full) => { const c = el('div', 'st' + (full ? ' full' : '')); c.appendChild(el('div', 'label', label)); c.appendChild(node); body.appendChild(c); return c; };
+    const mu = el('div', 'st full'), drawMu = () => {
+      mu.innerHTML = ''; if (!MJ.HeroArt) return; const me = S.mode === 'ai' ? S.mySide || 'cho' : 'cho', op = MJ.other(me), B = MJ.Registry.get('board', L().board);
+      mu.appendChild(MJ.HeroArt.versus({ L: L(), left: me, right: op, who: S.mode === 'ai' ? { [me]: '나', [op]: 'AI ' + ((MJ.CONFIG.difficulties[S.diff] || {}).name || '') } : { cho: '아래쪽', han: '위쪽' }, board: B ? B.name : '매 판 랜덤', onBoard: () => { MJ.Audio.sfx('button'); openCustom(); } }));
+    };
+    body.appendChild(mu); drawMu();
 
     const pp = presetPicker(() => renderSetup());
-    if (pp) body.appendChild(pp);
-    add('대전 방식', seg([{ v: 'ai', label: '🤖 AI 대전' }, { v: 'local', label: '👥 한 기기 2인' }], S.mode, v => { S.mode = v; renderSetup(); }));
+    if (pp) { pp.classList.add('st', 'full'); body.appendChild(pp); }
+    add('대전 방식', seg([{ v: 'ai', label: '🤖 AI 대전' }, { v: 'local', label: '👥 한 기기 2인' }], S.mode, v => { S.mode = v; renderSetup(); }), S.mode !== 'ai');
     if (S.mode === 'ai') {
-      add('내 진영 (초나라가 먼저 둡니다)', seg([{ v: 'cho', label: `초나라 · ${kn('cho')}`, cls: 'cho' }, { v: 'han', label: `한나라 · ${kn('han')}`, cls: 'han' }], S.mySide, v => { S.mySide = v; }));
+      add('내 진영 (초나라가 먼저 둡니다)', seg([{ v: 'cho', label: `초나라 · ${kn('cho')}`, cls: 'cho' }, { v: 'han', label: `한나라 · ${kn('han')}`, cls: 'han' }], S.mySide, v => { S.mySide = v; drawMu(); }));
       const ddesc = el('div', 'label persona-desc', (MJ.CONFIG.difficulties[S.diff] || {}).desc || '');
-      const dseg = seg(Object.entries(MJ.CONFIG.difficulties).map(([k, d]) => ({ v: k, label: (k === 'practice' ? '🌱 ' : '') + d.name })), S.diff, v => { S.diff = v; ddesc.textContent = MJ.CONFIG.difficulties[v].desc || ''; });
-      dseg.classList.add('wrap'); add('AI 난이도', dseg); body.appendChild(ddesc);
+      const dseg = seg(Object.entries(MJ.CONFIG.difficulties).map(([k, d]) => ({ v: k, label: (k === 'practice' ? '🌱 ' : '') + d.name })), S.diff, v => { S.diff = v; ddesc.textContent = MJ.CONFIG.difficulties[v].desc || ''; const w = mu.querySelector('.ha-side.r .ha-name small'); if (w) w.textContent = w.textContent.replace(/AI.*/, 'AI ' + MJ.CONFIG.difficulties[v].name); });
+      dseg.classList.add('wrap'); add('AI 난이도', dseg).appendChild(ddesc);
       const P = MJ.CONFIG.personas, pdesc = el('div', 'label persona-desc', (P[S.persona || 'balanced'] || P.balanced).desc);
       const pseg = seg(Object.entries(P).map(([k, d]) => ({ v: k, label: d.icon + ' ' + d.name })), S.persona || 'balanced', v => { S.persona = v; pdesc.textContent = P[v].desc; });
-      pseg.classList.add('wrap'); add('AI 성격', pseg);
-      body.appendChild(pdesc);
+      pseg.classList.add('wrap'); add('AI 성격', pseg).appendChild(pdesc);
       add('내 차림', seg(forms, S.myForm, v => { S.myForm = v; }));
       add('AI 차림', seg([{ v: 'random', label: '🎲 랜덤' }].concat(forms), S.oppForm, v => { S.oppForm = v; }));
     } else {
@@ -811,9 +819,8 @@ MJ.UI = (function () {
       const ds = seg(MJ.CONFIG.handicaps, S.hcDrop || 'C', v => { S.hcDrop = v; });
       ds.classList.add('wrap'); hcBox.appendChild(ds);
     };
-    add('접장기 (실력 차 맞추기)', seg(who, S.hcWho || 'none', v => { S.hcWho = v; drawHc(); }));
-    body.appendChild(hcBox); drawHc();
-    const tip = el('div', 'label', '💡 꾸미기에서 고른 장기판·왕·기물 스킨이 그대로 적용됩니다.');
+    add('접장기 (실력 차 맞추기)', seg(who, S.hcWho || 'none', v => { S.hcWho = v; drawHc(); })).appendChild(hcBox); drawHc();
+    const tip = el('div', 'label st full', '💡 꾸미기에서 고른 장기판·왕·기물 스킨이 그대로 적용됩니다.');
     body.appendChild(tip);
   }
 

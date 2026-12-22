@@ -19,12 +19,13 @@ MJ.Scene = (function () {
     return { side, t, king, skin, sp, an: 'idle', at: 0, k: king && king.mascotScale ? king.mascotScale : 1, ph: R() * 7 };
   }
   const ready = U => !U.sp || !!MJ.Assets.img(U.sp.sheet);
+  const hdOf = (U, an) => (U.king ? MJ.hdPick(U.king, U.side, U.sp, an) : U.sp);   // v4.73 왕은 큰 시트로
   function act(U, an, now) { U.an = U.sp && U.sp.anims[an] ? an : 'idle'; U.at = now; return U.an === an ? MJ.animDur(U.sp, an) : 0; }
   /* v4.56 배경과 어울리는 조명: 바깥쪽 테두리에 진영 빛, 위쪽에 달빛, 아래는 살짝 그늘 — 같은 자세는 한 번만 만들어 재사용 */
   const litC = new Map(); let ta = null;
   function lit(U, p, opt, r, side, h) {
-    const tn = MJ.Backdrop && MJ.Backdrop.light(), q = Math.min(MJ.LITE ? 1.25 : 1.75, devicePixelRatio || 1), [an, f, fr, nf] = opt.anim, A = U.sp.anims[an], PA = MJ.PieceArt;
-    const mid = nf != null && fr >= 0.5 && MJ.Tween && PA.frameOf(A, f) !== PA.frameOf(A, nf) && MJ.Tween.get(U.sp, A.row, PA.frameOf(A, f), PA.frameOf(A, nf)), key = [U.sp.sheet, side, U.t, an, f, mid ? 1 : 0, Math.round(h), opt.flip ? 1 : 0, tn ? Math.round(tn.m[0] * 6) : 0].join('|');
+    const SP = opt.sprite || U.sp, tn = MJ.Backdrop && MJ.Backdrop.light(), q = Math.min(MJ.LITE ? (opt.sprite ? 1.75 : 1.25) : 1.75, devicePixelRatio || 1), [an, f, fr, nf] = opt.anim, A = SP.anims[an], PA = MJ.PieceArt;
+    const mid = nf != null && fr >= 0.5 && MJ.Tween && PA.frameOf(A, f) !== PA.frameOf(A, nf) && MJ.Tween.get(SP, A.row, PA.frameOf(A, f), PA.frameOf(A, nf)), key = [SP.sheet, side, U.t, an, f, mid ? 1 : 0, Math.round(h), opt.flip ? 1 : 0, tn ? Math.round(tn.m[0] * 6) : 0].join('|');
     let c = litC.get(key); if (c) { litC.delete(key); litC.set(key, c); return c; }
     const S = Math.ceil(h * 2.1), W = Math.ceil(S * q), mk = () => { const o = document.createElement('canvas'); o.width = o.height = W; return o; }; c = mk(); const g = c.getContext('2d'), bx = S / 2, by = S * 0.72; g.setTransform(q, 0, 0, q, 0, 0); PA.draw(g, bx, by - 1.32 * r, r, p, Object.assign({}, opt, mid ? {} : { anim: [an, f] }));
     ta = ta || mk(); if (ta.width !== W) ta.width = ta.height = W; const t = ta.getContext('2d'), rim = (col, dx, dy, a) => { t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'copy'; t.drawImage(c, 0, 0); t.globalCompositeOperation = 'source-in'; t.fillStyle = col; t.fillRect(0, 0, W, W); t.globalCompositeOperation = 'destination-out'; t.drawImage(c, dx * q, dy * q); return a; };
@@ -43,8 +44,9 @@ MJ.Scene = (function () {
       const A = U.sp.anims; let an = U.an, f = 0, sy = 1, fr = 0, nf = null;
       if (an !== 'idle') { const n = A[an].n, w = Math.max(0, (now - U.at) / 1000 * MJ.animFps(U.sp, an) * (o.rate || 1)), q = Math.floor(w); fr = w - q; if (an === 'move' || o.loop) f = q % n; else if (q >= n) { U.an = an = 'idle'; } else f = q; nf = an === 'move' || o.loop ? (f + 1) % n : Math.min(n - 1, f + 1); }
       if (an === 'idle') { const th = A.bidle && !A.didle ? null : U.sp.thumb; [an, f] = th || U.sp.thumb; nf = null; sy = 1 + 0.018 * Math.sin(now / 420 + U.ph); }
+      let HS = hdOf(U, an === 'idle' ? 'still' : an); if (HS !== U.sp && nf === null) { if (!HS.anims[an]) { an = 'still'; f = 0; } }
       g.translate(x, y); g.scale(1, sy);
-      const opt = { king: U.king, skin: U.skin, anim: nf == null ? [an, f] : [an, f, fr, nf], noBadge: true, aura: false, flip: !!o.flip };
+      const opt = { king: U.king, skin: U.skin, anim: nf == null ? [an, f] : [an, f, fr, nf], noBadge: true, aura: false, flip: !!o.flip }; if (HS !== U.sp) opt.sprite = HS;
       try { if (o.lit) { const c = lit(U, p, opt, r, U.side, h); g.drawImage(c, -c._x, -c._y, c._s, c._s); } else MJ.PieceArt.draw(g, 0, -1.32 * r, r, p, opt); } catch (e) {}
     } else { const R0 = h * 0.27; try { MJ.PieceArt.draw(g, x, y - R0 * 1.05 - (U.an === 'move' ? Math.abs(Math.sin(now / 110 + U.ph)) * h * 0.08 : 0), R0, p, { king: U.king, skin: U.skin, aura: false, noSprite: true }); } catch (e) {} }
     g.restore();

@@ -47,7 +47,7 @@ MJ.spriteDef = (sheet, extra) => Object.assign({}, MJ.SPRITE_STD, { sheet }, ext
 
 /* 삼국 무장 시트 규격: 8열 x 6행, 한 칸 140px, 공격 방향 = 오른쪽 (face: 1, 왼쪽이면 -1) */
 MJ.SPRITE_WARLORD = {
-  frameW: 140, frameH: 140, tokenDiam: 110, fps: 12, impact: 4, face: 1,
+  frameW: 140, frameH: 140, px: 2, tokenDiam: 110, fps: 12, impact: 4, face: 1,
   anims: {
     transform: { row: 0, n: 6 }, move: { row: 1, n: 8, loop: true }, attack: { row: 2, n: 8 },
     hit: { row: 3, n: 6 }, death: { row: 4, n: 3 }, revert: { row: 5, n: 6 },

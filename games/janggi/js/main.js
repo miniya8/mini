@@ -63,7 +63,8 @@
     MJ.Preload.init();   // v4.65 그림 한 번에 받기 버튼 · 받다 멈춘 것 이어서
 
     document.addEventListener('click', e => {
-      const b = e.target.closest('[data-act]');
+      let b = e.target.closest('[data-act]');
+      if (b && b.dataset.act === 'resume' && e.clientX) { const p = document.elementFromPoint(e.clientX, e.clientY), q = p && p.closest('.nt-end'); if (q) b = q; }   // 살짝 밀려 눌려도 '종료'는 종료로
       if (!b) return;
       const fn = ACTIONS[b.dataset.act];
       if (fn) { MJ.Audio.sfx('button'); fn(); }
