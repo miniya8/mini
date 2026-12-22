@@ -50,7 +50,7 @@ MJ.SPRITE_WARLORD = {
   frameW: 140, frameH: 140, tokenDiam: 110, fps: 12, impact: 4, face: 1,
   anims: {
     transform: { row: 0, n: 6 }, move: { row: 1, n: 8, loop: true }, attack: { row: 2, n: 8 },
-    hit: { row: 3, n: 6 }, death: { row: 4, n: 8 }, revert: { row: 5, n: 6 },
+    hit: { row: 3, n: 6 }, death: { row: 4, n: 3 }, revert: { row: 5, n: 6 },
   },
   idle: ['revert', 5], thumb: ['transform', 5],
   tokenFrames: { transform: [0, 1, 2], revert: [2, 3, 4, 5] },

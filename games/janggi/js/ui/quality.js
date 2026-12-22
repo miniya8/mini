@@ -62,7 +62,7 @@ MJ.Tween = (function () {
 })();
 
 MJ.Bloom = (function () {
-  let gl = null, cv = null, dead = false, P = null, T = {}, F = {}, w = 0, h = 0, c1 = null, c2 = null, have = false, skip = 0;
+  let gl = null, cv = null, dead = false, P = null, T = {}, F = {}, w = 0, h = 0, c1 = null, c2 = null, have = false, skip = 0, reuse = false, madeT = 0, c3 = null;
   const on = () => { const s = MJ.Store.get().settings; return !dead && s.vfx !== false && s.gfx !== 'normal' && s.bloom !== false && MJ.Perf.level() < 2; };
   const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
   const HD = 'precision mediump float;varying vec2 v;';
@@ -88,19 +88,23 @@ MJ.Bloom = (function () {
   function pass(k, dst, ins, sx, sy) { const { p, u } = P[k]; gl.useProgram(p); if (dst) { gl.bindFramebuffer(gl.FRAMEBUFFER, F[dst].f); gl.viewport(0, 0, F[dst].w, F[dst].h); } else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); } ins.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, T[t]); gl.uniform1i(u['abc'[i]], i); }); if (u.s) gl.uniform2f(u.s, sx || 0, sy || 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   /* 이펙트를 그리기 직전 모습을 작게 찍어 둠 */
   function before(src) {
-    have = false; if (!on() || src.width < 32) return; if (!gl) { init(); if (dead) return; }
+    have = false; reuse = false; if (!on() || src.width < 32) return;
+    { const n = performance.now(); if (gl && madeT && n - madeT < 70 && ++skip % (MJ.LITE ? 3 : 2)) { have = reuse = true; return; } madeT = n; }   // v4.64 번짐은 두세 장에 한 번만 새로 계산하고 사이에는 방금 것을 다시 얹음 (화면을 읽어 오는 일이 가장 비쌈)
+    if (!gl) { init(); if (dead) return; }
     size(src.width, src.height); const g = c1.getContext('2d'); g.globalCompositeOperation = 'copy'; g.imageSmoothingQuality = 'low'; g.drawImage(src, 0, 0, w, h); have = true;
   }
   /* 이펙트를 그린 뒤: 더해진 빛만 번지게 해서 얹음 */
   function after(src, g) {
     if (!have) return; have = false;
+    const lay = () => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7; g.imageSmoothingQuality = 'low'; g.drawImage(c3 || cv, 0, 0, src.width, src.height); g.restore(); };
+    if (reuse) { if (c3) lay(); return; }
     try {
       const q = c2.getContext('2d'); q.globalCompositeOperation = 'copy'; q.imageSmoothingQuality = 'low'; q.drawImage(src, 0, 0, w, h);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.A); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c1); gl.bindTexture(gl.TEXTURE_2D, T.B); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2);
       const n = F.n0, W2 = F.w0; pass('cut', 'n0', ['A', 'B']); pass('blur', 'n1', ['n0'], 1 / n.w, 0); pass('blur', 'n0', ['n1'], 0, 1 / n.h);
       pass('blur', 'w1', ['n0'], 1.6 / W2.w, 0); pass('blur', 'w0', ['w1'], 0, 1.6 / W2.h); if (!MJ.Perf.level()) { pass('blur', 'w1', ['w0'], 2.8 / W2.w, 0); pass('blur', 'w0', ['w1'], 0, 2.8 / W2.h); }
       pass('blur', 's0', ['n0'], 3.2 / W2.w, 0); pass('blur', 's1', ['s0'], 5.5 / W2.w, 0); pass('mix', null, ['n0', 'w0', 's1']);
-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85; g.imageSmoothingQuality = MJ.LITE ? 'low' : 'medium'; g.drawImage(cv, 0, 0, src.width, src.height); g.restore();
+if (!c3) c3 = document.createElement('canvas'); if (c3.width !== w || c3.height !== h) { c3.width = w; c3.height = h; } const o = c3.getContext('2d'); o.globalCompositeOperation = 'copy'; o.drawImage(cv, 0, 0); lay();
     } catch (e) { dead = true; }
   }
   return { before, after, on, _info: () => ({ dead, gl: !!gl, w, h }) };

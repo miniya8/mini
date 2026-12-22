@@ -37,9 +37,7 @@ MJ.GFX3 = (function () {
       const rad = (c0, c1, rr) => { const gr = g.createRadialGradient(0, 0, 0, 0, 0, rr); gr.addColorStop(0, c0); gr.addColorStop(0.55, c1); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rr, 0, TAU); g.fill(); };
       g.lineCap = 'round';
       if (kind === 'scorch') {
-        rad('rgba(14,8,6,.85)', 'rgba(40,22,12,.45)', r * 0.85); g.strokeStyle = 'rgba(20,10,6,.55)';
-        for (let i = 0; i < 26; i++) { const a = q() * TAU, d0 = r * (0.3 + q() * 0.2), d1 = r * (0.6 + q() * 0.38); g.lineWidth = 1 + q() * 5; g.beginPath(); g.moveTo(Math.cos(a) * d0, Math.sin(a) * d0); g.lineTo(Math.cos(a) * d1, Math.sin(a) * d1); g.stroke(); }
-        g.strokeStyle = 'rgba(10,5,4,.8)'; jag(g, r * 0.6, 5, q, 3.5);
+        rad('rgba(14,8,6,.85)', 'rgba(40,22,12,.45)', r * 0.85);    // v4.58 굵은 방사선 대신 그을음만 (균열은 drawScars 가 얹음)
       } else if (kind === 'crack') {
         rad('rgba(20,14,10,.5)', 'rgba(30,20,14,.18)', r * 0.55); g.strokeStyle = 'rgba(255,240,215,.35)'; g.save(); g.translate(1.6, 1.8); jag(g, r, 7, rng(v * 17 + 28), 4.5); g.restore(); g.strokeStyle = 'rgba(18,10,6,.85)'; jag(g, r, 7, rng(v * 17 + 28), 4.5);
       } else if (kind === 'frost') {
@@ -78,6 +76,7 @@ MJ.GFX3 = (function () {
     const S = st(rd); if (!S.scars.length) return;
     S.scars = S.scars.filter(q => now - q.t < q.life);
     S.scars.forEach(q => {
+      if ((q.kind === 'crack' || q.kind === 'scorch') && MJ.GFX5 && MJ.GFX5.ready()) { if (q.kind === 'scorch') { const [x6, y6] = rd.cellXY(q.i), z6 = cell * q.z * 0.9; g.save(); g.translate(x6, y6); g.scale(1, 0.7); g.globalAlpha = Math.min(1, (1 - (now - q.t) / q.life) * 2.2) * 0.55; g.drawImage(scarImg(q.kind, q.v, q.col), -z6 / 2, -z6 / 2, z6, z6); g.restore(); } const u5 = (now - q.t) / q.life, [x5, y5] = rd.cellXY(q.i); MJ.GFX5.crack(g, x5, y5, cell * q.z * 1.15 * Math.min(1, 0.6 + (now - q.t) / 300), q.v, q.rot, Math.min(1, (1 - u5) * 2.2) * 0.6, Math.max(0, 1 - (now - q.t) / 2600), q.kind === 'scorch' ? '#ff8a30' : q.col); return; }   // v4.58
       const u = (now - q.t) / q.life, [x, y] = rd.cellXY(q.i), im = scarImg(q.kind, q.v, q.col), z = cell * q.z * Math.min(1, 0.6 + (now - q.t) / 300), a = Math.min(1, (1 - u) * 2.2);
       g.save(); g.translate(x, y); g.scale(1, 0.92); g.rotate(q.rot); g.globalAlpha = a * (q.kind === 'rune' ? 0.5 + 0.25 * Math.sin(now / 500) : 0.72);
       if (q.kind === 'rune') { g.globalCompositeOperation = 'lighter'; g.rotate(now / 9000); }

@@ -1,13 +1,13 @@
 /* =========================================================
  * v4.42 스킨별 스킬 연출 + 마지막 한 수
- *  1) 스킬 10종이 스킨마다 다른 이름·다른 모습으로 나옴 (건담 화공 = 위성 포격, 크리스마스 부활 = 선물 상자 …)
+ *  1) 스킬 14종이 스킨마다 다른 이름·다른 모습으로 나옴 (건담 화공 = 위성 포격, 크리스마스 부활 = 선물 상자 …)
  *  2) 외통으로 끝나는 순간: 카메라가 당겨지고 느려지며, 이긴 기물이 스킨 필살기로 궁을 침
  *  그림은 모두 ThemeFX 의 '선·기물 아래' 층에 그려서 판과 기물을 가리지 않음
  *  새 스킨: SK 에 한 줄 추가 (없으면 기본 연출)
  * ========================================================= */
 MJ.SkillFX = (function () {
   const F = () => MJ.ThemeFX._fx;
-  const ORDER = ['shield', 'freeze', 'revive', 'swap', 'haste', 'teleport', 'purify', 'rally', 'barrier', 'firebomb'];
+  const ORDER = ['shield', 'freeze', 'revive', 'swap', 'haste', 'teleport', 'purify', 'rally', 'barrier', 'firebomb', 'promote', 'recruit', 'gust', 'rewind'];
   /* c·c2 색 · shape 흩날리는 모양 · emo 그림 글자 · bind 빙결 모양 · fall 화공에서 떨어지는 것 · hit 명중 모양 · n 스킬 이름 10개 · fin 마지막 한 수 이름 · ult 필살기 */
   const SK = {
     warlord: { c: '#ff8a3a', c2: '#ffd36a', shape: 'spark', bind: 'swords', fall: { shape: 'spark', col: '#ff9a3a', n: 12, trail: 1 }, hit: 'explosion', fin: '천하통일의 일격',
@@ -63,6 +63,9 @@ MJ.SkillFX = (function () {
     xmas: { c: '#ff5a6a', c2: '#5adf8a', shape: 'emoji', emo: ['🎁', '🔔', '⭐', '🍬'], bind: 'ice', fall: { shape: 'emoji', emo: ['🪵', '🔥', '🎄'], n: 5, trail: 1 }, hit: 'explosion', ult: 'xmasFin', fin: '산타의 마지막 선물',
       n: ['스노글로브', '꽁꽁 눈사람', '선물 상자 부활', '선물 교환', '썰매 질주', '굴뚝 이동', '성탄 종소리', '꼬마 요정 행진', '눈 요새', '불타는 장작'] },
   };
+  /* v4.59 새 스킬 4종의 스킨별 이름: 승급 · 원군 · 장풍 · 시간 역행 */
+  const N4 = {'warlord': ['대장군 임명', '지원군 도착', '장판교 호통', '공성계'], 'gundam': ['신형기 환장', '증원 출격', '충격파 캐논', '전투 기록 되감기'], 'wuxia': ['비급 전수', '문하생 입문', '항룡장', '회귀신공'], 'bleach': ['석방 각성', '대원 증원', '영압 폭풍', '시간의 참격'], 'greek': ['영웅의 승격', '용아병 소환', '바람신의 숨결', '크로노스의 모래시계'], 'mukbang': ['특대 사이즈 업', '추가 주문', '거대한 트림', '한 입 무르기'], 'demon': ['주(柱) 승격', '신입 대원', '회오리 숨결', '꿈속으로 되돌리기'], 'jujutsu': ['특급 승격', '식신 소환', '충격 주먹', '시간 저주'], 'soccer2': ['주장 완장', '교체 투입', '파워 슛 압박', '비디오 판독'], 'kof2': ['각성 모드', '난입 파이터', '장풍!', '라운드 리셋'], 'base2': ['4번 타자 승격', '불펜 투입', '강풍 번트', '비디오 재심'], 'hero2': ['사이드킥 졸업', '지원 히어로', '슈퍼 브레스', '시간 되감기 빔'], 'doll2': ['새 옷 갈아입기', '새 인형 친구', '후— 입김', '태엽 거꾸로'], 'dessert': ['토핑 업그레이드', '갓 구운 쿠키 병사', '휘핑 폭풍', '한 입 전으로'], 'origami': ['황금 색종이', '종이 병정 접기', '부채 바람', '도로 펼치기'], 'steampunk': ['장갑 개조', '자동인형 조립', '증기 분사', '시계 역회전'], 'dragons': ['용기사 서임', '새끼용 부화', '용의 날갯짓', '시간룡의 눈'], 'magical': ['마법소녀 각성', '요정 친구 소환', '반짝 바람', '시간의 요술봉'], 'joseon': ['장원 급제', '의병 모집', '풍백의 바람', '서낭당 시간 되돌리기'], 'clockwork': ['태엽 강화', '장난감 병정 조립', '풀무 바람', '시곗바늘 되돌리기'], 'halloween': ['괴물로 변신', '해골 병사 소환', '유령의 한숨', '묘비 되돌리기'], 'cards': ['에이스로 뒤집기', '새 카드 한 장', '카드 폭풍', '패 무르기'], 'beasts': ['영수 각성', '새끼 신수', '백호의 포효', '현무의 시간'], 'zodiac': ['별의 승격', '새 별의 탄생', '태양풍', '천구 역행'], 'paladin': ['기사 서임', '성전군 합류', '천사의 날갯짓', '기적의 되돌림'], 'xmas': ['루돌프 승진', '꼬마 요정 합류', '눈보라', '크리스마스 되감기']};
+  Object.keys(N4).forEach(k => { if (SK[k]) SK[k].n = SK[k].n.concat(N4[k]); });
   const DEF = { c: '#ffd36b', c2: '#ffffff', shape: 'spark', bind: 'ice', fall: { shape: 'flame', col: '#ff6a2a', n: 6, trail: 1 }, hit: 'explosion', fin: '마지막 한 수', n: null };
   const kitOf = (L, side, t) => { const ids = [t || 'K', 'K', 'R', 'C', 'P'].map(x => F().skinOf(L, side, x)), id = ids.find(x => SK[x]) || ids[0];   // 왕이 특별 왕이면 그 진영 기물 스킨으로
      return Object.assign({ id }, DEF, SK[id] || {}); };
@@ -146,6 +149,22 @@ MJ.SkillFX = (function () {
         at(n * 110, () => { for (let k = 0; k < 6; k++) one(K, { x: x + f.rnd(-0.3, 0.3) * cell, y: y + up * cell * 0.3, vx: f.rnd(-0.4, 0.4) * cell, vy: up * cell * f.rnd(0.6, 1.6), size: cell * 0.08, life: 0.8 }); ring(K, x, y, cell, 0.2, 1); const l = X && f.by(X.X.land, 'P'); if (l && f.LAND[l]) f.LAND[l](x, y, X.c, cell, 0); }); }); rd.shake(5); break; }
       case 'barrier': { const [x, y] = XY(side === 'han' ? 13 : 76); dome(K, x, y, cell, 1.75, 2.4); at(150, () => dome(K, x, y, cell, 1.45, 2)); for (let i = 0; i < 24; i++) { const q = i / 24 * Math.PI * 2; one(K, { x: x + Math.cos(q) * cell * 1.8, y: y + Math.sin(q) * cell * 1.8, vy: -cell * 0.5, size: cell * 0.09, life: 1.3, fadeIn: i / 24 * 0.4 }); } break; }
       case 'firebomb': { const i = a.idx, [x, y] = XY(i); strike(K, rd, x, y, cell, side, L, d && d.p); break; }
+      /* ---- v4.59 새 스킬 4종 ---- */
+      case 'promote': { const [x, y] = XY(a.idx), X = f.xtOf(L, side, 'H');   // 빛기둥 속에서 솟아오름
+        f.S({ type: 'beam', x, y, col: K.c2, dur: 1.4, w: 0.8 }); rise(K, x, y, cell, 22); for (let i = 0; i < 3; i++) ring(K, x, y, cell, 1.5, 0.3, i * 0.14, i % 2 ? K.c2 : K.c);
+        at(420, () => { f.S({ type: 'flash', x, y, col: '#ffffff', dur: 0.5, r: 1.5 }); f.S({ type: 'rays', x, y, col: K.c, dur: 1.3, R: 2.2 }); puff(K, x, y, cell, 16); const l = X && f.by(X.X.land, 'H'); if (l && f.LAND[l]) f.LAND[l](x, y, X.c, cell, 0); }); break; }
+      case 'recruit': { const [x, y] = XY(a.idx), X = f.xtOf(L, side, 'P'), up = side === 'cho' ? XY(a.idx + 9)[1] - y : XY(a.idx - 9)[1] - y, dy = Math.sign(up) || 1;   // 자기 진영 뒤에서 달려와 도착
+        for (let i = 0; i < 12; i++) at(i * 26, () => { const u = i / 11; one(K, { x: x + f.rnd(-0.12, 0.12) * cell, y: y + dy * cell * 3 * (1 - u), size: cell * 0.09, life: 0.6 }); });
+        at(320, () => { ring(K, x, y, cell, 0.2, 1.5); puff(K, x, y, cell, 14); f.S({ type: 'flash', x, y, col: K.c2, dur: 0.4, r: 1.2 }); const l = X && f.by(X.X.land, 'P'); if (l && f.LAND[l]) f.LAND[l](x, y, X.c, cell, 0); rd.shake(4); }); break; }
+      case 'gust': if (d) { const [x1, y1] = XY(d.a), [x2, y2] = XY(d.b), dy = Math.sign(y2 - y1) || -1;   // 바람 줄기가 밀어붙임
+        for (let i = 0; i < 30; i++) f.P({ x: x1 + f.rnd(-0.7, 0.7) * cell, y: y1 - dy * cell * f.rnd(0.3, 2.4), vy: dy * cell * f.rnd(5, 9), vx: f.rnd(-0.6, 0.6) * cell, shape: i % 3 ? 'spark' : K.shape, txt: K.emo ? f.pk(K.emo) : undefined, col: f.pk(['#ffffff', '#c8f4ff', K.c]), size: cell * f.rnd(0.06, 0.12), life: f.rnd(0.35, 0.6), fadeIn: 0 });
+        for (let i = 0; i < 4; i++) at(i * 90, () => ring(K, x1, y1 + dy * cell * 0.4 * i, cell, 0.3, 1.1 + i * 0.12, 0, i % 2 ? '#ffffff' : K.c));
+        at(330, () => { f.S({ type: 'cracks', x: x2, y: y2, dur: 1, seed: 11 }); puff(K, x2, y2, cell, 12); rd.shake(6); }); } break;
+      case 'rewind': if (d) { const [x1, y1] = XY(d.to), [x2, y2] = XY(d.from);   // 시계가 거꾸로 돌며 왔던 길로 빛이 되돌아감
+        f.S({ type: 'shade', col: '#120a2a', a: 0.35, dur: 1.4 }); for (let i = 0; i < 4; i++) ring(K, x1, y1, cell, 2.2, 0.2, i * 0.12, i % 2 ? K.c2 : K.c);
+        for (let i = 0; i < 18; i++) { const q = -i / 18 * Math.PI * 4; at(i * 22, () => one(K, { x: x1 + Math.cos(q) * cell * 1.2, y: y1 + Math.sin(q) * cell * 1.2, size: cell * 0.09, life: 0.7 })); }
+        for (let i = 0; i < 14; i++) at(260 + i * 28, () => { const u = i / 13; one(K, { x: x1 + (x2 - x1) * u, y: y1 + (y2 - y1) * u, size: cell * 0.11, life: 0.6 }); });
+        at(640, () => { ring(K, x2, y2, cell, 0.2, 1.3); puff(K, x2, y2, cell, 10); if (d.cap) { rise(K, x1, y1, cell, 14); f.S({ type: 'flash', x: x1, y: y1, col: '#ffffff', dur: 0.5, r: 1.4 }); } }); } break;
     }
   }
 

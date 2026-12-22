@@ -79,11 +79,9 @@ MJ.GFX = (function () {
       if (S.lay && S.lay.width && S.lay.height) g.drawImage(S.lay, 0, 0, W, H);
     }
   }
-  /* ---------- 매 프레임 ---------- */
-  function under(rd, g, dt, now, W, H, cell, Sb) {
-    if (!on() || !rd.cellXY || W < 2 || H < 2) return;   // 화면이 접혀 크기가 0일 때는 그리지 않음
-    const S = st(rd), U = ultra(), tod = MJ.Mood && Sb.dayT != null ? MJ.Mood.tod(Sb) : null, inGame = Sb.dayT != null;
-    // v4.57 PC 도 그림자 층을 판 그림과 한 장으로 합쳐 그림 (renderer baseLayer) · 휴대폰은 renderer 가 배경 층에 한꺼번에 그림 (v4.45.1)
+  /* v4.64 하늘 꾸밈은 화면을 크게 칠해서, 판과 함께 1초에 12~15번만 그리는 층으로 옮김 */
+  function sky(rd, g, dt, now, W, H, cell, Sb) {
+    if (!on() || !rd.cellXY || W < 2 || H < 2) return; const S = st(rd), U = ultra(), tod = MJ.Mood && Sb.dayT != null ? MJ.Mood.tod(Sb) : null;
     g.save(); g.globalCompositeOperation = 'lighter';
     // 3) 하늘 꾸밈
     if (U && tod && set().particles !== false) {
@@ -98,9 +96,20 @@ MJ.GFX = (function () {
           const k = Math.max(0, Math.sin(now / 600 + f.ph)); g.globalAlpha = tod.night * k * 0.9; const z = cell * (0.22 + k * 0.12); g.drawImage(glow('#d8ff70'), f.x - z, f.y - z, z * 2, z * 2); });
       } else if (tod.glow > 0.05) {   // 노을 아지랑이: 따뜻한 빛 덩어리가 천천히 흐름
         while (S.haze.length < 4) S.haze.push({ x: R() * W, y: H * (0.2 + R() * 0.7), r: cell * (3 + R() * 3), v: cell * (0.1 + R() * 0.2), ph: R() * TAU });
-        S.haze.forEach(h => { h.x += h.v * dt; if (h.x - h.r > W) h.x = -h.r; g.globalAlpha = tod.glow * (0.22 + 0.1 * Math.sin(now / 1500 + h.ph)); g.drawImage(soft('rgba(255,150,80,1)'), h.x - h.r, h.y - h.r, h.r * 2, h.r * 2); });
+        const z = 1 / 14, hc = S.hz || (S.hz = document.createElement('canvas')), hw = Math.max(8, Math.round(W * z)), hh = Math.max(8, Math.round(H * z)); if (hc.width !== hw || hc.height !== hh) { hc.width = hw; hc.height = hh; }   // v4.64 부드러운 빛이라 아주 작게 그려 한 번만 키워 얹음
+        const q = hc.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.clearRect(0, 0, hw, hh); q.globalCompositeOperation = 'lighter';
+        S.haze.forEach(h => { h.x += h.v * dt; if (h.x - h.r > W) h.x = -h.r; q.globalAlpha = tod.glow * (0.22 + 0.1 * Math.sin(now / 1500 + h.ph)); q.drawImage(soft('rgba(255,150,80,1)'), (h.x - h.r) * z, (h.y - h.r) * z, h.r * 2 * z, h.r * 2 * z); });
+        g.globalAlpha = 1; g.imageSmoothingQuality = 'low'; g.drawImage(hc, 0, 0, W, H);
       }
     }
+    g.restore();
+  }
+  /* ---------- 매 프레임 ---------- */
+  function under(rd, g, dt, now, W, H, cell, Sb) {
+    if (!on() || !rd.cellXY || W < 2 || H < 2) return;   // 화면이 접혀 크기가 0일 때는 그리지 않음
+    const S = st(rd), U = ultra(), tod = MJ.Mood && Sb.dayT != null ? MJ.Mood.tod(Sb) : null, inGame = Sb.dayT != null;
+    // v4.57 PC 도 그림자 층을 판 그림과 한 장으로 합쳐 그림 (renderer baseLayer) · 휴대폰은 renderer 가 배경 층에 한꺼번에 그림 (v4.45.1)
+    g.save(); g.globalCompositeOperation = 'lighter';
     // 4) 차례 파동
     const lm = Sb.lastMove, key = lm && Sb.board[lm.to] ? lm.from + '>' + lm.to + ':' + (Sb.board[lm.to].id || '') : '';
     if (key !== S.key) { S.key = key; if (key && inGame) { const [x, y] = rd.cellXY(lm.to), mover = Sb.board[lm.to].s, nx = MJ.other ? MJ.other(mover) : mover; S.pulses.push({ x, y, t: 0, life: 1.25, col: (MJ.CONFIG.sides[nx] || {}).aura || '#fff', R: Math.hypot(W, H) }); } }
@@ -109,7 +118,7 @@ MJ.GFX = (function () {
       g.beginPath(); g.arc(p.x, p.y, Math.max(1, r), 0, TAU); g.stroke(); });
     // 1) 광원
     S.lights = S.lights.filter(l => (l.t += dt) < l.life);
-    S.lights.forEach(l => { const u = l.t / l.life, a = u < 0.12 ? u / 0.12 : 1 - (u - 0.12) / 0.88; g.globalAlpha = l.a * a; const r = l.r * (0.8 + u * 0.4); g.drawImage(glow(l.col), l.x - r, l.y - r, r * 2, r * 2); });
+    S.lights.forEach(l => { const u = l.t / l.life, a = u < 0.12 ? u / 0.12 : 1 - (u - 0.12) / 0.88; g.globalAlpha = l.a * a * 0.5; const r = l.r * (0.8 + u * 0.4); g.drawImage(glow(l.col), l.x - r, l.y - r, r * 2, r * 2); });
     // 5) 장군 에너지선
     if (Sb.checkIdx >= 0 && Sb.board[Sb.checkIdx] && MJ.Rules) {
       const kp = Sb.board[Sb.checkIdx], bk = Sb.checkIdx + '|' + key;
@@ -148,5 +157,5 @@ MJ.GFX = (function () {
     g.restore();
   }
   function busy(rd) { const S = states.get(rd); if (!S) return false; return !!(S.lights.length || S.pulses.length || S.fw.length || S.fwSpark.length || (S.fwUntil && performance.now() < S.fwUntil)); }
-  return { under, ground, busy, light, fireworks, endFx, reset };
+  return { under, sky, ground, busy, light, fireworks, endFx, reset };
 })();

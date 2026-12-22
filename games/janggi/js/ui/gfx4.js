@@ -46,6 +46,7 @@ MJ.GFX4 = (function () {
   }
   /* 대국 시작 뒤 한가할 때 미리 준비: 첫 폭발에서 멈칫하지 않게 */
   function prepare(rd) {
+    if (MJ.GFX5) MJ.GFX5.prepare(rd); if (MJ.UnitFX) MJ.UnitFX.prepare(rd);
     const jobs = [], sc = mk(4, 4).getContext('2d'), L = (rd.state || {}).loadout || MJ.Store.get().loadout || {}, d = dustOf(rd);
     [d, '#5a4c44', '#8a8a98'].forEach(c => [0, 1].forEach(v => jobs.push(() => smoke(c, v)))); [A.boom, A.flame].forEach(a => jobs.push(() => a.im && sc.drawImage(a.im, 0, 0, 4, 4)));
     ['cho', 'han'].forEach(s => { const id = ((L.skins || {})[s] || {}).R, sk = id && MJ.Registry.get('skin', id); if (sk && !FIRE.has(MJ.GFX2.STYLE[id])) jobs.push(() => sc.drawImage(tinted(A.boom, (sk.projGlow && (sk.projGlow.R || sk.projGlow.all)) || (MJ.CONFIG.sides[s] || {}).aura, 8) || sc.canvas, 0, 0, 4, 4)); });
@@ -58,12 +59,14 @@ MJ.GFX4 = (function () {
   const FIRE = new Set([undefined, 'flame', 'gears', 'ball', 'cards', 'notes']);
   const DUST = { wood: '#d8b888', stone: '#cfcac0', snow: '#ffffff', lava: '#8a6a5a', neon: '#b8c8e8', water: '#e4f6ff', cloud: '#fff6ea', paper: '#efe8da', petal: '#ffe4ea', leaf: '#e0b88a', metal: '#cbb89a' };
   const dustOf = rd => DUST[MJ.GFX3 ? MJ.GFX3.matOf(rd) : 'wood'] || DUST.wood;
-  function impact(rd, x, y, col, tier, cell, skinId, own) {
+  function impact(rd, x, y, col, tier, cell, skinId, own, pt) {
     if (!on()) return; load(); const S = st(rd), sty = MJ.GFX2 && MJ.GFX2.STYLE[skinId], fire = FIRE.has(sty), n = v => MJ.Perf.n(Math.round(v * (MJ.LITE ? 0.6 : 1)));
     const lc = fire ? '#ffa040' : col; S.lights.push({ x, y, col: lc, t: performance.now(), life: 420 + tier * 170, k: 0.55 + tier * 0.2, r: cell * (2.2 + tier * 1.1) }); if (S.lights.length > 4) S.lights.shift();
-    S.booms.push({ x, y: y - cell * 0.1, t: 0, life: 0.6 + tier * 0.2, s: cell * [0, 1.5, 2.6, 3.9][tier] * (own ? 0.85 : 1), v: R() < 0.5 ? 0 : 1, fl: R() < 0.5 ? -1 : 1, col: fire ? '' : col }); if (S.booms.length > 5) S.booms.shift();
+    const wet = MJ.GFX5 && MJ.GFX5.wet(skinId, pt); if (MJ.GFX5) MJ.GFX5.impact(rd, x, y, col, tier, cell, skinId, pt);   // v4.58 속성별 터짐 (물·얼음은 불 폭발 대신)
+    if (!wet) S.booms.push({ x, y: y - cell * 0.1, t: 0, life: 0.6 + tier * 0.2, s: cell * [0, 1.5, 2.6, 3.9][tier] * (own ? 0.85 : 1), v: R() < 0.5 ? 0 : 1, fl: R() < 0.5 ? -1 : 1, col: fire ? '' : col }); if (S.booms.length > 5) S.booms.shift();
     if (tier < 2) return;
     const d = dustOf(rd); for (let i = 0, m = n(8 + tier * 2); i < m; i++) { const a = i / m * TAU + R() * 0.4, v = cell * (2.6 + tier * 0.9) * (0.8 + R() * 0.4); S.puffs.push({ x, y: y + cell * 0.3, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.42, dr: 3.2, t: -0.03, life: 0.8 + R() * 0.4, s: cell * (0.34 + R() * 0.2), gr: 1.1, a: 0.5, c: d, v: i & 1 }); }
+    if (wet) return;
     for (let i = 0, m = n(tier === 3 ? 6 : 3); i < m; i++) S.puffs.push({ x: x + (R() - 0.5) * cell * 0.9, y: y - cell * 0.2, vx: (R() - 0.5) * cell * 0.5, vy: -cell * (0.5 + R() * 0.7), dr: 0.7, t: -0.22 - R() * 0.35, life: 1.4 + R() * 0.9, s: cell * (0.5 + R() * 0.35), gr: 1.1, a: 0.42, c: fire ? '#5a4c44' : '#8a8a98', v: i & 1 });
     if (tier === 3) for (let i = 0, m = n(5); i < m; i++) S.fl.push({ x: x + (R() - 0.5) * cell * 1.7, y: y + cell * (0.15 + R() * 0.35), t: -0.1 - R() * 0.2, life: 0.8 + R() * 0.7, s: cell * (0.16 + R() * 0.16), ph: R(), col: fire ? '' : col });
     if (S.puffs.length > 46) S.puffs.splice(0, S.puffs.length - 46);
@@ -73,6 +76,7 @@ MJ.GFX4 = (function () {
     for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1; S.puffs.push({ x: x + s * cell * 0.15, y, vx: s * cell * (0.8 + R() * 1.3), vy: -cell * R() * 0.35, dr: 3, t: 0, life: 0.5 + R() * 0.25, s: cell * (0.17 + R() * 0.1), gr: 1.2, a: 0.55, c, v: i & 1 }); } return true;
   }
   function under(rd, g, dt, now, cell) {
+    if (MJ.GFX5) MJ.GFX5.under(rd, g, dt, now, cell);
     const S = states.get(rd); if (!S || !(S.booms.length || S.puffs.length || S.fl.length)) return; g.save();
     const list = (k, fn) => { const L = S[k]; let j = 0; for (let i = 0; i < L.length; i++) { const p = L[i]; p.t += dt; if (p.t >= p.life) continue; L[j++] = p; if (p.t > 0) fn(p, p.t / p.life); } L.length = j; };
     list('puffs', (p, u) => { const q = 1 - Math.min(1, p.dr * dt); p.vx *= q; p.vy *= q; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = p.a * Math.min(1, u * 8) * (u > 0.5 ? (1 - u) * 2 : 1); drawSmoke(g, p.c, p.v, u * 0.8, p.x, p.y, p.s * (1 + p.gr * u)); });
@@ -164,7 +168,8 @@ MJ.GFX4 = (function () {
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1; g.imageSmoothingQuality = 'low'; g.drawImage(Rl.cv, 0, 0, W, H); g.restore();
   }
 
-  const busy = rd => { const S = states.get(rd); return !!(S && (S.booms.length || S.puffs.length || S.fl.length || S.lights.length)); };
-  function reset(rd) { const S = states.get(rd); if (S) { S.booms.length = S.puffs.length = S.fl.length = S.lights.length = S.pts.length = 0; S.prev = null; } }
-  return { load, prepare, impact, puff, under, look, cast, lit, point, glint, frameStart, relief, busy, reset, drawSmoke, drawFlame, ready: () => !!(A.boom.im && A.smoke.im && A.flame.im), _info: () => ({ relief: Rl.ready, dead: Rl.dead, masks: masks.size, rims: rims.size, cols: cols.size }) };
+  const busy = (rd, glow) => { const S = states.get(rd); if (glow) return (MJ.UnitFX && MJ.UnitFX.busy(rd, 1)) || !!(S && (S.booms.length || S.lights.length)); return (MJ.GFX5 && MJ.GFX5.busy(rd)) || (MJ.UnitFX && MJ.UnitFX.busy(rd, glow)) || !!(S && (S.booms.length || S.puffs.length || S.fl.length || S.lights.length)); };
+  const sil = (sheet, sp, row, f, col) => paint(mask(sheet, sp, row, f), col);   // v4.58 한 색 실루엣 (잔상)
+  function reset(rd) { if (MJ.GFX5) MJ.GFX5.reset(rd); if (MJ.UnitFX) MJ.UnitFX.reset(rd); const S = states.get(rd); if (S) { S.booms.length = S.puffs.length = S.fl.length = S.lights.length = S.pts.length = 0; S.prev = null; } }
+  return { load, prepare, sil, impact, puff, under, look, cast, lit, point, glint, frameStart, relief, busy, reset, drawSmoke, drawFlame, ready: () => !!(A.boom.im && A.smoke.im && A.flame.im), _info: () => ({ relief: Rl.ready, dead: Rl.dead, masks: masks.size, rims: rims.size, cols: cols.size }) };
 })();

@@ -46,7 +46,7 @@ MJ.Theater = (function () {
     if (st.type === 'K' && st.king) { Lo.kings[st.side] = st.king; MJ.UI.toast('👑 ' + MJ.Registry.get('king', st.king).name + ' 장착!'); }
     else {
       const t = st.type === 'K' ? null : st.type;
-      if (t) Lo.skins[st.side][t] = st.skin; else MJ.CONFIG.skinnableTypes.forEach(x => { Lo.skins[st.side][x] = st.skin; });
+      if (t) Lo.skins[st.side][t] = st.skin; else MJ.applySkinSide(Lo, st.side, st.skin);
       MJ.UI.toast(`♟️ ${MJ.CONFIG.sides[st.side].name} ${t ? MJ.pieceName(st.side, t) : '전체'} ← ${MJ.Registry.get('skin', st.skin).name}`);
     }
     MJ.Store.save(); MJ.emit('loadout'); MJ.Audio.sfx('select');

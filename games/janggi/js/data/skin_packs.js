@@ -703,6 +703,7 @@ MJ.register('skin', [{
 MJ.register('king', [{
   id: 'joseon-king', side: 'any', skin: 'joseon', headBox: [122, 66, 54], name: '천제 검객 해모수', title: '조선 설화 영웅전의 우두머리', glyph: { cho: '楚', han: '漢' }, emoji: '☀️',
   colors: { face: ["#fff6e0","#ecd8b0"], rim: '#ffd84a', glyph: '#8a1a14', aura: '#ffd84a' },
+  sprite: { base: MJ.SPRITE_JOSEON.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_JOSEON.manifest.cho_K } },
   quotes: {"select":["하늘의 뜻을 받들어 나아가리라!","영웅들이여, 모여라!"],"check":["천제의 칼이다, 장군!","하늘이 너를 지켜보고 있다!"],"capture":["이 몸의 검을 받아라!","설화가 되어라!"],"checked":["흥, 이 정도로는!","태극 결계를 펼쳐라!"],"win":["설화는 영원하리라!"],"lose":["…다시 하늘로 돌아가겠다."]},
 }]);
 
@@ -726,5 +727,6 @@ MJ.register('skin', [{
 MJ.register('king', [{
   id: 'clockwork-king', side: 'any', skin: 'clockwork', headBox: [122, 68, 54], name: '태엽 지휘관', title: '태엽 인형 병정단의 지휘관', glyph: { cho: '楚', han: '漢' }, emoji: '🕰️',
   colors: { face: ["#fff8ea","#ecd6ae"], rim: '#ffd86a', glyph: '#6a3a10', aura: '#ffd86a' },
+  sprite: { base: MJ.SPRITE_CLOCKWORK.base, frameW: 240, frameH: 200, tokenDiam: 72, fps: 11, face: 1, manifest: { cho_K: MJ.SPRITE_CLOCKWORK.manifest.cho_K } },
   quotes: {"select":["태엽을 감아라, 행진 시작!","박자에 맞춰 앞으로!"],"check":["똑딱똑딱, 장군!","자정의 종이 울린다!"],"capture":["박자를 놓쳤군!","태엽이 다 풀렸구나!"],"checked":["끼릭, 아직 멈추지 않았다!","방벽을 세워라!"],"win":["오르골은 멈추지 않는다!"],"lose":["…태엽이… 다 풀렸다."]},
 }]);

@@ -22,10 +22,12 @@ MJ.SidePanel = (function () {
     root.innerHTML = `
       <div class="gs-king opp"><canvas width="160" height="160"></canvas><div class="gs-kt"><b></b><small></small></div><div class="gs-bub"></div></div>
       <div class="gs-mvp none"><span class="mv-cr">👑</span><span class="mv-pc"></span><div class="mv-t"></div><span class="mv-b">MVP</span></div>
-      <div class="gs-close"><div class="gs-h">🎬 방금 움직인 기물 · 무대</div><div class="gs-cv"><canvas width="300" height="250"></canvas><span class="gs-mo"></span><div class="gs-fx"></div></div><div class="gs-cl"></div>
+      <div class="gs-close"><div class="gs-h">📈 형세와 수순</div><div class="gs-cv"><canvas width="300" height="250"></canvas><span class="gs-mo"></span><div class="gs-fx"></div></div><div class="gs-cl"></div>
+        <div class="gs-info"><div class="gi-g"></div><div class="gi-h"><b>최근 수순</b><button type="button">전체 보기</button></div><ul class="movelog v2 gi-log"></ul></div>
         <div class="gs-thr"><div class="tg"><span class="lbl">🎯 노리는 기물</span><div class="pcs"></div></div><div class="dg"><span class="lbl"></span><div class="pcs"></div></div></div></div>
       <div class="gs-caps"><div class="gs-h">⚔️ 잡은 기물</div><div class="gs-row me"><span class="lbl"></span><div class="pcs"></div><b class="sc"></b></div><div class="gs-row opp"><span class="lbl"></span><div class="pcs"></div><b class="sc"></b></div></div>
       <div class="gs-king me"><canvas width="160" height="160"></canvas><div class="gs-kt"><b></b><small></small></div><div class="gs-bub"></div></div>`;
+    root.querySelector('.gi-h button').onclick = () => MJ.Game.moveLog();
     lay.insertBefore(root, lay.querySelector('.pcard.bottom'));
     const scr = document.querySelector('#scr-game');
     if (!scr.querySelector('.gbg')) scr.insertBefore(el('div', 'gbg'), scr.firstChild);
@@ -64,6 +66,17 @@ MJ.SidePanel = (function () {
     try { MJ.PieceArt.portrait(c.getContext('2d'), c.width, c.height, k, box.dataset.side, fr || undefined); } catch (e) {}
   }
 
+  /* ---------- v4.60 가벼운 옆 칸(기본): 형세 그래프 + 최근 수순. 한 수 둘 때와 형세가 나왔을 때만 다시 만듦 (쉴 새 없이 그리는 것 없음) ---------- */
+  const stageOn = () => MJ.Store.get().settings.sidePanel === 'stage';
+  let infoT = 0;
+  function info() { clearTimeout(infoT); infoT = setTimeout(drawInfo, 60); }
+  function drawInfo() {
+    if (!root || stageOn() || !shown()) return; const st = G(); if (!st) return;
+    const box = root.querySelector('.gi-g'), ul = root.querySelector('.gi-log'), g = MJ.Game.evalGraph(true);
+    box.innerHTML = ''; box.appendChild(g || el('p', 'gi-none', '몇 수 두면 형세 그래프가 나와요'));
+    const { rows } = MJ.Game.logRows(16); ul.innerHTML = rows || '<li><span>아직 둔 수가 없어요</span></li>'; ul.scrollTop = ul.scrollHeight;
+  }
+
   /* 방금 움직인 기물 */
   /* ---------- v4.35 무대 클로즈업: 결투 장면 · 무대 배경 · 카메라 ---------- */
   const fps0 = 11;
@@ -97,6 +110,7 @@ MJ.SidePanel = (function () {
     const lab = box.querySelector('.gs-cl');
     clearFx();
     threats(p, lm);
+    if (!stageOn()) { last.U = null; info(); return; }
     if (!p) { lab.textContent = '아직 움직인 기물이 없어요'; last.U = null; box.classList.add('empty'); motionTag(''); drawStage(0); return; }
     box.classList.remove('empty');
     const U = skinOf(p);
@@ -383,7 +397,7 @@ MJ.SidePanel = (function () {
   let lastDraw = 0;
   function tick(now) {
     raf = 0;
-    if (!shown() || !G()) return;
+    if (!shown() || !G() || !stageOn()) return;
     // 판에서 연출 중일 때는 쉬어서 판 움직임을 먼저 부드럽게 (v4.35 무대는 초당 약 20장)
     const rd0 = RD(), busy = rd0 && rd0.busy && rd0.busy();
     if (now - lastDraw > (busy ? 400 : 50)) {
@@ -405,9 +419,11 @@ MJ.SidePanel = (function () {
     if (!ensure()) return;
     background();
     if (!shown()) { cancelAnimationFrame(raf); raf = 0; return; }
+    if (root.classList.contains('stage') !== stageOn()) { root.classList.toggle('stage', stageOn()); last.key = ''; root.querySelector('.gs-close .gs-h').textContent = stageOn() ? '🎬 방금 움직인 기물 · 무대' : '📈 형세와 수순'; }
     const view = RD().state.view, kk = view + '|' + JSON.stringify((st.loadout || {}).kings || {});
     if (kk !== kingKey) { kingKey = kk; kingCard('me', view); kingCard('opp', MJ.other(view)); }
     closeup(); caps(); mvp();
+    if (!stageOn()) { cancelAnimationFrame(raf); raf = 0; return; }
     if (!raf) raf = requestAnimationFrame(tick);
   }
   function say(side, txt) {
@@ -419,5 +435,5 @@ MJ.SidePanel = (function () {
   }
   function reset() { last = { key: '', t0: 0, seq: null }; capKey = ''; kingKey = ''; mvpKey = ''; }
 
-  return { update, say, reset };
+  return { info, update, say, reset };
 })();

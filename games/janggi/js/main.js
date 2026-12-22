@@ -28,6 +28,7 @@
       MJ.SkinPick.open({ sides: ['cho', 'han'], focus: mine, okLabel: '⚔️ 이대로 대국 시작', cancel: true, onDone: () => MJ.Game.start(setup) });
     },
     'undo': () => MJ.Game.undo(),
+    'hunsu': () => MJ.Hunsu.press(),
     'pass': () => MJ.Game.pass(),
     'resign': () => MJ.Game.resign(),
     'game-menu': () => MJ.Game.menu(),

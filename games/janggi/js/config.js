@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.57.0',
+  version: '4.64.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -68,9 +68,9 @@ MJ.CONFIG = {
     practice: { name: '연습', depth: 1, timeMs: 150, blunder: 0.85, jitter: 4.0, gift: 0.6, desc: '처음 배우는 분용 · AI가 일부러 많이 봐줘요' },
     novice: { name: '입문', depth: 1, timeMs: 200,  blunder: 0.65, jitter: 3.0 },
     easy:   { name: '초보', depth: 1, timeMs: 300,  blunder: 0.40, jitter: 2.0 },
-    normal: { name: '중수', depth: 3, timeMs: 900,  blunder: 0.10, jitter: 0.6 },
-    hard:   { name: '고수', depth: 5, timeMs: 1800, blunder: 0.00, jitter: 0.0 },
-    master: { name: '달인', depth: 7, timeMs: 3200, blunder: 0.00, jitter: 0.0 },
+    normal: { name: '중수', depth: 3, timeMs: 700,  blunder: 0.10, jitter: 0.6 },
+    hard:   { name: '고수', depth: 7, timeMs: 1500, blunder: 0.00, jitter: 0.0 },
+    master: { name: '달인', depth: 40, timeMs: 3000, blunder: 0.00, jitter: 0.0 },
   },
   /* AI 성격: 평가에 더하는 가중치 (attack: 적 왕 쪽으로 밀고 들어감, guard: 궁 주변을 지킴, skill: 스킬 쓰는 빈도) */
   personas: {

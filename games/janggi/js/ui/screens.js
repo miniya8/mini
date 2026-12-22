@@ -469,7 +469,7 @@ MJ.UI = (function () {
         const spr = s.sprite ? MJ.spriteFor(s.sprite, C.side, showType) : null;
         const path = spr ? spr.sheet : MJ.Assets.fill(s.image, { side: C.side, type: showType, id: s.id });
         grid.appendChild(MJ.Admin.mark(card(s.name, s.desc, on, c => { thumbPiece(c, { s: C.side, t: showType }, s); liveCard(c, fr => thumbPiece(c, { s: C.side, t: showType }, s, null, fr), spr); }, () => {
-          if (t === 'ALL') MJ.CONFIG.skinnableTypes.forEach(x => { L().skins[C.side][x] = s.id; });
+          if (t === 'ALL') { const kk = MJ.applySkinSide(L(), C.side, s.id); if (kk) toast('👑 궁도 ' + kk.name + ' 로 바꿨어요'); }   // v4.61 궁도 그 스킨의 왕으로
           else L().skins[C.side][t] = s.id;
           saveLoadout(); renderCustom();
           // 미리보기 판에서 해당 기물 변신 시연
@@ -818,78 +818,121 @@ MJ.UI = (function () {
 
   /* ================= 설정 ================= */
   function openSettings() { show('settings'); renderSettings(); }
+  /* v4.59 묶음 탭 + 화면 묶음 설정(화려하게·보통·가볍게) */
+  let setTab = 'screen';
+  const SET_ON = { unitFx: true, envProps: true, pieceHD: true, particles: true, tween: true, bloom: true, unitShadow: true, unitLight: true, relief: true, weatherFx: true, liveBg: true, menuStage: true, screenFx: true, scars: true, dayCycle: true, crisisFx: true, aura: true, camera: true, boardFrame: true, gfx: 'ultra' };
+  const SET_PRESET = {
+    fancy: { icon: '🎆', name: '화려하게', desc: '모든 효과를 켜요', set: SET_ON },
+    normal: { icon: '✨', name: '보통', desc: '판이 잘 보이게 조금 줄여요', set: Object.assign({}, SET_ON, { unitLight: false, relief: false, weatherFx: false, scars: false }) },
+    light: { icon: '🍃', name: '가볍게', desc: '폰이 느리거나 뜨거울 때', set: Object.assign({}, SET_ON, { pieceHD: false, particles: false, tween: false, bloom: false, unitShadow: false, unitLight: false, relief: false, weatherFx: false, liveBg: false, menuStage: false, screenFx: false, scars: false, dayCycle: false, gfx: 'normal' }) },
+  };
+  const presetOf = S => Object.keys(SET_PRESET).find(k => Object.entries(SET_PRESET[k].set).every(([n, v]) => (n === 'gfx' ? (S.gfx === 'normal' ? 'normal' : 'ultra') === v : (S[n] !== false) === v)));
   function renderSettings() {
-    const S = store().settings, body = $('#settingsBody');
+    const S = store().settings, body = $('#settingsBody'), top = body.scrollTop;
     body.innerHTML = '';
-    const row = (label, node) => { const r = el('div', 'row'); r.appendChild(el('label', null, label)); r.appendChild(node); body.appendChild(r); };
-    body.appendChild(el('div', 'label', '소리'));
-    row('🎵 배경음 (랜덤 셔플)', toggle(S.bgmOn, v => { S.bgmOn = v; MJ.Store.save(); v ? (MJ.Audio.unlock(), MJ.Audio.playBgm()) : MJ.Audio.stopBgm(); }));
-    body.appendChild(slider(S.bgmVol, v => MJ.Audio.setVolume('bgmVol', v)));
-    const n = MJ.Audio.tracks().length, cur = MJ.Audio.current();
-    body.appendChild(el('div', 'hint-line', `인식된 곡 ${n}개 · 폴더: ${MJ.AUDIO_CONFIG.bgmAuto.folder} (bgm1.mp3, bgm2.mp3 …)` + (cur ? `<br>지금 재생: ${cur.name}` : '')));
-    if (n) { const nx = el('button', 'btn small', '⏭ 다음 곡'); nx.onclick = () => { MJ.Audio.unlock(); MJ.Audio.next(); setTimeout(renderSettings, 300); }; body.appendChild(nx); }
-    row('🔊 효과음', toggle(S.sfxOn, v => { S.sfxOn = v; MJ.Store.save(); }));
-    body.appendChild(slider(S.sfxVol, v => MJ.Audio.setVolume('sfxVol', v)));
-    row('🏮 첫 화면·메뉴 전용 음악', toggle(S.menuMusic !== false, v => { S.menuMusic = v; MJ.Store.save(); MJ.Audio.stopBgm(); if (S.bgmOn) MJ.Audio.playBgm(); }));
-    row('🍃 장기판 환경 소리 (물가·바람·풀벌레·비·천둥)', toggle(S.envSound !== false, v => { S.envSound = v; MJ.Store.save(); MJ.Env.sync(); }));
-    body.appendChild(slider(S.envVol == null ? 0.5 : S.envVol, v => { S.envVol = v; MJ.Store.save(); MJ.Env.level(); }));
-    row('🎧 공간 울림', toggle(S.spaceSound !== false, v => { S.spaceSound = v; MJ.Store.save(); }));
-    row('👣 발소리·착지음 (판 재질마다 다르게)', toggle(S.stepSound !== false, v => { S.stepSound = v; MJ.Store.save(); }));
-    row('🥁 국악 전투 음악 (장군·외통 직전 북 장단, 승리 가락)', toggle(S.moodMusic !== false, v => { S.moodMusic = v; MJ.Store.save(); if (!v && MJ.Mood) MJ.Mood.music('normal'); }));
-    body.appendChild(el('div', 'label', '화면'));
-    row('🔴🟢 진영 오라 (한/초 구분 빛)', toggle(S.aura !== false, v => { S.aura = v; MJ.Store.save(); }));
-    row('📳 진동', toggle(S.vibrate, v => { S.vibrate = v; MJ.Store.save(); if (v && navigator.vibrate) navigator.vibrate(30); }));
-    body.appendChild(el('div', 'label', '📏 화면 아래 여백 (아래가 잘릴 때 늘리기)'));
-    body.appendChild(seg([{ v: 'auto', label: '자동' }, { v: 0, label: '0' }, { v: 24, label: '24' }, { v: 48, label: '48' }, { v: 72, label: '72' }, { v: 96, label: '96' }],
-      S.bottomInset === undefined ? 'auto' : S.bottomInset, v => { S.bottomInset = v; MJ.Store.save(); MJ.fitHeight && MJ.fitHeight(); }));
-    row('📱 전체화면으로 실행', toggle(S.fullscreen, v => { S.fullscreen = v; MJ.Store.save(); v ? MJ.fullscreen(true) : MJ.fullscreen(false); }));
-    row('🔆 대국 중 화면 꺼짐 방지', toggle(S.wakeLock, v => { S.wakeLock = v; MJ.Store.save(); }));
-    row('✨ 지형 파티클(눈·꽃잎 등)', toggle(S.particles, v => { S.particles = v; MJ.Store.save(); }));
-    body.appendChild(el('div', 'label', '💎 장기알 재질'));
-    body.appendChild(seg([{ v: 'gem', label: '옥 (기본)' }, { v: 'metal', label: '금속' }, { v: 'wood', label: '옻칠 나무' }, { v: 'off', label: '예전' }], S.tokenMat || 'gem', v => { S.tokenMat = v; MJ.Store.save(); }));
-    row('🎞️ 동작 중간 그림 (움직임 2배 부드럽게)', toggle(S.tween !== false, v => { S.tween = v; MJ.Store.save(); }));
-    row('🌟 이펙트 빛 번짐', toggle(S.bloom !== false, v => { S.bloom = v; MJ.Store.save(); }));
-    row('👤 캐릭터 모양 그림자', toggle(S.unitShadow !== false, v => { S.unitShadow = v; MJ.Store.save(); }));
-    row('🔦 싸우는 캐릭터에 빛 비침', toggle(S.unitLight !== false, v => { S.unitLight = v; MJ.Store.save(); }));
-    row('🪵 폭발 빛에 반응하는 장기판', toggle(S.relief !== false, v => { S.relief = v; MJ.Store.save(); }));
-    row('⚙️ 느려지면 자동으로 입자 줄이기', toggle(S.autoQ !== false, v => { S.autoQ = v; MJ.Store.save(); }));
-    row('🎬 게임 켤 때 오프닝', toggle(S.opening !== false, v => { S.opening = v; MJ.Store.save(); }));
-    row('🤺 메뉴에서 왕·기물 대치', toggle(S.menuStage !== false, v => { S.menuStage = v; MJ.Store.save(); }));
-    row('🌫️ 메뉴 배경 움직임 (깃발·안개·달빛·시간대 색)', toggle(S.liveBg !== false, v => { S.liveBg = v; MJ.Store.save(); }));
-    row('🖌️ 화면 전환 효과', toggle(S.screenFx !== false, v => { S.screenFx = v; MJ.Store.save(); }));
-    row('💥 타격 자국 남기기', toggle(S.scars !== false, v => { S.scars = v; MJ.Store.save(); }));
-    row('🌧️ 대국 중 날씨 변화 (비 파문·눈 쌓임·안개)', toggle(S.weatherFx !== false, v => { S.weatherFx = v; MJ.Store.save(); }));
-    body.appendChild(el('div', 'label', '🌌 그래픽 효과 (빛·그림자·별·장군 이펙트·불꽃놀이·잔상)'));
-    body.appendChild(seg([{ v: 'ultra', label: '최고 (기본)' }, { v: 'normal', label: '가볍게' }], S.gfx === 'normal' ? 'normal' : 'ultra', v => { S.gfx = v; MJ.Store.save(); }));
-    row('🌇 대국 중 시간대 변화 (낮→노을→밤)', toggle(S.dayCycle !== false, v => { S.dayCycle = v; MJ.Store.save(); }));
-    row('💓 위기 연출 (화면 가장자리 심장 박동)', toggle(S.crisisFx !== false, v => { S.crisisFx = v; MJ.Store.save(); if (!v && MJ.Mood) MJ.Mood.crisis(0); }));
-    row('🟢 이동 가능 칸 표시', toggle(S.hints, v => { S.hints = v; MJ.Store.save(); }));
-    row('💬 왕 대사 말풍선', toggle(S.quotes, v => { S.quotes = v; MJ.Store.save(); }));
-    row('♟️ 대국 시작 전 기물 스킨 고르기', toggle(S.skinPickStart !== false, v => { S.skinPickStart = v; MJ.Store.save(); }));
-    row('⚔️ 대국 시작 VS 연출', toggle(S.vsIntro !== false, v => { S.vsIntro = v; MJ.Store.save(); }));
-    row('🎬 마지막 한 수 (외통 슬로모션 필살기)', toggle(S.finalBlow !== false, v => { S.finalBlow = v; MJ.Store.save(); }));
-    row('⚡ 장군·외통 컷인', toggle(S.cutin !== false, v => { S.cutin = v; MJ.Store.save(); }));
-    row('🎬 장기판 등장 연출', toggle(S.boardIntro !== false, v => { S.boardIntro = v; MJ.Store.save(); }));
-    body.appendChild(el('div', 'label', `🖼️ 기물 그림 품질 (지금: ${MJ.smallSheets() ? '가볍게' : '고화질'})`));
-    body.appendChild(seg([{ v: 'high', label: '고화질 (기본)' }, { v: 'light', label: '가볍게' }], S.sheetQuality === 'light' ? 'light' : 'high', v => { S.sheetQuality = v; MJ.Store.save(); toast('다음에 게임을 켤 때 적용돼요 (가볍게 = 메모리 1/4, 폰이 느리거나 꺼질 때만)', 3200); }));
-    body.appendChild(el('div', 'label', '🧹 화려한 판 차분하게 (장기알이 잘 보이게)'));
-    body.appendChild(seg([{ v: 'off', label: '끄기' }, { v: 'auto', label: '자동' }, { v: 'strong', label: '강하게' }], S.boardCalm || 'auto', v => { S.boardCalm = v; MJ.Store.save(); MJ.emit('resize'); }));
-    row('🎯 장기알 뒤 어두운 받침 항상', toggle(!!S.pieceBack, v => { S.pieceBack = v; MJ.Store.save(); }));
-    row('🖼️ 판 금테두리·조명', toggle(S.boardFrame !== false, v => { S.boardFrame = v; MJ.Store.save(); MJ.emit('resize'); }));
-    row('↶ 무르기 전에 한 번 더 묻기', toggle(S.undoConfirm !== false, v => { S.undoConfirm = v; MJ.Store.save(); }));
-    row('🎥 잡을 때 카메라 연출', toggle(S.camera !== false, v => { S.camera = v; MJ.Store.save(); }));
-    body.appendChild(el('div', 'label', '기물 이동 속도'));
-    body.appendChild(seg([{ v: 0.8, label: '느리게' }, { v: 1.2, label: '보통' }, { v: 2, label: '빠르게' }], S.animSpeed, v => { S.animSpeed = v; MJ.Store.save(); }));
-    body.appendChild(el('div', 'label', '데이터'));
-    const st = store().stats;
-    const ms = store().multiStats;
-    body.appendChild(el('div', 'row', `<label>AI 전적: ${st.played}판 ${st.win}승 ${st.lose}패 · 멀티: ${ms.played}판 ${ms.win}승 ${ms.lose}패</label>`));
-    const rs = el('button', 'btn danger', '🗑 모든 꾸미기·전적 초기화'); rs.style.width = '100%';
-    rs.onclick = () => confirm('초기화', '꾸미기와 전적을 모두 처음 상태로 되돌릴까요?', () => { MJ.Store.reset(); MJ.emit('loadout'); renderSettings(); toast('초기화했어요'); });
-    body.appendChild(rs);
-    body.appendChild(el('div', 'label', '관리자'));
-    MJ.Admin.panel(body, renderSettings);
-    body.appendChild(el('div', 'label', `${MJ.CONFIG.title} v${MJ.CONFIG.version}`));
+    const tabs = el('div', 'set-tabs');
+    [['screen', '🖥️', '화면'], ['sound', '🔊', '소리'], ['show', '🎬', '연출'], ['play', '♟️', '대국'], ['data', '🗂️', '기록']].forEach(([k, i, t]) => {
+      const b = el('button', setTab === k ? 'on' : '', `<i>${i}</i>${t}`); b.onclick = () => { setTab = k; MJ.Audio.sfx('button'); renderSettings(); body.scrollTop = 0; }; tabs.appendChild(b);
+    });
+    body.appendChild(tabs);
+    let box = body;
+    const sec = t => { body.appendChild(el('div', 'label', t)); box = el('div', 'set-box'); body.appendChild(box); };
+    const row = (label, node, note) => { const r = el('div', 'row'); r.appendChild(el('label', null, label + (note ? `<small>${note}</small>` : ''))); r.appendChild(node); box.appendChild(r); return r; };
+    const put = n => { box.appendChild(n); return n; };
+    /* 켜고 끄기 한 줄: key 는 설정 이름, 기본값은 켜짐 */
+    const sw = (label, key, note, after) => row(label, toggle(S[key] !== false, v => { S[key] = v; MJ.Store.save(); after && after(v); }), note);
+    const pick = (label, opts, cur, fn, note) => { const d = el('div', 'set-pick'); d.appendChild(el('label', null, label + (note ? `<small>${note}</small>` : ''))); d.appendChild(seg(opts, cur, fn)); put(d); };
+    const vol = (cur, fn) => { const s = slider(cur, fn); s.classList.add('set-vol'); put(s); };
+
+    if (setTab === 'screen') {
+      sec('한 번에 바꾸기');
+      const cur = presetOf(S), pr = el('div', 'set-preset');
+      Object.entries(SET_PRESET).forEach(([k, P]) => { const b = el('button', cur === k ? 'on' : '', `<i>${P.icon}</i><b>${P.name}</b><small>${P.desc}</small>`);
+        b.onclick = () => { Object.assign(S, P.set); MJ.Store.save(); if (MJ.Mood && S.crisisFx === false) MJ.Mood.crisis(0); MJ.emit('resize'); MJ.Audio.sfx('select'); renderSettings(); toast(`${P.icon} ${P.name}로 바꿨어요`); }; pr.appendChild(b); });
+      put(pr); if (!cur) put(el('div', 'hint-line', '지금은 직접 고른 설정이에요'));
+      sec('판과 장기알');
+      pick('💎 장기알 재질', [{ v: 'gem', label: '옥' }, { v: 'metal', label: '금속' }, { v: 'wood', label: '옻칠' }, { v: 'off', label: '예전' }], S.tokenMat || 'gem', v => { S.tokenMat = v; MJ.Store.save(); });
+      pick('🧹 화려한 판 차분하게', [{ v: 'off', label: '끄기' }, { v: 'auto', label: '자동' }, { v: 'strong', label: '강하게' }], S.boardCalm || 'auto', v => { S.boardCalm = v; MJ.Store.save(); MJ.emit('resize'); }, '장기알이 잘 보이게');
+      row('🎯 장기알 뒤 어두운 받침', toggle(!!S.pieceBack, v => { S.pieceBack = v; MJ.Store.save(); }));
+      sw('🖼️ 판 금테두리·조명', 'boardFrame', '', () => MJ.emit('resize'));
+      sw('🔴🟢 진영 오라', 'aura', '한·초를 구분하는 빛');
+      sec('그래픽');
+      pick('🌌 그래픽 효과', [{ v: 'ultra', label: '최고' }, { v: 'normal', label: '가볍게' }], S.gfx === 'normal' ? 'normal' : 'ultra', v => { S.gfx = v; MJ.Store.save(); }, '빛·그림자·별·불꽃놀이·잔상');
+      pick(`🖼️ 기물 그림 품질`, [{ v: 'high', label: '고화질' }, { v: 'light', label: '가볍게' }], S.sheetQuality === 'light' ? 'light' : 'high', v => { S.sheetQuality = v; MJ.Store.save(); toast('다음에 게임을 켤 때 적용돼요', 2600); }, '가볍게 = 메모리 1/4 · 다음에 켤 때 적용');
+      sw('🔍 기물 고화질', 'pieceHD', 'PC·큰 화면에서 캐릭터를 더 또렷하게');
+      sw('🎞️ 동작 중간 그림', 'tween', '움직임이 2배 부드러워요');
+      sw('🌟 이펙트 빛 번짐', 'bloom');
+      sw('👤 캐릭터 모양 그림자', 'unitShadow');
+      sw('🔦 싸우는 캐릭터에 빛 비침', 'unitLight');
+      sw('🪵 폭발 빛에 반응하는 판', 'relief');
+      sw('✨ 눈·꽃잎 같은 입자', 'particles');
+      sw('⚙️ 느려지면 입자 자동으로 줄이기', 'autoQ');
+      sec('화면 크기');
+      row('📱 전체화면으로 실행', toggle(S.fullscreen, v => { S.fullscreen = v; MJ.Store.save(); MJ.fullscreen(!!v); }));
+      pick('📏 화면 아래 여백', [{ v: 'auto', label: '자동' }, { v: 0, label: '0' }, { v: 24, label: '24' }, { v: 48, label: '48' }, { v: 72, label: '72' }, { v: 96, label: '96' }], S.bottomInset === undefined ? 'auto' : S.bottomInset, v => { S.bottomInset = v; MJ.Store.save(); MJ.fitHeight && MJ.fitHeight(); }, '아래가 잘릴 때 늘리세요');
+    }
+    if (setTab === 'sound') {
+      sec('배경음');
+      row('🎵 배경음', toggle(S.bgmOn, v => { S.bgmOn = v; MJ.Store.save(); v ? (MJ.Audio.unlock(), MJ.Audio.playBgm()) : MJ.Audio.stopBgm(); }), '여러 곡을 섞어서');
+      vol(S.bgmVol, v => MJ.Audio.setVolume('bgmVol', v));
+      sw('🏮 첫 화면·메뉴 전용 음악', 'menuMusic', '', () => { MJ.Audio.stopBgm(); if (S.bgmOn) MJ.Audio.playBgm(); });
+      sw('🥁 국악 전투 음악', 'moodMusic', '장군·외통 직전 북 장단, 승리 가락', v => { if (!v && MJ.Mood) MJ.Mood.music('normal'); });
+      const n = MJ.Audio.tracks().length, cur = MJ.Audio.current();
+      put(el('div', 'hint-line', `인식된 곡 ${n}개 · 폴더: ${MJ.AUDIO_CONFIG.bgmAuto.folder} (bgm1.mp3, bgm2.mp3 …)` + (cur ? `<br>지금 재생: ${cur.name}` : '')));
+      if (n) { const nx = el('button', 'btn small', '⏭ 다음 곡'); nx.onclick = () => { MJ.Audio.unlock(); MJ.Audio.next(); setTimeout(renderSettings, 300); }; put(nx); }
+      sec('효과음');
+      row('🔊 효과음', toggle(S.sfxOn, v => { S.sfxOn = v; MJ.Store.save(); }));
+      vol(S.sfxVol, v => MJ.Audio.setVolume('sfxVol', v));
+      sw('👣 발소리·착지음', 'stepSound', '판 재질마다 달라요');
+      sw('🎧 공간 울림', 'spaceSound');
+      sec('환경 소리');
+      sw('🍃 장기판 환경 소리', 'envSound', '물가·바람·풀벌레·비·천둥', () => MJ.Env.sync());
+      vol(S.envVol == null ? 0.5 : S.envVol, v => { S.envVol = v; MJ.Store.save(); MJ.Env.level(); });
+    }
+    if (setTab === 'show') {
+      sec('대국 시작과 끝');
+      sw('⚔️ 대국 시작 VS 연출', 'vsIntro');
+      sw('🎬 장기판 등장 연출', 'boardIntro');
+      sw('🎬 마지막 한 수', 'finalBlow', '외통 순간 슬로모션 필살기');
+      sec('대국 중');
+      sw('⚡ 장군·외통 컷인', 'cutin');
+      sw('🎥 잡을 때 카메라 연출', 'camera');
+      sw('💓 위기 연출', 'crisisFx', '화면 가장자리 심장 박동', v => { if (!v && MJ.Mood) MJ.Mood.crisis(0); });
+      sw('💥 타격 자국 남기기', 'scars');
+      sw('🐴 기물별 고유 이펙트', 'unitFx');
+      sw('🍵 장기판 둘레 소품', 'envProps');
+      sw('🌇 시간대 변화', 'dayCycle', '낮 → 노을 → 밤');
+      sw('🌧️ 날씨 변화', 'weatherFx', '비 파문·눈 쌓임·안개');
+      row('💬 왕 대사 말풍선', toggle(S.quotes, v => { S.quotes = v; MJ.Store.save(); }));
+      pick('📈 넓은 화면 오른쪽 칸', [{ v: 'info', label: '그래프·수순' }, { v: 'stage', label: '움직이는 무대' }], S.sidePanel === 'stage' ? 'stage' : 'info', v => { S.sidePanel = v; MJ.Store.save(); }, '그래프·수순이 더 가벼워요 · 폴드·PC에서만 보여요');
+      sec('메뉴');
+      sw('🎬 게임 켤 때 오프닝', 'opening');
+      sw('🤺 메뉴에서 왕·기물 대치', 'menuStage');
+      sw('🌫️ 메뉴 배경 움직임', 'liveBg', '깃발·안개·달빛·시간대 색');
+      sw('🖌️ 화면 전환 효과', 'screenFx');
+    }
+    if (setTab === 'play') {
+      sec('두기');
+      row('🟢 이동 가능 칸 표시', toggle(S.hints, v => { S.hints = v; MJ.Store.save(); }));
+      sw('↶ 무르기 전에 한 번 더 묻기', 'undoConfirm');
+      pick('🏃 기물 이동 속도', [{ v: 0.8, label: '느리게' }, { v: 1.2, label: '보통' }, { v: 2, label: '빠르게' }], S.animSpeed, v => { S.animSpeed = v; MJ.Store.save(); });
+      sw('♟️ 시작 전 기물 스킨 고르기', 'skinPickStart');
+      sec('휴대폰');
+      row('📳 진동', toggle(S.vibrate, v => { S.vibrate = v; MJ.Store.save(); if (v && navigator.vibrate) navigator.vibrate(30); }));
+      row('🔆 대국 중 화면 꺼짐 방지', toggle(S.wakeLock, v => { S.wakeLock = v; MJ.Store.save(); }));
+    }
+    if (setTab === 'data') {
+      sec('전적');
+      const st = store().stats, ms = store().multiStats, cs = store().coopStats || { played: 0, win: 0, lose: 0 }, tw = Object.values((store().tower || {}).cleared || {}).filter(Boolean).length;
+      const line = (t, v) => row(t, el('b', 'set-val', v));
+      line('🤖 AI 대전', `${st.played}판 ${st.win}승 ${st.lose}패`); line('⚔️ 멀티 대전', `${ms.played}판 ${ms.win}승 ${ms.lose}패`); line('🤝 친구와 한 팀', `${cs.played}판 ${cs.win}승 ${cs.lose}패`); line('🗼 AI 도전 탑', `${tw} / ${MJ.Tower ? MJ.Tower.FLOORS.length : 0}층`);
+      const rs = el('button', 'btn danger', '🗑 모든 꾸미기·전적 초기화'); rs.style.width = '100%';
+      rs.onclick = () => confirm('초기화', '꾸미기와 전적을 모두 처음 상태로 되돌릴까요?', () => { MJ.Store.reset(); MJ.emit('loadout'); renderSettings(); toast('초기화했어요'); });
+      put(rs);
+      sec('관리자'); MJ.Admin.panel(box, renderSettings);
+    }
+    body.appendChild(el('div', 'label set-ver', `${MJ.CONFIG.title} v${MJ.CONFIG.version}`));
+    body.scrollTop = top;
   }
 
   function init() {

@@ -144,11 +144,13 @@ MJ.ThemeFX = (function () {
     if (shape === 'text' && document.fonts && !document.fonts.check('64px Jua')) return c;   // 글꼴이 아직이면 저장하지 않음
     glyphs.set(key, c); if (glyphs.size > 120) glyphs.delete(glyphs.keys().next().value); return c;
   }
+  const BIT = { petal: 'petal', leaf: 'leaf', feather: 'feather', shard: 'glass' };
   function drawP(g, p) {
     const u = p.age / p.life, fi = p.fadeIn > 0 ? clamp(u / p.fadeIn, 0, 1) : 1;
     const a = p.a * fi * (u > 0.6 ? (1 - u) / 0.4 : 1); if (a <= 0.01) return;
     const s = p.size * (1 + p.grow * u), x = p.x + (p.wob ? Math.sin(p.age * p.wf + p.ph) * p.wob : 0), y = p.y;
     g.globalAlpha = a; g.globalCompositeOperation = p.add ? 'lighter' : 'source-over';
+    const b5 = s > 1.6 && MJ.GFX5 && BIT[p.shape]; if (b5 && MJ.GFX5.ready()) { g.globalCompositeOperation = 'source-over'; MJ.GFX5.bit(g, b5, x, y, s * (b5 === 'glass' ? 1.1 : 1.15), p.rot, p.ph + p.age * 0.9, p.col); return; }   // v4.58 결과 음영이 있는 조각
     switch (p.shape) {
       case 'glow': { const z = s * 2; g.drawImage(MJ.glowSprite(p.col), x - z, y - z, z * 2, z * 2); break; }
       case 'flame': { const c = u < 0.3 ? '#fff2a0' : u < 0.6 ? p.col : '#a02a10', z = s * 2; if (MJ.GFX4 && s > 3 && MJ.GFX4.ready() && (g.globalCompositeOperation = 'source-over') && MJ.GFX4.drawFlame(g, p.col, p.ph / 7, p.age * 1000, x, y + s, s * 1.5 * (1 - u * 0.45))) break; g.drawImage(MJ.glowSprite(c), x - z, y - z, z * 2, z * 2); break; }   // v4.57 진짜 불꽃·연기 그림
@@ -188,6 +190,7 @@ MJ.ThemeFX = (function () {
   /* ---------- 큰 모양 연출 ---------- */
   function S(o) { const s = Object.assign({ t0: now(), dur: 1 }, o); SH.push(s); return s; }
   function bolt(g, x0, y0, x1, y1, seed, w, col, br) {
+    if (w >= 1.2 && MJ.GFX5 && MJ.GFX5.bolt(g, x0, y0, x1, y1, w * 11, seed, col, g.globalAlpha)) return;   // v4.58
     let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
     const pts = [[x0, y0]], n = 9; for (let i = 1; i < n; i++) { const t = i / n; pts.push([x0 + (x1 - x0) * t + (r() - 0.5) * w * 6, y0 + (y1 - y0) * t + (r() - 0.5) * w * 2]); } pts.push([x1, y1]);
     g.strokeStyle = col; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
@@ -217,13 +220,13 @@ MJ.ThemeFX = (function () {
   }
   const SHP = {
     words,
-    ring(g, s, e, cell) { const u = e / s.dur, r = s.r0 + (s.r1 - s.r0) * easeOut(u); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - u) * (s.a || 1); g.strokeStyle = s.col; g.lineWidth = (s.w || cell * 0.08) * (1 - u) + 1; g.beginPath(); g.ellipse(s.x, s.y, r, r * (s.sq || 1), 0, 0, 7); g.stroke(); g.restore(); },
-    flash(g, s, e, cell) { const u = e / s.dur, z = cell * (s.r || 1.6) * (0.6 + u * 0.8); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - u) * (s.a || 1); g.drawImage(MJ.glowSprite(s.col), s.x - z, s.y - z, z * 2, z * 2); g.restore(); },
+    ring(g, s, e, cell) { const u = e / s.dur, r = s.r0 + (s.r1 - s.r0) * easeOut(u); if (MJ.GFX5 && MJ.GFX5.ring(g, s.x, s.y, r, u, s.col, s.sq || 1, s.a || 1)) return; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - u) * (s.a || 1); g.strokeStyle = s.col; g.lineWidth = (s.w || cell * 0.08) * (1 - u) + 1; g.beginPath(); g.ellipse(s.x, s.y, r, r * (s.sq || 1), 0, 0, 7); g.stroke(); g.restore(); },
+    flash(g, s, e, cell) { const u = e / s.dur, z = cell * (s.r || 1.6) * (0.6 + u * 0.8); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - u) * (s.a || 1) * 0.45; g.drawImage(MJ.glowSprite(s.col), s.x - z, s.y - z, z * 2, z * 2); g.restore(); },
     shade(g, s, e, cell, B) { const u = e / s.dur, a = (u < 0.15 ? u / 0.15 : u > 0.75 ? (1 - u) / 0.25 : 1) * (s.a || 0.45); g.save(); g.globalAlpha = a; g.fillStyle = s.col || '#05030c'; g.fillRect(B.x0 - cell * 3, B.y0 - cell * 3, B.x1 - B.x0 + cell * 6, B.y1 - B.y0 + cell * 6); g.restore(); },
     beam(g, s, e, cell, B) { const u = e / s.dur, a = Math.sin(clamp(u, 0, 1) * Math.PI), w = cell * (s.w || 0.6) * (0.4 + a * 0.6); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * 0.85;
       const gr = g.createLinearGradient(0, B.y0 - cell * 2, 0, s.y); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.7, s.col); gr.addColorStop(1, '#ffffff'); g.fillStyle = gr; g.fillRect(s.x - w / 2, B.y0 - cell * 2, w, s.y - B.y0 + cell * 2); g.restore(); },
-    bolt(g, s, e, cell, B) { const u = e / s.dur; if (Math.floor(e * 24) % 3 === 2 && u > 0.2) return; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - u; bolt(g, s.x + (s.dx || 0), s.y0 != null ? s.y0 : B.y0 - cell * 2, s.x, s.y, s.seed + Math.floor(e * 12), cell * (s.w || 0.12), s.col, true); g.restore(); },
-    slash(g, s, e, cell) { const u = e / s.dur, d = clamp(u / 0.25, 0, 1); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = u < 0.25 ? 1 : 1 - (u - 0.25) / 0.75; g.translate(s.x, s.y); g.rotate(s.ang); const L = cell * (s.len || 1.6);
+    bolt(g, s, e, cell, B) { const u = e / s.dur; if (Math.floor(e * 24) % 3 === 2 && u > 0.2) return; if (MJ.GFX5 && MJ.GFX5.ready() && (s.w || 0.12) >= 0.05) MJ.GFX5.ground(g, s.x, s.y + cell * 0.15, cell * 0.75, s.seed % 97 + Math.floor(e * 12), s.col, 1 - u); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - u; bolt(g, s.x + (s.dx || 0), s.y0 != null ? s.y0 : B.y0 - cell * 2, s.x, s.y, s.seed + Math.floor(e * 12), cell * (s.w || 0.12), s.col, true); g.restore(); },
+    slash(g, s, e, cell) { const u = e / s.dur, d = clamp(u / 0.25, 0, 1); if (MJ.GFX5 && MJ.GFX5.ready()) { const L5 = cell * (s.len || 1.6), v5 = s._v == null ? (s._v = (Math.random() * 4) | 0) : s._v; if (s.curve) MJ.GFX5.slash(g, s.x - Math.sin(s.ang) * L5 * 0.6, s.y + Math.cos(s.ang) * L5 * 0.6, s.ang, L5 * 0.95, u, s.col, v5); else MJ.GFX5.slash(g, s.x - Math.sin(s.ang) * L5 * 0.1, s.y + Math.cos(s.ang) * L5 * 0.1, s.ang, L5 * 0.56, u, s.col, v5, 0.34); return; }   /* v4.58 검기 그림 */ g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = u < 0.25 ? 1 : 1 - (u - 0.25) / 0.75; g.translate(s.x, s.y); g.rotate(s.ang); const L = cell * (s.len || 1.6);
       g.strokeStyle = s.col; g.lineCap = 'round'; g.lineWidth = cell * (s.w || 0.12) * (1 - u * 0.6); g.beginPath();
       if (s.curve) g.arc(0, L * 0.6, L * 0.85, -Math.PI / 2 - 0.9, -Math.PI / 2 - 0.9 + 1.8 * d); else { g.moveTo(-L / 2, 0); g.lineTo(-L / 2 + L * d, 0); } g.stroke();
       g.strokeStyle = '#fff'; g.lineWidth *= 0.35; g.stroke(); g.restore(); },
@@ -283,7 +286,7 @@ MJ.ThemeFX = (function () {
     comic(g, s, e, cell) { const u = e / s.dur, k = e < 0.15 ? easeOut(e / 0.15) * 1.2 : 1, a = u > 0.75 ? (1 - u) / 0.25 : 1, R = cell * 1.05;
       g.save(); g.globalAlpha = a; g.translate(s.x, s.y); g.scale(k, k); g.rotate(-0.12); g.fillStyle = s.col; g.strokeStyle = '#1a0a20'; g.lineWidth = Math.max(2, cell * 0.06); g.beginPath();
       for (let i = 0; i < 24; i++) { const an = i / 24 * Math.PI * 2, rr = i % 2 ? R * 0.62 : R * (0.95 + ((i * 7) % 5) * 0.04); i ? g.lineTo(Math.cos(an) * rr, Math.sin(an) * rr) : g.moveTo(Math.cos(an) * rr, Math.sin(an) * rr); } g.closePath(); g.fill(); g.stroke(); g.restore(); },
-    cracks(g, s, e, cell) { const u = e / s.dur, a = u > 0.6 ? (1 - u) / 0.4 : 1, d = clamp(e / 0.15, 0, 1); g.save(); g.globalAlpha = a; g.strokeStyle = s.col || 'rgba(255,255,255,.85)'; g.lineWidth = 1.6; let sd = s.seed || 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    cracks(g, s, e, cell) { const u = e / s.dur, a = u > 0.6 ? (1 - u) / 0.4 : 1, d = clamp(e / 0.15, 0, 1); if (MJ.GFX5 && MJ.GFX5.crack(g, s.x, s.y + cell * 0.1, cell * 3.1 * (0.5 + 0.5 * d), s.seed || 7, (s.seed || 7) % 6, a * 0.95, a * Math.max(0, 1 - u * 1.3), s.col || '#ffb060')) return;   /* v4.58 깊이 있는 균열 */ g.save(); g.globalAlpha = a; g.strokeStyle = s.col || 'rgba(255,255,255,.85)'; g.lineWidth = 1.6; let sd = s.seed || 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
       for (let i = 0; i < 9; i++) { let x = s.x, y = s.y, an = i / 9 * Math.PI * 2 + r() * 0.4; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { an += (r() - 0.5) * 0.7; const L = cell * (0.25 + r() * 0.3) * d; x += Math.cos(an) * L; y += Math.sin(an) * L * 0.6; g.lineTo(x, y); } g.stroke(); } g.restore(); },
     sword(g, s, e, cell, B) { const fall = clamp(e / 0.4, 0, 1), y = B.y0 - cell * 3 + (s.y - B.y0 + cell * 3) * fall * fall, a = e > s.dur - 0.4 ? (s.dur - e) / 0.4 : 1, L = cell * 1.3; g.save(); g.globalAlpha = a; g.translate(s.x, y); g.rotate(s.ang || 0);
       g.globalCompositeOperation = 'lighter'; g.strokeStyle = s.col; g.lineWidth = cell * 0.12; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -L); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = cell * 0.04; g.stroke(); g.fillStyle = s.col; g.fillRect(-cell * 0.22, -L, cell * 0.44, cell * 0.07); g.restore(); },

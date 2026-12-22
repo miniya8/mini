@@ -15,6 +15,7 @@
  *           'enemy'    상대 기물 1개 선택    → args = { idx }
  *           'own2'     내 기물 2개 선택      → args = { a, b }
  *           'captured' 잡힌 내 기물 선택     → args = { pieceId }
+ *           'empty'    빈 칸 1개 선택        → args = { idx }  (filter 로 칸 조건)
  *           'ownEmpty' 내 기물 1개 → 빈 칸 1개 선택 → args = { a, b }  (filter2(ctx, idx, a) 로 빈 칸 조건)
  *  filter(ctx, idx)   선택 가능한 칸 조건 (own/enemy/own2)
  *  canUse(ctx)        true 또는 사용 불가 이유(문자열)
@@ -169,5 +170,76 @@ MJ.register('skill', [
       });
       return best == null ? null : { idx: best };
     },
+  },
+  /* ---------- v4.59 새 스킬 4종 ---------- */
+  {
+    id: 'promote', name: '승급', icon: '🎖️', color: '#ffd24a',
+    desc: '내 졸·병 하나를 마로 승급시켜요. (승급만으로 상대 궁을 노리게 되면 불가)',
+    target: 'own',
+    filter: (ctx, i) => ctx.pieceAt(i).t === 'P' && ctx.safeAfter(b => { b[i] = Object.assign({}, b[i], { t: 'H' }); }),
+    apply(ctx, a) {
+      const old = ctx.pieceAt(a.idx); ctx.place(Object.assign({}, old, { t: 'H' }), a.idx);
+      ctx.fxAt('ring', a.idx, { color: '#ffd24a', life: 1 }); ctx.fxAt('sparks', a.idx, { color: '#fff3b0', n: 28 });
+      return { idx: a.idx, old };
+    },
+    undo(ctx, d) { ctx.place(d.old, d.idx); },
+    ai(ctx) {   // 가장 앞서 나간, 바로 잡히지 않는 졸
+      let best = null, bv = -1;
+      ctx.cells(ctx.side, (p, i) => p.t === 'P' && this.filter(ctx, i) && !ctx.attacked(i)).forEach(i => { const r = Math.floor(i / 9), adv = ctx.side === 'cho' ? 9 - r : r; if (adv > bv && adv < 9) { bv = adv; best = i; } });
+      return best == null ? null : { idx: best };
+    },
+  },
+  {
+    id: 'recruit', name: '원군', icon: '🚩', color: '#7dff9a',
+    desc: '내 졸·병 줄의 빈 칸에 새 졸을 하나 불러와요.',
+    target: 'empty',
+    filter: (ctx, i) => Math.floor(i / 9) === (ctx.side === 'cho' ? 6 : 3) && ctx.safeAfter(b => { b[i] = { s: ctx.side, t: 'P', id: -1 }; }),
+    apply(ctx, a) {
+      const id = 900 + ctx.st.history.length + (ctx.side === 'han' ? 500 : 0);
+      ctx.place({ s: ctx.side, t: 'P', id, home: a.idx }, a.idx);
+      ctx.fxAt('ring', a.idx, { color: '#7dff9a', life: 1 }); ctx.fxAt('sparks', a.idx, { color: '#d8ffe0', n: 24 });
+      return { idx: a.idx };
+    },
+    undo(ctx, d) { ctx.remove(d.idx); },
+    ai(ctx) {   // 상대가 바로 잡지 못하는, 가운데 가까운 칸
+      const base = ctx.side === 'cho' ? 54 : 27, L = [4, 3, 5, 2, 6, 1, 7, 0, 8].map(c => base + c).filter(i => !ctx.pieceAt(i) && this.filter(ctx, i) && !ctx.R.genMoves(ctx.board, ctx.opp).some(m => m.to === i));
+      return L.length ? { idx: L[0] } : null;
+    },
+  },
+  {
+    id: 'gust', name: '장풍', icon: '🌪️', color: '#a8f0ff',
+    desc: '상대 기물 하나를 상대 진영 쪽으로 최대 2칸 밀어내요. (궁·사 제외, 뒤가 막혀 있으면 불가)',
+    target: 'enemy',
+    path(ctx, i) { const d = ctx.opp === 'cho' ? 9 : -9; let t = i; for (let k = 0; k < 2; k++) { const n = t + d; if (n < 0 || n > 89 || ctx.pieceAt(n)) break; t = n; } return t; },
+    filter(ctx, i) { if ('KA'.includes(ctx.pieceAt(i).t)) return false; const t = this.path(ctx, i); return t !== i && ctx.safeAfter(b => { b[t] = b[i]; b[i] = null; }); },
+    apply(ctx, a) {
+      const t = this.path(ctx, a.idx), b = ctx.board; b[t] = b[a.idx]; b[a.idx] = null;
+      ctx.fxAt('ring', a.idx, { color: '#a8f0ff', life: 0.8 }); ctx.fxAt('sparks', t, { color: '#e8fbff', n: 26 }); ctx.shake(8);
+      return { a: a.idx, b: t };
+    },
+    undo(ctx, d) { const b = ctx.board; b[d.a] = b[d.b]; b[d.b] = null; },
+    ai(ctx) {   // 내 기물을 노리고 들어온 큰 기물을 밀어냄
+      const hit = ctx.R.genMoves(ctx.board, ctx.opp).filter(m => m.cap && MJ.CONFIG.pieceValues[m.cap.t] >= 5); let best = null, bv = 0;
+      hit.forEach(m => { const v = MJ.CONFIG.pieceValues[m.cap.t]; if (v > bv && this.filter(ctx, m.from)) { bv = v; best = m.from; } });
+      return best == null ? null : { idx: best };
+    },
+  },
+  {
+    id: 'rewind', name: '시간 역행', icon: '⏳', color: '#c9a8ff',
+    desc: '상대가 방금 둔 수를 되돌려요. 잡힌 내 기물도 돌아오고, 이어서 내가 둬요.',
+    target: 'none',
+    why(ctx) {
+      const h = ctx.lastFoe(); if (!h) return '되돌릴 상대의 수가 없어요';
+      const { from, to, cap } = h.m, p = ctx.pieceAt(to); if (!p || p.s !== ctx.opp || p.id !== h.pid || ctx.pieceAt(from)) return '그 수는 이제 되돌릴 수 없어요';
+      return ctx.safeAfter(b => { b[from] = p; b[to] = cap || null; }) ? true : '장군과 얽힌 수라 되돌릴 수 없어요';
+    },
+    canUse(ctx) { return this.why(ctx); },
+    apply(ctx) {
+      const { from, to, cap } = ctx.lastFoe().m, p = ctx.pieceAt(to); ctx.place(p, from); ctx.board[to] = cap || null;
+      ctx.fxAt('ring', to, { color: '#c9a8ff', life: 1 }); ctx.fxAt('ring', from, { color: '#c9a8ff', life: 1 });
+      return { from, to, cap: cap || null, capId: cap ? cap.id : null };
+    },
+    undo(ctx, d) { ctx.place(ctx.pieceAt(d.from), d.to); ctx.remove(d.from); },
+    ai(ctx) { const h = ctx.lastFoe(); return h && h.m.cap && MJ.CONFIG.pieceValues[h.m.cap.t] >= 5 ? {} : null; },
   },
 ]);

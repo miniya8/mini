@@ -86,7 +86,7 @@
         <button class="mbtn" data-act="custom"><span class="mi"><i class="ic" data-ic="palette"></i></span><b>꾸미기</b><small>판 · 왕 · 기물 · 스킬</small></button>
         <div class="mwide2">
           <button class="mbtn wide" data-act="puzzle"><span class="mi">🧩</span><span class="mt"><b>묘수풀이</b><small>정해진 수 안에 외통 · 56문제</small></span><span class="mgo">›</span></button>
-          <button class="mbtn wide tower" data-act="tower"><span class="mi">🗼</span><span class="mt"><b>AI 도전 탑</b><small>1층부터 10층 보스까지</small></span><span class="mgo">›</span></button>
+          <button class="mbtn wide tower" data-act="tower"><span class="mi">🗼</span><span class="mt"><b>AI 도전 탑</b><small>1층부터 20층 보스까지</small></span><span class="mgo">›</span></button>
         </div>
       </div>
       <div class="notice" id="menuNotice"></div>
@@ -171,6 +171,7 @@
           <button class="sp-btn" data-act="pass"><i class="ic" data-ic="skip"></i><small>한수쉼</small></button>
           <button class="sp-btn danger" data-act="resign"><i class="ic" data-ic="flag"></i><small>기권</small></button>
           <button class="sp-btn" data-act="game-menu"><i class="ic" data-ic="menu"></i><small>메뉴</small></button>
+          <button class="sp-btn" data-act="hunsu" hidden><i class="ic" data-ic="brush"></i><small>훈수</small></button>
           <button class="sp-btn" data-act="emote" hidden><i class="ic" data-ic="smile"></i><small>이모트</small></button>
           <button class="sp-btn chat-btn" data-act="chat" hidden><i class="ic" data-ic="chat"></i><small>채팅</small><b class="chat-badge" style="display:none"></b></button>
         </div>
@@ -248,6 +249,8 @@
 <script src="js/ui/gfx2.js"></script>
 <script src="js/ui/gfx3.js"></script>
 <script src="js/ui/gfx4.js"></script>
+<script src="js/ui/gfx5.js"></script>
+<script src="js/ui/unitfx.js"></script>
 <script src="js/ui/backdrop.js"></script>
 <script src="js/ui/scene.js"></script>
 <script src="js/ui/puzzle.js"></script>
@@ -266,7 +269,9 @@
 <script src="js/game.js"></script>
 <script src="js/ui/tower.js"></script>
 <script src="js/net/net.js"></script>
+<script src="js/net/fmgames.js"></script>
 <script src="js/net/firstmove.js"></script>
+<script src="js/net/hunsu.js"></script>
 <script src="js/net/lobby.js"></script>
 <script src="js/net/invite.js"></script>
 <script src="js/net/chat.js"></script>

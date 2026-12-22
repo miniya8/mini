@@ -76,6 +76,24 @@ MJ.PieceArt = (function () {
   /* 진영 표식 (작은 방패 + 초/한) */
   /* v4.12: 진영 표식도 미리 그려 두고 찍기 */
   const badgeCache = new Map();
+  /* v4.61 진영 표시가 얼굴을 가리지 않게: 시트마다 대기 자세의 머리 높이를 한 번 재서 그 위에 둠 */
+  const headY = new Map();
+  function badgeY(sheet, sp, r, k) {
+    let t = headY.get(sp.sheet);
+    if (t === undefined) {
+      t = null;
+      try {
+        const A = sp.anims.dance || sp.anims.move, w = 60, h = 50, c = document.createElement('canvas'); c.width = w; c.height = h;
+        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(sheet, 0, A.row * sp.fh, sp.fw, sp.fh, 0, 0, w, h);
+        const d = x.getImageData(0, 0, w, h).data;
+        for (let y = 0; y < h && t === null; y++) { let n = 0; for (let i = 20; i < 40; i++) if (d[(y * w + i) * 4 + 3] > 120) n++; if (n >= 4) t = y / h; }   // 가운데(머리)만 봄 → 치켜든 무기는 빼고
+      } catch (e) { t = null; }
+      headY.set(sp.sheet, t);
+    }
+    if (t === null) return -r * 1.55;
+    const top = (t - 0.5) * sp.frameH * k;
+    return Math.max(-r * 2.75, Math.min(-r * 1.55, top - r * 0.5));   // 너무 멀리 뜨지 않게
+  }
   function badge(g, x, y, br, side) {
     const bb = Math.max(4, Math.round(br)), key = side + bb + '|' + (MJ.Style ? MJ.Style.ver() : 0) + (MJ.CONFIG.sides[side].aura || ''), S = bb * 4, Q = 2;
     let c = badgeCache.get(key);
@@ -162,9 +180,42 @@ MJ.PieceArt = (function () {
     while (warmQ.length && performance.now() - t0 < 4) { const a = warmQ.shift(); try { bakedFrame.apply(null, a); } catch (e) {} }
     if (warmQ.length) setTimeout(warm, 30); else warmOn = false;
   }
-  function bakedFrame(sheet, sp, row, f, color, dS, bS, noWarm) {
+  /* v4.60 기물 고화질: PC·큰 화면에서는 시트 칸(240x200)을 1.3배 넘게 키워 그려 흐릿했음
+     → 칸을 2배로 부드럽게 키우며(3차 보간) 윤곽만 또렷하게 한 그림을 한 번 만들어 구워 둠. WebGL 이 없거나 느린 기기면 예전 방식 */
+  const HD = (() => {
+    let gl = null, cv = null, prog = null, bad = false, src = null, uS, uA;
+    const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+    const FS = 'precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 s;uniform float k;vec4 w(float x){float a=x*x,b=a*x;return vec4(-.5*b+a-.5*x,1.5*b-2.5*a+1.,-1.5*b+2.*a+.5*x,.5*b-.5*a);}'
+      + 'vec4 T(vec2 c){return texture2D(t,(c+.5)/s);}void main(){vec2 p=v*s-.5,f=fract(p),b=floor(p);vec4 X=w(f.x),Y=w(f.y),o=vec4(0.),lo=vec4(1.),hi=vec4(0.),m=vec4(0.),G=vec4(0.);float gw=0.,l4=1.,h4=0.;'
+      + 'for(int j=0;j<4;j++){float yy=j==0?Y.x:j==1?Y.y:j==2?Y.z:Y.w;for(int i=0;i<4;i++){float xx=i==0?X.x:i==1?X.y:i==2?X.z:X.w;vec4 q=T(b+vec2(float(i)-1.,float(j)-1.));o+=q*xx*yy;m+=q*.0625;vec2 dd=vec2(float(i)-1.,float(j)-1.)-f;float ww=exp(-dot(dd,dd)*.85);G+=q*ww;gw+=ww;l4=min(l4,q.a);h4=max(h4,q.a);if(i>0&&i<3&&j>0&&j<3){lo=min(lo,q);hi=max(hi,q);}}}'
+      + 'vec4 r=o+(o-m)*k;vec4 e=(hi-lo)*.14;r=clamp(r,max(lo-e,0.),min(hi+e,1.));G/=gw;float ed=smoothstep(.45,.85,h4-l4),a=mix(r.a,max(smoothstep(.2,.8,G.a),smoothstep(.9,1.,r.a)*.35),ed);vec3 c1=r.rgb/max(r.a,.02),c2=G.rgb/max(G.a,.02);r.rgb=mix(c2,c1,smoothstep(.35,.8,r.a))*a;gl_FragColor=vec4(min(r.rgb,vec3(a)),a);}';
+    function init() {
+      try {
+        cv = document.createElement('canvas'); gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }); if (!gl) { bad = true; return; }
+        const sh = (ty, tx) => { const o = gl.createShader(ty); gl.shaderSource(o, tx); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+        prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const lc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(lc); gl.vertexAttribPointer(lc, 2, gl.FLOAT, false, 0, 0);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); uS = gl.getUniformLocation(prog, 's'); uA = gl.getUniformLocation(prog, 'k'); src = document.createElement('canvas');
+        cv.addEventListener('webglcontextlost', () => { bad = true; });
+      } catch (e) { bad = true; console.warn('hd', e); }
+    }
+    return {
+      on(scale) { if (bad || MJ.LITE || scale < 1.2) return false; const S = MJ.Store.get().settings; return S.pieceHD !== false && S.gfx !== 'normal'; },
+      up(sheet, sx, sy, w, h) {
+        if (!gl && !bad) init(); if (bad) return null;
+        try {
+          if (src.width !== w || src.height !== h) { src.width = w; src.height = h; } const x = src.getContext('2d'); x.clearRect(0, 0, w, h); x.drawImage(sheet, sx, sy, w, h, 0, 0, w, h);
+          if (cv.width !== w * 2 || cv.height !== h * 2) { cv.width = w * 2; cv.height = h * 2; } gl.viewport(0, 0, w * 2, h * 2);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.uniform2f(uS, w, h); gl.uniform1f(uA, 0.55); gl.drawArrays(gl.TRIANGLES, 0, 3); return bad ? null : cv;
+        } catch (e) { bad = true; return null; }
+      },
+    };
+  })();
+  let hdN = 0;
+  function bakedFrame(sheet, sp, row, f, color, dS, bS, noWarm, hd) {
     dS = Math.round(dS * 2) / 2; bS = Math.round(bS);
-    const key = sp.sheet + '|' + row + '|' + f + '|' + color + '|' + dS + '|' + bS;
+    const key = sp.sheet + '|' + row + '|' + f + '|' + color + '|' + dS + '|' + bS + (hd ? '|H' : '');
     let e = baked.get(key);
     if (e) { baked.delete(key); baked.set(key, e); return e; }   // 최근 사용으로 갱신
     if (MJ.LITE && !noWarm) {   // 같은 줄의 나머지 칸 예약
@@ -172,21 +223,21 @@ MJ.PieceArt = (function () {
       for (let i = 1; i < n && warmQ.length < 40; i++) warmQ.push([sheet, sp, row, (f + i) % n, color, dS, bS, true]);
       if (!warmOn && warmQ.length) { warmOn = true; setTimeout(warm, 40); }
     }
-    const pad = Math.ceil((dS + bS * 1.6 + 2) / 5) * 5, q = sp.fw / sp.frameW, W = sp.frameW + pad * 2, H = sp.frameH + pad * 2;   // v4.45 시트를 줄여 들고 있으면 구운 그림도 같은 배율 (번짐·메모리 줄임)
+    const pad = Math.ceil((dS + bS * 1.6 + 2) / 5) * 5, up = hd ? HD.up(sheet, f * sp.fw, row * sp.fh, sp.fw, sp.fh) : null, q = sp.fw / sp.frameW * (up ? 2 : 1), W = sp.frameW + pad * 2, H = sp.frameH + pad * 2;   // v4.45 시트를 줄여 들고 있으면 구운 그림도 같은 배율 (번짐·메모리 줄임)
     const c = document.createElement('canvas'); c.width = Math.round(W * q); c.height = Math.round(H * q);
     const x = c.getContext('2d'); x.setTransform(q, 0, 0, q, 0, 0);
-    const one = () => x.drawImage(sheet, f * sp.fw, row * sp.fh, sp.fw, sp.fh, pad, pad, sp.frameW, sp.frameH);
+    const one = () => (up ? x.drawImage(up, pad, pad, sp.frameW, sp.frameH) : x.drawImage(sheet, f * sp.fw, row * sp.fh, sp.fw, sp.fh, pad, pad, sp.frameW, sp.frameH));
     if (dS > 0) {
       x.shadowColor = color; x.shadowBlur = 0;
-      for (const [ox, oy] of [[dS, 0], [-dS, 0], [0, dS], [0, -dS]]) { x.shadowOffsetX = ox * q; x.shadowOffsetY = oy * q; one(); }
+      const dg = dS * 0.71; for (const [ox, oy] of up ? [[dS, 0], [dg, dg], [0, dS], [-dg, dg], [-dS, 0], [-dg, -dg], [0, -dS], [dg, -dg]] : [[dS, 0], [-dS, 0], [0, dS], [0, -dS]]) { x.shadowOffsetX = ox * q; x.shadowOffsetY = oy * q; one(); }
       x.shadowOffsetX = 0; x.shadowOffsetY = 0;
     }
     if (bS > 0 && MJ.LITE) { x.shadowColor = 'transparent'; softGlow(x, sheet, sp, row, f, pad, color, bS, q); }
     else if (bS > 0) { x.shadowColor = color; x.shadowBlur = bS * q; }
     one();
-    e = { c, pad };
-    baked.set(key, e);
-    if (baked.size > (MJ.LITE ? 200 : 420)) baked.delete(baked.keys().next().value);   // 휴대폰 메모리 (한 장 ≈ 0.25MB)
+    e = { c, pad, hd: !!up };
+    baked.set(key, e); if (up) hdN++;
+    while (baked.size > (MJ.LITE ? 200 : 420) || hdN > 150) { const k0 = baked.keys().next().value; if (baked.get(k0).hd) hdN--; baked.delete(k0); }   // 고화질 그림은 4배 커서 150장까지만   // 휴대폰 메모리 (한 장 ≈ 0.25MB)
     return e;
   }
 
@@ -265,13 +316,15 @@ MJ.PieceArt = (function () {
           // v4.54 다음 칸 쪽으로 절반 넘게 갔으면 미리 만들어 둔 중간 그림을 씀
           const nf0 = o.anim && o.anim[2] != null && o.anim[3] != null && an === o.anim[0] ? frameOf(A, o.anim[3]) : -1;
           const tw = nf0 >= 0 && nf0 !== f && !isToken && !isTokenFrame(sp, an, nf0) && MJ.Tween ? MJ.Tween.get(sp, A.row, f, nf0) : null;
-          const fc = tw && o.anim[2] >= 0.5 ? bakedFrame(tw.im, tw.sp, 0, 0, o.selected ? '#fff36b' : sc, dS, bS, true) : bakedFrame(sheet, sp, A.row, f, o.selected ? '#fff36b' : sc, dS, bS);
+          const tf = g.getTransform ? g.getTransform() : null, hd = !!tf && HD.on(k * Math.hypot(tf.a, tf.b) * (sp.frameW / sp.fw));
+          const fc = tw && o.anim[2] >= 0.5 ? bakedFrame(tw.im, tw.sp, 0, 0, o.selected ? '#fff36b' : sc, dS, bS, true, hd) : bakedFrame(sheet, sp, A.row, f, o.selected ? '#fff36b' : sc, dS, bS, false, hd);
           const P = fc.pad * k, half = tw && o.anim[2] >= 0.5, fl4 = !!o.flip !== (sp.face < 0);
+          if (o.sil && MJ.GFX4) { if (body) g.drawImage(MJ.GFX4.sil(half ? tw.im : sheet, half ? tw.sp : sp, half ? 0 : A.row, half ? 0 : f, o.sil), -dw / 2, -dh / 2, dw, dh); g.restore(); return; }   // v4.58 진영 색 잔상
           if (body && o.cast && MJ.GFX4) MJ.GFX4.cast(g, half ? tw.im : sheet, half ? tw.sp : sp, half ? 0 : A.row, half ? 0 : f, dw, dh, r, fl4, o.cast, o.rotate);   // v4.57 실루엣 그림자
           g.drawImage(fc.c, -dw / 2 - P, -dh / 2 - P, dw + P * 2, dh + P * 2);
           // v4.52 동작 칸 보간: 다음 칸을 진행 정도만큼 겹쳐 그림 (renderer 가 작은 움직임에만 넘겨 줌)
           const fr = o.anim && o.anim[2], nf = o.anim && o.anim[3];
-          if (!tw && o.anim && o.anim[4] && fr > 0.04 && nf != null && an === o.anim[0]) { const f2 = frameOf(A, nf); if (f2 !== f && !isTokenFrame(sp, an, f2)) { const fc2 = bakedFrame(sheet, sp, A.row, f2, o.selected ? '#fff36b' : sc, dS, bS), P2 = fc2.pad * k, a0 = g.globalAlpha; g.globalAlpha = a0 * fr; g.drawImage(fc2.c, -dw / 2 - P2, -dh / 2 - P2, dw + P2 * 2, dh + P2 * 2); g.globalAlpha = a0; } }
+          if (!tw && o.anim && o.anim[4] && fr > 0.04 && nf != null && an === o.anim[0]) { const f2 = frameOf(A, nf); if (f2 !== f && !isTokenFrame(sp, an, f2)) { const fc2 = bakedFrame(sheet, sp, A.row, f2, o.selected ? '#fff36b' : sc, dS, bS, false, hd), P2 = fc2.pad * k, a0 = g.globalAlpha; g.globalAlpha = a0 * fr; g.drawImage(fc2.c, -dw / 2 - P2, -dh / 2 - P2, dw + P2 * 2, dh + P2 * 2); g.globalAlpha = a0; } }
           if (body && o.lit && MJ.GFX4) MJ.GFX4.lit(g, half ? tw.im : sheet, half ? tw.sp : sp, half ? 0 : A.row, half ? 0 : f, dw, dh, fl4, o.lit);   // v4.57 폭발·시간대 빛
           if (o.flash > 0) { // 맞는 순간 하얗게 번쩍 (v4.12: 빠른 길에서도 처리)
             g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, o.flash);
@@ -281,7 +334,7 @@ MJ.PieceArt = (function () {
           }
           if (body && o.aura !== false && T.unitBadge && !o.noBadge) {
             if (!!o.flip !== (sp.face < 0)) g.scale(-1, 1);
-            badge(g, 0, -r * 1.55, Math.max(7, r * 0.55), side);
+            badge(g, 0, badgeY(sheet, sp, r, k), Math.max(7, r * 0.55), side);
           }
           g.restore();
           return;
@@ -312,7 +365,7 @@ MJ.PieceArt = (function () {
           // 머리 위 진영 표식
           g.shadowBlur = 0;
           if (!!o.flip !== (sp.face < 0)) g.scale(-1, 1);
-          badge(g, 0, -r * 1.55, Math.max(7, r * 0.55), side);
+          badge(g, 0, badgeY(sheet, sp, r, k), Math.max(7, r * 0.55), side);
         }
         if (o.selected && !MJ.LITE) { g.shadowBlur = r * 0.4; g.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh); }
         g.restore();
@@ -444,7 +497,17 @@ MJ.PieceArt = (function () {
   }
 
   /* 초상 카드 (이미지 없으면 큰 글자 + 이모지) */
+  /* v4.61 왕 그림을 아직 불러오는 중이면 장기알 모양이 그대로 남던 것 → 그림이 도착하면 그 카드만 다시 그림 */
+  const waitP = new Set(); let waitOn = false;
+  function redrawP() {
+    for (const o of [...waitP]) {
+      if (o.g.canvas._want !== o) { waitP.delete(o); continue; }
+      if (MJ.Assets.img(o.path)) { waitP.delete(o); o.g.canvas._want = null; if (o.g.canvas.isConnected) portrait(o.g, o.w, o.h, o.king, o.side, o.anim); }
+      else if (++o.n > 400) waitP.delete(o);
+    }
+  }
   function portrait(g, w, h, king, side, anim) {
+    if (g.canvas) g.canvas._want = null;
     g.clearRect(0, 0, w, h);
     const im = MJ.Assets.img(MJ.Assets.fill(king.portrait, { side }));
     if (im) { g.drawImage(im, 0, 0, w, h); return; }
@@ -466,6 +529,10 @@ MJ.PieceArt = (function () {
       const dw = sp.frameW * k, dh = sp.frameH * k;
       blit(g, sheet, sp, A.row, fi, (w - dw) / 2, (h - dh) / 2 + h * 0.04, dw, dh);
       return;
+    }
+    if (sp && g.canvas && MJ.Assets.onLoad) {
+      const tf = g.getTransform ? g.getTransform() : null;
+      if (!tf || (tf.e === 0 && tf.f === 0)) { const o = { g, w, h, king, side, anim, path: sp.sheet, n: 0 }; g.canvas._want = o; waitP.add(o); if (!waitOn) { waitOn = true; MJ.Assets.onLoad(redrawP); } }
     }
     const gr = g.createLinearGradient(0, 0, w, h);
     gr.addColorStop(0, king.colors.face[0]); gr.addColorStop(1, c.color);

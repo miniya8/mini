@@ -114,6 +114,7 @@ MJ.Game = (function () {
    * opts : { replay: [moves] }  (재접속 동기화) */
   function start(setup, opts) {
     opts = opts || {};
+    if (MJ.Hunsu) MJ.Hunsu.reset();
     MJ.Spectacle.stop(); MJ.SidePanel && MJ.SidePanel.reset(); MJ.Zodiac && MJ.Zodiac.reset(); MJ.SkinFX && MJ.SkinFX.reset(); MJ.ThemeFX && MJ.ThemeFX.reset(); MJ.SkillFX && MJ.SkillFX.reset();
     const forms = Object.keys(MJ.CONFIG.formations);
     const mySide = setup.mode === 'local' ? 'cho' : setup.mySide;
@@ -132,15 +133,20 @@ MJ.Game = (function () {
     stopTimer();
     inbox = [];
     st = {
-      setup: Object.assign({}, setup), mode: setup.mode, mySide, aiSide: setup.mode === 'ai' ? MJ.other(mySide) : null,
+      setup: Object.assign({}, setup), mode: setup.mode, mySide, aiSide: setup.mode === 'ai' || setup.coop ? MJ.other(mySide) : null,
+      coop: setup.mode === 'online' && setup.coop ? setup.coop : null, evals: [], late: 0,
       diff: MJ.CONFIG.difficulties[setup.diff] ? setup.diff : 'normal', persona: setup.persona || 'balanced', board: MJ.applyHandicap(R.createBoard(F.cho, F.han), hc), turn: 'cho', history: [], over: false,
       thinking: false, ply: 0, timeLeft: setup.time, forms: F, waitingUndo: false, rematch: {},
-      loadout: setup.mode === 'online' ? mergeLoadout(mySide, setup.oppLoadout) : gameLoadout(setup),
+      loadout: setup.coop && setup.coop.loadout ? setup.coop.loadout : setup.mode === 'online' ? mergeLoadout(mySide, setup.oppLoadout) : gameLoadout(setup),
       nicks: { [mySide]: setup.myNick || '나', [MJ.other(mySide)]: setup.oppNick || '상대' },
       effects: [], extra: { cho: 0, han: 0 }, skillPly: -1, targeting: null,
     };
+    st.rule = (setup.tower && MJ.Tower && MJ.Tower.ruleOf(setup.tower)) || {};   // v4.59 탑 층 특별 규칙
     st.skills = { cho: { eq: skillSet('cho', mySide, setup), used: [] }, han: { eq: skillSet('han', mySide, setup), used: [] } };
-    if (setup.tower && MJ.Tower) { const bd = MJ.Tower.boardOf(setup.tower); if (bd) st.boardId = bd; }   // v4.50 탑: 층마다 정해진 판
+    if (setup.tower && MJ.Tower) { const bd = MJ.Tower.boardOf(setup.tower); if (bd) st.boardId = bd; }
+    if (st.coop && st.coop.board) st.boardId = st.coop.board;
+    (st.rule.extra || []).forEach(([t, i], k) => { if (!st.board[i]) st.board[i] = { s: st.aiSide, t, id: 800 + k, home: i }; });
+    if (st.rule.first === 'ai') st.turn = st.aiSide;   // v4.50 탑: 층마다 정해진 판
     if (setup.puzzle && MJ.Puzzle) {   // v4.30 묘수풀이: 문제 판으로 바꿈
       const pz = MJ.Puzzle.byId(setup.puzzle);
       if (pz) { st.board = MJ.Puzzle.board(pz); st.puzzle = { id: pz.id, n: pz.n, demo: !!setup.demo, hinted: false, wrong: 0, t0: Date.now() }; st.mySide = 'cho'; st.aiSide = 'han'; }
@@ -153,6 +159,7 @@ MJ.Game = (function () {
     if (MJ.GFX4) { MJ.GFX4.load(); MJ.GFX4.reset(rd); MJ.GFX4.prepare(rd); }
     if (MJ.Tween) { const me0 = st; setTimeout(() => { if (st === me0) MJ.Tween.warm(st.loadout); }, 7000); }   // v4.54 시작 연출이 끝난 뒤 조용히 중간 그림 준비
     if (MJ.Env) MJ.Env.setBoard(gameBoardId());
+    MJ.AI.warm();   // v4.59 생각하는 일꾼 미리 준비
     refreshFx();
     MJ.Assets.preloadLoadout(st.loadout);
     { const LL = st.loadout || {}; MJ.Audio.warm([].concat(Object.values((LL.skins || {}).cho || {}), Object.values((LL.skins || {}).han || {}))); }
@@ -203,7 +210,7 @@ MJ.Game = (function () {
 
   /* v4.50 시작 배너: 탑 층 이름 · 접장기 */
   function startTitle() { return st && st.setup.tower && MJ.Tower ? MJ.Tower.title(st.setup.tower) : '대국 시작!'; }
-  function startSub(F) { const h = st && st.setup.hc ? MJ.handicapText(st.setup.hc) : ''; return `초 ${F.cho}  vs  한 ${F.han}` + (h ? `  ·  ${h}` : ''); }
+  function startSub(F) { const h = st && st.rule && st.rule.text ? '📜 ' + st.rule.text : st && st.coop ? '🤝 둘이 번갈아 두는 한 팀' : st && st.setup.hc ? MJ.handicapText(st.setup.hc) : ''; return `초 ${F.cho}  vs  한 ${F.han}` + (h ? `  ·  ${h}` : ''); }
   /* 장기판 등장 연출 (크레인·오빗·휙 팬·돌리 줌·낙하·틸트 중 무작위) */
   function boardEntrance(done) {
     if (settings().boardIntro === false || !rd.boardIntro) return done();
@@ -300,11 +307,11 @@ MJ.Game = (function () {
     if (setup.mode === 'online') return [];   // 멀티 대전은 스킬 없이 순수 장기로
     const mine = (myLoadout().skills || []).slice();
     if (setup.mode === 'local') return mine;
-    if (setup.mode === 'ai') return side === mySide ? mine : SK().aiDefault.slice();
+    if (setup.mode === 'ai') { const Q = (st && st.rule) || {}; return side === mySide ? (Q.noSkill ? [] : mine) : (Q.skills || SK().aiDefault).slice(); }
     return side === mySide ? mine : ((setup.oppLoadout && setup.oppLoadout.skills) || []).slice();
   }
   function charges(side) {
-    const earned = SK().milestones.filter(m => st.ply >= m).length;
+    const earned = (side === st.aiSide && st.rule && st.rule.ms || SK().milestones).filter(m => st.ply >= m).length;
     return Math.max(0, earned - st.skills[side].used.length);
   }
   function nextMilestone() { return SK().milestones.find(m => st.ply < m); }
@@ -318,7 +325,7 @@ MJ.Game = (function () {
     live.forEach(e => { const m = marks.get(e.id) || {}; m[e.type] = Math.ceil((e.until - st.ply) / 2); marks.set(e.id, m); });
     rd.state.marks = marks;
   }
-  function revivedIds() { return new Set(st.history.filter(h => h.skill === 'revive' && h.args).map(h => h.args.pieceId)); }
+  function revivedIds() { return new Set(st.history.map(h => (h.skill === 'revive' && h.args ? h.args.pieceId : h.skill === 'rewind' && h.data ? h.data.capId : null)).filter(x => x != null)); }
   function makeCtx(side, entry) {
     const board = st.board, opp = MJ.other(side);
     const ctx = {
@@ -345,6 +352,8 @@ MJ.Game = (function () {
         st.effects = st.effects.filter(e => !live.includes(e));
         return live;
       },
+      safeAfter: fn => { const b = board.slice(); fn(b); return !R.inCheck(b, side) && !R.inCheck(b, opp); },   // 내 궁도 안전하고, 스킬만으로 상대 궁을 노리지도 않음
+      lastFoe: () => { for (let k = st.history.length - 1; k >= 0; k--) { const h = st.history[k]; if (h.side !== opp || h.pass) return null; if (h.m) return h; } return null; },
       restoreEffects: list => { (list || []).forEach(e => st.effects.push(e)); },
       flash: col => rd.fx('ring', { x: rd.toXY(R.findKing(board, side))[0], y: rd.toXY(R.findKing(board, side))[1], color: col, life: 1, r: rd.cell() * 2 }),
       rallyMoves: () => {
@@ -364,6 +373,7 @@ MJ.Game = (function () {
   }
   function skillTargets(side, def) {
     const ctx = makeCtx(side);
+    if (def.target === 'empty') return board90().filter(i => !st.board[i] && (!def.filter || def.filter(ctx, i)));
     const who = def.target === 'enemy' ? MJ.other(side) : side;  // own / own2 / ownEmpty 첫 단계 = 내 기물
     return ctx.cells(who, (p, i) => !def.filter || def.filter(ctx, i));
   }
@@ -382,7 +392,7 @@ MJ.Game = (function () {
     if (st.turn !== side) return '내 차례에만 사용';
     if (rd.busy()) return '연출 중';
     if (def.canUse) { const r = def.canUse(makeCtx(side)); if (r !== true) return r; }
-    if (['own', 'enemy', 'own2', 'ownEmpty'].includes(def.target) && !skillTargets(side, def).length) return '대상이 없어요';
+    if (['own', 'enemy', 'own2', 'ownEmpty', 'empty'].includes(def.target) && !skillTargets(side, def).length) return '대상이 없어요';
     return true;
   }
   function useSkill(side, id, args, o) {
@@ -408,6 +418,7 @@ MJ.Game = (function () {
       if (MJ.SkillFX) { try { MJ.SkillFX.cast(rd, entry, lo(), st); } catch (e) { console.warn('skillfx', e); } }   // v4.42 스킨별 스킬 연출
     }
     hud(); saveResume();
+    if (!o.silent) rateNow();
     return true;
   }
   function undoSkillEntry(h) {
@@ -444,7 +455,7 @@ MJ.Game = (function () {
     st.targeting = { id, side, picks: [] };
     rd.state.skillTargets = skillTargets(side, def);
     rd.state.skillColor = def.color;
-    MJ.UI.toast(def.target === 'enemy' ? '대상 상대 기물을 누르세요' : def.target === 'own2' ? '자리를 바꿀 내 기물 2개를 누르세요'
+    MJ.UI.toast(def.target === 'empty' ? '빛나는 빈 칸을 누르세요' : def.target === 'enemy' ? '대상 상대 기물을 누르세요' : def.target === 'own2' ? '자리를 바꿀 내 기물 2개를 누르세요'
       : def.target === 'ownEmpty' ? '이동시킬 내 기물을 누르세요' : '대상 내 기물을 누르세요', 2500);
     hud();
   }
@@ -499,11 +510,12 @@ MJ.Game = (function () {
   function controllable() {
     if (st && st.puzzle && st.puzzle.demo) return false;
     if (!st || st.over || st.thinking || rd.busy() || st.waitingUndo) return false;
-    return st.mode === 'local' || st.turn === st.mySide;
+    return isMyTurn();
   }
 
   /* ---------- 입력 ---------- */
   function onTap(i) {
+    if (st && st.coop && !st.over && i >= 0 && st.turn === st.mySide && !coopMine()) { sendPing(i); return; }   // 한 팀: 친구 차례에 칸을 누르면 '여기!' 표시를 보냄
     if (!controllable()) return;
     if (st.targeting) { tapTargeting(i); return; }
     if (i < 0) return;
@@ -514,7 +526,7 @@ MJ.Game = (function () {
       if (S.selected === i) { clearSel(); return; }
       S.selected = i;
       const legal = R.legalFrom(st.board, st.turn, i);
-      S.targets = settings().hints ? legal : [];
+      S.targets = settings().hints && !(st.rule && st.rule.noHints) ? legal : [];
       S._legal = legal;
       MJ.Audio.spot(panOf(i)); MJ.Audio.sfx('select', p.s);
       if (p.t === 'K' && Math.random() < 0.5) say(p.s, 'select');
@@ -532,6 +544,7 @@ MJ.Game = (function () {
   function doMove(m, remote) {
     const piece = st.board[m.from];
     const side = st.turn, voice = king(side).voice;
+    if (MJ.Hunsu) MJ.Hunsu.stop();
     const skinId = piece.t === 'K' ? null : ((lo().skins[side] || {})[piece.t] || null);
     MJ.Audio.spot(panOf(m.from));
     if (rd.spriteOf(piece)) MJ.Audio.sfx('transform', side, null, skinId, piece.t);
@@ -554,11 +567,13 @@ MJ.Game = (function () {
         if (MJ.Zodiac) MJ.Zodiac.move(rd, m, piece, side, lo());
         if (MJ.SkinFX) MJ.SkinFX.move(rd, m, piece, side, lo());
         if (MJ.ThemeFX) MJ.ThemeFX.move(rd, m, piece, side, lo());
+        if (MJ.UnitFX) MJ.UnitFX.depart(rd, m, piece, side, lo());
       },
       vanish: () => flyCapture(m.cap, m.to),
       impact: () => {
         MJ.Audio.spot(panOf(m.to));   // v4.53 소리가 그 자리에서 남
         if (MJ.GFX3) MJ.GFX3.capture(rd, m, piece, side, lo(), givesCheck);
+        if (MJ.UnitFX) MJ.UnitFX.capture(rd, m, piece, side, lo(), givesCheck);
         rd.fxAt('slash', m.to, { color: MJ.CONFIG.sides[side].light });
         rd.fxAt('sparks', m.to, { color: MJ.CONFIG.sides[side].color });
         rd.fxAt('text', m.to, { text: `${MJ.pieceName(m.cap.s, m.cap.t)} 격파!`, color: '#fff36b', size: rd.cell() * 0.42 });
@@ -578,6 +593,7 @@ MJ.Game = (function () {
         if (MJ.GFX4) MJ.GFX4.glint(rd, ...rd.cellXY(m.to), (MJ.CONFIG.sides[piece.s] || {}).aura || '#ffe0a0', rd.cell());
         rd.fxAt('ring', m.to, { color: 'rgba(255,255,255,0.7)', life: 0.4 });
         MJ.Audio.sfx('move', side, voice, skinId, piece.t);
+        if (MJ.UnitFX) MJ.UnitFX.land(rd, m, piece, side, lo());
         if (MJ.ThemeFX && MJ.ThemeFX.land) MJ.ThemeFX.land(rd, m, piece, side, lo());   // v4.41 스킨별 도착 연출
       },
       done: () => afterMove(side),
@@ -611,6 +627,7 @@ MJ.Game = (function () {
       MJ.Audio.sfx('check', mover, k.voice);
       if (MJ.Zodiac) MJ.Zodiac.check(rd, mover, lo());
       if (MJ.SkinFX) MJ.SkinFX.check(rd, mover, lo());
+      if (MJ.UnitFX) { const lh = st.history[st.history.length - 1]; MJ.UnitFX.check(rd, mover, (lh && lh.t) || 'R', st.board.findIndex(q => q && q.t === 'K' && q.s !== mover), lo()); }
       if (MJ.ThemeFX) MJ.ThemeFX.check(rd, mover, lo());   // v4.38 스킨별 장군 연출   // v4.37 성검 강림·장군 종소리   // v4.36 호랑이 별자리 포효
       if (MJ.Mood) { MJ.Mood.check(mover); if (st.mode === 'local' || defender === st.mySide) rd.slowmo && rd.slowmo(0.4, 0.5); }
       MJ.Spectacle.check(rd, { side: mover, king: kIdx, from: attackers(st.board, mover, kIdx),
@@ -622,7 +639,7 @@ MJ.Game = (function () {
     if (st.ply >= MJ.CONFIG.moveLimit) return endByScore();
     if (!legal.length) {
       MJ.UI.toast(`${MJ.josa(sideName(defender), '은', '는')} 둘 수 있는 수가 없어 한수쉼`);
-      if (st.mode !== 'online' || defender === st.mySide) return passTurn(true);
+      if (st.mode !== 'online' || localTurn()) return passTurn(true);
     }
     startTurn();
   }
@@ -706,19 +723,26 @@ MJ.Game = (function () {
     MJ.Mood.crisis(lv); MJ.Mood.music(mus);
   }
   function startTurn() {
+    if (MJ.Hunsu) MJ.Hunsu.turn(st);   // v4.62 다음 수로 넘어가면 훈수 그림을 지움
     hud();
     stopTimer();
     if (!st || st.over) return;
+    if (st.rule && st.rule.within) {   // v4.59 탑: 정해진 수 안에 이겨야 하는 층
+      const left = st.rule.within - st.ply;
+      if (left <= 0) return end(st.aiSide, `${st.rule.within}수 안에 이기지 못했어요`);
+      if (left === 20 || left === 10) MJ.UI.toast(`⏳ ${left}수 안에 끝내야 해요!`, 2600);
+    }
     saveResume();
     moodUpdate();
-    if (st.mode === 'online' && st.turn === st.mySide && st.ply > 0) buzz(18);
+    if (!(aiTurn() && !st.coop) || st.ply === 0) rateNow();
+    if (st.mode === 'online' && isMyTurn() && st.ply > 0) buzz(18);
     st.timeLeft = st.setup.time; st.overtime = 0; timeAlarm(false);
     // 시간은 사람 차례마다 셈 (멀티: 상대 차례도 화면 표시용으로 셈 — 시간이 다 돼도 차례를 넘기지 않음)
-    const human = st.mode !== 'ai' || st.turn !== st.aiSide;
+    const human = !aiTurn();
     if (st.setup.time > 0 && human) {
       let lastSec = Math.ceil(st.timeLeft);
       timerId = setInterval(() => {
-        if (rd.busy() || st.waitingUndo || st.over) return;
+        if (rd.busy() || st.waitingUndo || st.over || (MJ.Hunsu && MJ.Hunsu.active())) return;
         if (st.timeLeft > 0) {
           st.timeLeft = Math.max(0, st.timeLeft - 0.25);
           const sec = Math.ceil(st.timeLeft);
@@ -737,11 +761,42 @@ MJ.Game = (function () {
       const me = st;
       setTimeout(() => { if (st !== me || st.over) return; const m = MJ.Puzzle.hint(st.board, puzzleLeft()); if (m) { flashHint(m); setTimeout(() => { if (st === me && !st.over) doMove(R.legalFrom(st.board, 'cho', m.from).find(x => x.to === m.to) || m); }, 700); } }, 600);
     }
-    if (st.mode === 'ai' && st.turn === st.aiSide) aiMove();
+    if (aiTurn() && (st.mode === 'ai' || (st.coop && st.coop.me === 0))) aiMove();
     if (st.mode === 'online') setTimeout(pumpInbox, 0);
   }
   function stopTimer() { clearInterval(timerId); timerId = null; timeAlarm(false); if (rd) rd.state.nervous = null; }
-  const isMyTurn = () => st && !st.over && (st.mode === 'local' || st.turn === st.mySide);
+  const aiTurn = () => !!(st && st.aiSide && st.turn === st.aiSide);
+  /* v4.59 한 팀: 우리 팀이 둔 수(한수쉼 포함)를 세어 번갈아 둠. 0 = 방장, 1 = 친구 */
+  const coopWho = () => st.history.filter(h => h.side === st.mySide && (h.m || h.pass)).length % 2;
+  const coopMine = () => st.turn === st.mySide && coopWho() === st.coop.me;
+  const isMyTurn = () => st && !st.over && (st.mode === 'local' || (st.coop ? coopMine() : st.turn === st.mySide));
+  /* 이 기기에서 수를 정하는 차례인가 (한 팀: AI 수는 방장이 계산해 친구에게 보냄) */
+  const localTurn = () => (st.coop && aiTurn() ? st.coop.me === 0 : isMyTurn());
+  const otherName = () => (!st.coop ? '상대' : aiTurn() ? 'AI' : st.coop.friend || '친구');
+  let pingAt = 0;
+  function sendPing(i) { if (Date.now() - pingAt < 500) return; pingAt = Date.now(); showPing(i, true); MJ.Net.send({ t: 'ping-at', i }); }
+  function showPing(i, mine) {
+    if (!(i >= 0 && i < 90)) return;
+    rd.fxAt('ring', i, { color: '#ffe14d', life: 1 }); setTimeout(() => rd.fxAt('ring', i, { color: '#ffe14d', life: 1 }), 260);
+    rd.fxAt('text', i, { text: mine ? '👉 보냄' : '👉 여기!', color: '#ffe14d', size: rd.cell() * 0.42 });
+    MJ.Audio.sfx('select'); if (!mine) buzz(20);
+  }
+
+  /* ---------- v4.59 형세: 수마다 몇 수 앞까지 읽은 점수를 남김 (초 쪽 기준) → 전황 게이지·형세 그래프 ---------- */
+  function noteEval(ply, choScore) { if (!st) return; st.evals[ply] = choScore; renderEval(); if (MJ.SidePanel && MJ.SidePanel.info) MJ.SidePanel.info(); }
+  function rateNow() {
+    if (!st || st.over || st.puzzle) return;
+    const me = st, ply = st.ply, t = st.turn, n = st.history.length, last = st.history[n - 1];
+    if (MJ.AI.info().off) { noteEval(ply, MJ.AI.evaluate(st.board, 'cho')); return; }
+    MJ.AI.rate(st.board, t).then(v => { if (st === me && st.history.length >= n && st.history[n - 1] === last && !st.over) noteEval(ply, t === 'cho' ? v : -v); });
+  }
+  const winP = s => 1 / (1 + Math.exp(-s / 6.5));
+  /* 지나온 판들 (되풀이 피하기용). 스킬로 판이 바뀐 곳까지만 거슬러 올라감 */
+  function pastKeys() {
+    const b = st.board.slice(), out = [MJ.AI.key(b, st.turn)];
+    for (let k = st.history.length - 1; k >= 0; k--) { const h = st.history[k]; if (h.skill) break; if (h.m) R.unmake(b, h.m); out.push(MJ.AI.key(b, h.side)); }
+    return out;
+  }
 
   /* 시간 초과: 차례를 넘기지 않고 강한 경고만 (수를 둘 때까지 계속) */
   function timeout() {
@@ -750,13 +805,18 @@ MJ.Game = (function () {
     if (isMyTurn()) {
       MJ.UI.banner('⏰ 시간 초과!', '어서 수를 두세요!', '#ff3b3b', 'mate');
       alarmPing();
-    } else MJ.UI.toast(`⏰ ${st.mode === 'online' ? '상대' : sideName(st.turn)} 시간 초과 — 기다리는 중`, 2500);
+    } else MJ.UI.toast(`⏰ ${st.mode === 'online' ? otherName() : sideName(st.turn)} 시간 초과 — 기다리는 중`, 2500);
+    if (st.rule && st.rule.late && isMyTurn()) {   // v4.59 탑: 시간 초과가 쌓이면 패배
+      st.late++;
+      if (st.late >= st.rule.late) return end(st.aiSide, `시간 초과 ${st.late}번`);
+      MJ.UI.toast(`⏰ 시간 초과 ${st.late}번째 — ${st.rule.late}번이면 져요!`, 3200);
+    }
   }
   /* v4.50 시간을 넘긴 뒤 15초마다 다시 알림 (수는 대신 두지 않음) */
   function overtimeNag() {
     const sec = Math.round(st.overtime);
     if (isMyTurn()) MJ.UI.toast(`⏰ 시간이 ${sec}초 지났어요 — 어서 두세요!`, 2200);
-    else MJ.UI.toast(`⏰ ${st.mode === 'online' ? '상대' : sideName(st.turn)} 시간 ${sec}초 초과`, 2000);
+    else MJ.UI.toast(`⏰ ${st.mode === 'online' ? otherName() : sideName(st.turn)} 시간 ${sec}초 초과`, 2000);
   }
   function alarmPing() {
     try { MJ.Audio.sfx('check'); } catch (e) {}
@@ -786,7 +846,7 @@ MJ.Game = (function () {
     const el = document.createElement('div');
     el.className = 'turn-pop ' + (mine ? 'mine' : 'opp');
     el.style.setProperty('--sc', (MJ.CONFIG.sides[st.turn] || {}).aura || '#ffd34d');
-    el.textContent = st.mode === 'local' ? `${MJ.CONFIG.sides[st.turn].name} 차례` : mine ? '▶ 내 차례!' : '상대 차례';
+    el.textContent = st.mode === 'local' ? `${MJ.CONFIG.sides[st.turn].name} 차례` : mine ? '▶ 내 차례!' : st.coop ? (aiTurn() ? '🤖 AI 차례' : `🤝 ${otherName()} 차례`) : '상대 차례';
     // v4.30 판 위쪽 바깥(위 이름표 쪽)에 띄워 기물을 가리지 않음
     const bw = scr.querySelector('.board-wrap');
     if (bw) { const a = bw.getBoundingClientRect(), b = scr.getBoundingClientRect(); el.style.top = Math.max(4, a.top - b.top) + 'px'; el.classList.add('top'); }
@@ -807,20 +867,30 @@ MJ.Game = (function () {
       setTimeout(() => { if (st !== me || st.over) return; const m = MJ.Puzzle.reply(st.board, puzzleLeft()); st.thinking = false; if (!m) { passTurn(true); return; } doMove(R.legalFrom(st.board, 'han', m.from).find(x => x.to === m.to) || m); }, 550);
       return;
     }
-    const delay = 380 + Math.random() * 300;
-    const me = st;
+    const me = st, alive = () => st === me && !st.over && st.turn === st.aiSide;
     setTimeout(() => {
-      if (st !== me || st.over) return;
+      if (!alive()) return;
       const per = MJ.CONFIG.personas[st.persona] || MJ.CONFIG.personas.balanced;
-      if (Math.random() < per.skill * ((st.diff === 'easy' || st.diff === 'novice') ? 0.6 : 1)) {
-        if (aiSkill()) { setTimeout(() => { st.thinking = false; if (st === me && !st.over) aiMove(); }, 1100); return; }
+      if (Math.random() < (st.rule && st.rule.skills ? 1 : per.skill * ((st.diff === 'easy' || st.diff === 'novice') ? 0.6 : 1))) {
+        if (aiSkill()) { setTimeout(() => { st.thinking = false; if (alive()) aiMove(); }, 1100); return; }
       }
-      const m = MJ.AI.think(st.board, st.aiSide, st.diff, st.persona);
-      st.thinking = false;
-      if (!m) { passTurn(true); return; }
-      const real = R.legalFrom(st.board, st.aiSide, m.from).find(x => x.to === m.to);
-      doMove(real || m);
-    }, delay);
+      // v4.59 화면과 따로 도는 일꾼이 생각함 → 그동안에도 배경·캐릭터가 계속 움직임
+      const ply = st.ply;
+      MJ.AI.ask(st.board, st.aiSide, st.diff, st.persona, { past: pastKeys(), D: st.rule && st.rule.D }).then(res => {
+        if (!alive() || st.ply !== ply) return;
+        const go = () => {
+          if (!alive() || st.ply !== ply) return;
+          if (rd.busy()) { setTimeout(go, 120); return; }
+          st.thinking = false;
+          noteEval(ply, st.aiSide === 'cho' ? res.score : -res.score);
+          const m = res.m; if (!m) { passTurn(true); return; }
+          const real = R.legalFrom(st.board, st.aiSide, m.from).find(x => x.to === m.to) || R.legalMoves(st.board, st.aiSide)[0];
+          if (!real) { passTurn(true); return; }
+          doMove(real);
+        };
+        go();
+      });
+    }, 260 + Math.random() * 240);
   }
 
   /* ---------- 한수쉼 / 무르기 / 기권 ---------- */
@@ -858,7 +928,7 @@ MJ.Game = (function () {
       st.turn = h.side;
       rd.state.lastMove = h.prevLast; rd.state.checkIdx = h.prevCheck;
     }
-    refreshFx();
+    refreshFx(); st.evals.length = Math.min(st.evals.length, st.ply + 1);
     if (MJ.Mood) MJ.Mood.rewind(st.ply);
     if (st.targeting) cancelTargeting();
     clearSel();
@@ -867,9 +937,18 @@ MJ.Game = (function () {
     startTurn();
   }
 
+  function coopUndoN() { for (let k = st.history.length - 1, n = 1; k >= 0; k--, n++) if (st.history[k].side === st.mySide) return n; return 0; }
   function undo() {
     if (!st || st.over || st.thinking || rd.busy()) return;
     if (!st.history.length) { MJ.UI.toast('무를 수가 없어요'); return; }
+    if (st.coop) {   // 한 팀: 우리 팀이 마지막에 둔 수까지 (AI 응수도 함께) 되돌림 — 친구가 허락해야 함
+      const n = coopUndoN();
+      if (!n) { MJ.UI.toast('무를 수가 없어요'); return; }
+      if (aiTurn()) { MJ.UI.toast('AI가 둔 다음에 무를 수 있어요'); return; }
+      if (st.waitingUndo) return;
+      st.waitingUndo = true; MJ.Net.send({ t: 'undo-req', ply: st.ply }); MJ.UI.toast(`${st.coop.friend}님에게 무르기를 물어봤어요…`, 3000);
+      return;
+    }
     if (st.mode === 'online') {
       const last = st.history[st.history.length - 1];
       if (last.side !== st.mySide) { MJ.UI.toast('방금 내가 둔 수만 무를 수 있어요'); return; }
@@ -902,7 +981,7 @@ MJ.Game = (function () {
     const loser = st.mode === 'local' ? st.turn : st.mySide;
     MJ.UI.confirm('기권', `${MJ.josa(sideName(loser), '이', '가')} 기권할까요?`, () => {
       if (st.mode === 'online') MJ.Net.send({ t: 'resign' });
-      end(MJ.other(loser), `${sideName(loser)} 기권`);
+      end(MJ.other(loser), st.coop ? '우리 팀 기권' : `${sideName(loser)} 기권`);
     });
   }
 
@@ -910,7 +989,7 @@ MJ.Game = (function () {
   /* 상대 수가 내 연출 도중에 도착하면 줄 세웠다가 처리 */
   let inbox = [];
   function pumpInbox() {
-    while (inbox.length && st && !st.over && !rd.busy() && st.turn !== st.mySide) {
+    while (inbox.length && st && !st.over && !rd.busy() && !localTurn()) {
       const msg = inbox.shift();
       if (msg.t === 'move') {
         const m = R.legalFrom(st.board, st.turn, msg.f).find(x => x.to === msg.to);
@@ -922,22 +1001,24 @@ MJ.Game = (function () {
   }
   function remote(msg) {
     if (!st || st.mode !== 'online') return;
+    if (/^hs-/.test(msg.t)) { if (MJ.Hunsu) MJ.Hunsu.msg(msg); return; }   // v4.62 훈수
     if (msg.t === 'skill') return;   // 멀티 대전은 스킬 없음
     if (msg.t === 'move' || msg.t === 'pass') { if (!st.over) { inbox.push(msg); pumpInbox(); } return; }
     switch (msg.t) {
-      case 'resign': if (!st.over) end(st.mySide, `${st.nicks[MJ.other(st.mySide)]} 기권`); break;
+      case 'ping-at': if (st.coop) showPing(msg.i); break;
+      case 'resign': if (!st.over && st.coop) end(st.aiSide, `${st.coop.friend} 기권`); else if (!st.over) end(st.mySide, `${st.nicks[MJ.other(st.mySide)]} 기권`); break;
       case 'undo-req':
         MJ.UI.modal({
-          title: '무르기 요청', text: `${st.nicks[MJ.other(st.mySide)]}님이 한 수 무르기를 요청했어요.`,
+          title: '무르기 요청', text: st.coop ? `${st.coop.friend}님이 우리 팀의 마지막 수를 무르자고 해요.` : `${st.nicks[MJ.other(st.mySide)]}님이 한 수 무르기를 요청했어요.`,
           buttons: [
-            { label: '허락', cls: 'primary', fn: () => { MJ.Net.send({ t: 'undo-ok' }); popPly(1); } },
+            { label: '허락', cls: 'primary', fn: () => { if (st.coop && (aiTurn() || st.over || (msg.ply != null && msg.ply !== st.ply))) { MJ.Net.send({ t: 'undo-no' }); return; } MJ.Net.send({ t: 'undo-ok' }); popPly(st.coop ? coopUndoN() : 1); } },
             { label: '거절', fn: () => MJ.Net.send({ t: 'undo-no' }) },
           ],
         });
         break;
-      case 'emote': showEmote(MJ.other(st.mySide), msg.e); break;
-      case 'undo-ok': st.waitingUndo = false; popPly(1); break;
-      case 'undo-no': st.waitingUndo = false; MJ.UI.toast('상대가 무르기를 거절했어요'); break;
+      case 'emote': showEmote(st.coop ? st.mySide : MJ.other(st.mySide), msg.e); break;
+      case 'undo-ok': st.waitingUndo = false; popPly(st.coop ? coopUndoN() : 1); break;
+      case 'undo-no': st.waitingUndo = false; MJ.UI.toast(st.coop ? '친구가 그대로 두자고 해요' : '상대가 무르기를 거절했어요'); break;
     }
   }
 
@@ -966,6 +1047,7 @@ MJ.Game = (function () {
     if (st.over) return;
     if (st.puzzle) return puzzleEnd(winner, mate);
     st.over = true; st.winner = winner; rd.state.over = true;
+    if (MJ.Hunsu) MJ.Hunsu.reset();
     stopTimer(); clearSel(); hud();
     saveResume();
     keepAwake(false);   // v4.41.1 주석에 묻혀 있던 것 복구 (대국이 끝나면 화면 꺼짐 방지 해제)
@@ -974,7 +1056,8 @@ MJ.Game = (function () {
     const S = MJ.Store.get();
     if (st.mode === 'ai') { S.stats.played++; iWon ? S.stats.win++ : S.stats.lose++; }
     if (st.setup.tower && MJ.Tower) MJ.Tower.result(st.setup.tower, iWon);   // v4.50 AI 도전 탑 기록
-    if (st.mode === 'online') {
+    if (st.coop) { const m = S.coopStats = S.coopStats || { played: 0, win: 0, lose: 0 }; m.played++; iWon ? m.win++ : m.lose++; }
+    else if (st.mode === 'online') {
       const m = S.multiStats; m.played++; iWon ? m.win++ : m.lose++;
       const opp = st.nicks[MJ.other(st.mySide)];
       m.vs[opp] = m.vs[opp] || { win: 0, lose: 0 }; iWon ? m.vs[opp].win++ : m.vs[opp].lose++;
@@ -1027,6 +1110,7 @@ MJ.Game = (function () {
         ];
       let node = MJ.UI.presetPicker(() => { if (st.mode === 'online') MJ.Lobby.resendHello(); });
       if (!node) node = document.createElement('div');
+      { const G = evalGraph(true); if (G) node.appendChild(G); }   // v4.59 이번 판 형세 그래프
       node.appendChild(skinPickBtn());
       node.appendChild(randomBtn());
       if (st.mode === 'online') {
@@ -1041,7 +1125,7 @@ MJ.Game = (function () {
       MJ.UI.modal({
         cls: iWon ? 'result win' : 'result lose',
         king: wk, side: winner, node,
-        title: mate ? (st.mode === 'local' ? `🏆 ${sideName(winner)} 외통승리!` : iWon ? '🏆 외통승리!' : '외통패배')
+        title: st.coop ? (iWon ? '🤝 우리 팀 승리!' : 'AI에게 졌어요') : mate ? (st.mode === 'local' ? `🏆 ${sideName(winner)} 외통승리!` : iWon ? '🏆 외통승리!' : '외통패배')
           : st.mode === 'local' ? `${sideName(winner)} 승리` : iWon ? '🎉 승리!' : '패배',
         text: `${reason}\n\n${wk.name}: "${pick(MJ.quotesOf(wk, 'win'))}"\n${lk.name}: "${pick(MJ.quotesOf(lk, 'lose'))}"`,
         buttons,
@@ -1194,17 +1278,16 @@ MJ.Game = (function () {
   function renderEval() {
     const bar = $('#evalBar'); if (!bar || !st) return;
     const view = rd.state.view, other = MJ.other(view);
-    let s = MJ.AI.evaluate(st.board, view);
-    if (R.inCheck(st.board, other)) s += 1.5;
-    if (R.inCheck(st.board, view)) s -= 1.5;
-    let p = 1 / (1 + Math.exp(-s / 7));
+    let e = null; for (let k = Math.min(st.ply, st.evals.length - 1); k >= 0 && k >= st.ply - 2; k--) if (st.evals[k] != null) { e = st.evals[k]; break; }   // v4.59 다음 수들까지 읽은 형세
+    const s = e == null ? MJ.AI.evaluate(st.board, view) : view === 'cho' ? e : -e;
+    let p = winP(s);
     if (st.over) p = st.winner === view ? 1 : st.winner === other ? 0 : p;
     evShown = evShown * 0.3 + p * 0.7;
     const C = MJ.CONFIG.sides;
     bar.style.setProperty('--cl', C[view].color); bar.style.setProperty('--cr', C[other].color);
     bar.querySelector('.ev-fill').style.width = (evShown * 100).toFixed(1) + '%';
-    const me = st.mode === 'local' ? C[view].name : '나';
-    const op = st.mode === 'local' ? C[other].name : (st.mode === 'ai' ? 'AI' : st.nicks[other]);
+    const me = st.mode === 'local' ? C[view].name : st.coop ? '우리 팀' : '나';
+    const op = st.mode === 'local' ? C[other].name : (st.mode === 'ai' || st.coop ? 'AI' : st.nicks[other]);
     bar.querySelector('.ev-l').textContent = `${me} ${Math.round(evShown * 100)}%`;
     bar.querySelector('.ev-r').textContent = `${Math.round((1 - evShown) * 100)}% ${op}`;
   }
@@ -1219,7 +1302,7 @@ MJ.Game = (function () {
     const scr = $('#scr-game'), bw = scr && scr.querySelector('.board-wrap'); if (!bw) return;
     scr.querySelectorAll('.chat-pop').forEach(e => e.remove());
     const pop = document.createElement('div'); pop.className = 'chat-pop';
-    const who = document.createElement('small'); who.textContent = (st.nicks[MJ.other(st.mySide)] || '상대') + ' 💬';
+    const who = document.createElement('small'); who.textContent = (st.coop ? st.coop.friend : st.nicks[MJ.other(st.mySide)] || '상대') + ' 💬';
     const msg = document.createElement('b'); msg.textContent = text;
     pop.appendChild(who); pop.appendChild(msg);
     const r = bw.getBoundingClientRect(), sr = scr.getBoundingClientRect();
@@ -1234,6 +1317,7 @@ MJ.Game = (function () {
     renderEval();
     if (MJ.SidePanel) try { MJ.SidePanel.update(); } catch (e) { console.warn(e); }
     const cb = document.querySelector('[data-act="chat"]'); if (cb) cb.hidden = st.mode !== 'online';
+    const hb = document.querySelector('[data-act="hunsu"]'); if (hb) hb.hidden = st.mode !== 'online' || !!st.coop;
     const eb = document.querySelector('[data-act="emote"]'); if (eb) eb.hidden = false;   // AI·로컬 대전에서도 이모트 사용
     const view = rd.state.view;
     fillCard($('#cardBottom'), view);
@@ -1299,7 +1383,7 @@ MJ.Game = (function () {
     const SS = st.skills[side];
     el.querySelector('.skmini').innerHTML = SS.eq.map(id => { const d = MJ.Registry.get('skill', id); return d ? `<i class="${SS.used.includes(id) ? 'u' : ''}">${d.icon}</i>` : ''; }).join('');
     el.querySelector('.pts').textContent = R.material(st.board, side);
-    el.querySelector('.who').textContent = st.thinking && side === st.aiSide ? '생각 중…' : '';
+    el.querySelector('.who').textContent = (st.thinking || (st.coop && aiTurn() && !st.over)) && side === st.aiSide ? '생각 중…' : '';
     if (el.id === 'cardBottom' && !el.querySelector('.mascot')) MJ.Mascot.mountGame(side, king(side));
     el.classList.toggle('turn', st.turn === side && !st.over);
     el.classList.toggle('idle', st.turn !== side && !st.over);
@@ -1351,8 +1435,8 @@ MJ.Game = (function () {
       const t = el.querySelector('.timer'); if (!t) return;
       const side = el.id === 'cardBottom' ? rd.state.view : MJ.other(rd.state.view);
       const tb = el.querySelector('.tbar');
-      const mine = st.mode === 'local' ? true : side === st.mySide;
-      setT(el.querySelector('.tlabel'), st.over ? '' : st.turn === side ? (st.mode === 'local' ? '차례' : mine ? '내 차례' : '상대 차례') : '');
+      const mine = st.mode === 'local' ? true : st.coop ? side === st.mySide && coopMine() : side === st.mySide;
+      setT(el.querySelector('.tlabel'), st.over ? '' : st.turn === side ? (st.mode === 'local' ? '차례' : mine ? '내 차례' : st.coop ? `${otherName()} 차례` : '상대 차례') : '');
       if (T > 0 && st.turn === side && !st.over && timerId) {
         const ot = st.overtime > 0, low = !ot && st.timeLeft <= Math.max(5, T * 0.3);
         setT(t, ot ? `+${Math.floor(st.overtime)}초` : `${Math.ceil(st.timeLeft)}초`);
@@ -1367,7 +1451,7 @@ MJ.Game = (function () {
   function menu() {
     const S = settings();
     MJ.UI.modal({
-      title: '☰ 메뉴', text: st ? `${st.ply}수째 · 초 ${st.forms.cho} / 한 ${st.forms.han}` : '',
+      title: '☰ 메뉴', text: st ? `${st.ply}수째 · 초 ${st.forms.cho} / 한 ${st.forms.han}` + (st.rule && st.rule.text ? `\n📜 ${st.rule.text}` : '') : '',
       buttons: [
         { label: '▶ 계속하기', cls: 'primary' },
         { label: '📜 수순 기록', fn: () => setTimeout(moveLog, 50) },
@@ -1378,20 +1462,59 @@ MJ.Game = (function () {
       ],
     });
   }
-  /* 수순 기록: 지금까지 둔 수를 순서대로 (행·열은 위에서부터 1~10, 왼쪽부터 1~9) */
+  /* v4.59 형세 그래프: 위 = 내가 유리, 아래 = 상대가 유리. 형세가 크게 바뀐 수에 점을 찍음 */
+  const viewP = k => { const e = st.evals[k]; return e == null ? null : winP(rd.state.view === 'cho' ? e : -e); };
+  function turning() {   // 형세를 가장 크게 바꾼 수들 (최대 4개)
+    const out = []; let last = null;
+    for (let k = 0; k < st.evals.length; k++) { const p = viewP(k); if (p == null) continue; if (last && Math.abs(p - last.p) >= 0.14 && k - last.k <= 2) out.push({ ply: k, d: p - last.p, p }); last = { p, k }; }
+    return out.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 4).sort((a, b) => a.ply - b.ply);
+  }
+  let egN = 0;
+  function evalGraph(small) {
+    if (!st) return null; const uq = ++egN;
+    const P = []; for (let k = 0; k < st.evals.length; k++) { const p = viewP(k); if (p != null) P.push([k, p]); }
+    if (P.length < 4) return null;
+    const W = 320, H = small ? 64 : 92, n = Math.max(1, P[P.length - 1][0]), X = k => (4 + k / n * (W - 8)).toFixed(1), Y = p => (4 + (1 - p) * (H - 8)).toFixed(1), C = MJ.CONFIG.sides, v = rd.state.view, me = C[v].aura || C[v].color, op = C[MJ.other(v)].aura || C[MJ.other(v)].color;
+    const line = P.map(([k, p], i) => (i ? 'L' : 'M') + X(k) + ' ' + Y(p)).join(''), mid = H / 2, area = `M${X(P[0][0])} ${mid}` + P.map(([k, p]) => 'L' + X(k) + ' ' + Y(p)).join('') + `L${X(P[P.length - 1][0])} ${mid}Z`, T = turning();
+    const d = document.createElement('div'); d.className = 'ev-graph' + (small ? ' sm' : '');
+    const nm = st.mode === 'local' ? [C[v].name, C[MJ.other(v)].name] : [st.coop ? '우리 팀' : '나', st.mode === 'ai' || st.coop ? 'AI' : '상대'];
+    d.innerHTML = `<div class="eg-top"><span style="color:${me}">▲ ${nm[0]} 유리</span><b>형세 그래프</b><span style="color:${op}">▼ ${nm[1]} 유리</span></div>
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><clipPath id="egU${uq}"><rect width="${W}" height="${mid}"/></clipPath><clipPath id="egD${uq}"><rect y="${mid}" width="${W}" height="${mid}"/></clipPath></defs>
+      <path d="${area}" fill="${me}" opacity=".34" clip-path="url(#egU${uq})"/><path d="${area}" fill="${op}" opacity=".34" clip-path="url(#egD${uq})"/>
+      <path d="M4 ${mid}H${W - 4}" stroke="#fff" stroke-opacity=".3" stroke-dasharray="4 4" fill="none" vector-effect="non-scaling-stroke"/><path d="${line}" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`
+      + T.map(t => `<i class="eg-dot" style="left:calc(8px + (100% - 16px) * ${(X(t.ply) / W).toFixed(3)});--y:${(Y(t.p) / H).toFixed(3)};background:${t.d > 0 ? me : op}"></i>`).join('')
+      + (T.length ? `<small>● 형세가 크게 바뀐 수: ${T.map(t => t.ply + '수').join(' · ')}</small>` : '');
+    return d;
+  }
+  /* 수순 기록: 지금까지 둔 수를 순서대로 (행·열은 위에서부터 1~10, 왼쪽부터 1~9) · v4.59 기물 그림·형세 숫자 */
+  const logPics = new Map();   // 기물 그림은 한 번만 만들어 둠 (스킨이 바뀌면 새로)
+  function logRows(limit) {
+    if (!st) return { rows: '', ply: 0 };
+    const N = (s2, t) => MJ.pieceName(s2, t), pos = i => { const [r, c] = R.rc(i); return `${r + 1}·${c + 1}`; };
+    const pic = (s2, t) => {
+      const sid = t === 'K' ? (lo().kings || {})[s2] : (lo().skins[s2] || {})[t], k = s2 + t + sid; if (logPics.has(k)) return logPics.get(k); let u = '';
+      try { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const isK = t === 'K'; MJ.UI.thumbPiece(cv, { s: s2, t }, isK ? null : MJ.Registry.get('skin', (lo().skins[s2] || {})[t]), isK ? king(s2) : null); u = cv.toDataURL(); } catch (e) {}
+      const h = `<img alt="" src="${u}">`; if (u && MJ.Assets) { if (logPics.size > 80) logPics.clear(); logPics.set(k, h); } return h;
+    };
+    const big = new Map(turning().map(t => [t.ply, t.d])); let ply = 0;
+    const from = limit ? Math.max(0, st.history.length - limit) : 0;
+    const rows = st.history.map((h, hi) => {
+      const cls = h.side === 'cho' ? 'cho' : 'han', nm = h.side === 'cho' ? '초' : '한';
+      if (hi < from) { if (!h.skill) ply++; return ''; }
+      if (h.skill) { const d = MJ.Registry.get('skill', h.skill) || {}; return `<li class="${cls} sk"><em>✨</em><b class="ml-${cls}">${nm}</b><span>${d.icon || ''} ${d.name || '스킬'}</span></li>`; }
+      ply++; const p = viewP(ply), pc = p == null ? '' : `<u>${Math.round(p * 100)}%</u>`, B = big.get(ply), hot = B ? `<span class="ml-hot">${B > 0 ? '▲' : '▼'} 승부처</span>` : '';
+      if (h.pass) return `<li class="${cls}"><em>${ply}</em><b class="ml-${cls}">${nm}</b><span>한수쉼</span>${pc}</li>`;
+      const m = h.m, t = h.t || 'P', cap = m.cap ? `<span class="ml-cap">⚔ ${pic(m.cap.s, m.cap.t)}${N(m.cap.s, m.cap.t)}</span>` : '';
+      return `<li class="${cls}${B ? ' hot' : ''}"><em>${ply}</em><b class="ml-${cls}">${nm}</b><span>${pic(h.side, t)}${N(h.side, t)} <small>${pos(m.from)}→${pos(m.to)}</small></span>${cap}${hot}${pc}</li>`;
+    }).join('');
+    return { rows, ply };
+  }
   function moveLog() {
     if (!st) return;
-    const N = (s2, t) => MJ.pieceName ? MJ.pieceName(s2, t) : (MJ.CONFIG.pieceNames[t] || t);
-    const pos = i => { const [r, c] = R.rc(i); return `${r + 1}·${c + 1}`; };
-    const rows = st.history.map((h, k) => {
-      const who = h.side === 'cho' ? '<b class="ml-cho">초</b>' : '<b class="ml-han">한</b>';
-      if (h.pass) return `<li>${who} 한수쉼</li>`;
-      if (h.skill) return `<li>${who} ✨ 스킬 사용</li>`;
-      const m = h.m; if (!m) return '';
-      const cap = m.cap ? ` <span class="ml-cap">⚔ ${N(m.cap.s, m.cap.t)} 잡음</span>` : '';
-      return `<li>${who} ${h.t ? N(h.side, h.t) : '기물'} ${pos(m.from)} → ${pos(m.to)}${cap}</li>`;
-    }).join('');
-    MJ.UI.modal({ title: '📜 수순 기록', text: `${st.history.length}수 · 위에서부터 줄, 왼쪽부터 칸`, html: rows ? `<ol class="movelog">${rows}</ol>` : '<p>아직 둔 수가 없어요.</p>', buttons: [{ label: '닫기', cls: 'primary' }] });
+    const { rows, ply } = logRows(0);
+    const node = document.createElement('div'), G = evalGraph(false); if (G) node.appendChild(G);
+    node.insertAdjacentHTML('beforeend', rows ? `<ul class="movelog v2">${rows}</ul>` : '<p>아직 둔 수가 없어요.</p>');
+    MJ.UI.modal({ cls: 'mlog', title: '📜 수순 기록', text: `${ply}수 · 자리는 위에서부터 줄, 왼쪽부터 칸 · % 는 ${st.mode === 'local' ? sideName(rd.state.view) : '우리 쪽'}이 이길 확률`, node, buttons: [{ label: '닫기', cls: 'primary' }] });
     setTimeout(() => { const ol = document.querySelector('.movelog'); if (ol) ol.scrollTop = ol.scrollHeight; }, 30);
   }
   function quitToMenu() {
@@ -1422,7 +1545,7 @@ MJ.Game = (function () {
     const gs = scr.querySelector('.gside');
     if (gs) { const h = gs.clientHeight; gs.classList.toggle('h1', h > 0 && h < 210); gs.classList.toggle('h2', h >= 210 && h < 420); if (MJ.SidePanel) setTimeout(() => MJ.SidePanel.update(), 0); }
   }
-  function setNetLost(v) { if (st) { st.netLost = v; document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; }); hud(); } }
+  function setNetLost(v) { if (v && MJ.Hunsu) MJ.Hunsu.reset(); if (st) { st.netLost = v; document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; }); hud(); } }
 
   function resume() {
     const R0 = MJ.Store.get().resume;
@@ -1430,6 +1553,6 @@ MJ.Game = (function () {
     start(R0.setup, { replay: R0.moves });
   }
 
-  return { fitGame, emotePanel, init, start, undo, resume, showChat, pressSkill, useSkill, canUseSkill, pass: () => passTurn(false), resign, menu, remote, moveList, setNetLost,
+  return { popPly, evalGraph, logRows, moveLog, fitGame, emotePanel, init, start, undo, resume, showChat, pressSkill, useSkill, canUseSkill, pass: () => passTurn(false), resign, menu, remote, moveList, setNetLost,
            state: () => st, stopTimer, rd: () => rd };
 })();

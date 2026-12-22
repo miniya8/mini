@@ -10,6 +10,7 @@ MJ.Effects = (function () {
       init(e) { e.life = 0.45; e.ang = Math.random() * Math.PI; },
       draw(g, e) {
         const k = e.t / e.life, len = e.r * 2.6;
+        if (MJ.GFX5 && MJ.GFX5.ready()) { if (e.v == null) e.v = (Math.random() * 4) | 0; MJ.GFX5.slash(g, e.x, e.y, e.ang, e.r * 2.1, k, e.color || '#ffffff', e.v); MJ.GFX5.slash(g, e.x, e.y, e.ang + 2.4, e.r * 1.6, k * 1.25 - 0.2, '#ffffff', e.v + 1, 0.55); return; }   // v4.58 초승달 검기
         g.save(); g.translate(e.x, e.y); g.rotate(e.ang);
         g.globalAlpha = 1 - k; g.strokeStyle = e.color || '#fff'; g.shadowColor = e.color || '#fff'; g.shadowBlur = SB(18);
         [-0.25, 0, 0.25].forEach((o, i) => {
@@ -40,6 +41,7 @@ MJ.Effects = (function () {
       init(e) { e.life = e.life || 0.6; },
       draw(g, e) {
         const k = e.t / e.life;
+        if (MJ.GFX5 && MJ.GFX5.ring(g, e.x, e.y, e.r * (0.6 + k * 1.6), k, e.color || '#ffffff')) return;   // v4.58
         g.save(); g.globalAlpha = 1 - k; g.strokeStyle = e.color || '#fff'; g.lineWidth = 4 * (1 - k) + 1;
         g.beginPath(); g.arc(e.x, e.y, e.r * (0.6 + k * 1.6), 0, 7); g.stroke(); g.restore();
       },
@@ -90,6 +92,7 @@ MJ.Effects = (function () {
       draw(g, e) {
         if (e.t < e.delay) return;
         const k = (e.t - e.delay) / (e.life - e.delay), a = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
+        if (MJ.GFX5 && MJ.GFX5.ready()) { const f = ((e.t * 20) | 0) + ((e.x * 7) | 0), c5 = e.color || '#7fd8ff'; MJ.GFX5.bolt(g, e.x, e.y, e.x2, e.y2, e.r * 2.4, f, c5, a); if (k < 0.6) MJ.GFX5.bolt(g, e.x, e.y, e.x2, e.y2, e.r * 1.7, f + 4, '#ffffff', a * 0.55); MJ.GFX5.ground(g, e.x2, e.y2 + e.r * 0.4, e.r * 1.5, f, c5, a); return; }   // v4.58 굵기가 살아 있는 번개
         g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
         const c = e.color || '#7fd8ff';
         const path = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
@@ -109,9 +112,10 @@ MJ.Effects = (function () {
         g.save(); g.globalCompositeOperation = 'lighter';
         if (k < 0.35) {
           const gr = g.createRadialGradient(e.x, e.y, 0, e.x, e.y, R);
-          gr.addColorStop(0, `rgba(255,255,255,${0.7 * (1 - k / 0.35)})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+          gr.addColorStop(0, `rgba(255,255,255,${0.24 * (1 - k / 0.35)})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
           g.fillStyle = gr; g.beginPath(); g.arc(e.x, e.y, R, 0, 7); g.fill();
         }
+        if (MJ.GFX5 && MJ.GFX5.ring(g, e.x, e.y, R, k, c)) { g.restore(); return; }   // v4.58 두께 있는 공기 파동
         g.globalAlpha = 1 - k; g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = SB(20);
         g.lineWidth = e.r * 0.42 * (1 - k) + 1; g.beginPath(); g.arc(e.x, e.y, R, 0, 7); g.stroke();
         g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, e.r * 0.08 * (1 - k)); g.beginPath(); g.arc(e.x, e.y, R * 0.96, 0, 7); g.stroke();
@@ -203,8 +207,9 @@ MJ.Effects = (function () {
       e.t += dt;
       if (e.t >= e.life) { list.splice(i, 1); continue; }
       T.update && T.update(e, dt);
-      T.draw(g, e);
+      if (e.type !== 'text') T.draw(g, e);   // v4.58 글자는 texts() 가 빛 위에 따로 그림
     }
   }
-  return { types, create, step };
+  function texts(list, g) { for (const e of list) if (e.type === 'text') types.text.draw(g, e); }
+  return { types, create, step, texts };
 })();

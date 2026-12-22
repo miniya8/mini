@@ -49,7 +49,7 @@ MJ.Lobby = (function () {
           try { MJ.Audio.sfx('chat'); } catch (e) {}
           if (store().settings.vibrate && navigator.vibrate) try { navigator.vibrate([40, 40, 80]); } catch (e) {}
         }
-        { const wasNew = !opp && !inGame; opp = { nick: String(d.nick || '상대').slice(0, 12), loadout: d.loadout, form: d.form }; lastOppNick = opp.nick; oppLeft = false; if (wasNew) awayJoined(); }
+        { const wasNew = !opp && !inGame; opp = { nick: String(d.nick || '상대').slice(0, 12), loadout: d.loadout, form: d.form, ver: d.ver }; lastOppNick = opp.nick; oppLeft = false; if (wasNew) awayJoined(); }
         if (MJ.Net.role() === 'host' && inGame) sendSync();
         render();
         break;
@@ -181,11 +181,12 @@ MJ.Lobby = (function () {
   }
   function sendRoom() {
     const R = store().room;
-    MJ.Net.send({ t: 'room', side: R.side, time: R.time, form: R.form, hcWho: R.hcWho || 'none', hcDrop: R.hcDrop || 'C', nick: store().profile.nick });
+    MJ.Net.send({ t: 'room', side: R.side, time: R.time, form: R.form, hcWho: R.hcWho || 'none', hcDrop: R.hcDrop || 'C', nick: store().profile.nick, kind: R.kind || 'vs', coopDiff: R.coopDiff || 'hard', coopPer: R.coopPer || 'balanced' });
   }
   /* 매 판 시작 전 선공 정하기 미니게임 → 이긴 사람이 고른 진영으로 시작 */
   function hostStart() {
     if (!opp) { MJ.UI.toast('상대가 아직 들어오지 않았어요'); return; }
+    if (store().room.kind === 'coop') { launchCoop(); return; }   // v4.59 한 팀은 선공 정하기 없이 바로 시작
     // v4.22: 대국마다 먼저 두 사람 모두 기물 스킨 고르기 → 둘 다 준비되면 선공 정하기
     pickReady = { me: false, opp: false, go: false }; oppPick = 'picking';
     MJ.Net.send({ t: 'skpick' });
@@ -198,7 +199,7 @@ MJ.Lobby = (function () {
     if (!pickReady.opp) return;   // 대기 표시는 showWait 가 띄움
     pickReady.go = true; clearTimeout(pickT); hideWait();
     if (!opp || !MJ.Net.connected()) return;
-    MJ.FirstMove.host({ onDecide: side => { if (opp && MJ.Net.connected()) launch(side); } });
+    MJ.FirstMove.host({ old: !verOk(62), onDecide: side => { if (opp && MJ.Net.connected()) launch(side); } });
   }
   /* 기물 스킨 고르기 창 (설정에서 끄면 바로 준비 완료) */
   /* v4.25: 상대가 꾸미는 중인지 표시 — 고르기 창 위쪽 줄 + 내가 먼저 끝냈을 땐 화면 가운데 대기 표시 */
@@ -262,10 +263,27 @@ MJ.Lobby = (function () {
     rematch = { me: false, opp: false };
     startGame(mine);
   }
+  /* 상대 게임 버전이 4.n 이상인지 */
+  function verOk(n) { const v = String((opp && opp.ver) || '0').split('.').map(Number); return v[0] > 4 || (v[0] === 4 && v[1] >= n); }
+  /* v4.59 한 팀: 둘 다 초나라. 방장이 1·3·5번째, 친구가 2·4·6번째 수를 둠. 한나라는 AI (방장 기기가 계산) */
+  function launchCoop() {
+    const v = String(opp.ver || '0').split('.').map(Number);
+    if (!(v[0] > 4 || (v[0] === 4 && v[1] >= 59))) { MJ.UI.toast(`${opp.nick}님 게임이 예전 버전이에요. 새로고침한 뒤 다시 들어와 달라고 해 주세요`, 4500); return; }
+    const R = store().room, me = store().profile.nick || '방장', A = store().loadout, B = opp.loadout || A, all = MJ.Registry.list('skin', k => !k.types && !k.hidden && k.sprite);
+    const L = JSON.parse(JSON.stringify(A)), used = new Set(Object.values(A.skins.cho).concat(Object.values((B.skins || {}).cho || {}))), free = all.filter(k => !used.has(k.id)), sk = (free.length ? free : all)[(Math.random() * (free.length || all.length)) | 0];
+    ['C', 'E', 'A', 'P'].forEach(t => { const id = B.skins && B.skins.cho && B.skins.cho[t]; if (id && MJ.Registry.get('skin', id)) L.skins.cho[t] = id; });   // 차·마·궁은 방장, 포·상·사·졸은 친구 스킨
+    if (sk) MJ.applySkinSide(L, 'han', sk.id);
+    const forms = Object.keys(MJ.CONFIG.formations), bl = MJ.Registry.list('board').filter(b => !b.hidden), board = store().settings.boardRandom !== false && bl.length ? bl[(Math.random() * bl.length) | 0].id : A.board;
+    const diff = R.coopDiff || 'hard', persona = R.coopPer || 'balanced', ai = `AI · ${MJ.CONFIG.difficulties[diff].name}`;
+    const mk = (n, a, f) => ({ mode: 'online', mySide: 'cho', forms: { cho: R.form, han: forms[(Math.random() * forms.length) | 0] }, time: R.time, diff, persona, myNick: `${a}·${f}`, oppNick: ai, coop: { me: n, friend: f, board, loadout: L } });
+    const mine = mk(0, me, opp.nick), theirs = mk(1, opp.nick, me); theirs.forms = mine.forms;
+    MJ.Net.send({ t: 'start', setup: theirs });
+    rematch = { me: false, opp: false }; startGame(mine);
+  }
   function sendSync() {
     const st = MJ.Game.state();
     if (!st || !opp) return;
-    const theirs = Object.assign({}, st.setup, {
+    const theirs = st.coop ? Object.assign({}, st.setup, { myNick: `${opp.nick}·${store().profile.nick}`, coop: Object.assign({}, st.setup.coop, { me: 1 - st.setup.coop.me, friend: store().profile.nick || '방장' }) }) : Object.assign({}, st.setup, {
       mySide: MJ.other(st.mySide), myNick: opp.nick, oppNick: store().profile.nick, oppLoadout: store().loadout,
     });
     MJ.Net.send({ t: 'sync', setup: theirs, moves: MJ.Game.moveList() });
@@ -460,7 +478,20 @@ MJ.Lobby = (function () {
     body.appendChild(vsBox);
 
     const sec = el('div', 'lb-sec');
-    if (view === 'host') {
+    const coop = (view === 'host' ? R.kind : roomInfo && roomInfo.kind) === 'coop';
+    if (coop) { const vm = vsBox.querySelector('.vs-mark'); if (vm) vm.textContent = '🤝'; }
+    const coopNote = () => el('div', 'coop-note', '🤝 <b>둘이 한 편</b>이 되어 AI와 겨뤄요. 우리 팀은 초나라이고 <b>방장 → 친구 → 방장</b> 순서로 한 수씩 번갈아 둬요.<br>👉 친구 차례에 판을 누르면 그 자리에 “여기!” 표시가 떠서 의견을 줄 수 있어요.');
+    if (view === 'host') { label('무엇을 할까요?', sec); sec.appendChild(MJ.UI.seg([{ v: 'vs', label: '⚔️ 서로 대결' }, { v: 'coop', label: '🤝 한 팀으로 AI와' }], R.kind || 'vs', v => { R.kind = v; MJ.Store.save(); sendRoom(); render(); })); }
+    if (view === 'host' && coop) {
+      sec.appendChild(coopNote());
+      const D = MJ.CONFIG.difficulties, P = MJ.CONFIG.personas;
+      label('AI 난이도', sec); const ds = MJ.UI.seg(Object.entries(D).filter(([k]) => k !== 'practice').map(([k, d]) => ({ v: k, label: d.name })), R.coopDiff || 'hard', v => { R.coopDiff = v; MJ.Store.save(); sendRoom(); }); ds.classList.add('wrap'); sec.appendChild(ds);
+      label('AI 성격', sec); const ps = MJ.UI.seg(Object.entries(P).map(([k, d]) => ({ v: k, label: d.icon + ' ' + d.name })), R.coopPer || 'balanced', v => { R.coopPer = v; MJ.Store.save(); sendRoom(); }); ps.classList.add('wrap'); sec.appendChild(ps);
+      label('우리 팀 차림', sec); sec.appendChild(MJ.UI.seg(forms, R.form, v => { R.form = v; MJ.Store.save(); sendRoom(); }));
+      label('한 수 제한시간', sec); sec.appendChild(MJ.UI.seg(MJ.CONFIG.timeLimits.map(t => ({ v: t, label: MJ.timeLabel(t) })), R.time, v => { R.time = v; MJ.Store.save(); sendRoom(); }));
+      body.appendChild(sec);
+      const go = el('button', 'btn primary big', opp ? '🤝 같이 시작' : '⏳ 친구가 들어오면 시작할 수 있어요'); go.disabled = !opp; go.onclick = () => hostStart(); body.appendChild(go);
+    } else if (view === 'host') {
       label('진영', sec);
       sec.appendChild(el('div', 'hint-line fm-note', '⚔️ 대국마다 <b>선공 정하기</b> 미니게임(장기알 던지기·가위바위보·풍선·보물 상자·기물 경주 등 19가지)에서 이긴 사람이 진영을 골라요'));
       label('내 차림', sec);
@@ -487,12 +518,13 @@ MJ.Lobby = (function () {
       go.onclick = () => hostStart(false);
       body.appendChild(go);
     } else {
-      if (roomInfo) {
+      if (roomInfo && coop) { sec.appendChild(coopNote()); const D = MJ.CONFIG.difficulties[roomInfo.coopDiff] || {}, P = MJ.CONFIG.personas[roomInfo.coopPer] || {}; sec.appendChild(el('div', 'hint-line', `AI: ${D.name || ''} · ${P.name || ''} · 제한시간: ${MJ.timeLabel(roomInfo.time)}`)); }
+      else if (roomInfo) {
         sec.appendChild(el('div', 'hint-line', `진영: 선공 정하기 미니게임으로 · 제한시간: ${MJ.timeLabel(roomInfo.time)}`
           + (roomInfo.hcWho === 'host' || roomInfo.hcWho === 'guest' ? ` · 접장기: ${roomInfo.hcWho === 'host' ? '방장' : '내'}가 ${((MJ.CONFIG.handicaps || []).find(h => h.v === roomInfo.hcDrop) || {}).label || ''} 빼고 시작` : '')));
       }
-      label('내 차림', sec);
-      sec.appendChild(MJ.UI.seg(forms, R.form, v => { R.form = v; MJ.Store.save(); MJ.Net.send({ t: 'guest-form', form: v }); }));
+      if (!coop) { label('내 차림', sec);
+      sec.appendChild(MJ.UI.seg(forms, R.form, v => { R.form = v; MJ.Store.save(); MJ.Net.send({ t: 'guest-form', form: v }); })); }
       body.appendChild(sec);
       body.appendChild(el('div', 'status-line', MJ.Net.connected() ? '⏳ 방장이 대국을 시작하기를 기다리는 중…' : '🔄 연결 중…'));
     }
@@ -581,5 +613,5 @@ MJ.Lobby = (function () {
     });
   }
 
-  return { saveSession, clearSession, offerRejoin, open, render, autoJoin, resendHello, requestRematch, rematchState, leaveToMenu, desync, peerInfo, back: () => { if (MJ.Net.role() && !inGame && (view === 'host' || view === 'guest')) { keepRoom(); MJ.UI.back(); return; } if (MJ.Net.role()) leave(); MJ.UI.back(); } };
+  return { saveSession, clearSession, offerRejoin, open, render, autoJoin, resendHello, requestRematch, rematchState, leaveToMenu, desync, peerInfo, oppVer: () => (opp ? opp.ver : ''), back: () => { if (MJ.Net.role() && !inGame && (view === 'host' || view === 'guest')) { keepRoom(); MJ.UI.back(); return; } if (MJ.Net.role()) leave(); MJ.UI.back(); } };
 })();
