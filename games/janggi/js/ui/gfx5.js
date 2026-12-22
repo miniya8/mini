@@ -28,39 +28,50 @@ MJ.GFX5 = (function () {
   function gray(name, w, h) {
     let d = grays.get(name); if (d) return d; const a = AT[name], c = mk(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(atlas, a[0], a[1], w, h, 0, 0, w, h); d = g.getImageData(0, 0, w, h); grays.set(name, d); return d;
   }
-  function tint(name, col) {
-    if (!atlas) return null; const C = name === 'deep' ? null : rgb(col), key = name + (C ? C.key : ''); let c = tints.get(key); if (c) { tints.delete(key); tints.set(key, c); return c; }
-    const a = AT[name], w = a[2] * a[4], h = a[3] * a[5]; c = mk(w, h); const g = c.getContext('2d');
-    const im = new ImageData(new Uint8ClampedArray(gray(name, w, h).data), w, h), d = im.data, L = new Uint8Array(768), stone = name === 'stone';
-    for (let i = 0; i < 256; i++) { const v = i / 255; for (let k = 0; k < 3; k++) { const q = C ? C[k] : [255, 236, 205][k]; L[i * 3 + k] = !C ? (v < 0.3 ? [26, 15, 9][k] * (0.6 + v * 2) : q * v) : stone ? Math.min(255, q * (0.25 + v * 1.05)) : v < 0.5 ? q * (0.22 + v * 1.56) : q + (255 - q) * (v - 0.5) * 2; } }
-    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const v = d[i] * 3; d[i] = L[v]; d[i + 1] = L[v + 1]; d[i + 2] = L[v + 2]; }
-    g.putImageData(im, 0, 0); tints.set(key, c); if (tints.size > CAP) tints.delete(tints.keys().next().value); return c;
+  /* v4.70 색은 지금 쓰는 칸만 입힘 (여덟 칸을 한꺼번에 입히느라 이펙트 첫 장면이 멈칫하던 것) · 칸마다 그림 있는 자리만 찍음 */
+  const boxes = new Map();
+  function boxOf(name) { let b = boxes.get(name); if (!b) { const a = AT[name], w = a[2] * a[4], h = a[3] * a[5]; b = MJ.Cells.boxes(gray(name, w, h).data, w, a[2], a[3], a[4], a[5]); boxes.set(name, b); } return b; }
+  function tint(name, col, only) {
+    if (!atlas) return null; const C = name === 'deep' ? null : rgb(col), key = name + (C ? C.key : ''), a = AT[name], w = a[2] * a[4], h = a[3] * a[5], n = a[4] * a[5]; let e = tints.get(key);
+    if (e) { tints.delete(key); tints.set(key, e); }
+    else {
+      const L = new Uint8Array(768), stone = name === 'stone';
+      for (let i = 0; i < 256; i++) { const v = i / 255; for (let k = 0; k < 3; k++) { const q = C ? C[k] : [255, 236, 205][k]; L[i * 3 + k] = !C ? (v < 0.3 ? [26, 15, 9][k] * (0.6 + v * 2) : q * v) : stone ? Math.min(255, q * (0.25 + v * 1.05)) : v < 0.5 ? q * (0.22 + v * 1.56) : q + (255 - q) * (v - 0.5) * 2; } }
+      const c = mk(w, h); e = { c, g: c.getContext('2d'), L, done: new Uint8Array(n) }; tints.set(key, e); if (tints.size > CAP) tints.delete(tints.keys().next().value);
+    }
+    const S = gray(name, w, h).data, B = boxOf(name);
+    for (let f = only == null ? 0 : only, end = only == null ? n : only + 1; f < end; f++) {
+      if (e.done[f]) continue; e.done[f] = 1; const b = B[f], X = (f % a[4]) * a[2] + b[0], Y = ((f / a[4]) | 0) * a[3] + b[1], im = new ImageData(b[2], b[3]), d = im.data;
+      for (let y = 0, i = 0; y < b[3]; y++) for (let x = 0, k = ((Y + y) * w + X) * 4; x < b[2]; x++, k += 4, i += 4) { const al = S[k + 3]; if (!al) continue; const v = S[k] * 3; d[i] = e.L[v]; d[i + 1] = e.L[v + 1]; d[i + 2] = e.L[v + 2]; d[i + 3] = al; }
+      e.g.putImageData(im, X, Y);
+    }
+    return e.c;
   }
-  const cellOf = (name, col, f) => { const c = tint(name, col); if (!c) return null; const a = AT[name]; f = Math.max(0, Math.min(a[4] * a[5] - 1, f | 0)); return [c, (f % a[4]) * a[2], ((f / a[4]) | 0) * a[3], a[2], a[3]]; };
+  const cellOf = (name, col, f) => { const a = AT[name]; f = Math.max(0, Math.min(a[4] * a[5] - 1, f | 0)); const c = tint(name, col, f); return c ? [c, (f % a[4]) * a[2], ((f / a[4]) | 0) * a[3], a[2], a[3], boxOf(name)[f]] : null; };
   const ready = () => !!atlas && on();
 
   /* ---------- 1) 하나씩 찍는 그림. 성공하면 true ---------- */
   /* 검기: 초승달 바깥쪽이 -y. r 반지름, u 0~1, sq 납작한 정도 */
   function slash(g, x, y, ang, r, u, col, v, sq) {
-    if (!ready() || u < 0 || u >= 1) return false; const q = cellOf('slash' + (v & 1), col, u * 8); const z = r / 0.93; g.save(); g.translate(x, y); g.rotate(ang); g.scale(v & 2 ? -1 : 1, sq || 1); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(...q, -z, -z, z * 2, z * 2); g.restore(); return true;
+    if (!ready() || u < 0 || u >= 1) return false; const q = cellOf('slash' + (v & 1), col, u * 8); const z = r / 0.93; g.save(); g.translate(x, y); g.rotate(ang); g.scale(v & 2 ? -1 : 1, sq || 1); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; MJ.Cells.put(g, ...q, -z, -z, z * 2, z * 2); g.restore(); return true;
   }
   function ring(g, x, y, r, u, col, sq, a) {
-    if (!ready() || r < 7 || u >= 1) return false; const q = cellOf('ring', col, u * 8), z = r / 0.9; g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, (a == null ? 1 : a) * Math.min(1, (1 - u) * 2.4)); g.translate(x, y); g.scale(1, sq || 1); g.rotate((x * 7 + y * 3) % 6.28); g.drawImage(...q, -z, -z, z * 2, z * 2); g.restore(); return true;
+    if (!ready() || r < 7 || u >= 1) return false; const q = cellOf('ring', col, u * 8), z = r / 0.9; g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, (a == null ? 1 : a) * Math.min(1, (1 - u) * 2.4)); g.translate(x, y); g.scale(1, sq || 1); g.rotate((x * 7 + y * 3) % 6.28); MJ.Cells.put(g, ...q, -z, -z, z * 2, z * 2); g.restore(); return true;
   }
   /* 번개: 길면 두 토막으로 이어 그림. th 줄기 전체 두께 */
   function bolt(g, x0, y0, x1, y1, th, seed, col, a) {
     if (!ready()) return false; const L = Math.hypot(x1 - x0, y1 - y0); if (L < 3) return true; const n = L > th * 7 ? 2 : 1, an = Math.atan2(y1 - y0, x1 - x0); seed = Math.abs(seed | 0);
     g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = a == null ? 1 : a; g.translate(x0, y0); g.rotate(an); let bx = 0, by = 0; const jy = n > 1 ? ((seed * 37 % 11) - 5) / 5 * th * 0.28 : 0;
-    for (let i = 0; i < n; i++) { const ex = L * (i + 1) / n, ey = i === n - 1 ? 0 : jy, q = cellOf('bolt', col, (seed + i * 5) % 6), l = Math.hypot(ex - bx, ey - by); g.save(); g.translate(bx, by); g.rotate(Math.atan2(ey - by, ex - bx)); if ((seed + i) & 2) g.scale(1, -1); g.drawImage(...q, 0, -th / 2, l, th); g.restore(); bx = ex; by = ey; }
+    for (let i = 0; i < n; i++) { const ex = L * (i + 1) / n, ey = i === n - 1 ? 0 : jy, q = cellOf('bolt', col, (seed + i * 5) % 6), l = Math.hypot(ex - bx, ey - by); g.save(); g.translate(bx, by); g.rotate(Math.atan2(ey - by, ex - bx)); if ((seed + i) & 2) g.scale(1, -1); MJ.Cells.put(g, ...q, 0, -th / 2, l, th); g.restore(); bx = ex; by = ey; }
     g.restore(); return true;
   }
   function ground(g, x, y, r, seed, col, a) { if (!ready()) return false; for (let i = 0; i < 4; i++) { const an = i / 4 * TAU + (seed * 1.7 + i * 0.9) % 1.3, l = r * (0.7 + ((seed * 13 + i * 29) % 10) / 18); bolt(g, x, y, x + Math.cos(an) * l, y + Math.sin(an) * l * 0.5, r * 0.42, seed + i * 3, col, a); } return true; }
   function crack(g, x, y, s, v, rot, a, hot, col) {
-    if (!ready()) return false; g.save(); g.translate(x, y); g.scale(1, 0.66); g.rotate(rot || 0); g.globalCompositeOperation = 'source-over'; if (a > 0) { g.globalAlpha = Math.min(1, a); g.drawImage(...cellOf('deep', '', v & 3), -s / 2, -s / 2, s, s); }
-    if (hot > 0.02) { g.globalAlpha = Math.min(1, hot); g.drawImage(...cellOf('hot', col, v & 3), -s / 2, -s / 2, s, s); } g.restore(); return true;
+    if (!ready()) return false; g.save(); g.translate(x, y); g.scale(1, 0.66); g.rotate(rot || 0); g.globalCompositeOperation = 'source-over'; if (a > 0) { g.globalAlpha = Math.min(1, a); MJ.Cells.put(g, ...cellOf('deep', '', v & 3), -s / 2, -s / 2, s, s); }
+    if (hot > 0.02) { g.globalAlpha = Math.min(1, hot); MJ.Cells.put(g, ...cellOf('hot', col, v & 3), -s / 2, -s / 2, s, s); } g.restore(); return true;
   }
   /* 날리는 조각 한 장: ph 뒤집힌 정도(1 = 한 바퀴) */
-  function bit(g, kind, x, y, s, rot, ph, col) { if (!ready()) return false; const q = cellOf(kind, col, (((ph * 8) | 0) % 8 + 8) % 8), z = s * 1.35, c = Math.cos(rot), n = Math.sin(rot); g.save(); g.transform(c, n, -n, c, x, y); g.drawImage(...q, -z, -z, z * 2, z * 2); g.restore(); return true; }
+  function bit(g, kind, x, y, s, rot, ph, col) { if (!ready()) return false; const q = cellOf(kind, col, (((ph * 8) | 0) % 8 + 8) % 8), z = s * 1.35, c = Math.cos(rot), n = Math.sin(rot); g.save(); g.transform(c, n, -n, c, x, y); MJ.Cells.put(g, ...q, -z, -z, z * 2, z * 2); g.restore(); return true; }
 
   /* ---------- 2) 속성 ---------- */
   const EL = { dragons: { K: 'fire', R: 'bolt', C: 'fire', H: 'wind', E: 'ice' }, beasts: { R: 'bolt', C: 'fire', H: 'bolt', E: 'water', A: 'fire', P: 'wind' }, demon: { R: 'fire', C: 'fire', H: 'water', E: 'petal' }, greek: { K: 'bolt', R: 'water', C: 'fire' },
@@ -147,8 +158,8 @@ MJ.GFX5 = (function () {
       if (p.k === 'ring') ring(g, p.x, p.y, p.r0 + (p.r1 - p.r0) * (1 - Math.pow(1 - u, 3)), u, p.col, p.sq, 0.9);
       else if (p.k === 'cut') slash(g, p.x, p.y, p.ang, p.r, u, p.col, p.v);
       else if (p.k === 'arc') { const f = (p.t * 22) | 0; if (f % 4 !== 3) ground(g, p.x, p.y, p.r * (0.7 + u * 0.5), f, p.col, 1 - u * u); }
-      else if (p.k === 'water') { const q = cellOf('water', p.col, u * 16), h = p.s * 1.25; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(...q, p.x - p.s / 2, p.y + cell * 0.42 - h * 0.86, p.s, h); }
-      else if (p.k === 'ice') { const q = cellOf('ice', p.col, Math.min(7, u * 26)), brk = Math.max(0, (u - 0.72) / 0.28); if (brk > 0 && !p.br) { p.br = 1; toss(S, 'glass', 16, p.x, p.y, cell, ['#d8f4ff', '#90d8fc'], 2.4, 2); } g.globalAlpha = 1 - brk; g.globalCompositeOperation = 'source-over'; g.drawImage(...q, p.x - p.s / 2, p.y + cell * 0.45 - p.s * 0.93 + brk * cell * 0.2, p.s, p.s); }
+      else if (p.k === 'water') { const q = cellOf('water', p.col, u * 16), h = p.s * 1.25; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; MJ.Cells.put(g, ...q, p.x - p.s / 2, p.y + cell * 0.42 - h * 0.86, p.s, h); }
+      else if (p.k === 'ice') { const q = cellOf('ice', p.col, Math.min(7, u * 26)), brk = Math.max(0, (u - 0.72) / 0.28); if (brk > 0 && !p.br) { p.br = 1; toss(S, 'glass', 16, p.x, p.y, cell, ['#d8f4ff', '#90d8fc'], 2.4, 2); } g.globalAlpha = 1 - brk; g.globalCompositeOperation = 'source-over'; MJ.Cells.put(g, ...q, p.x - p.s / 2, p.y + cell * 0.45 - p.s * 0.93 + brk * cell * 0.2, p.s, p.s); }
     } S.fx.length = j;
     j = 0; for (let i = 0; i < S.bits.length; i++) {
       const p = S.bits[i]; p.t += dt; if (p.t >= p.life) continue; S.bits[j++] = p; if (p.t < 0) continue; const q = 1 - Math.min(1, p.dr * dt); p.vx *= q; p.vy = p.vy * q + p.g * cell * dt; p.x += (p.vx + (p.wob ? Math.sin(now / 160 + p.rot * 3) * cell * 0.4 : 0)) * dt; p.y += p.vy * dt; p.rot += p.vr * dt; if (p.fl && p.y > p.fl && p.vy > 0) { p.y = p.fl; p.vy *= -0.3; p.vx *= 0.6; p.vr *= 0.4; }

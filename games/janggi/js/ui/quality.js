@@ -20,6 +20,21 @@ MJ.Perf = (function () {
   return { frame, level, k: () => K[level()], n: v => (level() ? Math.max(1, Math.round(v * K[level()])) : v), _set: v => { lv = v; t = performance.now() + 1e7; }, _info: () => [lv, Math.round(avg)] };
 })();
 
+/* v4.70 그림 묶음의 칸마다 '그림이 있는 자리'를 한 번 재 두고 그 자리만 찍음 (투명한 둘레까지 칠하던 것 → 모습은 같음) */
+MJ.Cells = {
+  boxes(d, w, cw, ch, cols, rows) {   // d: 픽셀(RGBA), w: 전체 너비 → 칸마다 [x, y, 너비, 높이]
+    const out = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      let x0 = cw, x1 = -1, y0 = ch, y1 = -1;
+      for (let y = 0; y < ch; y++) for (let x = 0, k = ((r * ch + y) * w + c * cw) * 4 + 3; x < cw; x++, k += 4) if (d[k] > 1) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0) { out.push([0, 0, 1, 1]); continue; } x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); out.push([x0, y0, Math.min(cw, x1 + 2) - x0, Math.min(ch, y1 + 2) - y0]);
+    }
+    return out;
+  },
+  scan(im, cw, ch, cols, rows) { const c = document.createElement('canvas'); c.width = cw * cols; c.height = ch * rows; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return this.boxes(g.getImageData(0, 0, c.width, c.height).data, c.width, cw, ch, cols, rows); },
+  put(g, im, sx, sy, cw, ch, b, x, y, w, h) { if (!b) { g.drawImage(im, sx, sy, cw, ch, x, y, w, h); return; } const kx = w / cw, ky = h / ch; g.drawImage(im, sx + b[0], sy + b[1], b[2], b[3], x + b[0] * kx, y + b[1] * ky, b[2] * kx, b[3] * ky); },
+};
+
 MJ.Tween = (function () {
   const cache = new Map(), wait = new Map(), Q = []; let wk = null, dead = false, run = 0, seq = 0, freeT = 0;
   const on = () => !dead && MJ.Store.get().settings.tween !== false, CAP = () => (MJ.LITE ? 230 : 620);

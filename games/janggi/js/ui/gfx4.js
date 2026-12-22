@@ -20,7 +20,8 @@ MJ.GFX4 = (function () {
   let asked = false;
   function load() {
     if (asked) return; asked = true;
-    Object.values(A).forEach(a => { const im = new Image(); im.onload = () => { if (!window.createImageBitmap) { a.im = im; return; } createImageBitmap(im).then(b => { a.im = b; }, () => { a.im = im; }); }; MJ.Preload.src(im, 'assets/images/ui/' + a.src + '.webp?v=457'); });
+    Object.values(A).forEach(a => { const im = new Image(); im.onload = () => { if (!window.createImageBitmap) { a.im = im; return; } if (a.src !== 'fx_flame') setTimeout(() => { try { a.bb = MJ.Cells.scan(im, a.w, a.h, a.cols, 8); } catch (e) {} }, a.src === 'fx_boom' ? 900 : 500);   // v4.70
+      createImageBitmap(im).then(b => { a.im = b; }, () => { a.im = im; }); }; MJ.Preload.src(im, 'assets/images/ui/' + a.src + '.webp?v=457'); });
   }
   /* 색 입힌 연기: 12칸 띠로 만들어 둠 (색·모양마다 한 번) */
   const SN = 12, SP = 80, smokes = new Map();
@@ -33,8 +34,10 @@ MJ.GFX4 = (function () {
     const m = mk(SN * SP, SP), q = m.getContext('2d'); for (let i = 0; i < SN; i++) q.drawImage(A.smoke.im, ...src(i)); g.drawImage(m, 0, 0);
     smokes.set(key, c); lru(smokes, 36); return c;
   }
+  const smB = [];   // 원본 칸(112)에서 잰 자리를 띠의 칸(80)에 맞춤
+  function smBox(f, v) { const i = f + v * SN; if (smB[i]) return smB[i]; const b = A.smoke.bb && A.smoke.bb[3 + Math.round(f * 25 / (SN - 1)) + v * 32]; if (!b) return null; const q = SP / 112, x = Math.max(0, Math.floor(b[0] * q) - 1), y = Math.max(0, Math.floor(b[1] * q) - 1); return (smB[i] = [x, y, Math.min(SP, Math.ceil((b[0] + b[2]) * q) + 1) - x, Math.min(SP, Math.ceil((b[1] + b[3]) * q) + 1) - y]); }
   /* 연기 한 덩이 찍기 (다른 연출 파일도 씀): u 0~1, z 반지름 */
-  function drawSmoke(g, col, v, u, x, y, z) { const c = smoke(col, v & 1); if (!c) return false; const f = Math.min(SN - 1, Math.max(0, (u * SN) | 0)); z *= 1.5; g.drawImage(c, f * SP, 0, SP, SP, x - z, y - z, z * 2, z * 2); return true; }
+  function drawSmoke(g, col, v, u, x, y, z) { const c = smoke(col, v & 1); if (!c) return false; const f = Math.min(SN - 1, Math.max(0, (u * SN) | 0)); z *= 1.5; MJ.Cells.put(g, c, f * SP, 0, SP, SP, smBox(f, v & 1), x - z, y - z, z * 2, z * 2); return true; }
   /* 비슷한 색은 하나로 묶음 (12색) → 색 입힌 그림을 몇 장만 들고 있음 */
   const hues = new Map();
   function hue(c) { let v = hues.get(c); if (v) return v; const n = parseInt(c.slice(1, 7), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, M = Math.max(r, g, b), d = M - Math.min(r, g, b); let h = 0; if (d) h = M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; v = d < 0.12 ? 'hsl(210,25%,60%)' : `hsl(${Math.round(h * 2) * 30},85%,55%)`; hues.set(c, v); return v; }
@@ -80,7 +83,7 @@ MJ.GFX4 = (function () {
     const S = states.get(rd); if (!S || !(S.booms.length || S.puffs.length || S.fl.length)) return; g.save();
     const list = (k, fn) => { const L = S[k]; let j = 0; for (let i = 0; i < L.length; i++) { const p = L[i]; p.t += dt; if (p.t >= p.life) continue; L[j++] = p; if (p.t > 0) fn(p, p.t / p.life); } L.length = j; };
     list('puffs', (p, u) => { const q = 1 - Math.min(1, p.dr * dt); p.vx *= q; p.vy *= q; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = p.a * Math.min(1, u * 8) * (u > 0.5 ? (1 - u) * 2 : 1); drawSmoke(g, p.c, p.v, u * 0.8, p.x, p.y, p.s * (1 + p.gr * u)); });
-    if (A.boom.im) list('booms', (p, u) => { const f = Math.min(31, (Math.pow(u, 0.85) * 32) | 0), z = p.s * (0.85 + 0.3 * u), im = tinted(A.boom, p.col, 8); g.globalAlpha = 1; g.save(); g.translate(p.x, p.y - p.s * 0.12 * u); g.scale(p.fl, 1); g.drawImage(im, (f & 7) * 160, ((f >> 3) + p.v * 4) * 160, 160, 160, -z / 2, -z / 2, z, z); g.restore(); });
+    if (A.boom.im) list('booms', (p, u) => { const f = Math.min(31, (Math.pow(u, 0.85) * 32) | 0), z = p.s * (0.85 + 0.3 * u), im = tinted(A.boom, p.col, 8); g.globalAlpha = 1; g.save(); g.translate(p.x, p.y - p.s * 0.12 * u); g.scale(p.fl, 1); MJ.Cells.put(g, im, (f & 7) * 160, ((f >> 3) + p.v * 4) * 160, 160, 160, A.boom.bb && A.boom.bb[f + p.v * 32], -z / 2, -z / 2, z, z); g.restore(); });
     list('fl', (p, u) => { g.globalAlpha = Math.min(1, u * 6, (1 - u) * 2.5); drawFlame(g, p.col, p.ph, now, p.x, p.y, p.s * (1 - u * 0.4)); });
     g.restore();
   }

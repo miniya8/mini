@@ -821,11 +821,11 @@ MJ.UI = (function () {
   /* v4.59 묶음 탭 + 화면 묶음 설정(화려하게·보통·가볍게) */
   let setTab = 'screen';
   /* v4.67 그림자·빛 번짐·빛 비침·판 굴곡은 대국 그리기에서 아예 뺐음 (설정 없음). 첫 기본값은 '빠르게' (storage.js FAST 와 같게) */
-  const SET_ON = { unitFx: true, envProps: true, pieceHD: true, particles: true, tween: true, weatherFx: true, liveBg: true, screenFx: true, scars: true, dayCycle: true, crisisFx: true, aura: true, camera: true, boardFrame: true, gfx: 'ultra' };
+  const SET_ON = { edgeFx: true, touchFx: true, unitFx: true, envProps: true, pieceHD: true, particles: true, tween: true, weatherFx: true, liveBg: true, screenFx: true, scars: true, dayCycle: true, crisisFx: true, aura: true, camera: true, boardFrame: true, gfx: 'ultra' };
   const SET_PRESET = {
     fancy: { icon: '🎆', name: '화려하게', desc: '날씨·입자까지 모두 켜요', set: SET_ON },
     normal: { icon: '⚡', name: '빠르게', desc: '공격 연출은 그대로, 잔효과만 빼요', set: Object.assign({}, SET_ON, MJ.FAST) },
-    light: { icon: '🍃', name: '가장 가볍게', desc: '폰이 느리거나 뜨거울 때', set: Object.assign({}, SET_ON, MJ.FAST, { pieceHD: false, liveBg: false, screenFx: false, dayCycle: false, envProps: false, gfx: 'normal' }) },
+    light: { icon: '🍃', name: '가장 가볍게', desc: '폰이 느리거나 뜨거울 때', set: Object.assign({}, SET_ON, MJ.FAST, { edgeFx: false, pieceHD: false, liveBg: false, screenFx: false, dayCycle: false, envProps: false, gfx: 'normal' }) },
   };
   const presetOf = S => Object.keys(SET_PRESET).find(k => Object.entries(SET_PRESET[k].set).every(([n, v]) => (n === 'gfx' ? (S.gfx === 'normal' ? 'normal' : 'ultra') === v : (S[n] !== false) === v)));
   function renderSettings() {
@@ -897,6 +897,8 @@ MJ.UI = (function () {
       sw('💓 위기 연출', 'crisisFx', '화면 가장자리 심장 박동', v => { if (!v && MJ.Mood) MJ.Mood.crisis(0); });
       sw('💥 타격 자국 남기기', 'scars');
       sw('🐴 기물별 고유 이펙트', 'unitFx');
+      sw('🔥 장기판 테두리 효과', 'edgeFx', '연속 잡기 불길 · 격파 도장 · 차례 빛 · 형세 기운', () => { if (MJ.EdgeFX) MJ.EdgeFX.reset(); });
+      sw('👆 손끝 효과', 'touchFx', '누른 자리에 내 스킨 조각');
       sw('🍵 장기판 둘레 소품', 'envProps');
       sw('🌇 시간대 변화', 'dayCycle', '낮 → 노을 → 밤');
       sw('🌧️ 날씨 변화', 'weatherFx', '비 파문·눈 쌓임·안개');

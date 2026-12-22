@@ -435,5 +435,5 @@ MJ.SidePanel = (function () {
   }
   function reset() { last = { key: '', t0: 0, seq: null }; capKey = ''; kingKey = ''; mvpKey = ''; }
 
-  return { info, update, say, reset };
+  return { info, update, say, reset, warm: p => { try { capCanvas(p); } catch (e) {} } };
 })();

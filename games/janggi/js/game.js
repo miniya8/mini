@@ -167,6 +167,7 @@ MJ.Game = (function () {
     if (MJ.GFX3) MJ.GFX3.reset(rd);
     if (MJ.GFX4) { MJ.GFX4.load(); MJ.GFX4.reset(rd); MJ.GFX4.prepare(rd); }
     if (MJ.Tween) { const me0 = st; setTimeout(() => { if (st === me0) MJ.Tween.warm(st.loadout); }, 7000); }   // v4.54 시작 연출이 끝난 뒤 조용히 중간 그림 준비
+    if (MJ.EdgeFX) MJ.EdgeFX.reset(st.loadout);
     if (MJ.Env) MJ.Env.setBoard(gameBoardId());
     MJ.AI.warm();   // v4.59 생각하는 일꾼 미리 준비
     refreshFx();
@@ -178,7 +179,7 @@ MJ.Game = (function () {
     document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; });
     try { rd.setBoardDef(MJ.Registry.get('board', gameBoardId())); } catch (e) {}
     MJ.UI.show('game');
-    { const me0 = st; setTimeout(() => { if (st === me0) rd.prebake(() => { if (st === me0) warmPics(); }); }, 260); }   // v4.68 이 판에 나올 동작을 미리 준비
+    { const me0 = st; setTimeout(() => { if (st === me0) rd.prebake(() => { if (st === me0) { warmPics(); if (MJ.EdgeFX) MJ.EdgeFX.prepare(st.loadout); } }); }, 260); }   // v4.68 이 판에 나올 동작을 미리 준비
 
     if (st.puzzle) {
       keepAwake(true);
@@ -567,6 +568,7 @@ MJ.Game = (function () {
     stopTimer();
     if (m.cap) flying.add(m.cap.id);
     if (MJ.Mood && !m.cap) MJ.Mood.quiet(side);
+    if (MJ.EdgeFX && !m.cap) MJ.EdgeFX.quiet(side);
     // v4.11: 잡으면서 장군이면 필살 연출 (가장 화려한 단계)
     let givesCheck = false, tauntCheck = false;
     { const kI = st.board.findIndex(q => q && q.t === 'K' && q.s !== side), chk = kI >= 0 && R.genMoves(st.board, side).some(x => x.to === kI); if (m.cap) givesCheck = chk; else tauntCheck = chk; }   // v4.48.1 잡지 않고 장군 → 도발 동작
@@ -584,6 +586,7 @@ MJ.Game = (function () {
         MJ.Audio.spot(panOf(m.to));   // v4.53 소리가 그 자리에서 남
         if (MJ.GFX3) MJ.GFX3.capture(rd, m, piece, side, lo(), givesCheck);
         if (MJ.UnitFX) MJ.UnitFX.capture(rd, m, piece, side, lo(), givesCheck);
+        if (MJ.EdgeFX) MJ.EdgeFX.capture(rd, m, piece, side, lo(), givesCheck);   // v4.70 테두리 물결·조각·도장·불길
         rd.fxAt('slash', m.to, { color: MJ.CONFIG.sides[side].light });
         rd.fxAt('sparks', m.to, { color: MJ.CONFIG.sides[side].color });
         rd.fxAt('text', m.to, { text: `${MJ.pieceName(m.cap.s, m.cap.t)} 격파!`, color: '#fff36b', size: rd.cell() * 0.42 });
@@ -631,6 +634,7 @@ MJ.Game = (function () {
     const legal = R.legalMoves(st.board, defender);
 
     if (checked && !legal.length) return end(mover, '왕이 빠져나갈 곳이 없습니다', 'mate');
+    { const lh = st.history[st.history.length - 1]; if (MJ.EdgeFX) { if (checked) MJ.EdgeFX.check(); else if (lh && lh.prevCheck >= 0) MJ.EdgeFX.relief(); } }   // v4.70
     if (checked) {
       const k = king(mover), kIdx = R.findKing(st.board, defender);
       MJ.UI.banner('장군!', `${k.name}: "${pick(MJ.quotesOf(k, 'check'))}"`, MJ.CONFIG.sides[mover].color, 'check');
@@ -737,6 +741,7 @@ MJ.Game = (function () {
     hud();
     stopTimer();
     if (!st || st.over) return;
+    if (MJ.EdgeFX && st.ply > 0) MJ.EdgeFX.turn(st.turn, rd.state.view);
     if (st.rule && st.rule.within) {   // v4.59 탑: 정해진 수 안에 이겨야 하는 층
       const left = st.rule.within - st.ply;
       if (left <= 0) return end(st.aiSide, `${st.rule.within}수 안에 이기지 못했어요`);
@@ -1296,6 +1301,7 @@ MJ.Game = (function () {
     const C = MJ.CONFIG.sides;
     bar.style.setProperty('--cl', C[view].color); bar.style.setProperty('--cr', C[other].color);
     bar.querySelector('.ev-fill').style.width = (evShown * 100).toFixed(1) + '%';
+    if (MJ.EdgeFX) MJ.EdgeFX.tide(st.puzzle || st.over ? 0.5 : evShown, view);
     const me = st.mode === 'local' ? C[view].name : st.coop ? '우리 팀' : '나';
     const op = st.mode === 'local' ? C[other].name : (st.mode === 'ai' || st.coop ? 'AI' : st.nicks[other]);
     bar.querySelector('.ev-l').textContent = `${me} ${Math.round(evShown * 100)}%`;
@@ -1506,7 +1512,7 @@ MJ.Game = (function () {
   };
   function warmPics() {
     const me = st, Q = []; ['P', 'R', 'C', 'H', 'E', 'A', 'K'].forEach(t => ['cho', 'han'].forEach(s => Q.push([s, t])));
-    const go = () => { if (st !== me || !Q.length) return; if (!rd.busy() && !document.hidden) picOf(...Q.shift()); setTimeout(go, 160); }; go();
+    const go = () => { if (st !== me || !Q.length) return; if (!rd.busy() && !document.hidden) { const [s, t] = Q.shift(); picOf(s, t); if (MJ.SidePanel && t !== 'K') MJ.SidePanel.warm({ s, t }); } setTimeout(go, 160); }; go();
   }
   function logRows(limit) {
     if (!st) return { rows: '', ply: 0 };

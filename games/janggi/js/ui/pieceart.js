@@ -49,6 +49,10 @@ MJ.PieceArt = (function () {
       if (auraCache.size > 160) auraCache.delete(auraCache.keys().next().value);
     }
     const k = r / rr;
+    if (mode === 'unit') {   // v4.70 발밑 빛은 납작한 타원뿐 → 그 둘레만 찍음 (빈 자리까지 칠하던 것의 6분의 1)
+      const x0 = Math.max(0, Math.floor((S / 2 - rr * 1.36) * Q)), x1 = Math.min(c.width, Math.ceil((S / 2 + rr * 1.36) * Q)), y0 = Math.floor((S / 2 + rr * 0.48) * Q), y1 = Math.min(c.height, Math.ceil((S / 2 + rr * 1.42) * Q));
+      g.drawImage(c, x0, y0, x1 - x0, y1 - y0, (x0 / Q - S / 2) * k, (y0 / Q - S / 2) * k, (x1 - x0) / Q * k, (y1 - y0) / Q * k); return;
+    }
     g.drawImage(c, -S / 2 * k, -S / 2 * k, S * k, S * k);
   }
   function auraRaw(g, r, side, mode, pulse) {
@@ -220,7 +224,7 @@ MJ.PieceArt = (function () {
     } catch (e) { B = null; }
     boxes.set(sp.sheet, B); return B;
   }
-  const BIGMEM = (navigator.deviceMemory || 4) >= 8, BAKE_CAP = MJ.LITE ? (BIGMEM ? 180e6 : 60e6) : 320e6; let bakeB = 0;   // 메모리가 넉넉한 폰(폴드7 등)은 한 판에 쓰는 동작을 모두 쥐고 있음
+  const BIGMEM = (navigator.deviceMemory || 4) >= 8, BAKE_CAP = MJ.LITE ? (BIGMEM ? 220e6 : 60e6) : 320e6; let bakeB = 0;   // 메모리가 넉넉한 폰(폴드7 등)은 한 판에 쓰는 동작을 모두 쥐고 있음
   function drop(k0) { const o = baked.get(k0); if (!o) return; if (o.hd) hdN--; bakeB -= o.b; baked.delete(k0); }
   function bakedFrame(sheet, sp, row, f, color, dS, bS, noWarm, hd) {
     dS = Math.round(dS * 2) / 2; bS = Math.round(bS); if (!dS && !bS) color = '';   // 외곽선·빛이 없으면 진영 색과 상관없음 → 두 진영이 한 장을 같이 씀

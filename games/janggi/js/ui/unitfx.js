@@ -17,6 +17,7 @@ MJ.UnitFX = (function () {
     const M = Math.max(a[0], a[1], a[2], 1), k = M < 200 ? 200 / M : 1;   // 너무 어두운 색은 밝혀서 (어두운 이펙트는 때처럼 보임)
     v = a.map(x => Math.min(255, Math.round(x * k / 32) * 32)); v.key = v.join(); if (rgbs.size > 200) rgbs.clear(); rgbs.set(c, v); return v;
   }
+  const bxs = new Map(), boxOf = k => { let b = bxs.get(k); if (!b) { const G = grays.get(k); if (!G) return []; b = MJ.Cells.boxes(G.data, G.width, C, C, 8, 1); bxs.set(k, b); } return b; };   // v4.70
   const grays = new Map();   // v4.68 회색 원본 픽셀은 한 번만 읽음 (gfx5.js 와 같은 이유)
   function tint(name, col) {
     if (!atlas) return null; const q = rgb(col), key = name + q.key; let c = tints.get(key); if (c) { tints.delete(key); tints.set(key, c); return c; }
@@ -83,8 +84,8 @@ MJ.UnitFX = (function () {
     let j = 0; for (let i = 0; i < S.fx.length; i++) {
       const p = S.fx[i]; p.t += dt; if (p.t >= p.life) continue; S.fx[j++] = p; if (p.t < 0 || !atlas) continue; const im = tint(p.k, p.col); if (!im) continue;
       const f = p.t / p.life * 8, k = Math.min(7, f | 0), fr = f - k, z = p.r; g.save(); g.translate(p.x, p.y); g.scale(1, p.sq); g.rotate(p.ang); if (p.flip) g.scale(1, -1);
-      g.globalAlpha = p.a * (k < 7 && !MJ.Perf.level() ? 1 - fr * 0.5 : 1); g.drawImage(im, k * C, 0, C, C, -z, -z, z * 2, z * 2);
-      if (k < 7 && !MJ.Perf.level()) { g.globalAlpha = p.a * fr; g.drawImage(im, (k + 1) * C, 0, C, C, -z, -z, z * 2, z * 2); }   // 칸 사이를 섞어 부드럽게
+      g.globalAlpha = p.a * (k < 7 && !MJ.Perf.level() ? 1 - fr * 0.5 : 1); const bx = boxOf(p.k); MJ.Cells.put(g, im, k * C, 0, C, C, bx[k], -z, -z, z * 2, z * 2);
+      if (k < 7 && !MJ.Perf.level()) { g.globalAlpha = p.a * fr; MJ.Cells.put(g, im, (k + 1) * C, 0, C, C, bx[k + 1], -z, -z, z * 2, z * 2); }   // 칸 사이를 섞어 부드럽게
       g.restore();
     } S.fx.length = j; g.restore();
   }
