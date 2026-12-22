@@ -1,0 +1,21 @@
+{
+ "name": "세미니의 페스티벌 놀이터",
+ "short_name": "페스티벌",
+ "start_url": "../../index.html",
+ "scope": "../../",
+ "display": "standalone",
+ "background_color": "#0b0a2c",
+ "theme_color": "#0b0a2c",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

@@ -9,13 +9,22 @@
   <meta name="theme-color" content="#0b0a2c">
   <title>🎪 주인장 세미니의 페스티벌 놀이터 🎈</title>
   <!--
-    사용한 자료 (모두 이 파일 안에 들어 있어서 별도 폴더가 필요 없음)
+    크리스마스 화면과 음악은 assets/hub 폴더에 있음 (폴더가 없어도 평소 화면으로 정상 작동)
+    크리스마스 화면 : 12월 1일 ~ 12월 31일 자동 적용. 주소 뒤에 ?season=xmas 또는 ?season=none 을 붙이면 미리보기
+    사용한 자료
     - 축제장 영상, 전구 간판, 게임 부스 6종, 풍선, 커튼 : 이 사이트를 위해 직접 만든 3D 렌더링
     - 렌더링에 쓴 돌바닥/나무/성벽 재질, 회전목마 말 모형 : Poly Haven (CC0, polyhaven.com)
     - 작은 3D 아이콘 : Microsoft Fluent Emoji (MIT License, Copyright (c) Microsoft Corporation)
     - 빛/불꽃 이펙트 : Kenney Particle Pack (CC0, www.kenney.nl)
+    - 음악과 효과음 : 직접 만든 음원 (캐럴은 저작권이 끝난 징글벨, 아름답게 장식하세, 위 위시 유 어 메리 크리스마스)
     - 간판 글꼴 : Jua (SIL Open Font License)
   -->
+  <meta name="description" content="장기, 땅따먹기, 핀볼, 디펜스까지! 원하는 게임을 골라 즐기는 세미니의 페스티벌 놀이터">
+  <meta property="og:title" content="세미니의 페스티벌 놀이터">
+  <meta property="og:description" content="원하는 게임을 골라 축제를 즐겨보세요!">
+  <link rel="icon" href="assets/hub/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/hub/icon-192.png">
+  <link rel="manifest" href="assets/hub/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -203,7 +212,7 @@
     .ticket:active { --sc: .97; }
     @media (hover: hover) { .ticket:hover { --lift: -8px; filter: brightness(1.14); } }
     .stage { position: relative; z-index: 2; aspect-ratio: 680 / 535; }
-    .stage img { width: 100%; height: 100%; }
+    .stage img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
     /* 천막 전구가 번갈아 반짝임 (그림 속 전구 위치에 맞춤) */
     .stage::before, .stage::after { content: ""; position: absolute; left: -4.83cqw; width: 109.44cqw; top: 7.85cqw; height: 7.8cqw; mix-blend-mode: screen; pointer-events: none; background: radial-gradient(circle, #fff 0 9%, rgba(255, 190, 80, .8) 18%, rgba(255, 130, 30, .3) 38%, transparent 60%) 0 50% / 12.16cqw 100%; animation: chase 1s steps(1) infinite; }
     .stage::after { left: 1.25cqw; width: 97.28cqw; animation-delay: -.5s; }
@@ -246,6 +255,29 @@
     @media (max-width: 380px) { .filter-tab { font-size: 14px; padding-inline: 5px; } .t-desc { font-size: 12px; } }
     @media (max-width: 350px) { .pass-luck { width: 86px; } .pass-main { padding: 14px 12px 14px 24px; gap: 8px; } .t-cta { font-size: 15px; } .avatar { width: 46px; height: 46px; font-size: 22px; } .counter { margin-inline: 4cqw; padding-inline: 5px; } .host-sign, .clock-sign { font-size: 13px; } }
 
+    /* 최근 플레이한 부스 */
+    .game-item.is-recent .tag { background: linear-gradient(180deg, #ff5f7c, #c40a30) padding-box, var(--brass) border-box; color: #fff; }
+
+    /* 소리 단추 */
+    .sound-btn { position: relative; flex-shrink: 0; width: 44px; height: 44px; margin: -3px 0; padding: 0; border-radius: 50%; border: 4px solid transparent; display: grid; place-items: center; background: radial-gradient(circle at 34% 24%, rgba(255, 190, 190, .5), transparent 44%) padding-box, linear-gradient(180deg, #b30f34, #4a0318) padding-box, var(--brass) border-box; box-shadow: 0 6px 16px rgba(0, 0, 20, .7); color: #fff2c4; }
+    .sound-btn svg { width: 24px; height: 24px; }
+    .sound-btn .waves { display: none; } .sound-btn.on .waves { display: block; } .sound-btn.on .mute { display: none; }
+    .sound-btn.on::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #ffd43b; animation: ping 2.2s ease-out infinite; pointer-events: none; }
+    @keyframes ping { from { transform: scale(1); opacity: .8; } to { transform: scale(1.5); opacity: 0; } }
+
+    /* ===== 크리스마스 ===== */
+    #snow-canvas { z-index: 30; }
+    .garland { display: none; position: absolute; z-index: 3; left: -3%; width: 106%; top: -26px; pointer-events: none; filter: drop-shadow(0 7px 6px rgba(0, 0, 20, .55)); }
+    .xmas .garland { display: block; }
+    .xmas .board { margin-top: 34px; padding-top: 40px; }
+    .xmas .back-photo { background: linear-gradient(180deg, rgba(8, 14, 54, .45), rgba(6, 20, 60, .62)), var(--img-bg) 50% 100% / cover no-repeat; }
+    .xmas .pass-main::before { background: repeating-linear-gradient(135deg, #d8102a 0 10px, #fff 10px 20px); }
+    .xmas .lucky-btn { background: linear-gradient(180deg, #5fe08f 0%, #14994e 46%, #06622f 54%, #15a052 100%); text-shadow: 0 2px 0 #04391b; box-shadow: 0 6px 0 #04391b, 0 14px 22px rgba(0, 0, 20, .5), 0 0 26px rgba(70, 255, 150, .35); }
+    .xmas .lucky-btn:active { box-shadow: 0 1px 0 #04391b; }
+    .xmas .welcome { color: #fffaf0; }
+    .xmas .best { top: -26px; }
+    @media (min-width: 700px) { .xmas .board { margin-top: 40px; padding-top: 74px; } .garland { top: -44px; left: -2%; width: 104%; } .xmas .best { top: -34px; } }
+
     /* 럭키 픽 */
     .game-item.is-picking .ticket { --sc: 1.05; filter: brightness(1.4) drop-shadow(0 0 18px #ffe066); }
     .game-item.is-lucky { animation: lucky-bounce 1s cubic-bezier(.3, 1.6, .5, 1) 3; z-index: 3; }
@@ -282,7 +314,7 @@
   <div id="intro" role="dialog" aria-label="페스티벌 입장">
     <div class="curtain left"></div><div class="curtain right"></div>
     <div class="intro-center">
-      <div class="intro-host">주인장 세미니가 초대합니다</div>
+      <div class="intro-host" id="intro-host">주인장 세미니가 초대합니다</div>
       <img class="intro-sign" data-a="sign0" alt="세미니의 페스티벌">
       <button type="button" class="intro-btn" id="intro-btn"><img data-a="tickets" alt="">입장하기</button>
       <div class="intro-hint">화면 아무 곳이나 눌러도 입장해요</div>
@@ -295,11 +327,14 @@
     <div class="beam b1" aria-hidden="true"></div><div class="beam b2" aria-hidden="true"></div>
     <div class="topbar">
       <span class="host-sign"><img data-a="crown" alt="">주인장 <b>세미니</b></span>
+      <button type="button" class="sound-btn" id="sound-btn" aria-pressed="false" aria-label="축제 소리 켜기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><g class="waves"><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></g><path class="mute" d="M16 9.5l5 5m0-5l-5 5"/></svg>
+      </button>
       <span class="clock-sign">축제 시각 <b id="clock">--:--</b></span>
     </div>
     <h1 class="title" aria-label="세미니의 페스티벌"><img data-a="sign0" alt=""><img class="sign-b" data-a="sign1" alt=""></h1>
     <canvas id="fount" aria-hidden="true"></canvas>
-    <p class="welcome">원하는 게임을 골라 축제를 즐겨보세요!</p>
+    <p class="welcome" id="welcome">원하는 게임을 골라 축제를 즐겨보세요!</p>
   </header>
 
   <!-- ================= 본문 ================= -->
@@ -310,7 +345,7 @@
         <span><img data-a="swords" alt="">삼국장기, 커스텀 장기 대국실 <b>상시 오픈</b></span>
         <span><img data-a="trophy" alt="">미니 스코어보드로 오늘의 <b>챔피언</b>을 가려보세요</span>
         <span><img data-a="bullseye" alt="">복불복 핀볼, 오늘 커피는 <b>누가</b> 살까?</span>
-        <span><img data-a="shield" alt="">미니멀티디펜스, 친구와 함께 <b>기지 사수!</b></span>
+        <span><img data-a="shield" alt="">미니멀티디펜스, 몰려오는 적에게서 <b>기지 사수!</b></span>
         <span><img data-a="slot" alt="">고민될 땐 <b>오늘의 럭키픽</b> 버튼을 눌러보세요</span>
       </div>
     </div>
@@ -332,6 +367,7 @@
     <!-- 메뉴 간판 -->
     <section class="board lit">
       <span class="chain c1"></span><span class="chain c2"></span>
+      <img class="garland" id="garland" alt="">
       <h2>페스티벌 게임 라운지</h2>
       <div class="controls">
         <div class="tabs" id="tabs">
@@ -401,7 +437,7 @@
       <div class="game-item" data-category="party" style="--n:5; --c1:#7a3df0; --c2:#b79bff; --c3:#4e22b0; --dk:#260f6b; --pt:#9a6cff;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/미니디펜스/index.html" target="_self" draggable="false">
-          <span class="tag">협동 방어</span>
+          <span class="tag">기지 방어</span>
           <div class="stage"><img data-a="b5" alt=""></div>
           <div class="counter"><h3 class="t-title">미니멀티디펜스</h3><p class="t-desc">적들의 공세를 막아내고 기지를 끝까지 지켜라!</p><span class="t-cta">방어선 입장</span></div>
         </a>
@@ -463,19 +499,42 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
       const rand = (a, b) => a + Math.random() * (b - a);
       const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
-      $$('img[data-a]').forEach(i => { i.src = A[i.dataset.a]; i.draggable = false; });
+      /* ============ 0. 계절 (12월은 크리스마스) ============ */
+      const HUB = 'assets/hub/';
+      const season = (() => { try { return new URLSearchParams(location.search).get('season'); } catch (e) { return null; } })();
+      const xmas = season ? season === 'xmas' : new Date().getMonth() === 11;
+      const XMAS_IMG = ['sign0', 'sign1', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'poster'];
+      if (xmas) {
+        document.body.classList.add('xmas');
+        const d = new Date(), day = d.getMonth() === 11 ? d.getDate() : 0;
+        const line = day && day < 24 ? `크리스마스까지 ${25 - day}일! 함께 축제를 즐겨요` : day === 24 ? '두근두근 크리스마스 이브예요!' : day > 25 ? '따뜻한 연말 보내세요!' : '메리 크리스마스!';
+        $('#welcome').textContent = line;
+        $('#intro-host').textContent = '메리 크리스마스! 세미니가 초대합니다';
+        $('#garland').onerror = function () { this.remove(); }; $('#garland').src = HUB + 'xmas/garland.webp';
+        const t = document.createElement('span'); t.innerHTML = `<img data-a="fx_star" alt="">${line} <b>메리 크리스마스</b>`; $('#ticker-move').prepend(t);
+      }
+
+      $$('img[data-a]').forEach(i => {
+        const k = i.dataset.a; i.draggable = false;
+        if (xmas && XMAS_IMG.includes(k)) { i.onerror = () => { i.onerror = null; i.src = A[k]; }; i.src = HUB + 'xmas/' + k + '.webp'; }
+        else i.src = A[k];
+      });
       ['bg', 'curt', 'plank'].forEach(k => document.documentElement.style.setProperty('--img-' + k, `url(${A[k]})`));
 
       /* 메인 영상 : 내장된 데이터를 파일처럼 만들어 재생 (재생이 막힌 기기에서는 정지 화면이 그대로 보임) */
       (function heroVideo() {
         const v = $('#hero-video'), d = window.FESTIVAL_VIDEO;
         if (!v || !d || reduceMotion) return;
-        const bin = atob(d), buf = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-        window.FESTIVAL_VIDEO = null;
-        v.src = URL.createObjectURL(new Blob([buf], { type: 'video/mp4' }));
-        v.addEventListener('playing', () => v.classList.add('on'), { once: true });
         const play = () => { const p = v.play(); if (p) p.catch(() => {}); };
+        const builtin = () => {
+          const bin = atob(d), buf = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+          v.src = URL.createObjectURL(new Blob([buf], { type: 'video/mp4' }));
+        };
+        window.FESTIVAL_VIDEO = null;
+        if (xmas) { v.addEventListener('error', () => { builtin(); play(); }, { once: true }); v.src = HUB + 'xmas/hero.mp4'; }
+        else builtin();
+        v.addEventListener('playing', () => v.classList.add('on'), { once: true });
         play();
         window.addEventListener('pointerdown', () => { if (v.paused) play(); }, { passive: true });
         document.addEventListener('visibilitychange', () => { if (!document.hidden && inView) play(); });
@@ -487,10 +546,10 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
       document.addEventListener('drop', e => e.preventDefault(), false);
 
       /* ============ 1. 풍선, 전광판 ============ */
-      const COLORS = ['#f0284a', '#ffd43b', '#12b5a6', '#ff8a1f', '#8b5cf6', '#ff5fa8'];
+      const COLORS = xmas ? ['#e0142c', '#ffd43b', '#0f9a4c', '#ffffff', '#e0142c', '#0f9a4c'] : ['#f0284a', '#ffd43b', '#12b5a6', '#ff8a1f', '#8b5cf6', '#ff5fa8'];
 
       (function balloons() {
-        const hues = [0, 38, 205, 275, 130, 320];
+        const hues = xmas ? [0, 130, 0, 38, 130, 0] : [0, 38, 205, 275, 130, 320];
         const img = (hue, st) => { const b = new Image(); b.src = A.ball; b.alt = ''; b.style.cssText = st + `;filter:hue-rotate(${hue}deg) saturate(1.15)`; return b; };
         const host = $('#balloons'), n = innerWidth < 700 ? 5 : 9;
         for (let i = 0; i < n; i++) {
@@ -501,6 +560,63 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
       })();
 
       (function ticker() { const m = $('#ticker-move'); m.innerHTML += m.innerHTML; })();
+
+      /* ============ 1-2. 눈 내리기 ============ */
+      (function snow() {
+        if (!xmas || reduceMotion) return;
+        const c = document.createElement('canvas'); c.id = 'snow-canvas'; c.className = 'layer'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
+        const g = c.getContext('2d'); let W, H, fl = [], last = 0, w0 = 0;
+        const dot = document.createElement('canvas'); dot.width = dot.height = 32; const dg = dot.getContext('2d'), gr = dg.createRadialGradient(16, 16, 1, 16, 16, 16);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.4, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); dg.fillStyle = gr; dg.fillRect(0, 0, 32, 32);
+        function size() {
+          W = innerWidth; H = innerHeight; c.width = W; c.height = H; c.style.width = W + 'px'; c.style.height = H + 'px';
+          if (W !== w0) { w0 = W; fl = Array.from({ length: Math.min(130, Math.round(W / 7)) }, () => { const z = Math.pow(Math.random(), 2.2); return { x: Math.random() * W, y: Math.random() * H, z, r: 3 + z * 11, v: .5 + z * 1.7, p: rand(0, 6), a: .45 + .4 * (1 - z) }; }); }
+        }
+        function step(ms) {
+          requestAnimationFrame(step);
+          if (document.hidden || ms - last < 28) return; last = ms;
+          g.clearRect(0, 0, W, H); const wind = Math.sin(ms / 6000) * .7;
+          for (const f of fl) { f.p += .025; f.y += f.v * 1.6; f.x += (wind + Math.sin(f.p) * .5) * (.5 + f.z); if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; } if (f.x > W + 12) f.x = -12; else if (f.x < -12) f.x = W + 12; g.globalAlpha = f.a; g.drawImage(dot, f.x - f.r / 2, f.y - f.r / 2, f.r, f.r); }
+        }
+        size(); window.addEventListener('resize', size); requestAnimationFrame(step);
+      })();
+
+      /* ============ 1-3. 축제 소리 ============ */
+      const SND = (function () {
+        const btn = $('#sound-btn');
+        let on = store.get('semini_hub_sound') !== 'off', ctx = null, out = null, noise = null, lastBoom = 0;
+        const music = new Audio(); music.loop = true; music.preload = 'none'; music.volume = .55; music.src = HUB + 'sound/' + (xmas ? 'christmas' : 'carousel') + '.mp3';
+        function ui(playing) { btn.classList.toggle('on', playing); btn.setAttribute('aria-pressed', playing ? 'true' : 'false'); btn.setAttribute('aria-label', playing ? '축제 소리 끄기' : '축제 소리 켜기'); }
+        music.addEventListener('playing', () => ui(true)); music.addEventListener('pause', () => ui(false));
+        function wake() {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+          if (!ctx) {
+            ctx = new AC(); out = ctx.createDynamicsCompressor(); out.connect(ctx.destination);
+            noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          }
+          if (ctx.state !== 'running') ctx.resume().catch(() => {});
+        }
+        function start() { if (!on) return; wake(); if (music.paused) { const p = music.play(); if (p) p.catch(() => ui(false)); } }
+        function stop() { music.pause(); if (ctx) ctx.suspend().catch(() => {}); }
+        const ok = () => on && ctx && ctx.state === 'running' && !document.hidden;
+        function tone(f, t, d, v, type = 'sine') { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .02); }
+        function hiss(t, d, v, f0, f1, type = 'lowpass') { const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; q.type = type; q.frequency.setValueAtTime(f0, t); q.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(q); q.connect(g); g.connect(out); s.start(t, Math.random() * .5); s.stop(t + d); }
+        const chime = (f, t, v) => { tone(f, t, 1.1, v); tone(f * 2.76, t, .45, v * .4); };
+        // 첫 터치 때 재생 시작 (브라우저가 터치 전 소리를 막기 때문)
+        const first = e => { if (e.target.closest && e.target.closest('#sound-btn')) return; start(); };
+        window.addEventListener('pointerup', first, { passive: true }); window.addEventListener('keydown', first);
+        btn.addEventListener('click', () => { on = music.paused; store.set('semini_hub_sound', on ? 'on' : 'off'); if (on) { start(); showToast('축제 소리를 켰어요'); } else { stop(); ui(false); showToast('축제 소리를 껐어요'); } });
+        let resume = false;
+        document.addEventListener('visibilitychange', () => { if (document.hidden) { resume = !music.paused; stop(); } else if (resume) start(); });
+        window.addEventListener('pagehide', stop);
+        return {
+          boom(type) { const n = performance.now(); if (!ok() || n - lastBoom < 260 || scrollY > innerHeight) return; lastBoom = n; const t = ctx.currentTime; hiss(t, .9, .16, 900, 90); tone(62, t, .5, .16); if (type === 'crackle' || type === 'willow') for (let i = 0; i < 12; i++) hiss(t + .25 + Math.random() * .8, .03, .05, 5000, 3000, 'highpass'); },
+          tick() { if (ok()) tone(1250, ctx.currentTime, .05, .10, 'triangle'); },
+          bell() { if (ok()) chime(1568, ctx.currentTime, .09); },
+          win() { if (ok()) [784, 988, 1175, 1568, 1976].forEach((f, i) => chime(f, ctx.currentTime + i * .1, .11)); },
+          enter() { if (!ok()) return; [1047, 1319, 1568].forEach((f, i) => chime(f, ctx.currentTime + i * .06, .1)); }
+        };
+      })();
 
       /* ============ 2. 불꽃 / 꽃가루 엔진 ============ */
       const FX = (function () {
@@ -598,7 +714,7 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
           for (let i = rockets.length - 1; i >= 0; i--) {
             const r = rockets[i], k = Math.min(1, ++r.t / r.dur), e = 1 - Math.pow(1 - k, 3), nx = r.sx + (r.tx - r.sx) * e, ny = r.sy + (r.ty - r.sy) * e;
             bctx.globalAlpha = .9; bctx.strokeStyle = r.pal[0]; bctx.lineWidth = 2.4; bctx.beginPath(); bctx.moveTo(r.x, r.y); bctx.lineTo(nx, ny); bctx.stroke(); put(bctx, 'fx_star', '#fff7d6', nx, ny, 26, .9);
-            r.x = nx; r.y = ny; if (k >= 1) { explode(nx, ny, r.pal, r.type); rockets.splice(i, 1); }
+            r.x = nx; r.y = ny; if (k >= 1) { explode(nx, ny, r.pal, r.type); SND.boom(r.type); rockets.splice(i, 1); }
           }
           drawParts(bctx, back); bctx.globalAlpha = 1;
 
@@ -708,7 +824,7 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
       }
       window.filterGames = function (category, btnEl) {
         $$('.filter-tab').forEach(t => t.classList.remove('active'));
-        if (btnEl) { btnEl.classList.add('active'); moveIndicator(btnEl); }
+        if (btnEl) { btnEl.classList.add('active'); moveIndicator(btnEl); SND.bell(); }
         let n = 0;
         $$('.game-item').forEach(item => {
           const show = category === 'all' || item.dataset.category === category;
@@ -747,7 +863,7 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
           const href = a.getAttribute('href');
           if (!href) return;
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; // 새 탭 열기는 기본 동작
-          e.preventDefault();
+          e.preventDefault(); SND.enter(); store.set('semini_hub_recent', href);
           const item = a.closest('.game-item');
           const c1 = item ? getComputedStyle(item).getPropertyValue('--c1').trim() : '#ec4899';
           const x = e.clientX || window.innerWidth / 2, y = e.clientY || window.innerHeight / 2;
@@ -761,7 +877,7 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
         });
       });
       // 뒤로가기로 돌아왔을 때 화면 복구
-      window.addEventListener('pageshow', () => { wipe.classList.remove('go'); });
+      window.addEventListener('pageshow', () => { wipe.classList.remove('go'); markRecent(); });
 
       /* ============ 10. 오늘의 럭키픽 (슬롯 연출) ============ */
       let picking = false;
@@ -786,7 +902,7 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
         function next() {
           items.forEach(i => i.classList.remove('is-picking'));
           const cur = items[step % items.length];
-          cur.classList.add('is-picking');
+          cur.classList.add('is-picking'); SND.tick();
           if (step >= totalSteps) {
             setTimeout(() => {
               cur.classList.remove('is-picking');
@@ -794,7 +910,7 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
               cur.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
               const r = cur.getBoundingClientRect();
               const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-              FX.confetti(130);
+              FX.confetti(130); SND.win();
               FX.explode(cx, cy, ['#fde047', '#fbbf24', '#ffffff'], 'ring');
               setTimeout(() => FX.launch(cx - 80, Math.max(60, cy - 160), { type: 'peony' }), 200);
               setTimeout(() => FX.launch(cx + 80, Math.max(60, cy - 180), { type: 'heart' }), 420);
@@ -813,7 +929,16 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
       };
 
       /* ============ 시작 ============ */
+      function markRecent() { // 마지막으로 놀았던 부스 표시
+        const last = store.get('semini_hub_recent');
+        $$('.game-item').forEach(i => {
+          const tag = $('.tag', i), me = !!last && $('a.ticket', i).getAttribute('href') === last;
+          if (!tag.dataset.t) tag.dataset.t = tag.textContent;
+          i.classList.toggle('is-recent', me); tag.textContent = me ? '최근 플레이' : tag.dataset.t;
+        });
+      }
       function init() {
+        markRecent();
         loadSavedNickname();
         tick(); setInterval(tick, 15000);
         $$('.game-item').forEach(i => i.classList.add('appear'));
