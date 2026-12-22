@@ -192,15 +192,9 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .lucky-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #6b0034; }
     .lucky-btn[disabled] .prize i { animation-duration: .45s; }
-    .dev-switch { align-self: flex-end; display: inline-flex; align-items: center; gap: 7px; padding: 5px 6px 5px 11px; border-radius: 999px; border: 0; background: rgba(11, 8, 40, .8); font-size: 11px; font-weight: 700; color: #d9cff5; margin-bottom: -6px; }
-    .knob-track { position: relative; width: 32px; height: 18px; border-radius: 999px; background: #6d5f9c; transition: background .25s; }
-    .knob-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
-    body.dev-mode-on .dev-switch { background: #7a3a00; color: #ffe9b8; }
-    body.dev-mode-on .knob-track { background: #ffb01f; }
-    body.dev-mode-on .knob-track::after { transform: translateX(14px); }
 
     /* ===== 5. 게임 부스 (3D 렌더링 그림 + 글자판) ===== */
-    #game-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 8px; padding: 6px 0 0; }
+    #game-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 8px; padding: 18px 0 0; }
     .game-item { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; container-type: inline-size; }
     .game-item::before { content: ""; position: absolute; left: -6%; right: -6%; bottom: -22px; height: 70px; border-radius: 50%; background: radial-gradient(closest-side, var(--c1), transparent); opacity: .5; }
     .game-item.appear { animation: card-in .6s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--n, 0) * 70ms); }
@@ -260,11 +254,6 @@
     .lucky-tag { position: absolute; top: -16px; left: 50%; z-index: 9; transform: translateX(-50%) scale(0); padding: 6px 16px 4px; border-radius: 999px; white-space: nowrap; font-family: var(--font-title); font-size: 17px; color: #fff; background: linear-gradient(180deg, #ff5f7c, #c40a30); border: 3px solid #fff0b8; box-shadow: 0 5px 14px rgba(0, 0, 20, .6); transition: transform .45s cubic-bezier(.3, 1.8, .5, 1); pointer-events: none; }
     .game-item.is-lucky .lucky-tag { transform: translateX(-50%) scale(1); }
 
-    /* DEV 링크 */
-    .dev-link { position: relative; display: none; align-items: center; justify-content: space-between; gap: 6px; margin: 0 5.4cqw; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #ffe9b8; background: rgba(11, 8, 40, .9); border: 2px dashed #ffb01f; }
-    .dev-link span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dev-tag { flex-shrink: 0; font-size: 10px; padding: 1px 6px; border-radius: 4px; background: #7a3a00; }
-    body.dev-mode-on .dev-link { display: flex; }
 
     footer { text-align: center; font-family: var(--font-cute); font-size: 15px; padding: 26px 0 6px; text-shadow: 0 2px 6px #0b0a2c; }
 
@@ -354,7 +343,6 @@
         <button type="button" class="lucky-btn" id="lucky-btn" onclick="luckyPick()"><span class="prize"><i></i></span>오늘의 럭키픽</button>
       </div>
     </section>
-    <button id="dev-toggle-btn" type="button" class="dev-switch" onclick="toggleDevMode()" aria-pressed="false"><span id="dev-toggle-label">DEV</span><span class="knob-track"></span></button>
 
     <!-- ================= 게임 부스 ================= -->
     <div id="game-grid">
@@ -366,7 +354,6 @@
           <div class="stage"><img data-a="b0" alt=""></div>
           <div class="counter"><h3 class="t-title">세미니 삼국장기</h3><p class="t-desc">삼국지의 호걸들과 펼치는 두뇌 전략 장기 대결!</p><span class="t-cta">대국실 입장</span></div>
         </a>
-        <a class="dev-link" href="games/삼국장기개발/index.html" target="_self" draggable="false"><span>삼국장기 개발버전</span><span class="dev-tag">DEV</span></a>
       </div>
 
       <!-- 2. 커스텀 장기 (BEST) -->
@@ -378,7 +365,6 @@
           <div class="stage"><img data-a="b1" alt=""></div>
           <div class="counter"><h3 class="t-title">커스텀 장기</h3><p class="t-desc">나만의 규칙으로 펼치는 황금빛 커스텀 장기 대국!</p><span class="t-cta">대국실 입장</span></div>
         </a>
-        <a class="dev-link" href="games/janggi개발/index.html" target="_self" draggable="false"><span>커스텀 장기 개발버전</span><span class="dev-tag">DEV</span></a>
       </div>
 
       <!-- 3. 미니삼국 땅따먹기 -->
@@ -389,7 +375,6 @@
           <div class="stage"><img data-a="b2" alt=""></div>
           <div class="counter"><h3 class="t-title">미니삼국 땅따먹기</h3><p class="t-desc">영토 점령과 긴장감 넘치는 전략 땅따먹기 대결!</p><span class="t-cta">전장 입장</span></div>
         </a>
-        <a class="dev-link" href="games/미니삼국 땅따먹기개발/index.html" target="_self" draggable="false"><span>땅따먹기 개발버전</span><span class="dev-tag">DEV</span></a>
       </div>
 
       <!-- 4. 미니 스코어보드 -->
@@ -400,7 +385,6 @@
           <div class="stage"><img data-a="b3" alt=""></div>
           <div class="counter"><h3 class="t-title">미니 스코어보드</h3><p class="t-desc">점수 계산과 승패 기록을 한눈에 간편하게!</p><span class="t-cta">스코어보드 열기</span></div>
         </a>
-        <a class="dev-link" href="games/점수개발/index.html" target="_self" draggable="false"><span>스코어보드 개발버전</span><span class="dev-tag">DEV</span></a>
       </div>
 
       <!-- 5. 복불복 핀볼 -->
@@ -411,7 +395,6 @@
           <div class="stage"><img data-a="b4" alt=""></div>
           <div class="counter"><h3 class="t-title">복불복 핀볼</h3><p class="t-desc">구슬 낙하 핀볼로 즐기는 심장 쫄깃 추첨 게임!</p><span class="t-cta">추첨장 입장</span></div>
         </a>
-        <a class="dev-link" href="games/pinball개발/index.html" target="_self" draggable="false"><span>복불복 핀볼 개발버전</span><span class="dev-tag">DEV</span></a>
       </div>
 
       <!-- 6. 미니멀티디펜스 -->
@@ -422,7 +405,6 @@
           <div class="stage"><img data-a="b5" alt=""></div>
           <div class="counter"><h3 class="t-title">미니멀티디펜스</h3><p class="t-desc">적들의 공세를 막아내고 기지를 끝까지 지켜라!</p><span class="t-cta">방어선 입장</span></div>
         </a>
-        <a class="dev-link" href="games/미니디펜스개발/index.html" target="_self" draggable="false"><span>멀티디펜스 개발버전</span><span class="dev-tag">DEV</span></a>
       </div>
     </div>
 
@@ -743,20 +725,6 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
       };
       window.addEventListener('resize', () => moveIndicator($('.filter-tab.active')));
 
-      /* ============ 7. DEV 모드 ============ */
-      function applyDevModeState(isOn) {
-        document.body.classList.toggle('dev-mode-on', isOn);
-        const btn = $('#dev-toggle-btn');
-        const label = $('#dev-toggle-label');
-        if (btn) btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-        if (label) label.textContent = isOn ? 'DEV ON' : 'DEV OFF';
-      }
-      window.toggleDevMode = function () {
-        const next = !document.body.classList.contains('dev-mode-on');
-        store.set('semini_hub_dev_mode', next ? 'true' : 'false');
-        applyDevModeState(next);
-      };
-
       /* ============ 8. 부스 3D 틸트 ============ */
       $$('.ticket').forEach(card => {
         card.addEventListener('pointermove', e => {
@@ -774,7 +742,7 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
 
       /* ============ 9. 입장 연출 + 이동 ============ */
       const wipe = $('#wipe');
-      $$('a.ticket, a.dev-link').forEach(a => {
+      $$('a.ticket').forEach(a => {
         a.addEventListener('click', e => {
           const href = a.getAttribute('href');
           if (!href) return;
@@ -847,7 +815,6 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
       /* ============ 시작 ============ */
       function init() {
         loadSavedNickname();
-        applyDevModeState(store.get('semini_hub_dev_mode') === 'true');
         tick(); setInterval(tick, 15000);
         $$('.game-item').forEach(i => i.classList.add('appear'));
         moveIndicator($('.filter-tab.active'));
