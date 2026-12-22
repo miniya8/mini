@@ -48,6 +48,18 @@ MJ.register('sfx', [
   { id: 'capture_joseon_H', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 5.4, dur: 0.94 },
   { id: 'capture_joseon_E', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 6.55, dur: 0.836 },
   { id: 'dance_joseon', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 0.0, dur: 1.437 },   // v4.48 조선 설화 영웅전 승리 춤
+  { id: 'transform_hanbok', buf: true, sprite: 'assets/audio/sfx/pack_hanbok.mp3', start: 0.0, dur: 1.75 },   // v4.69 한복 선녀단: 가야금·거문고·장구·북·징·대금 (코드로 만든 소리, tools/snd_hb_v469.py)
+  { id: 'move_hanbok', buf: true, sprite: 'assets/audio/sfx/pack_hanbok.mp3', start: 1.95, dur: 0.7 },
+  { id: 'capture_hanbok', buf: true, sprite: 'assets/audio/sfx/pack_hanbok.mp3', start: 2.85, dur: 1.1 },
+  { id: 'capture_hanbok_K', buf: true, sprite: 'assets/audio/sfx/pack_hanbok.mp3', start: 4.15, dur: 2.0 },
+  { id: 'capture_hanbok_R', buf: true, sprite: 'assets/audio/sfx/pack_hanbok.mp3', start: 6.35, dur: 1.15 },
+  { id: 'capture_hanbok_C', buf: true, sprite: 'assets/audio/sfx/pack_hanbok.mp3', start: 7.7, dur: 1.45 },
+  { id: 'capture_hanbok_H', buf: true, sprite: 'assets/audio/sfx/pack_hanbok.mp3', start: 9.35, dur: 1.25 },
+  { id: 'capture_hanbok_E', buf: true, sprite: 'assets/audio/sfx/pack_hanbok.mp3', start: 10.8, dur: 1.6 },
+  { id: 'capture_hanbok_A', buf: true, sprite: 'assets/audio/sfx/pack_hanbok.mp3', start: 12.6, dur: 1.3 },
+  { id: 'capture_hanbok_P', buf: true, sprite: 'assets/audio/sfx/pack_hanbok.mp3', start: 14.1, dur: 1.15 },
+  { id: 'dance_hanbok', buf: true, sprite: 'assets/audio/sfx/pack_hanbok.mp3', start: 15.45, dur: 3.5 },
+  { id: 'moon_hanbok', buf: true, sprite: 'assets/audio/sfx/pack_hanbok.mp3', start: 19.15, dur: 2.7 },
   { id: 'transform_splash', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 0.0, dur: 1.45 },   // v4.65 물총 여름 축제: 물보라·풍선·돌고래·비눗방울·오리·우쿨렐레 (코드로 만든 소리)
   { id: 'move_splash', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 1.65, dur: 0.6 },
   { id: 'capture_splash', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 2.45, dur: 1.0 },

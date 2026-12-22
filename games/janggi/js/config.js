@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.68.0',
+  version: '4.69.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -134,7 +134,7 @@ MJ.smallSheets = function () {
 /* v4.33 초·한 시트 합치기: 이 폴더의 스킨은 한(han) 쪽도 초(cho) 시트를 같이 씀.
    두 진영 그림은 같고 장기알 글자 색만 달라서, 장기알 프레임(변신 첫 장·복귀 끝 장)은 코드 장기알로 그림 (pieceart.js) */
 MJ.SHARED_SIDES = new Set(['base2', 'demon', 'dessert', 'doll2', 'greek', 'hero2', 'jujutsu', 'kof2', 'mukbang', 'origami', 'soccer2',
-  'bleach', 'gundam', 'wuxia', 'steampunk', 'zodiac', 'paladin', 'xmas', 'beasts', 'dragons', 'cards', 'halloween', 'magical', 'joseon', 'clockwork', 'splash'].map(n => 'assets/images/pieces/' + n + '/'));
+  'bleach', 'gundam', 'wuxia', 'steampunk', 'zodiac', 'paladin', 'xmas', 'beasts', 'dragons', 'cards', 'halloween', 'magical', 'joseon', 'clockwork', 'splash', 'hanbok'].map(n => 'assets/images/pieces/' + n + '/'));
 /* v4.43 동작마다 감상하기 좋은 속도 (초당 칸 수, '보통' 빠르기 기준)
  *  - 변신·필살기·포효·춤은 천천히, 달리기·탄환은 경쾌하게. 칸 수가 적거나 많은 시트도 전체 시간이 비슷하도록 최소·최대 초를 둠
  *  - 게임 판·극장·옆 확대 창·꾸미기 미리보기·컷인이 모두 이 표를 씀. 설정의 느리게/보통/빠르게는 여기에 곱해짐 */
@@ -151,6 +151,8 @@ MJ.animFps = function (sp, an) {
   return A.n / (R[2] ? Math.min(R[2], Math.max(R[1], t)) : t);
 };
 MJ.animDur = (sp, an) => (sp && sp.anims && sp.anims[an] ? sp.anims[an].n / MJ.animFps(sp, an) : 0);
+/* v4.69 이 스킨들의 복귀 그림은 변신을 거꾸로 한 것과 같음(픽셀로 확인) → 변신 줄을 거꾸로 읽어, 같은 그림을 두 번 준비하지 않음 */
+MJ.REV_SAME = new Set(['dessert', 'origami', 'steampunk', 'zodiac', 'paladin', 'xmas', 'beasts', 'dragons', 'cards', 'halloween', 'magical', 'joseon', 'clockwork', 'splash'].map(n => 'assets/images/pieces/' + n + '/'));
 MJ.spriteFor = (function () {
   let cache = new WeakMap(), small = null;
   return function (sp, side, type) {
@@ -172,6 +174,7 @@ MJ.spriteFor = (function () {
         if (!e.idle) r.idle = ['revert', e.anims.revert.n - 1];
         if (e.impact == null) r.impact = Math.max(1, Math.round(e.anims.attack.n * 0.55));
         if (shared) r.tokenCode = true;
+        if (MJ.REV_SAME.has(sp.base) && e.anims.revert.n === e.anims.transform.n && !e.anims.transform.map) { const n = e.anims.transform.n; r.anims = Object.assign({}, e.anims, { revert: { row: e.anims.transform.row, n, map: Array.from({ length: n }, (_, i) => n - 1 - i) } }); r.tokenFrames = Object.assign({}, e.tokenFrames, { revert: [0] }); }
       }
     } else {
       r = Object.assign({}, sp, { sheet: MJ.Assets ? MJ.Assets.fill(sp.sheet, { side, type }) : sp.sheet.replace('{side}', side).replace('{type}', type) });

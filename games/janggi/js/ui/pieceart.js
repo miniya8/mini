@@ -84,7 +84,7 @@ MJ.PieceArt = (function () {
       t = null;
       try {
         const A = sp.anims.dance || sp.anims.move, w = 60, h = 50, c = document.createElement('canvas'); c.width = w; c.height = h;
-        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(sheet, 0, A.row * sp.fh, sp.fw, sp.fh, 0, 0, w, h);
+        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(sheet, frameOf(A, 0) * sp.fw, A.row * sp.fh, sp.fw, sp.fh, 0, 0, w, h);
         const d = x.getImageData(0, 0, w, h).data;
         for (let y = 0; y < h && t === null; y++) { let n = 0; for (let i = 20; i < 40; i++) if (d[(y * w + i) * 4 + 3] > 120) n++; if (n >= 4) t = y / h; }   // 가운데(머리)만 봄 → 치켜든 무기는 빼고
       } catch (e) { t = null; }
@@ -144,20 +144,9 @@ MJ.PieceArt = (function () {
 
   /* 스프라이트 프레임 + 진영색 외곽선 + 빛을 한 번만 그려 두고 재사용 (시트 원본 크기 기준) */
   const baked = new Map();
-  /* v4.45.2 한 칸만 오려 둔 그림: 큰 시트(약 20~30MB)를 매 프레임 직접 그리면 휴대폰 그래픽 메모리를 오가며 멈칫함 */
-  const crops = new Map();
-  function crop(sheet, sp, row, f) {
-    const key = sp.sheet + '|' + row + '|' + f;
-    let c = crops.get(key);
-    if (c) { crops.delete(key); crops.set(key, c); return c; }
-    c = document.createElement('canvas'); c.width = sp.fw; c.height = sp.fh;
-    c.getContext('2d').drawImage(sheet, f * sp.fw, row * sp.fh, sp.fw, sp.fh, 0, 0, sp.fw, sp.fh);
-    crops.set(key, c); if (crops.size > 170) crops.delete(crops.keys().next().value);
-    return c;
-  }
   // 시트 한 칸 그리기 (휴대폰은 오려 둔 그림으로)
   function blit(g, sheet, sp, row, f, x, y, w, h) {
-    if (MJ.LITE) g.drawImage(crop(sheet, sp, row, f), x, y, w, h);
+    if (MJ.LITE) { const e = bakedFrame(sheet, sp, row, f, '', 0, 0, true, false), kx = w / sp.frameW, ky = h / sp.frameH; g.drawImage(e.c, x + (e.x - e.pad) * kx, y + (e.y - e.pad) * ky, (e.w + e.pad * 2) * kx, (e.h + e.pad * 2) * ky); }   // v4.69 탄환·폭발과 같은 그림을 함께 씀
     else g.drawImage(sheet, f * sp.fw, row * sp.fh, sp.fw, sp.fh, x, y, w, h);
   }
   // 빛 번짐: 휴대폰은 shadowBlur(아주 느림) 대신 작게 줄인 실루엣을 키워서 번지게 함
@@ -234,13 +223,13 @@ MJ.PieceArt = (function () {
   const BIGMEM = (navigator.deviceMemory || 4) >= 8, BAKE_CAP = MJ.LITE ? (BIGMEM ? 180e6 : 60e6) : 320e6; let bakeB = 0;   // 메모리가 넉넉한 폰(폴드7 등)은 한 판에 쓰는 동작을 모두 쥐고 있음
   function drop(k0) { const o = baked.get(k0); if (!o) return; if (o.hd) hdN--; bakeB -= o.b; baked.delete(k0); }
   function bakedFrame(sheet, sp, row, f, color, dS, bS, noWarm, hd) {
-    dS = Math.round(dS * 2) / 2; bS = Math.round(bS);
+    dS = Math.round(dS * 2) / 2; bS = Math.round(bS); if (!dS && !bS) color = '';   // 외곽선·빛이 없으면 진영 색과 상관없음 → 두 진영이 한 장을 같이 씀
     const key = sp.sheet + '|' + row + '|' + f + '|' + color + '|' + dS + '|' + bS + (hd ? '|H' : '');
     let e = baked.get(key);
     if (e) { baked.delete(key); baked.set(key, e); return e; }   // 최근 사용으로 갱신
     if (MJ.LITE && !noWarm) {   // 같은 줄의 나머지 칸 예약
-      const A = Object.values(sp.anims).find(a => a.row === row), n = A ? A.n : 0;
-      for (let i = 1; i < n && warmQ.length < 40; i++) warmQ.push([sheet, sp, row, (f + i) % n, color, dS, bS, true]);
+      const A = Object.values(sp.anims).find(a => a.row === row && (a.map ? a.map.includes(f) : f < a.n)), n = A ? A.n : 0, i0 = A && A.map ? A.map.indexOf(f) : f;
+      for (let i = 1; i < n && warmQ.length < 40; i++) warmQ.push([sheet, sp, row, frameOf(A, (i0 + i) % n), color, dS, bS, true]);
       if (!warmOn && warmQ.length) { warmOn = true; setTimeout(warm, 40); }
     }
     const pad = Math.ceil((dS + bS * 1.6 + 2) / 5) * 5, up = hd ? HD.up(sheet, f * sp.fw, row * sp.fh, sp.fw, sp.fh) : null, q = sp.fw / sp.frameW * (up ? 2 : 1), BX = up ? null : boxes.get(sp.sheet), bx = (BX && BX[row * BX.nc + f]) || [0, 0, sp.frameW, sp.frameH], z = sp.fw / sp.frameW, W = bx[2] + pad * 2, H = bx[3] + pad * 2;   // v4.45 시트를 줄여 들고 있으면 구운 그림도 같은 배율 (번짐·메모리 줄임)
@@ -303,18 +292,18 @@ MJ.PieceArt = (function () {
   }
   /* v4.68 한 판에 나올 동작을 시작 연출 동안 모두 미리 구워 둠.
      list = [{ skin, king, piece, r }] · idle() 이 true 일 때만 조금씩 (한 번에 4ms) → 대국 중에는 구워 둔 그림을 찍기만 함 */
-  const FIRST = ['transform', 'move', 'revert', 'attack', 'ranged', 'ult', 'hit', 'death', 'proj', 'proj2', 'boom', 'boom2', 'boom3'], LATER = ['awake', 'batk', 'bidle', 'datk'];   // 춤·도발처럼 가끔 나오는 것은 그때 (메모리 절약)
+  const FIRST = ['transform', 'move', 'revert', 'attack', 'ranged', 'ult', 'hit', 'death', 'proj', 'proj2', 'boom', 'boom2', 'boom3', 'trail'], LATER = ['awake', 'batk', 'bidle', 'datk'];   // 춤·도발처럼 가끔 나오는 것은 그때 (메모리 절약)
   let preN = 0; const preInfo = { left: 0, made: 0 };
   function prebake(list, idle, end) {
     const me = ++preN, jobs = [], seen = new Set(), au = MJ.Store.get().settings.aura !== false; preInfo.left = preInfo.made = 0;
     const its = list.map(it => { const king = it.piece.t === 'K' ? it.king : null, sk = king ? kingAsSkin(king) : it.skin, sp = sk && sk.sprite ? MJ.spriteFor(sk.sprite, it.piece.s, it.piece.t) : null; return sp ? Object.assign({ sp }, it) : null; }).filter(Boolean);
     const add = (it, names) => names.forEach(an => {
-      const { sp, r, piece } = it, A = sp.anims[an]; if (!A) return; const S = MJ.CONFIG.sides[piece.s], sc = S.aura || S.color, fly = /^(proj|boom)/.test(an);
+      const { sp, r, piece } = it, A = sp.anims[an]; if (!A) return; const S = MJ.CONFIG.sides[piece.s], sc = S.aura || S.color, fly = /^(proj|boom|trail)/.test(an);
       for (let i = 0; i < A.n; i++) {
         const f = frameOf(A, i), tk = isTokenFrame(sp, an, f); if (tk && sp.tokenCode) continue;
-        const k = (r * 2 * 1.04) / sp.tokenDiam * (tk ? 1 : (MJ.CONFIG.unitScale || 1)), a = au && !fly, [dS, bS] = edge(r, k, !tk && !NOBODY.includes(an) && a, tk, a), key = [sp.sheet, A.row, f, sc, Math.round(dS * 2), Math.round(bS)].join('|');
+        const k = (r * 2 * 1.04) / sp.tokenDiam * (tk ? 1 : (MJ.CONFIG.unitScale || 1)), a = au && !fly, [dS, bS] = edge(r, k, !tk && !NOBODY.includes(an) && a, tk, a), z0 = !Math.round(dS * 2) && !Math.round(bS), key = [sp.sheet, A.row, f, z0 ? '' : sc, Math.round(dS * 2), Math.round(bS)].join('|');
         if (!seen.has(key)) { seen.add(key); jobs.push(() => { const sh = MJ.Assets.img(sp.sheet); if (sh && bakeB < BAKE_CAP * 0.88) { bakedFrame(sh, sp, A.row, f, sc, dS, bS, true, false); preInfo.made++; } }); }
-        if (an === 'hit') jobs.push(() => { const sh = MJ.Assets.img(sp.sheet); if (sh && MJ.LITE) crop(sh, sp, A.row, f); });   // 맞는 순간 번쩍임에 쓰는 칸
+        if (an === 'hit') jobs.push(() => { const sh = MJ.Assets.img(sp.sheet); if (sh) bakedFrame(sh, sp, A.row, f, '', 0, 0, true, false); });   // 맞는 순간 번쩍임에 쓰는 칸
       }
     });
     its.forEach(it => { jobs.push(() => { const sh = MJ.Assets.img(it.sp.sheet); if (sh) { scan(sh, it.sp); const sp = it.sp, k = (it.r * 2 * 1.04) / sp.tokenDiam * (MJ.CONFIG.unitScale || 1); badgeY(sh, sp, it.r, k); } });
@@ -322,6 +311,7 @@ MJ.PieceArt = (function () {
         const t = document.createElement('canvas').getContext('2d'), { r, piece } = it; if (au) { for (let i = 0; i < 5; i++) aura(t, r, piece.s, 'unit', i / 4); badge(t, 0, 0, Math.max(7, r * 0.55), piece.s); }
         const king = piece.t === 'K' ? it.king : null, an = it.sp.tokenCode && Object.keys(it.sp.anims).find(n => isTokenFrame(it.sp, n, frameOf(it.sp.anims[n], 0))); if (an) tokenPic(t, 0, 0, r, piece, { skin: it.skin, king: it.king, tokenSkin: it.tokenSkin, anim: [an, 0], aura: au, glowPulse: 0.5 }, king);
       }); add(it, FIRST); });
+    its.forEach(it => (it.sp.preFlat || []).forEach(an => { const sp = it.sp, A = sp.anims[an]; if (A) for (let i = 0; i < A.n; i++) jobs.push(() => { const sh = MJ.Assets.img(sp.sheet); if (sh) bakedFrame(sh, sp, A.row, frameOf(A, i), '', 0, 0, true, false); }); }));   // 강강술래처럼 연출이 직접 쓰는 동작
     its.forEach(it => add(it, LATER));
     const step = () => {
       if (me !== preN) return; if (document.hidden || (idle && !idle())) return void setTimeout(step, 120);
@@ -592,12 +582,12 @@ MJ.PieceArt = (function () {
       const A = sp.anims[an];
       if (!anim && king.headBox) {   // v4.43 용에 탄 왕처럼 얼굴이 작은 시트: 얼굴 둘레만 크게 [가운데 x, 가운데 y, 한 변]
         const [bx, by, bs] = king.headBox, z = sp.fw / sp.frameW;
-        g.drawImage(sheet, (fi * sp.frameW + bx - bs / 2) * z, (A.row * sp.frameH + by - bs / 2) * z, bs * z, bs * z, 0, 0, w, h);
+        g.drawImage(sheet, (frameOf(A, fi) * sp.frameW + bx - bs / 2) * z, (A.row * sp.frameH + by - bs / 2) * z, bs * z, bs * z, 0, 0, w, h);
         return;
       }
       const k = (w * 1.05) / (sp.frameW === 240 ? 150 : sp.frameH); // 240x200 시트도 예전(200x150)과 같은 크기로
       const dw = sp.frameW * k, dh = sp.frameH * k;
-      blit(g, sheet, sp, A.row, fi, (w - dw) / 2, (h - dh) / 2 + h * 0.04, dw, dh);
+      blit(g, sheet, sp, A.row, frameOf(A, fi), (w - dw) / 2, (h - dh) / 2 + h * 0.04, dw, dh);
       return;
     }
     if (sp && g.canvas && MJ.Assets.onLoad) {
@@ -617,5 +607,5 @@ MJ.PieceArt = (function () {
     g.shadowBlur = 0;
   }
 
-  return { prebake, _pre: () => Object.assign({ n: baked.size, mb: Math.round(bakeB / 1e6) }, preInfo), frameOf, isTokenFrame, draw, portrait, shapePath, glyphOf, aura, badge, crop, blit };
+  return { prebake, _pre: () => Object.assign({ n: baked.size, mb: Math.round(bakeB / 1e6) }, preInfo), frameOf, isTokenFrame, draw, portrait, shapePath, glyphOf, aura, badge, blit };
 })();

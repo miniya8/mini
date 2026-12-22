@@ -153,7 +153,7 @@ MJ.GFX2 = (function () {
 
   /* ---------- 5) 장군 이펙트: 스킨 컨셉대로 ---------- */
   const STYLE = { warlord: 'flame', dragons: 'flame', demon: 'flame', mukbang: 'flame', halloween: 'ghost', kof2: 'flame',
-    wuxia: 'ink', origami: 'paper', jujutsu: 'chain', bleach: 'chain', paladin: 'holy', greek: 'holy', beasts: 'petal', joseon: 'petal', zodiac: 'stars',
+    wuxia: 'ink', origami: 'paper', jujutsu: 'chain', bleach: 'chain', paladin: 'holy', greek: 'holy', beasts: 'petal', joseon: 'petal', hanbok: 'petal', zodiac: 'stars',
     magical: 'ribbon', hero2: 'ribbon', doll2: 'ribbon', dessert: 'ribbon', clockwork: 'notes', splash: 'ribbon', steampunk: 'gears', cards: 'cards', soccer2: 'ball', base2: 'ball', xmas: 'ribbon', gundam: 'bolt', classic: 'bolt' };
   function skinOfPiece(S, idx) {
     const p = S.board[idx]; if (!p) return null;
