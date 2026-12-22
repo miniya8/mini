@@ -820,11 +820,12 @@ MJ.UI = (function () {
   function openSettings() { show('settings'); renderSettings(); }
   /* v4.59 묶음 탭 + 화면 묶음 설정(화려하게·보통·가볍게) */
   let setTab = 'screen';
-  const SET_ON = { unitFx: true, envProps: true, pieceHD: true, particles: true, tween: true, bloom: true, unitShadow: true, unitLight: true, relief: true, weatherFx: true, liveBg: true, menuStage: true, screenFx: true, scars: true, dayCycle: true, crisisFx: true, aura: true, camera: true, boardFrame: true, gfx: 'ultra' };
+  /* v4.67 그림자·빛 번짐·빛 비침·판 굴곡은 대국 그리기에서 아예 뺐음 (설정 없음). 첫 기본값은 '빠르게' (storage.js FAST 와 같게) */
+  const SET_ON = { unitFx: true, envProps: true, pieceHD: true, particles: true, tween: true, weatherFx: true, liveBg: true, screenFx: true, scars: true, dayCycle: true, crisisFx: true, aura: true, camera: true, boardFrame: true, gfx: 'ultra' };
   const SET_PRESET = {
-    fancy: { icon: '🎆', name: '화려하게', desc: '모든 효과를 켜요', set: SET_ON },
-    normal: { icon: '✨', name: '보통', desc: '판이 잘 보이게 조금 줄여요', set: Object.assign({}, SET_ON, { unitLight: false, relief: false, weatherFx: false, scars: false }) },
-    light: { icon: '🍃', name: '가볍게', desc: '폰이 느리거나 뜨거울 때', set: Object.assign({}, SET_ON, { pieceHD: false, particles: false, tween: false, bloom: false, unitShadow: false, unitLight: false, relief: false, weatherFx: false, liveBg: false, menuStage: false, screenFx: false, scars: false, dayCycle: false, gfx: 'normal' }) },
+    fancy: { icon: '🎆', name: '화려하게', desc: '날씨·입자까지 모두 켜요', set: SET_ON },
+    normal: { icon: '⚡', name: '빠르게', desc: '공격 연출은 그대로, 잔효과만 빼요', set: Object.assign({}, SET_ON, MJ.FAST) },
+    light: { icon: '🍃', name: '가장 가볍게', desc: '폰이 느리거나 뜨거울 때', set: Object.assign({}, SET_ON, MJ.FAST, { pieceHD: false, liveBg: false, screenFx: false, dayCycle: false, envProps: false, gfx: 'normal' }) },
   };
   const presetOf = S => Object.keys(SET_PRESET).find(k => Object.entries(SET_PRESET[k].set).every(([n, v]) => (n === 'gfx' ? (S.gfx === 'normal' ? 'normal' : 'ultra') === v : (S[n] !== false) === v)));
   function renderSettings() {
@@ -861,10 +862,6 @@ MJ.UI = (function () {
       pick(`🖼️ 기물 그림 품질`, [{ v: 'high', label: '고화질' }, { v: 'light', label: '가볍게' }], S.sheetQuality === 'light' ? 'light' : 'high', v => { S.sheetQuality = v; MJ.Store.save(); toast('다음에 게임을 켤 때 적용돼요', 2600); }, '가볍게 = 메모리 1/4 · 다음에 켤 때 적용');
       sw('🔍 기물 고화질', 'pieceHD', 'PC·큰 화면에서 캐릭터를 더 또렷하게');
       sw('🎞️ 동작 중간 그림', 'tween', '움직임이 2배 부드러워요');
-      sw('🌟 이펙트 빛 번짐', 'bloom');
-      sw('👤 캐릭터 모양 그림자', 'unitShadow');
-      sw('🔦 싸우는 캐릭터에 빛 비침', 'unitLight');
-      sw('🪵 폭발 빛에 반응하는 판', 'relief');
       sw('✨ 눈·꽃잎 같은 입자', 'particles');
       sw('⚙️ 느려지면 입자 자동으로 줄이기', 'autoQ');
       sec('화면 크기');

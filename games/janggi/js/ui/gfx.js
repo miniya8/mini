@@ -38,7 +38,7 @@ MJ.GFX = (function () {
   function endFx(rd, win) {
     const cv = rd && rd.canvas; if (!cv) return;
     if (win) { fireworks(rd, 6); return; }
-    if (!on()) return;
+    return;   // v4.67 잿빛은 css(body.fx-defeat .board-wrap::after) 한 겹으로
     cv.style.transition = 'filter 1.6s'; cv.style.filter = 'grayscale(.65) brightness(.82)';
     setTimeout(() => { if (cv.style.filter.indexOf('grayscale') >= 0) cv.style.filter = ''; setTimeout(() => { cv.style.transition = ''; }, 1700); }, 4200);
   }
@@ -118,7 +118,7 @@ MJ.GFX = (function () {
       g.beginPath(); g.arc(p.x, p.y, Math.max(1, r), 0, TAU); g.stroke(); });
     // 1) 광원
     S.lights = S.lights.filter(l => (l.t += dt) < l.life);
-    S.lights.forEach(l => { const u = l.t / l.life, a = u < 0.12 ? u / 0.12 : 1 - (u - 0.12) / 0.88; g.globalAlpha = l.a * a * 0.5; const r = l.r * (0.8 + u * 0.4); g.drawImage(glow(l.col), l.x - r, l.y - r, r * 2, r * 2); });
+    if (!(rd.canvas && rd.canvas.id === 'gameCanvas')) S.lights.forEach(l => { const u = l.t / l.life, a = u < 0.12 ? u / 0.12 : 1 - (u - 0.12) / 0.88; g.globalAlpha = l.a * a * 0.5; const r = l.r * (0.8 + u * 0.4); g.drawImage(glow(l.col), l.x - r, l.y - r, r * 2, r * 2); });
     // 5) 장군 에너지선
     if (Sb.checkIdx >= 0 && Sb.board[Sb.checkIdx] && MJ.Rules) {
       const kp = Sb.board[Sb.checkIdx], bk = Sb.checkIdx + '|' + key;

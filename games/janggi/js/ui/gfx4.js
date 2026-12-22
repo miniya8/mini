@@ -125,7 +125,7 @@ MJ.GFX4 = (function () {
   }
   const point = (rd, x, y, col, k, r) => { if (!on()) return; const P = st(rd).pts; if (P.length < 4) P.push({ x, y, col, k, r }); };   // 날아가는 탄환처럼 한 장짜리 빛
   const frameStart = rd => { const S = states.get(rd); if (S) { S.prev = S.pts; S.pts = []; } };
-  const glint = (rd, x, y, col, cell) => { if (!on()) return; const S = st(rd); S.lights.push({ x, y: y - cell * 0.3, col, t: performance.now(), life: 480, k: 0.42, r: cell * 2.2 }); if (S.lights.length > 4) S.lights.shift(); };   // 기물을 놓는 순간
+  const glint = (rd, x, y, col, cell) => { if (!lightOn()) return; const S = st(rd); S.lights.push({ x, y: y - cell * 0.3, col, t: performance.now(), life: 480, k: 0.42, r: cell * 2.2 }); if (S.lights.length > 4) S.lights.shift(); };   // 기물을 놓는 순간
 
   /* ---------- 4) 빛에 반응하는 장기판 ---------- */
   const Rl = { gl: null, cv: null, dead: false, gen: -1, ready: -1, w: 0, h: 0, u: null };

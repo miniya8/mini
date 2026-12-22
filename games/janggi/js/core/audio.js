@@ -42,7 +42,7 @@ MJ.Audio = (function () {
     }
     irs.set(kind, b); return b;
   }
-  function setRoom(k, kind) { room = k == null ? 0.25 : k; if (kind && SPACE[kind]) space = kind; if (rev) { rev.wet.gain.value = room; if (rev.kind !== space) { rev.kind = space; try { rev.cv.buffer = impulse(ctx, space); } catch (e) {} } } }
+  function setRoom(k, kind) { room = k == null ? 0.25 : k; if (kind && SPACE[kind]) space = kind; if (!rev && ctx && master && S().spaceSound !== false) { try { reverb(ctx); } catch (e) {} } if (rev) { rev.wet.gain.value = room; if (rev.kind !== space) { rev.kind = space; try { rev.cv.buffer = impulse(ctx, space); } catch (e) {} } } }
   function reverb(c) {
     if (rev) return rev;
     const cv = c.createConvolver(), inp = c.createGain(), wet = c.createGain(); cv.buffer = impulse(c, space); wet.gain.value = room;

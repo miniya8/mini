@@ -259,7 +259,8 @@ MJ.GFX2 = (function () {
   }
   /* 장군 순간 색 대비 ↑ (아주 짧게, 판 그림만 — CSS 필터) */
   function pulse(rd) {
-    const cv = rd.canvas; if (!cv || cv.id !== 'gameCanvas' || set().camera === false) return;
+    return;   // v4.67 화면 전체 색 필터 뺌
+    const cv = rd.canvas;
     if (cv.style.filter && cv.style.filter.indexOf('grayscale') >= 0) return;
     cv.style.filter = 'saturate(1.35) contrast(1.12) brightness(1.04)';
     setTimeout(() => { if (cv.style.filter.indexOf('saturate(1.35)') >= 0) cv.style.filter = ''; }, 420);

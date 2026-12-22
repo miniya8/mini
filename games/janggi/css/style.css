@@ -627,8 +627,8 @@ input, textarea { user-select: text; -webkit-user-select: text; }
   20%, 80% { transform: translate(calc(var(--sh) * .4), calc(var(--sh) * -.3)); }
   30%, 50%, 70% { transform: translate(calc(var(--sh) * -.8), calc(var(--sh) * .5)); }
   40%, 60% { transform: translate(calc(var(--sh) * .8), calc(var(--sh) * -.5)); } }
-body.fx-defeat #gameCanvas { filter: grayscale(.85) brightness(.7) contrast(1.1); transition: filter 1.4s ease; }
-#gameCanvas { transition: filter .6s ease; }
+body.fx-defeat .board-wrap::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(38,40,50,.62); animation: defIn 1.4s ease; }
+@keyframes defIn { from { opacity: 0; } }
 body.fx-celebrate .modal { background: rgba(0,0,0,.32); }
 body.fx-celebrate .modal .box { box-shadow: 0 0 0 2px rgba(255,211,77,.6), 0 0 50px rgba(255,190,60,.45), 0 20px 60px rgba(0,0,0,.6); }
 body.fx-defeat .modal .box { box-shadow: 0 0 0 1px rgba(255,60,60,.35), 0 0 40px rgba(120,0,0,.5); }
@@ -2224,7 +2224,7 @@ body.vs-cover #app { visibility: hidden; }   /* 덮여 있는 동안 뒤 화면�
 }
 
 /* v4.64 층 나누기 (renderer.js): 판·기물 층은 원래 캔버스 아래에 겹쳐 둠 */
-.board-wrap > .bd-lay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.board-wrap > .bd-lay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transform-origin: 0 0; will-change: transform; }
 .board-wrap > #gameCanvas { position: relative; }
 .strip.turn .sbadge { animation: sbpulse2 1.2s ease-in-out infinite; } @keyframes sbpulse2 { 50% { transform: scale(1.12); } }
 

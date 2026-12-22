@@ -2,6 +2,8 @@
  * 저장소 — 꾸미기 설정, 환경설정, 전적을 브라우저에 저장
  * 저장 구조가 바뀌면 version 을 올리고 migrate 에 처리 추가
  * ========================================================= */
+/* v4.67 기본으로 꺼 두는 잔효과: 입자(눈·꽃잎) · 동작 중간 그림 만들기 · 날씨 · 타격 자국 */
+MJ.FAST = { particles: false, tween: false, weatherFx: false, scars: false };
 MJ.Store = (function () {
   const KEY = 'miniCustomJanggi.save';
   const VERSION = 1;
@@ -80,6 +82,7 @@ MJ.Store = (function () {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* 무시 */ }
     data = validate(deepMerge(defaults(), saved));
+    if (!data.settings.fast467) { Object.assign(data.settings, MJ.FAST); data.settings.fast467 = 1; save(); }   // v4.67 한 번만: 예전 설정이 저장된 기기도 '빠르게'로 (그 뒤에 직접 켠 것은 그대로)
     return data;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* 저장 불가 환경 */ } }

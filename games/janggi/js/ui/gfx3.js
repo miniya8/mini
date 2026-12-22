@@ -92,8 +92,8 @@ MJ.GFX3 = (function () {
   function impact(rd, x, y, col, tier, cell) {
     if (!on()) return;
     const S = st(rd), now = performance.now();
-    S.lights.push({ x, y, col, t: now, life: 300 + tier * 90, r: cell * (1.9 + tier * 0.8), a: 0.55 + tier * 0.15 }); if (S.lights.length > 3) S.lights.shift();
-    if (tier >= 2 && set().gfx !== 'normal' && set().camera !== false) { S.warp = { x, y, t: now, life: tier >= 3 ? 620 : 460, r: cell * (tier >= 3 ? 5.2 : 3.6), a: tier >= 3 ? 1 : 0.65 }; if (tier >= 3) MJ.Audio.play('warp', { vol: 0.35, wet: 0.8 }); }
+    if (!(rd.canvas && rd.canvas.id === 'gameCanvas')) S.lights.push({ x, y, col, t: now, life: 300 + tier * 90, r: cell * (1.9 + tier * 0.8), a: 0.55 + tier * 0.15 }); if (S.lights.length > 3) S.lights.shift();
+    if (tier >= 2 && set().gfx !== 'normal' && set().camera !== false) { if (tier >= 3) MJ.Audio.play('warp', { vol: 0.35, wet: 0.8 }); }
   }
   /* 판 그림을 고리 조각으로 나눠 안팎으로 밀어 그림 (src = 이미 그려 둔 판 한 장) */
   function warp(rd, g, src, now, W, H) {
