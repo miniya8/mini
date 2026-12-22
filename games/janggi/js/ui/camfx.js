@@ -58,5 +58,9 @@ MJ.CamFX = (function () {
     e.animate([{ transform: 'translate(-50%,-50%) scale(3) rotate(-10deg)', opacity: 0, easing: 'cubic-bezier(.2,1.5,.4,1)' }, { transform: 'translate(-50%,-50%) scale(1) rotate(-4deg)', opacity: 1, offset: 0.16 }, { transform: 'translate(-50%,-50%) scale(1.06) rotate(-4deg)', opacity: 1, offset: 0.8 }, { transform: 'translate(-50%,-90%) scale(1.1) rotate(-4deg)', opacity: 0 }], { duration: 1500, fill: 'both' }); setTimeout(() => e.remove(), 1520);
     try { MJ.Audio.play('thunder', { vol: 0.4 }); } catch (x) {}
   }
-  return { bars, panels, crack, word };
+  function tag(w, txt, big) {   // v4.74 '치명타!' '필살!' — 왼쪽 위 모서리에 비스듬히 미끄러져 들어옴
+    if (!w) return; const o = w.querySelector('.ctag'); if (o) o.remove(); const e = document.createElement('div'); e.className = 'ctag' + (big ? ' big' : ''); e.innerHTML = '<b></b>'; e.firstChild.textContent = txt; w.appendChild(e);
+    e.animate([{ transform: 'translateX(-110%) rotate(-6deg)', easing: 'cubic-bezier(.1,1.2,.3,1)' }, { transform: 'translateX(0) rotate(-6deg)', offset: 0.18 }, { transform: 'translateX(2%) rotate(-6deg)', opacity: 1, offset: 0.78 }, { transform: 'translateX(14%) rotate(-6deg)', opacity: 0 }], { duration: 1250, fill: 'both' }); setTimeout(() => e.remove(), 1270);
+  }
+  return { bars, panels, crack, word, tag };
 })();

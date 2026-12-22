@@ -153,3 +153,14 @@ function kakaoTip() {
   try { if (localStorage.getItem('mj-kakao-tip')) return; localStorage.setItem('mj-kakao-tip', '1'); } catch (e) { return; }
   setTimeout(() => MJ.UI && MJ.UI.toast && MJ.UI.toast('카카오톡 화면에 맞췄어요 · 아래가 잘리면 설정 → 📏 화면 아래 여백'), 2500);
 }
+
+/* v4.74 앱 저장소(sw.js) 켜기: 다음부터 인터넷을 기다리지 않고 바로 켜짐 */
+(function () {
+  if (!('serviceWorker' in navigator) || window.top !== window || !(location.protocol === 'https:' || /[?&]sw=1/.test(location.search))) return;
+  window.addEventListener('load', () => setTimeout(() => {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => {
+      const L = [...document.querySelectorAll('script[src*="?v="],link[rel=stylesheet][href*="?v="]')].map(n => n.src || n.href).filter(u => u.startsWith(location.origin)).concat(new URL('js/ui/tween_worker.js?v=' + MJ.CONFIG.version, location.href).href);
+      if (r.active) r.active.postMessage({ keep: L });
+    }).catch(() => {});
+  }, 2500));
+})();

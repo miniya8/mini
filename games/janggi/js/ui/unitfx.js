@@ -42,9 +42,10 @@ MJ.UnitFX = (function () {
     else if (t === 'R') add(rd, 'skirt', x, y, c * 0.95, { sq: 0.5, col, a: 0.6, life: 0.55 });
     else if (t === 'K') add(rd, 'royal', x, y, c * 0.95, { sq: 0.6, col: '#ffd45a', a: 0.8, life: 0.7 });
   }
+  const spark = (rd, x, y, r, col, k, life) => { if (MJ.Glow && rd.canvas && rd.canvas.id === 'gameCanvas') MJ.Glow.light(x, y, r, col, k, life); };   // v4.74 놓는 자리·장군 받은 궁에 퍼지는 빛
   /* 도착 (잡지 않은 수) */
   function land(rd, m, piece, side, L) {
-    if (!on()) return; const c = rd.cell(), [x, y0] = rd.toXY(m.to), [fx, fy] = rd.toXY(m.from), y = y0 + c * 0.26, col = colOf(L, side, piece.t), an = Math.atan2(y0 - fy, x - fx), t = piece.t;
+    if (!on()) return; const c = rd.cell(), [x, y0] = rd.toXY(m.to), [fx, fy] = rd.toXY(m.from), y = y0 + c * 0.26, col = colOf(L, side, piece.t), an = Math.atan2(y0 - fy, x - fx), t = piece.t; spark(rd, x, y0, c * 1.5, col, 0.5, 0.42);
     if (t === 'R') add(rd, 'cone', x - Math.cos(an) * c * 0.1, y0 - Math.sin(an) * c * 0.1, c * 1.25, { ang: an, col, life: 0.5 });
     else if (t === 'C') { add(rd, 'skirt', x, y, c * 1.35, { sq: 0.5, col: '#e2cda8', a: 0.8, life: 0.75 }); add(rd, 'bloom', x, y, c * 0.95, { sq: 0.6, col, life: 0.5 }); }
     else if (t === 'H') add(rd, 'vortex', x, y, c * 1.2, { sq: 0.55, col, flip: 1 });
@@ -66,7 +67,7 @@ MJ.UnitFX = (function () {
   }
   /* 장군: 상대 궁 둘레를 부른 기물의 이펙트가 조여 옴 */
   const CHK = { R: 'vortex', C: 'bloom', H: 'claw', E: 'quake', A: 'hex', P: 'hex', K: 'royal' };
-  function check(rd, side, t, kingIdx, L) { if (!on() || kingIdx < 0) return; const c = rd.cell(), [x, y] = rd.toXY(kingIdx), col = colOf(L, side, t); add(rd, CHK[t] || 'vortex', x, y + c * 0.1, c * 1.45, { sq: 0.8, col, life: 0.8, t: -0.15 }); }
+  function check(rd, side, t, kingIdx, L) { if (!on() || kingIdx < 0) return; const c = rd.cell(), [x, y] = rd.toXY(kingIdx), col = colOf(L, side, t); spark(rd, x, y, c * 3, col, 0.9, 0.7); add(rd, CHK[t] || 'vortex', x, y + c * 0.1, c * 1.45, { sq: 0.8, col, life: 0.8, t: -0.15 }); }
 
   /* 움직이는 기물이 지나온 길 (renderer 가 매 프레임 부름) */
   function follow(rd, a, cell, now) {
