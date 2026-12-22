@@ -3,6 +3,7 @@
  *  MJ.Glow.dual(바탕 g, 빛 g, 배율) : 이펙트 코드가 쓰는 g 하나를 두 장으로 나눔
  *     - 'lighter'(빛 더하기)로 그리는 것 → 빛 층(해상도 2/3, 화면에서 판 위에 진짜 빛으로 더해짐)
  *     - 그 밖의 그림(연기·흙먼지·글자) → 예전 이펙트 층
+ *     - 'glow'(이 층에서만 쓰는 이름) : 빛 층 안에서는 덮어 그리고 판에는 빛으로 더함 → 결이 있는 그림이 겹쳐도 하얗게 날아가지 않음 (MJ.FxTex.add 가 골라 줌)
  *     → 이펙트 코드는 고칠 것 없음. 빛은 칠하는 넓이가 절반 아래로 줄고, 어두운 판에서 회색으로 탁해지지 않음
  *  finish()  : 빛 번짐 (빛 층을 1/4·1/8·1/16 로 줄였다가 한 번만 되돌려 더함)
  *  light()   : 맞는 순간 판에 퍼지는 빛 + 가로 빛줄기
@@ -18,7 +19,7 @@ MJ.Glow = (function () {
   PROPS.forEach(k => Object.defineProperty(P, k, { get() { return this.b[k]; }, set(v) { this.b[k] = v; this.l[k] = v; } }));
   ['shadowBlur', 'shadowOffsetX', 'shadowOffsetY'].forEach(k => Object.defineProperty(P, k, { get() { return this.b[k]; }, set(v) { this.b[k] = v; this.l[k] = v * this.q; } }));
   Object.defineProperty(P, 'canvas', { get() { return this.b.canvas; } });
-  Object.defineProperty(P, 'globalCompositeOperation', { get() { return this.add ? 'lighter' : this.b.globalCompositeOperation; }, set(v) { this.add = v === 'lighter'; if (!this.add) this.b.globalCompositeOperation = v; } });
+  Object.defineProperty(P, 'globalCompositeOperation', { get() { return this.add || this.b.globalCompositeOperation; }, set(v) { this.add = v === 'lighter' || v === 'glow' ? v : false; if (this.add) this.l.globalCompositeOperation = v === 'glow' ? 'source-over' : 'lighter'; else this.b.globalCompositeOperation = v; } });
   BOTH.forEach(k => { P[k] = function (...a) { this.b[k](...a); this.l[k](...a); }; });
   P.save = function () { this.st.push(this.add); this.b.save(); this.l.save(); };
   P.restore = function () { if (this.st.length) this.add = this.st.pop(); this.b.restore(); this.l.restore(); };
@@ -32,12 +33,19 @@ MJ.Glow = (function () {
   const mk = () => document.createElement('canvas'), B = [];
   function dual(b, l) { return new Dual(b, l, Q()); }
   function size(D, w, h) { const c = D.l.canvas, W = Math.max(1, Math.round(w * D.q)), H = Math.max(1, Math.round(h * D.q)); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; D.l.globalCompositeOperation = 'lighter'; return true; } return false; }
+  /* 층 가장자리 네 띠만 녹여서, 판 끝에서 싸울 때 빛이 직선으로 잘리지 않게 */
+  let fadeH = null, fadeV = null;
+  function soft(g, w, h) {
+    if (!fadeH) { const f = (cw, ch) => { const c = mk(); c.width = cw; c.height = ch; const q = c.getContext('2d'), l = q.createLinearGradient(0, 0, cw > 1 ? cw : 0, ch > 1 ? ch : 0); l.addColorStop(0, '#000'); l.addColorStop(0.35, 'rgba(0,0,0,.62)'); l.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = l; q.fillRect(0, 0, cw, ch); return c; }; fadeH = f(48, 1); fadeV = f(1, 48); }
+    const b = Math.round(Math.min(w, h) * 0.09); g.save(); g.globalAlpha = 1; g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'destination-out';
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(fadeH, 0, 0, b, h); g.drawImage(fadeV, 0, 0, w, b); g.setTransform(-1, 0, 0, -1, w, h); g.drawImage(fadeH, 0, 0, b, h); g.drawImage(fadeV, 0, 0, w, b); g.restore();
+  }
   /* 이번 장면의 빛을 번지게 (느려지면 건너뜀). 빛이 없으면 층을 숨겨 합치는 일도 없앰 */
   function finish(D) {
-    const c = D.l.canvas, v = D.used; D.used = false; if (c._on !== v) { c._on = v; c.style.visibility = v ? '' : 'hidden'; } if (!v || MJ.Perf.level() > 0) return;
+    const c = D.l.canvas, v = D.used; D.used = false; if (c._on !== v) { c._on = v; c.style.visibility = v ? '' : 'hidden'; } if (!v) return; soft(D.l, c.width, c.height); if (MJ.Perf.level() > 0) return;
     let s = c; for (let i = 0; i < 3; i++) { const b = B[i] || (B[i] = mk()), w = Math.max(2, c.width >> (i + 2)), h = Math.max(2, c.height >> (i + 2)); if (b.width !== w || b.height !== h) { b.width = w; b.height = h; } const g = b._g || (b._g = b.getContext('2d')); g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; g.imageSmoothingQuality = 'low'; g.drawImage(s, 0, 0, w, h); s = b; }
     for (let i = 1; i >= 0; i--) { const g = B[i]._g; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8; g.drawImage(B[i + 1], 0, 0, B[i].width, B[i].height); }
-    const g = D.l; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.34; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low'; g.drawImage(B[0], 0, 0, c.width, c.height); g.restore();
+    const g = D.l; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.26; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low'; g.drawImage(B[0], 0, 0, c.width, c.height); g.restore();
   }
 
   /* ---------- 맞는 순간의 빛 ---------- */
@@ -52,7 +60,7 @@ MJ.Glow = (function () {
     (who || []).forEach(a => { const r = cell * a.r; g.globalAlpha = a.a; g.drawImage(MJ.glowSprite(a.col), a.x - r, a.y - r * 0.6, r * 2, r * 1.2); });
     for (let i = LT.length - 1; i >= 0; i--) {
       const e = LT[i]; e.t += dt; const u = e.t / e.life; if (u >= 1) { LT.splice(i, 1); continue; } const a = Math.pow(1 - u, 1.8) * e.k, r = Math.min(lim, e.r) * (0.55 + 0.45 * Math.min(1, u * 6));   // lim: 층 가장자리에서 빛이 네모나게 끊기지 않게
-      g.globalAlpha = Math.min(1, 0.6 * a); g.drawImage(MJ.glowSprite(e.col), e.x - r, e.y - r, r * 2, r * 2);
+      g.globalAlpha = Math.min(1, 0.42 * a); g.drawImage(MJ.glowSprite(e.col), e.x - r, e.y - r, r * 2, r * 2);
       g.save(); g.translate(e.x, e.y); g.rotate(-(rz || 0)); const w = r * (1.5 + u * 0.9), h = r * 0.3 * (1 - u); g.globalAlpha = Math.min(1, a); g.drawImage(streakImg(), -w, -h, w * 2, h * 2); g.restore();
     }
     g.restore();

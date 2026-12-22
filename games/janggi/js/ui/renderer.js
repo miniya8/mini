@@ -958,7 +958,7 @@ MJ.Renderer = function (canvas, opt) {
     if (piece.t === 'R') { const a = SH && SH.a || 0; for (let i = 1; i < 4; i++) later(i * 55, () => { f('sparks', { x: x + Math.cos(a) * c * 0.7 * i, y: y + Math.sin(a) * c * 0.7 * i, color: '#ffd36b', n: 9 }); f('dust', { x: x + Math.cos(a) * c * 0.7 * i, y: y + Math.sin(a) * c * 0.7 * i, n: 7 }); }); f('slash', { x, y, color: '#ffffff' }); }          // 차: 그대로 밀고 나가는 돌진
     else if (piece.t === 'C') [[-0.9, -0.5], [0.95, -0.2], [0.1, 0.95]].forEach(([u, v], i) => later(90 + i * 85, () => { const X = x + u * c, Y = y + v * c; if (MJ.GFX4) MJ.GFX4.impact(self, X, Y, col, 1, c * 0.8, (skinFor(piece) || {}).id, false, 'C'); f('ring', { x: X, y: Y, color: '#ffb04a', life: 0.35 }); shake = Math.max(shake, 7); try { MJ.Audio.play('slam', { vol: 0.35, rate: 0.9 + i * 0.12 }); } catch (e) {} }));   // 포: 이어지는 포격
     else if (piece.t === 'H') [0, 1, 2, 3].forEach(i => later(i * 60, () => { f('shock', { x: x + (i % 2 ? 0.45 : -0.45) * c, y: y + (i > 1 ? 0.35 : -0.35) * c, color: '#ffe9b0', life: 0.3, max: 0.9 }); }));   // 마: 네 발굽 내려찍기
-    else if (piece.t === 'E') { [0, 130, 260].forEach((ms, i) => later(ms, () => { f('shock', { x, y, color: i ? col : '#ffffff', life: 0.45, max: 2.2 + i * 0.7 }); shake = Math.max(shake, 12 - i * 2); })); quake(x, y, 1.3); }     // 상: 세 번 울리는 땅
+    else if (piece.t === 'E') { [0, 130, 260].forEach((ms, i) => later(ms, () => { f('shock', { x, y, color: i ? col : '#ffe2b0', life: 0.45, max: 2.2 + i * 0.7 }); shake = Math.max(shake, 12 - i * 2); })); quake(x, y, 1.3); }     // 상: 세 번 울리는 땅
     else if (piece.t === 'A') [0, 70, 140].forEach((ms, i) => later(ms, () => f('slash', { x: x + (i - 1) * c * 0.2, y: y + (i % 2 ? 0.15 : -0.15) * c, color: i === 1 ? '#ffffff' : col })));   // 사: 눈 깜짝할 새 세 번 베기
     else if (piece.t === 'P') f('burst', { x, y, n: 16, speed: 5, life: 0.5, colors: ['#ffe066', '#ffffff', col] });
     else { f('ring', { x, y, color: '#ffd36b', life: 0.7 }); f('burst', { x, y, n: 26, speed: 6, life: 0.8, colors: ['#ffd36b', '#fff3b0'] }); }   // 궁: 금빛 위엄
@@ -1805,7 +1805,7 @@ MJ.Renderer = function (canvas, opt) {
   function stageStep() {
     if (!ST) return; const act = MJ.Glow.on() && !!(cine && !cine.done);
     if (lumK !== bgGen && bgCache) { lumK = bgGen; lum = MJ.Glow.luma(bgCache); }
-    const dv = act ? 0.42 + lum * 0.24 : 0; ST.dim(dv); if (glowC) { const m = lum * (1 - dv * 0.6) < 0.58 ? 'plus-lighter' : 'normal'; if (glowC._m !== m) { glowC._m = m; glowC.style.mixBlendMode = m; } }
+    const dv = act ? 0.42 + lum * 0.24 : 0; ST.dim(dv); if (glowC) { const m = lum * (1 - dv * 0.6) < 0.4 ? 'plus-lighter' : 'normal'; if (glowC._m !== m) { glowC._m = m; glowC.style.mixBlendMode = m; } }
     ST.sky(MJ.Glow.on() && !!V3 && Math.abs(V3.rx) > 0.02, SH && SH.skin, V3 ? V3.rx : 0, V3 ? V3.rz : 0);
   }
   function mountLayers() {

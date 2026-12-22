@@ -6,11 +6,11 @@
  *  모두 판 선·기물 아래(themefx 자리)에 그림. 색은 themefx P_COL → 스킨 색 → 진영 색
  * ========================================================= */
 MJ.UnitFX = (function () {
-  const C = MJ.LITE ? 128 : 192, SRC = 192, ROW = { cone: 0, bloom: 1, claw: 2, quake: 3, hex: 4, lance: 5, royal: 6, skirt: 7, vortex: 8 }, STRIP = { fire: 0, silk: 1, wind: 2 };
-  let atlas = null, asked = false; const tints = new Map(), CAP = MJ.LITE && (navigator.deviceMemory || 4) < 8 ? 18 : 34, states = new WeakMap();
+  const C = MJ.LITE && (navigator.deviceMemory || 4) < 8 ? 128 : 192, SRC = 192, ROW = { cone: 0, bloom: 1, claw: 2, quake: 3, hex: 4, lance: 5, royal: 6, skirt: 7, vortex: 8, ember: 28 / 3, hit: 31 / 3, pillar: 34 / 3, warp: 37 / 3, burst: 40 / 3 }, STRIP = { fire: 0, silk: 1, wind: 2 };
+  let atlas = null, asked = false; const tints = new Map(), CAP = MJ.LITE && (navigator.deviceMemory || 4) < 8 ? 20 : 44, states = new WeakMap();
   const on = () => { const s = MJ.Store.get().settings; return s.vfx !== false && s.unitFx !== false; };
   const st = rd => { let s = states.get(rd); if (!s) { s = { fx: [], tr: [] }; states.set(rd, s); } return s; };
-  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_pack6.webp?v=463'); }
+  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_pack6.webp?v=475'); MJ.FxTex.load(); }
   const rgbs = new Map();
   function rgb(c) {
     let v = rgbs.get(c); if (v) return v; let a; if (c && c[0] === '#') { const h = c.length < 7 ? c.slice(1).replace(/./g, '$&$&') : c.slice(1, 7), n = parseInt(h, 16); a = [n >> 16 & 255, n >> 8 & 255, n & 255]; } else { const m = /(\d+)\D+(\d+)\D+(\d+)/.exec(c || ''); a = m ? [+m[1], +m[2], +m[3]] : [255, 210, 130]; }
@@ -22,8 +22,8 @@ MJ.UnitFX = (function () {
   function tint(name, col) {
     if (!atlas) return null; const q = rgb(col), key = name + q.key; let c = tints.get(key); if (c) { tints.delete(key); tints.set(key, c); return c; }
     const sp = name in STRIP, w = sp ? 512 : C * 8, h = sp ? 64 : C; const mk = o => { const c1 = document.createElement('canvas'); c1.width = w; c1.height = h; return [c1, c1.getContext('2d', o)]; };
-    let G = grays.get(name); if (!G) { const [, q1] = mk({ willReadFrequently: true }); q1.imageSmoothingQuality = 'high'; if (sp) q1.drawImage(atlas, STRIP[name] * 512, SRC * 9, 512, 64, 0, 0, w, h); else q1.drawImage(atlas, 0, ROW[name] * SRC, SRC * 8, SRC, 0, 0, w, h); G = q1.getImageData(0, 0, w, h); grays.set(name, G); }
-    let g; [c, g] = mk(); const im = new ImageData(new Uint8ClampedArray(G.data), w, h), d = im.data, L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const v = i / 255; for (let k = 0; k < 3; k++) L[i * 3 + k] = v < 0.5 ? q[k] * (0.58 + v * 0.84) : q[k] + (255 - q[k]) * (v - 0.5) * 2; }
+    let G = grays.get(name); if (!G) { const [, q1] = mk({ willReadFrequently: true }); q1.imageSmoothingQuality = 'high'; if (sp) q1.drawImage(atlas, STRIP[name] * 512, SRC * 9, 512, 64, 0, 0, w, h); else q1.drawImage(atlas, 0, Math.round(ROW[name] * SRC), SRC * 8, SRC, 0, 0, w, h); G = q1.getImageData(0, 0, w, h); grays.set(name, G); }
+    let g; [c, g] = mk(); const im = new ImageData(new Uint8ClampedArray(G.data), w, h), d = im.data, L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const v = i / 255; for (let k = 0; k < 3; k++) L[i * 3 + k] = v < 0.5 ? q[k] * (0.58 + v * 0.84) : q[k] + (255 - q[k]) * (v - 0.5) * 1.5; }
     for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { const v = d[i] * 3; d[i] = L[v]; d[i + 1] = L[v + 1]; d[i + 2] = L[v + 2]; }
     g.putImageData(im, 0, 0); tints.set(key, c); if (tints.size > CAP) tints.delete(tints.keys().next().value); return c;
   }
@@ -57,17 +57,21 @@ MJ.UnitFX = (function () {
   /* 잡는 순간: 기물마다 다른 결정타 (큰 기물을 잡으면 더 크게) */
   function capture(rd, m, piece, side, L, check) {
     if (!on()) return; load(); const c = rd.cell(), [x, y] = rd.toXY(m.to), [fx, fy] = rd.toXY(m.from), col = colOf(L, side, piece.t), an = Math.atan2(y - fy, x - fx), t = piece.t, k = c * ({ R: 1.25, C: 1.2, H: 1.12, E: 1.05, A: 1.05, P: 0.92, K: 1.4 }[m.cap.t] || 1) * (check ? 1.12 : 1), hot = '#ffd9a0';
+    if (t !== 'C') add(rd, 'hit', x, y, k * 1.7, { col: '#fff0c0', life: 0.42, ang: an });   // v4.75 맞는 순간 사방으로 튀는 빛줄
     if (t === 'R') { add(rd, 'cone', x, y, k * 2.1, { ang: an, col, life: 0.6 }); add(rd, 'cone', x + Math.cos(an) * k * 0.5, y + Math.sin(an) * k * 0.5, k * 1.35, { ang: an, col: hot, life: 0.5, t: -0.09 }); add(rd, 'skirt', x, y + c * 0.25, k * 1.4, { sq: 0.5, col: '#e2cda8', a: 0.6, life: 0.8 }); }
-    else if (t === 'C') { add(rd, 'bloom', x, y, k * 1.75, { col, life: 0.75 }); add(rd, 'bloom', x, y, k * 1.05, { col: hot, life: 0.5, t: -0.07, ang: 0.6 }); add(rd, 'skirt', x, y + c * 0.25, k * 2.0, { sq: 0.52, col: '#d8c4a4', a: 0.7, life: 0.95, t: -0.06 }); }
+    else if (t === 'C') { add(rd, 'bloom', x, y, k * 1.75, { col, life: 0.75 }); add(rd, 'burst', x, y, k * 1.5, { col: hot, life: 0.6, t: -0.05, ang: 0.6 }); add(rd, 'skirt', x, y + c * 0.25, k * 2.0, { sq: 0.52, col: '#d8c4a4', a: 0.7, life: 0.95, t: -0.06 }); }
     else if (t === 'H') { add(rd, 'claw', x, y, k * 1.5, { col, life: 0.5, ang: an }); add(rd, 'claw', x, y, k * 1.25, { col: '#ffffff', life: 0.48, t: -0.16, ang: an + 2.4, flip: 1 }); add(rd, 'vortex', x, y + c * 0.15, k * 1.35, { sq: 0.6, col, a: 0.8, t: -0.1, life: 0.7 }); }
     else if (t === 'E') { add(rd, 'quake', x, y + c * 0.2, k * 1.7, { sq: 0.66, col, life: 0.85 }); add(rd, 'quake', x, y + c * 0.2, k * 1.0, { sq: 0.66, col: hot, life: 0.6, t: -0.1, ang: 0.5 }); add(rd, 'skirt', x, y + c * 0.25, k * 1.9, { sq: 0.52, col: '#d8c4a4', a: 0.75, life: 1 }); }
-    else if (t === 'A') { add(rd, 'hex', x, y, k * 1.4, { sq: 0.92, col, life: 0.85 }); add(rd, 'claw', x, y, k * 1.1, { col: '#ffffff', life: 0.42, ang: an, t: -0.05 }); }
+    else if (t === 'A') { add(rd, 'hex', x, y, k * 1.4, { sq: 0.92, col, life: 0.85 }); add(rd, 'ember', x, y, k * 1.35, { col, life: 0.75, t: -0.18, ang: an }); add(rd, 'claw', x, y, k * 1.1, { col: '#ffffff', life: 0.42, ang: an, t: -0.05 }); }
     else if (t === 'P') { [-0.42, 0, 0.42].forEach((d, i) => add(rd, 'lance', x - Math.cos(an + d) * c * 0.15, y - Math.sin(an + d) * c * 0.15, k * 1.45, { ang: an + d, col: i === 1 ? '#fff3c8' : col, life: 0.44, t: -[0.09, 0, 0.18][i] })); add(rd, 'vortex', x, y + c * 0.15, k * 0.95, { sq: 0.6, col, a: 0.7, t: -0.12 }); }
-    else if (t === 'K') { add(rd, 'royal', x, y, k * 1.9, { col: '#ffd45a', life: 1.15 }); add(rd, 'bloom', x, y, k * 1.2, { col: '#ffe6a0', life: 0.6 }); add(rd, 'cone', x, y, k * 1.6, { ang: an, col: '#ffd45a', life: 0.55, t: -0.08 }); }
+    else if (t === 'K') { add(rd, 'royal', x, y, k * 1.9, { col: '#ffd45a', life: 1.15 }); add(rd, 'burst', x, y, k * 1.5, { col: '#ffe6a0', life: 0.6 }); add(rd, 'cone', x, y, k * 1.6, { ang: an, col: '#ffd45a', life: 0.55, t: -0.08 }); }
   }
+  /* v4.75 솟는 기운 (밑동이 x, y). 기계 스킨은 빛줄기 */
+  const TECH = new Set(['gundam', 'steampunk', 'clockwork', 'hero2']);
+  function rise(rd, x, y, r, col, id, life, a) { if (!on() || !atlas) return false; add(rd, TECH.has(id) ? 'warp' : 'pillar', x, y - r * 0.86, r, { col, life: life || 0.9, a: a || 1 }); return true; }
   /* 장군: 상대 궁 둘레를 부른 기물의 이펙트가 조여 옴 */
   const CHK = { R: 'vortex', C: 'bloom', H: 'claw', E: 'quake', A: 'hex', P: 'hex', K: 'royal' };
-  function check(rd, side, t, kingIdx, L) { if (!on() || kingIdx < 0) return; const c = rd.cell(), [x, y] = rd.toXY(kingIdx), col = colOf(L, side, t); spark(rd, x, y, c * 3, col, 0.9, 0.7); add(rd, CHK[t] || 'vortex', x, y + c * 0.1, c * 1.45, { sq: 0.8, col, life: 0.8, t: -0.15 }); }
+  function check(rd, side, t, kingIdx, L) { if (!on() || kingIdx < 0) return; const c = rd.cell(), [x, y] = rd.toXY(kingIdx), col = colOf(L, side, t); spark(rd, x, y, c * 3, col, 0.9, 0.7); add(rd, CHK[t] || 'vortex', x, y + c * 0.1, c * 1.45, { sq: 0.8, col, life: 0.8, t: -0.15 }); const T = MJ.ThemeFX; rise(rd, x, y + c * 0.35, c * 1.7, col, T && T.skinOf ? T.skinOf(L, side, t) : null, 1.1); }
 
   /* 움직이는 기물이 지나온 길 (renderer 가 매 프레임 부름) */
   function follow(rd, a, cell, now) {
@@ -81,24 +85,24 @@ MJ.UnitFX = (function () {
     for (let i = 0; i < n; i++) { const a = T[i], b = T[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.5) continue; const s0 = i / n * 512, sw = 512 / n; g.save(); g.translate(a[0], a[1]); g.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); g.drawImage(im, s0, 0, sw, 64, -0.4, -w / 2, L + 0.8, w); g.restore(); }
   }
   function under(rd, g, dt, now, cell) {
-    const S = states.get(rd); if (!S || !(S.fx.length || S.tr.length)) return; g.save(); g.globalCompositeOperation = 'source-over'; if (S.tr.length) trail(S, g, cell, now);
+    const S = states.get(rd); if (!S || !(S.fx.length || S.tr.length)) return; g.save(); const LT = MJ.FxTex.add(g); g.globalCompositeOperation = LT; if (S.tr.length) trail(S, g, cell, now);
     let j = 0; for (let i = 0; i < S.fx.length; i++) {
       const p = S.fx[i]; p.t += dt; if (p.t >= p.life) continue; S.fx[j++] = p; if (p.t < 0 || !atlas) continue; const im = tint(p.k, p.col); if (!im) continue;
-      const f = p.t / p.life * 8, k = Math.min(7, f | 0), fr = f - k, z = p.r; g.save(); g.translate(p.x, p.y); g.scale(1, p.sq); g.rotate(p.ang); if (p.flip) g.scale(1, -1);
+      const f = p.t / p.life * 8, k = Math.min(7, f | 0), fr = f - k, z = p.r; g.save(); g.translate(p.x, p.y); g.scale(1, p.sq); g.rotate(p.ang); if (p.flip) g.scale(1, -1); g.globalCompositeOperation = p.k === 'skirt' ? 'source-over' : LT;   // v4.75 먼지만 덮고 나머지는 빛으로
       g.globalAlpha = p.a * (k < 7 && !MJ.Perf.level() ? 1 - fr * 0.5 : 1); const bx = boxOf(p.k); MJ.Cells.put(g, im, k * C, 0, C, C, bx[k], -z, -z, z * 2, z * 2);
       if (k < 7 && !MJ.Perf.level()) { g.globalAlpha = p.a * fr; MJ.Cells.put(g, im, (k + 1) * C, 0, C, C, bx[k + 1], -z, -z, z * 2, z * 2); }   // 칸 사이를 섞어 부드럽게
       g.restore();
     } S.fx.length = j; g.restore();
   }
   /* 대국 시작 뒤 한가할 때 두 진영 색을 미리 물들임 */
-  const USE = { R: ['cone', 'fire'], C: ['bloom', 'fire'], H: ['claw', 'vortex', 'wind'], E: ['quake'], A: ['hex'], P: ['lance', 'wind'], K: [] };
+  const USE = { R: ['cone', 'fire'], C: ['bloom', 'fire'], H: ['claw', 'vortex', 'wind'], E: ['quake'], A: ['hex', 'ember'], P: ['lance', 'wind'], K: [] };
   function prepare(rd) {
-    if (!on()) return; load(); const L = (rd.state || {}).loadout, jobs = [['skirt', '#d8c4a4'], ['skirt', '#e2cda8']], has = new Set(); ['P', 'R', 'C', 'H', 'E', 'A'].forEach(t => ['cho', 'han'].forEach(s => USE[t].forEach(n => { const c = colOf(L, s, t), k = n + rgb(c).key; if (!has.has(k) && jobs.length < CAP - 2) { has.add(k); jobs.push([n, c]); } })));
+    if (!on()) return; load(); const L = (rd.state || {}).loadout, jobs = [['skirt', '#d8c4a4'], ['skirt', '#e2cda8'], ['hit', '#fff0c0'], ['burst', '#ffd9a0']], has = new Set(); ['P', 'R', 'C', 'H', 'E', 'A'].forEach(t => ['cho', 'han'].forEach(s => USE[t].forEach(n => { const c = colOf(L, s, t), k = n + rgb(c).key; if (!has.has(k) && jobs.length < CAP - 2) { has.add(k); jobs.push([n, c]); } })));
     let w = 0; const go = () => { if (!atlas) { if (w++ < 40) setTimeout(go, 500); return; } const q = jobs.shift(); if (!q) return; try { tint(q[0], q[1]); } catch (e) {} setTimeout(go, 110); }; setTimeout(go, 4200);
   }
   const busy = (rd, glow) => { const S = states.get(rd); return !!(S && (S.fx.length > (glow ? 2 : 0) || (!glow && S.tr.length))); };   // glow: 번짐은 큰 결정타 때만
   function reset(rd) { const S = states.get(rd); if (S) { S.fx.length = 0; S.tr = []; } }
-  return { colOf, load, depart, land, capture, check, follow, under, prepare, busy, reset, _add: add, _info: () => ({ atlas: !!atlas, tints: tints.size }) };
+  return { colOf, rise, tint, boxOf, load, depart, land, capture, check, follow, under, prepare, busy, reset, _add: add, _info: () => ({ atlas: !!atlas, tints: tints.size }) };
 })();
 
 /* 장기판 둘레 소품: 입체로 계산해 둔 그림(env_props.webp, 30종)을 판 바깥 빈 곳에 '배경 그림을 만들 때 한 번만' 그려 넣음.

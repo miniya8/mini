@@ -32,7 +32,8 @@ MJ.Effects = (function () {
       draw(g, e) {
         g.save(); g.translate(e.x, e.y); g.globalAlpha = 1 - e.t / e.life;
         const im = MJ.glowSprite ? MJ.glowSprite(e.color || '#ffd36b') : null;   // 그림자 흐림 대신 빛 그림
-        if (im) e.ps.forEach(p => { const S = p.s * 6; g.drawImage(im, p.x - S / 2, p.y - S / 2, S, S); });
+        const st = MJ.FxTex && MJ.FxTex.get('star', e.color || '#ffd36b'); if (st) g.globalCompositeOperation = MJ.FxTex.add(g);
+        if (im) e.ps.forEach((p, i) => { const S = p.s * (st && i % 3 === 0 ? 12 : 6); g.drawImage(st && i % 3 === 0 ? st : im, p.x - S / 2, p.y - S / 2, S, S); });
         else { g.fillStyle = e.color || '#ffd36b'; e.ps.forEach(p => { g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); }); }
         g.restore();
       },
@@ -76,6 +77,7 @@ MJ.Effects = (function () {
       update(e, dt) { e.ps.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9; p.s *= 1 + dt * 1.6; }); },
       draw(g, e) {
         const k = e.t / e.life;
+        const pf = MJ.FxTex && MJ.FxTex.get('puff', '#d8c4a4'); if (pf) { g.save(); g.globalAlpha = 0.7 * (1 - k); e.ps.forEach(p => { const z = p.s * 2.1; g.drawImage(pf, p.x - z, p.y - z, z * 2, z * 2); }); g.restore(); return; }   // v4.75 동그라미 대신 먼지 뭉치
         g.save(); g.fillStyle = 'rgba(210,190,160,1)';
         e.ps.forEach(p => { g.globalAlpha = 0.45 * (1 - k); g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); });
         g.restore();
@@ -111,9 +113,10 @@ MJ.Effects = (function () {
         const R = e.r * (0.3 + ease * e.max), c = e.color || '#ff3b3b';
         g.save(); g.globalCompositeOperation = 'lighter';
         if (k < 0.35) {
+          if (MJ.glowSprite) { g.save(); g.globalAlpha = 0.16 * (1 - k / 0.35); g.drawImage(MJ.glowSprite(c), e.x - R, e.y - R, R * 2, R * 2); g.restore(); } else {
           const gr = g.createRadialGradient(e.x, e.y, 0, e.x, e.y, R);
           gr.addColorStop(0, `rgba(255,255,255,${0.24 * (1 - k / 0.35)})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
-          g.fillStyle = gr; g.beginPath(); g.arc(e.x, e.y, R, 0, 7); g.fill();
+          g.fillStyle = gr; g.beginPath(); g.arc(e.x, e.y, R, 0, 7); g.fill(); }
         }
         if (MJ.GFX5 && MJ.GFX5.ring(g, e.x, e.y, R, k, c)) { g.restore(); return; }   // v4.58 두께 있는 공기 파동
         g.globalAlpha = 1 - k; g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = SB(20);
@@ -136,6 +139,7 @@ MJ.Effects = (function () {
       draw(g, e) {
         const k = e.t / e.life;
         g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - k; g.lineCap = 'round';
+        if (MJ.FxTex && MJ.FxTex.get('trace', '#ffffff')) { e.ps.forEach(p => MJ.FxTex.streak(g, p.im || (p.im = MJ.FxTex.get('trace', p.c)), p.px - (p.x - p.px) * 2.4, p.py - (p.y - p.py) * 2.4, p.x, p.y, p.w * 3.4)); g.restore(); return; }   // v4.75 끝이 가늘어지는 불똥 꼬리
         e.ps.forEach(p => { g.strokeStyle = p.c; g.lineWidth = p.w; g.beginPath(); g.moveTo(p.px - (p.x - p.px) * 2, p.py - (p.y - p.py) * 2); g.lineTo(p.x, p.y); g.stroke(); });
         g.restore();
       },
@@ -145,6 +149,7 @@ MJ.Effects = (function () {
       init(e) { e.life = e.life || 1.2; },
       draw(g, e) {
         const k = e.t / e.life, a = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8, R = e.r * (1.5 - 0.3 * k), c = e.color || '#ff3b3b';
+        { const U = MJ.UnitFX, im = U && U.tint('royal', c); if (im) { const C = im.height, z = R * 1.12; g.save(); g.translate(e.x, e.y); g.scale(1, 0.82); g.rotate(e.t * 1.6); g.globalCompositeOperation = MJ.FxTex.add(g); g.globalAlpha = a; g.drawImage(im, C * (k < 0.12 ? 2 : k < 0.6 ? 3 : 4), 0, C, C, -z, -z, z * 2, z * 2); g.restore(); return; } }   // v4.75 직선으로 긋던 마법진 → 그려 둔 만다라
         g.save(); g.translate(e.x, e.y); g.rotate(e.t * 2.2); g.globalCompositeOperation = 'lighter';
         g.globalAlpha = a; g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = SB(16); g.lineWidth = 2.5;
         g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke();
