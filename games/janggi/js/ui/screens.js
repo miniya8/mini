@@ -947,7 +947,7 @@ MJ.UI = (function () {
     initTitle(); initMenu(); initCustom(); slots();
     MJ.on('loadout', () => { refreshMenu(); prevRd.state.loadout = L(); });
     MJ.on('screen', n => { if (n === 'menu') refreshMenu(); if (n === 'custom') prevRd.resize(); });
-    MJ.on('resize', () => { menuRd.resize(); prevRd.resize(); titleRd.resize(); });
+    MJ.on('resize', () => { menuRd.resize(true); prevRd.resize(true); titleRd.resize(true); });
     MJ.on('screen', n => { if (n === 'title') titleRd.resize(); });
     MJ.Assets.onLoad(() => { if (current() === 'custom') renderCustom(); });
   }

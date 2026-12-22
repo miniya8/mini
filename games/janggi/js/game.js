@@ -71,15 +71,15 @@ MJ.Game = (function () {
       if (st && st.mode !== 'online') st.loadout = gameLoadout(st.setup);
       rd.state.loadout = lo(); hud(); fitGame(); rd.resize();
     });
-    MJ.on('resize', () => { fitGame(); rd.resize(); });
+    MJ.on('resize', () => { fitGame(); rd.resize(true); });
     // 글꼴이 늦게 불러와지거나 화면이 바뀐 뒤에도 다시 맞춤
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitGame(); rd.resize(); });
-    MJ.on('screen', n => { if (n === 'game') setTimeout(() => { fitGame(); rd.resize(); }, 60); });
+    MJ.on('screen', n => { if (n === 'game') setTimeout(() => { fitGame(); rd.resize(true); }, 60); });
     // 이미지 장기판은 이미지 비율에 맞춰 판 영역 크기 조정
     MJ.on('board-layout', r => {
       if (r !== rd) return;
       const wrap = $('#gameCanvas').parentElement, a = rd.aspect().toFixed(4);
-      if (wrap.dataset.aspect !== a) { wrap.dataset.aspect = a; wrap.style.aspectRatio = a; requestAnimationFrame(() => rd.resize()); }
+      if (wrap.dataset.aspect !== a) { wrap.dataset.aspect = a; wrap.style.aspectRatio = a; requestAnimationFrame(() => rd.resize(true)); }
     });
     MJ.on('loadout', () => { if (st && st.mode !== 'online') { st.loadout = gameLoadout(st.setup); rd.state.loadout = lo(); } });
   }
@@ -178,6 +178,7 @@ MJ.Game = (function () {
     document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; });
     try { rd.setBoardDef(MJ.Registry.get('board', gameBoardId())); } catch (e) {}
     MJ.UI.show('game');
+    { const me0 = st; setTimeout(() => { if (st === me0) rd.prebake(() => { if (st === me0) warmPics(); }); }, 260); }   // v4.68 이 판에 나올 동작을 미리 준비
 
     if (st.puzzle) {
       keepAwake(true);
@@ -1497,14 +1498,20 @@ MJ.Game = (function () {
   }
   /* 수순 기록: 지금까지 둔 수를 순서대로 (행·열은 위에서부터 1~10, 왼쪽부터 1~9) · v4.59 기물 그림·형세 숫자 */
   const logPics = new Map();   // 기물 그림은 한 번만 만들어 둠 (스킨이 바뀌면 새로)
-  function logRows(limit) {
-    if (!st) return { rows: '', ply: 0 };
-    const N = (s2, t) => MJ.pieceName(s2, t), pos = i => { const [r, c] = R.rc(i); return `${r + 1}·${c + 1}`; };
-    const pic = (s2, t) => {
+  /* v4.68 옆 칸 수순에 쓰는 작은 기물 그림을 틈틈이 미리 (수를 둔 직후 연출 중에 만들던 것) */
+  const picOf = (s2, t) => {
       const sid = t === 'K' ? (lo().kings || {})[s2] : (lo().skins[s2] || {})[t], k = s2 + t + sid; if (logPics.has(k)) return logPics.get(k); let u = '';
       try { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const isK = t === 'K'; MJ.UI.thumbPiece(cv, { s: s2, t }, isK ? null : MJ.Registry.get('skin', (lo().skins[s2] || {})[t]), isK ? king(s2) : null); u = cv.toDataURL(); } catch (e) {}
       const h = `<img alt="" src="${u}">`; if (u && MJ.Assets) { if (logPics.size > 80) logPics.clear(); logPics.set(k, h); } return h;
-    };
+  };
+  function warmPics() {
+    const me = st, Q = []; ['P', 'R', 'C', 'H', 'E', 'A', 'K'].forEach(t => ['cho', 'han'].forEach(s => Q.push([s, t])));
+    const go = () => { if (st !== me || !Q.length) return; if (!rd.busy() && !document.hidden) picOf(...Q.shift()); setTimeout(go, 160); }; go();
+  }
+  function logRows(limit) {
+    if (!st) return { rows: '', ply: 0 };
+    const N = (s2, t) => MJ.pieceName(s2, t), pos = i => { const [r, c] = R.rc(i); return `${r + 1}·${c + 1}`; };
+    const pic = picOf;
     const big = new Map(turning().map(t => [t.ply, t.d])); let ply = 0;
     const from = limit ? Math.max(0, st.history.length - limit) : 0;
     const rows = st.history.map((h, hi) => {

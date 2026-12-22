@@ -667,7 +667,7 @@ body.fx-defeat .modal .box { box-shadow: 0 0 0 1px rgba(255,60,60,.35), 0 0 40px
 .strip .sbadge { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-weight: 900; font-size: 14px; color: #fff;
   background: linear-gradient(180deg, color-mix(in srgb, var(--sc) 85%, #fff), color-mix(in srgb, var(--sc) 70%, #000)); box-shadow: 0 0 8px color-mix(in srgb, var(--sc) 60%, transparent); }
 .strip.turn .sbadge { animation: sbpulse 1.2s ease-in-out infinite; }
-@keyframes sbpulse { 50% { transform: scale(1.12); box-shadow: 0 0 14px var(--sc); } }
+@keyframes sbpulse { 50% { transform: scale(1.12); } }
 /* 잡은 기물 진열대 */
 .strip .tray { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; overflow: hidden; height: 100%; }
 .strip .tray .ct { flex: 0 0 auto; width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; font-style: normal;
@@ -1114,7 +1114,7 @@ body.dev .asset-hint { display: block; }
   background: linear-gradient(90deg, #a5000f, #ff2a2a, #a5000f); color: #fff; box-shadow: 0 4px 18px rgba(255,0,0,.6); animation: taShake .5s infinite; }
 .time-alarm .ta-msg b { font-size: 20px; letter-spacing: 1px; } .time-alarm .ta-msg span { font-size: 12px; opacity: .95; } .time-alarm .ta-msg i { font-style: normal; font-weight: 900; }
 .time-alarm.opp .ta-msg { background: rgba(60,30,10,.92); animation: none; box-shadow: none; } .time-alarm.opp .ta-msg b { font-size: 15px; color: #ffb36b; }
-@keyframes taFlash { 50% { box-shadow: inset 0 0 0 5px #ff4040; } }
+@keyframes taFlash { 50% { opacity: .45; } }
 .pcard .timer.over { color: #fff; background: #e01a1a !important; animation: sbpulse .45s infinite; }   /* v4.22: 시간 초과는 시간 칸에서 크게 알림 */
 @keyframes taShake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 
@@ -1927,7 +1927,7 @@ body.modal-open .emo-layer, body.modal-open .crisis-edge { opacity: 0; }
   background: radial-gradient(circle at 50% 45%, #fffbe6, #ffe27a 45%, #f0a830);
   clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 .strip .tray .ct.zst + .ct.zst::before { content: ''; position: absolute; right: 100%; top: 50%; width: 6px; height: 1px; background: rgba(255,230,150,.7); }
-@keyframes zstw { 0%, 100% { filter: drop-shadow(0 0 2px rgba(255,226,120,.8)) drop-shadow(0 0 4px rgba(140,170,255,.4)); } 50% { filter: drop-shadow(0 0 5px rgba(255,240,170,1)) drop-shadow(0 0 10px rgba(140,170,255,.8)); } }
+@keyframes zstw { 0%, 100% { opacity: .84; } 50% { opacity: 1; transform: scale(1.08); } }
 
 /* ============ v4.37 이모트 무대 개편 ============ */
 .emo-layer > .emo-ov { left: 0 !important; top: 0 !important; width: 100%; height: 100%; translate: none !important; }
@@ -2271,3 +2271,12 @@ body.vs-cover #app { visibility: hidden; }   /* 덮여 있는 동안 뒤 화면�
 /* v4.66 메인 화면 심플하게: 캐릭터·왕 대결 칸을 빼고 제목을 크게 */
 #scr-menu .vs { display: none; }
 #scr-menu .logo.framed { width: min(92vw, 42vh, 460px); margin: 2vh auto -10px; } #scr-menu .logo.framed h1 { font-size: calc(min(92vw, 42vh, 460px) * .098); }
+
+/* ============ v4.68 폴드7 버벅임 줄이기: 그림자·번짐을 매 장면 다시 칠하던 반짝임을 투명도만 움직이게 (모습은 같음) ============ */
+.skillbar .sk.ready, .skillcol .sk.ready { animation: none; position: relative; }
+.skillbar .sk.ready { box-shadow: none; } .skillcol .sk.ready { box-shadow: 0 0 9px color-mix(in srgb, var(--skc) 45%, transparent); }
+.skillbar .sk.ready::after, .skillcol .sk.ready::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; box-shadow: 0 0 12px color-mix(in srgb, var(--skc) 60%, transparent); animation: glowO 1.4s ease-in-out infinite; will-change: opacity; }
+  .skillcol .sk.ready::after { inset: 0; box-shadow: inset 0 0 10px color-mix(in srgb, var(--skc) 60%, transparent); }
+@keyframes glowO { 50% { opacity: 0; } }
+.strip .timer.low, .pcard .timer.over, .pcard .tbar.over { box-shadow: 0 0 9px var(--sc); }
+.time-alarm { box-shadow: inset 0 0 0 5px #ff2f2f; will-change: opacity; }

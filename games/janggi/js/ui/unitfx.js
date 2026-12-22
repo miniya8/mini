@@ -7,7 +7,7 @@
  * ========================================================= */
 MJ.UnitFX = (function () {
   const C = MJ.LITE ? 128 : 192, SRC = 192, ROW = { cone: 0, bloom: 1, claw: 2, quake: 3, hex: 4, lance: 5, royal: 6, skirt: 7, vortex: 8 }, STRIP = { fire: 0, silk: 1, wind: 2 };
-  let atlas = null, asked = false; const tints = new Map(), CAP = MJ.LITE ? 18 : 34, states = new WeakMap();
+  let atlas = null, asked = false; const tints = new Map(), CAP = MJ.LITE && (navigator.deviceMemory || 4) < 8 ? 18 : 34, states = new WeakMap();
   const on = () => { const s = MJ.Store.get().settings; return s.vfx !== false && s.unitFx !== false; };
   const st = rd => { let s = states.get(rd); if (!s) { s = { fx: [], tr: [] }; states.set(rd, s); } return s; };
   function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_pack6.webp?v=463'); }
@@ -17,11 +17,12 @@ MJ.UnitFX = (function () {
     const M = Math.max(a[0], a[1], a[2], 1), k = M < 200 ? 200 / M : 1;   // 너무 어두운 색은 밝혀서 (어두운 이펙트는 때처럼 보임)
     v = a.map(x => Math.min(255, Math.round(x * k / 32) * 32)); v.key = v.join(); if (rgbs.size > 200) rgbs.clear(); rgbs.set(c, v); return v;
   }
+  const grays = new Map();   // v4.68 회색 원본 픽셀은 한 번만 읽음 (gfx5.js 와 같은 이유)
   function tint(name, col) {
     if (!atlas) return null; const q = rgb(col), key = name + q.key; let c = tints.get(key); if (c) { tints.delete(key); tints.set(key, c); return c; }
-    const sp = name in STRIP, w = sp ? 512 : C * 8, h = sp ? 64 : C; c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
-    if (sp) g.drawImage(atlas, STRIP[name] * 512, SRC * 9, 512, 64, 0, 0, w, h); else g.drawImage(atlas, 0, ROW[name] * SRC, SRC * 8, SRC, 0, 0, w, h);
-    const im = g.getImageData(0, 0, w, h), d = im.data, L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const v = i / 255; for (let k = 0; k < 3; k++) L[i * 3 + k] = v < 0.5 ? q[k] * (0.58 + v * 0.84) : q[k] + (255 - q[k]) * (v - 0.5) * 2; }
+    const sp = name in STRIP, w = sp ? 512 : C * 8, h = sp ? 64 : C; const mk = o => { const c1 = document.createElement('canvas'); c1.width = w; c1.height = h; return [c1, c1.getContext('2d', o)]; };
+    let G = grays.get(name); if (!G) { const [, q1] = mk({ willReadFrequently: true }); q1.imageSmoothingQuality = 'high'; if (sp) q1.drawImage(atlas, STRIP[name] * 512, SRC * 9, 512, 64, 0, 0, w, h); else q1.drawImage(atlas, 0, ROW[name] * SRC, SRC * 8, SRC, 0, 0, w, h); G = q1.getImageData(0, 0, w, h); grays.set(name, G); }
+    let g; [c, g] = mk(); const im = new ImageData(new Uint8ClampedArray(G.data), w, h), d = im.data, L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const v = i / 255; for (let k = 0; k < 3; k++) L[i * 3 + k] = v < 0.5 ? q[k] * (0.58 + v * 0.84) : q[k] + (255 - q[k]) * (v - 0.5) * 2; }
     for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { const v = d[i] * 3; d[i] = L[v]; d[i + 1] = L[v + 1]; d[i + 2] = L[v + 2]; }
     g.putImageData(im, 0, 0); tints.set(key, c); if (tints.size > CAP) tints.delete(tints.keys().next().value); return c;
   }
@@ -95,7 +96,7 @@ MJ.UnitFX = (function () {
   }
   const busy = (rd, glow) => { const S = states.get(rd); return !!(S && (S.fx.length > (glow ? 2 : 0) || (!glow && S.tr.length))); };   // glow: 번짐은 큰 결정타 때만
   function reset(rd) { const S = states.get(rd); if (S) { S.fx.length = 0; S.tr = []; } }
-  return { load, depart, land, capture, check, follow, under, prepare, busy, reset, _add: add, _info: () => ({ atlas: !!atlas, tints: tints.size }) };
+  return { colOf, load, depart, land, capture, check, follow, under, prepare, busy, reset, _add: add, _info: () => ({ atlas: !!atlas, tints: tints.size }) };
 })();
 
 /* 장기판 둘레 소품: 입체로 계산해 둔 그림(env_props.webp, 30종)을 판 바깥 빈 곳에 '배경 그림을 만들 때 한 번만' 그려 넣음.

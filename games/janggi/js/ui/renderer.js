@@ -47,12 +47,13 @@ MJ.Renderer = function (canvas, opt) {
   };
   this.cell = () => cell;
 
-  let resDrop = 0, resT = 0; try { resDrop = Math.min(2, +localStorage.getItem('mj_res') || 0); } catch (e) {}
-  this.resize = function () {
+  let resDrop = 0, resT = 0; try { resDrop = Math.min(2, +localStorage.getItem('mj_res468') || 0); localStorage.removeItem('mj_res'); } catch (e) {}
+  this.resize = function (soft) {   // v4.68 soft: 크기가 그대로면 아무것도 안 함 (주소창이 들락거릴 때마다 판·장기알을 전부 다시 만들던 것)
     // 변환(연출 중 확대·회전) 전의 실제 크기로 재야 판이 찌그러지지 않음
     const rect = { width: canvas.clientWidth, height: canvas.clientHeight };
     if (!rect.width || !rect.height) return;
     dpr = Math.min(window.devicePixelRatio || 1, opt.maxDpr || (MJ.LITE ? 1.5 : 1.75)); if (canvas.id === 'gameCanvas') dpr = Math.max(Math.min(1, dpr), dpr - 0.25 * (MJ.Store.get().settings.autoQ === false ? 0 : resDrop));   // v4.64 느린 기기에서는 스스로 한두 단계 낮춤   // v4.12: 휴대폰은 1.5배까지
+    if (soft && W === rect.width && H === rect.height && canvas.width === Math.round(W * dpr) && canvas.height === Math.round(H * dpr)) return;
     W = rect.width; H = rect.height;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     layout();
@@ -481,6 +482,12 @@ MJ.Renderer = function (canvas, opt) {
     return true;
   }
 
+  /* v4.68 이 판에 나올 기물 동작을 미리 구움: 시작 연출 동안과 큰 연출이 없을 때만 조금씩 */
+  this.prebake = function (end) {
+    if (!MJ.LITE || !(cell > 8) || !self.state.loadout) return; const list = [], seen = new Set();
+    ['R', 'P', 'C', 'H', 'E', 'A', 'K'].forEach(t => ['cho', 'han'].forEach(s => { const p = self.state.board.find(q => q && q.s === s && q.t === t); if (p && !seen.has(s + t)) { seen.add(s + t); list.push({ piece: { s, t }, r: radius(p), skin: skinFor(p), tokenSkin: mainSkinFast(s), king: t === 'K' ? kingFor(s) : null }); } }));
+    MJ.PieceArt.prebake(list, () => held || !(self.big || intro), end);
+  };
   function drawPiece(p, x, y, extra) {
     if (extra && !extra.anim && !extra.selected && extra.alpha == null && !extra.scale && !extra.rotate && !extra.noCache && !extra.sx && !extra.flash) {
       if (drawIdle(p, x, y, 0.5 + 0.5 * Math.sin(performance.now() / 400))) return;
@@ -672,8 +679,8 @@ MJ.Renderer = function (canvas, opt) {
     try {
       const R0 = radius(a.piece), SZ = Math.ceil(R0 * 4.6), pd = Math.min(2, dpr), up = R0 * 0.4;
       const c = document.createElement('canvas'); c.width = c.height = Math.ceil(SZ * pd);
-      const cg = c.getContext('2d'), keep = g; g = cg; g.setTransform(pd, 0, 0, pd, 0, 0);
-      try { drawPiece(a.piece, SZ / 2, SZ / 2 + up, { anim: frameOf(a), flip: a.flip, aura: false, noBadge: true }); } finally { g = keep; }
+      const cg = c.getContext('2d', { willReadFrequently: true }), keep = g; g = cg; g.setTransform(pd, 0, 0, pd, 0, 0);   // v4.68 바로 픽셀을 읽을 그림이라 그래픽 장치를 거치지 않음 (잡는 순간 멈칫하던 것)
+      try { drawPiece(a.piece, SZ / 2, SZ / 2 + up, { anim: frameOf(a), flip: a.flip, aura: false, noBadge: true, raw: true }); } finally { g = keep; }
       { const sk = skinFor(a.piece); if (canvas.id === 'gameCanvas' && MJ.GFX5 && MJ.GFX5.dissolve(self, c, a.x, a.y - up, SZ, sk && sk.id, a.piece.t)) { self.fx('dust', { x: a.x, y: a.y + R0 * 0.8, n: 6 }); return true; } }   // v4.58 스킨에 맞게 재·꽃잎·빛으로 흩어짐
       let data = null; try { data = cg.getImageData(0, 0, c.width, c.height).data; } catch (e) {}
       const N = MJ.LITE ? 4 : 5, cs = SZ / N, ox0 = a.x - SZ / 2, oy0 = a.y - SZ / 2 - up, out = [];
@@ -1747,7 +1754,7 @@ MJ.Renderer = function (canvas, opt) {
     const back = MJ.LITE && S0.over && canvas.id === 'gameCanvas' && ((MJ.Show && MJ.Show.covering()) || document.body.classList.contains('modal-open'));
     if (now - lastDraw < (back ? 150 : minGap)) return;
     if (canvas.id === 'gameCanvas') { MJ.Perf.frame(now, now - lastDraw, !back && !held && (MJ.LITE ? hard : !!(active && (scripts.length || fxList.length || cine)))); pace.lv = MJ.Perf.level();   // v4.54 자동 화질 조절 (휴대폰·PC 모두)
-      if (pace.lv === 2) { if (!resT) resT = now; else if (now - resT > 5000 && resDrop < 2 && dpr > 1.05 && !intro) { resDrop++; resT = 0; try { localStorage.setItem('mj_res', resDrop); } catch (e) {} self.resize(); } } else resT = 0; }
+      if (pace.lv === 2) { if (!resT) resT = now; else if (now - resT > 5000 && resDrop < 2 && dpr > 1.05 && !intro) { resDrop++; resT = 0; try { localStorage.setItem('mj_res468', resDrop); } catch (e) {} self.resize(); } } else resT = 0; }
     lastDraw = now;
     let dt = Math.min(back ? 0.16 : MJ.LITE ? 0.085 : 0.05, (now - last) / 1000); last = now;   // v4.45.2 휴대폰: 화면이 잠깐 느려져도 연출이 늘어지지 않게
     const rdt = dt;   // 실제 시간 (멈춤·슬로모션과 상관없이 카메라가 부드럽게 움직이도록)
