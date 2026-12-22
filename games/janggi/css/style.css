@@ -1430,8 +1430,6 @@ html.wide .v2 .gside { grid-column: 2; grid-row: 3; }
 .gs-row .none { font-size: 11px; color: #8d8598; }
 .gs-row .sc { flex: 0 0 auto; font-size: 14px; color: #ffe3a3; }
 /* 높이가 모자라면 덜 중요한 칸부터 숨김 */
-.gside.h2 .gs-king { display: none; }
-.gside.h1 .gs-king, .gside.h1 .gs-close { display: none; }
 
 /* ============ v3.17 휴대폰 성능 ============ */
 /* 뒤가 움직이는 화면 위의 '뒤 흐리게'는 매 프레임 다시 계산돼서 휴대폰에서 버벅임 → 터치 기기에서는 끄고 조금 더 진한 배경으로 */
@@ -1916,8 +1914,6 @@ body.modal-open .emo-layer, body.modal-open .crisis-edge { opacity: 0; }
 .gs-mvp.dead .mv-pc canvas { filter: grayscale(.8); }
 .gs-mvp.pop { animation: gmvp .7s cubic-bezier(.2,1.6,.4,1); }
 @keyframes gmvp { 0% { transform: scale(.7); box-shadow: 0 0 0 0 rgba(255,211,77,.9); } 60% { box-shadow: 0 0 0 8px rgba(255,211,77,0); } }
-.gside.h2 .gs-thr .dg { display: none !important; }
-.gs-thr .dng:has(.help) { margin-right: 46px; }
 
 /* ============ v4.36 12지신 별자리: 잡은 기물이 별이 되어 진열대에 ============ */
 .strip .tray .ct.zst, .cap-fly.zst { background: none !important; box-shadow: none !important; position: relative; filter: drop-shadow(0 0 3px rgba(255,226,120,.95)) drop-shadow(0 0 6px rgba(140,170,255,.6)); }
@@ -2307,3 +2303,44 @@ body.vs-cover #app { visibility: hidden; }   /* 덮여 있는 동안 뒤 화면�
 
 /* v4.70 폴드 펼침(세로): 키 큰 장기판이 아래 이름칸·스킬 줄을 덮던 것 → 가운데 칸 높이에 맞춤 */
 #scr-game.roomy .v2 .board-wrap { width: 100%; height: 100%; min-height: 0; max-height: none; }
+
+/* ============ v4.71 ============ */
+/* 옆 칸: 글자와 기물이 서로 겹치지 않게 · 칸 높이에 맞춰 t1~t6 로 접음 (js/ui/sidepanel.js fit) */
+.gside .gs-close { min-height: 0; } .gside .gs-info { overflow: hidden; }
+.gside .gs-thr { flex: 0 0 auto; border-top: 1px solid rgba(255,220,140,.12); padding: 3px 8px 4px; }
+.gside .gs-thr > div { min-height: 28px; height: 28px; gap: 6px; }
+.gside .gs-thr .lbl { min-width: 52px; white-space: nowrap; } .gside .gs-thr .none { font-size: 11px; color: #8d8598; }
+.gside .gs-thr .pcs { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; gap: 5px; overflow: hidden; height: 28px; padding: 0 3px; }
+.gside .gs-thr .pcs canvas { width: 23px; height: 23px; } .gside .gs-thr .tgt::after { inset: 0; }
+.gside .eg-top b { display: none; } .gside .eg-top span { white-space: nowrap; }
+.gside .ev-graph small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
+.gside .ev-graph { flex: 0 0 auto; } .gside .gi-h { flex: 0 0 auto; white-space: nowrap; }
+.gside .gi-log.movelog { overflow: hidden; flex: 1 1 0; }
+.gside .gi-log li { gap: 4px; padding: 1px 4px; height: 28px; box-sizing: border-box; overflow: hidden; } .gside .gi-log li[hidden] { display: none; }
+.gside .gi-log li > em { width: 18px; } .gside .gi-log img { width: 24px; height: 24px; margin-right: 2px; }
+.gside .gi-log li > span { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; } .gside .gi-log li > u { flex: 0 0 auto; padding-left: 4px; }
+.gside .gi-log .ml-hot { display: none; } .gside .gi-log .ml-cap img { width: 18px; height: 18px; }
+.gside .gs-row { padding: 1px 8px; } .gside .gs-row .pcs { flex-wrap: nowrap; gap: 0; min-width: 0; min-height: 28px; overflow: hidden; }
+.gside .gs-row .pcs canvas { flex: 0 0 28px; width: 28px; height: 28px; } .gside .gs-row .pcs canvas + canvas { margin-left: var(--ov, 0px); }
+.gside .gs-bub { left: 74px; right: 6px; top: 50% !important; bottom: auto !important; translate: 0 -50%; max-height: calc(100% - 8px); overflow: hidden; } .gside .gs-bub::after { display: none; }
+.gside.t1 .gs-king { padding: 3px 8px; } .gside.t1 .gs-king canvas { width: 40px; height: 40px; border-radius: 10px; } .gside.t1 .gs-bub { left: 52px; font-size: 11.5px; padding: 3px 8px; }
+.gside.t2 .ev-graph { --h: 38px; padding: 3px 8px; margin: 2px 0; } .gside.t2 .ev-graph small { display: none; } .gside.t2 .gs-close > .gs-h { display: none; } .gside.t2 .ev-graph.sm { --top: 21px; } .gside.t2 .gs-info { padding-top: 4px; }
+.gside.t3 .gs-king { display: none; } .gside.t4 .gs-caps { display: none; }
+.gside.t5 .gi-log, .gside.t5 .gi-h { display: none; } .gside.t6 .gs-thr { display: none; }
+/* 대국 준비·방 설정: 세로 화면에서도 글자가 또렷하게 짙은 판을 깔음 */
+#scr-setup .setup-body { background: rgba(16,10,24,.93); border: 1px solid rgba(255,215,130,.28); border-radius: 18px; padding: 10px 14px 14px; box-shadow: 0 10px 34px rgba(0,0,0,.55); }
+#scr-setup .topbar { background: rgba(16,10,24,.9); border-radius: 14px; } #scr-setup .setup-foot { padding-top: 8px; }
+#scr-multi.has-bg .lb-sec, #scr-multi.has-bg .lb-me { background: rgba(16,10,24,.93); border-color: rgba(255,215,130,.24); }
+html:not(.wide) #scr-setup .scr-bg, html:not(.wide) #scr-multi .scr-bg { background: linear-gradient(180deg, rgba(8,5,16,.5), rgba(8,5,16,.68) 42%, rgba(8,5,16,.8)), var(--bg) center / cover no-repeat; }
+.lb-card.coop { background: linear-gradient(150deg, rgba(22,74,58,.97), rgba(12,34,34,.97)); border: 1px solid rgba(120,240,170,.45); } .lb-card.coop h3 { color: #a8f5c8; } .lb-card.coop .sub-row > .btn { margin: 0; }
+/* 이어하기 줄의 종료 단추 · 이모트 10초 · 훈수 부탁 */
+.notice .nt-end { margin-left: 10px; min-height: 30px; padding: 3px 12px; border-radius: 99px; font: inherit; font-size: 12px; font-weight: 800; color: #ffd9d9; background: rgba(170,30,45,.85); border: 1px solid rgba(255,150,150,.5); }
+.sp-btn.cooling { opacity: .6; } .emote-panel.cooling .emo-gb, .emote-panel.cooling .emo-b { opacity: .4; }
+.emo-cool { grid-column: 1 / -1; text-align: center; font-size: 13px; font-weight: 800; color: #ffd86a; padding: 6px 0 2px; }
+.sp-btn.hs-call { animation: hscall .6s ease-in-out infinite alternate; } @keyframes hscall { to { box-shadow: 0 0 0 3px #ffd34d, 0 0 18px rgba(255,211,77,.8); } }
+/* 판과 아래 줄 사이를 조금 띄움: 맨 아랫줄 기물을 편하게 누르게 */
+#scr-game.roomy .v2 .pcard.bottom { margin-top: 4px; } #scr-game .v2 .pcard, #scr-game .v2 .dock { flex-shrink: 0; }
+/* 가로 배치의 좁은 내 줄: 스킬 그림은 바로 아래 스킬 칸에 있으니 빼고, 남은 시간이 잘리지 않게 */
+html.wide .v2 .pcard.strip.bottom .skmini { display: none; } html.wide .v2 .pcard.strip.bottom { gap: 4px; }
+.gside .gi-log small { display: none; } .gside .gi-log li > .ml-cap { flex: 0 0 auto; font-size: 0; overflow: visible; } .gside .gi-log .ml-cap::before { content: '⚔'; font-size: 12px; margin-right: 2px; } .gside .gi-log .ml-cap img { width: 22px; height: 22px; margin: 0; }
+.gside .mv-t > b:first-child { display: none; } .gside .gs-mvp { gap: 4px; }

@@ -396,7 +396,7 @@ MJ.Lobby = (function () {
 
       /* 초대하기 */
       const c1 = el('div', 'lb-card');
-      c1.appendChild(el('h3', '', '💌 친구 초대하기'));
+      c1.appendChild(el('h3', '', '⚔️ 친구와 1:1 대결'));
       c1.appendChild(el('p', '', '버튼 한 번이면 방이 만들어지고 카카오톡이 열려요.<br>친구가 링크를 누르면 바로 이 방으로 들어와요.'));
       c1.appendChild(el('div', 'lb-step', '<span>① 카톡 보내기</span><span>② 친구 입장</span><span>③ 대국 시작</span>'));
       const kk = el('button', 'btn kakao', busy ? '⏳ 방 만드는 중…' : KK_SVG + '<span>카카오톡으로 초대</span>');
@@ -407,6 +407,16 @@ MJ.Lobby = (function () {
       const b2 = el('button', 'btn lacq', '🔗 초대 메시지 복사'); b2.disabled = busy; b2.onclick = () => createRoom('copy');
       row.appendChild(b1); row.appendChild(b2); c1.appendChild(row);
       body.appendChild(c1);
+
+      /* v4.71 한 팀으로 AI와 (협동전) */
+      const cc = el('div', 'lb-card coop'), room = k => { R.kind = k; MJ.Store.save(); };
+      cc.appendChild(el('h3', '', '🤝 협동전 · 친구와 한 팀'));
+      cc.appendChild(el('p', '', '서로 다른 폰으로 <b>나 한 번 → AI → 친구 한 번 → AI</b> 순서로 둬요.<br>친구 차례에는 <b>훈수</b>로 판에 길을 그려 주거나, 칸을 눌러 “여기!”를 보낼 수 있어요.'));
+      const cr = el('div', 'sub-row');
+      const k1 = el('button', 'btn kakao', busy ? '⏳ 방 만드는 중…' : KK_SVG + '<span>카톡으로 초대</span>'); k1.disabled = busy; k1.onclick = () => { room('coop'); createRoom('kakao'); };
+      const k2 = el('button', 'btn lacq', '🤝 협동 방 만들기'); k2.disabled = busy; k2.onclick = () => { room('coop'); createRoom(); };
+      cr.appendChild(k1); cr.appendChild(k2); cc.appendChild(cr); body.appendChild(cc);
+      [kk, b1, b2].forEach(b => { const f = b.onclick; b.onclick = () => { room('vs'); f(); }; });
 
       body.appendChild(el('div', 'lb-or', '초대를 받았나요?'));
 
@@ -493,7 +503,7 @@ MJ.Lobby = (function () {
     const sec = el('div', 'lb-sec');
     const coop = (view === 'host' ? R.kind : roomInfo && roomInfo.kind) === 'coop';
     if (coop) { const vm = vsBox.querySelector('.vs-mark'); if (vm) vm.textContent = '🤝'; }
-    const coopNote = () => el('div', 'coop-note', '🤝 <b>둘이 한 편</b>이 되어 AI와 겨뤄요. 우리 팀은 초나라이고 <b>방장 → 친구 → 방장</b> 순서로 한 수씩 번갈아 둬요.<br>👉 친구 차례에 판을 누르면 그 자리에 “여기!” 표시가 떠서 의견을 줄 수 있어요.');
+    const coopNote = () => el('div', 'coop-note', '🤝 <b>둘이 한 편</b>이 되어 AI와 겨뤄요. 우리 팀은 초나라이고 <b>방장 → 친구 → 방장</b> 순서로 한 수씩 번갈아 둬요.<br>👉 친구 차례에 판을 누르면 그 자리에 “여기!” 표시가 뜨고, <b>훈수</b>를 누르면 길을 그려 줄 수 있어요.');
     if (view === 'host') { label('무엇을 할까요?', sec); sec.appendChild(MJ.UI.seg([{ v: 'vs', label: '⚔️ 서로 대결' }, { v: 'coop', label: '🤝 한 팀으로 AI와' }], R.kind || 'vs', v => { R.kind = v; MJ.Store.save(); sendRoom(); render(); })); }
     if (view === 'host' && coop) {
       sec.appendChild(coopNote());

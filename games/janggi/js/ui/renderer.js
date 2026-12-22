@@ -8,7 +8,7 @@ MJ.Renderer = function (canvas, opt) {
   let g = canvas.getContext('2d');   // v4.12: 서 있는 기물 묶음 그림을 만들 때 잠깐 다른 붓으로 바꿔 씀
   const R = MJ.Rules;
   const self = this;
-  let W = 0, H = 0, dpr = 1, cell = 40, cx = 40, cy = 40, ox = 0, oy = 0, imgRect = null, gxs = null, gys = null;
+  let W = 0, H = 0, dpr = 1, hd = 1, cell = 40, cx = 40, cy = 40, ox = 0, oy = 0, imgRect = null, gxs = null, gys = null;
   let bgCache = null, bgDirty = true, parts = [], fxList = [], actors = [], scripts = [], clock = 0, trail = [];
   let cam = null, slow = null, tgtRef = null, tgtT = 0; // 잡기 카메라 · 슬로모션 · 이동칸 등장 시각
   const hiddenIdx = new Set();
@@ -46,6 +46,8 @@ MJ.Renderer = function (canvas, opt) {
     return R.idx(r, c);
   };
   this.cell = () => cell;
+  /* v4.71 보이는지 확인: 대국 판은 화면 표시(active)만 봄 (offsetParent 는 볼 때마다 화면 배치를 다시 계산시킴) */
+  const onScreen = () => { const q = canvas.closest('.screen'); if (q && !q.classList.contains('active')) return false; return q && canvas.id === 'gameCanvas' ? true : !!canvas.offsetParent; };
 
   let resDrop = 0, resT = 0; try { resDrop = Math.min(2, +localStorage.getItem('mj_res468') || 0); localStorage.removeItem('mj_res'); } catch (e) {}
   this.resize = function (soft) {   // v4.68 soft: 크기가 그대로면 아무것도 안 함 (주소창이 들락거릴 때마다 판·장기알을 전부 다시 만들던 것)
@@ -53,6 +55,8 @@ MJ.Renderer = function (canvas, opt) {
     const rect = { width: canvas.clientWidth, height: canvas.clientHeight };
     if (!rect.width || !rect.height) return;
     dpr = Math.min(window.devicePixelRatio || 1, opt.maxDpr || (MJ.LITE ? 1.5 : 1.75)); if (canvas.id === 'gameCanvas') dpr = Math.max(Math.min(1, dpr), dpr - 0.25 * (MJ.Store.get().settings.autoQ === false ? 0 : resDrop));   // v4.64 느린 기기에서는 스스로 한두 단계 낮춤   // v4.12: 휴대폰은 1.5배까지
+    // v4.71 가만히 있는 것(판 선·서 있는 기물)은 바뀔 때만 그리므로 더 선명하게, 매 장면 다시 그리는 층은 그대로
+    hd = canvas.id === 'gameCanvas' ? Math.max(dpr, Math.min(window.devicePixelRatio || 1, (MJ.LITE ? ((navigator.deviceMemory || 4) >= 6 ? 2.25 : 1.75) : 2) - 0.35 * (MJ.Store.get().settings.autoQ === false ? 0 : resDrop))) : dpr;
     if (soft && W === rect.width && H === rect.height && canvas.width === Math.round(W * dpr) && canvas.height === Math.round(H * dpr)) return;
     W = rect.width; H = rect.height;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
@@ -128,15 +132,15 @@ MJ.Renderer = function (canvas, opt) {
   let linesCache = null;
   function haloStroke(b, C, w1, col, w2) {   // 지금 경로를 테두리 → (번지는 빛) → 선 순서로 그림
     b.save(); b.globalAlpha = 0.8; b.strokeStyle = C.halo; b.lineWidth = Math.max(3, w1);
-    if (C.glow) { b.shadowColor = C.glow; b.shadowBlur = w1 * 3 * dpr; }
+    if (C.glow) { b.shadowColor = C.glow; b.shadowBlur = w1 * 3 * hd; }
     b.stroke(); b.restore();
     b.save(); b.globalAlpha = 1; b.strokeStyle = col; b.lineWidth = Math.max(1.2, w2); b.stroke(); b.restore();
   }
   function buildLines() {
     const B = self.state.boardDef, C = B.colors || {};
     const c = document.createElement('canvas');
-    c.width = canvas.width; c.height = canvas.height;
-    const b = c.getContext('2d'); b.scale(dpr, dpr);
+    c.width = Math.max(1, Math.round(W * hd)); c.height = Math.max(1, Math.round(H * hd));
+    const b = c.getContext('2d'); b.scale(hd, hd);
     const P = (r, cc) => (gxs ? [gxs[cc], gys[r]] : [ox + cc * cell, oy + r * cell]);
     const own = !!B.ownLines;   // v4.7: 그림 속 격자를 지운 판 → 선·궁성·포졸 자리를 전부 코드가 또렷하게 그림
     const isImg = !!(gxs || (imgRect && B.grid)) && !own;
@@ -411,12 +415,12 @@ MJ.Renderer = function (canvas, opt) {
     return msMemo[side];
   }
   function auraImg(side, R) {
-    const key = side + '|' + Math.round(R * dpr) + '|' + (MJ.Style ? MJ.Style.ver() : 0);
+    const key = side + '|' + Math.round(R * hd) + '|' + (MJ.Style ? MJ.Style.ver() : 0);
     let c = acache.get(key);
     if (!c) {
       const S2 = R * 3.2; c = document.createElement('canvas');
-      c.width = c.height = Math.ceil(S2 * dpr);
-      const cg = c.getContext('2d'); cg.setTransform(dpr, 0, 0, dpr, 0, 0); cg.translate(S2 / 2, S2 / 2);
+      c.width = c.height = Math.ceil(S2 * hd);
+      const cg = c.getContext('2d'); cg.setTransform(hd, 0, 0, hd, 0, 0); cg.translate(S2 / 2, S2 / 2);
       MJ.PieceArt.aura(cg, R, side, 'token', 1);
       acache.set(key, c);
       if (acache.size > 40) acache.delete(acache.keys().next().value);
@@ -424,7 +428,7 @@ MJ.Renderer = function (canvas, opt) {
     return c;
   }
   function idleImg(p, R) {
-    if (!(R > 1) || !(dpr > 0)) return null;
+    if (!(R > 1) || !(hd > 0)) return null;
     const sk = skinFor(p), ms = mainSkinFast(p.s), kg = p.t === 'K' ? kingFor(p.s) : null;
     // 대기 모습이 아직 안 불러온 시트에 의존하면 캐시하지 않음
     let need = null;
@@ -433,14 +437,14 @@ MJ.Renderer = function (canvas, opt) {
       else need = ms.sprite ? MJ.spriteFor(ms.sprite, p.s, p.t) : null;
     }
     if (need && !MJ.Assets.img(need.sheet)) return null;
-    const key = [p.s, p.t, sk.id, ms.id, kg ? kg.id : '', Math.round(R * dpr), MJ.Style ? MJ.Style.ver() : 0, MJ.Token ? MJ.Token.mode() : ''].join('|');
+    const key = [p.s, p.t, sk.id, ms.id, kg ? kg.id : '', Math.round(R * hd), MJ.Style ? MJ.Style.ver() : 0, MJ.Token ? MJ.Token.mode() : ''].join('|');
     let c = pcache.get(key);
     if (!c) {
       const S2 = R * 5; c = document.createElement('canvas');
-      c.width = c.height = Math.ceil(S2 * dpr);
-      const cg = c.getContext('2d'); cg.setTransform(dpr, 0, 0, dpr, 0, 0); cg.imageSmoothingQuality = 'high';
+      c.width = c.height = Math.ceil(S2 * hd);
+      const cg = c.getContext('2d'); cg.setTransform(hd, 0, 0, hd, 0, 0); cg.imageSmoothingQuality = 'high';
       MJ.PieceArt.draw(cg, S2 / 2, S2 / 2, R, p, { skin: sk, king: kg, tokenSkin: ms, aura: false, glowPulse: 0.5 });
-      if (MJ.Token) { try { c = MJ.Token.shade(c, R * dpr, p.s, p.t); } catch (e) {} }   // v4.54 재질·두께·빛 반사
+      if (MJ.Token) { try { c = MJ.Token.shade(c, R * hd, p.s, p.t); } catch (e) {} }   // v4.54 재질·두께·빛 반사
       pcache.set(key, c);
       if (pcache.size > 120) pcache.delete(pcache.keys().next().value);
     }
@@ -448,10 +452,10 @@ MJ.Renderer = function (canvas, opt) {
   }
   let backC = null, backR = 0;
   function backImg(R) {
-    if (backC && backR === Math.round(R * dpr)) return backC;
-    backR = Math.round(R * dpr); const S2 = R * 3; backC = document.createElement('canvas');
-    backC.width = backC.height = Math.ceil(S2 * dpr);
-    const t = backC.getContext('2d'); t.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (backC && backR === Math.round(R * hd)) return backC;
+    backR = Math.round(R * hd); const S2 = R * 3; backC = document.createElement('canvas');
+    backC.width = backC.height = Math.ceil(S2 * hd);
+    const t = backC.getContext('2d'); t.setTransform(hd, 0, 0, hd, 0, 0);
     const gr = t.createRadialGradient(S2 / 2, S2 / 2, R * 0.6, S2 / 2, S2 / 2, R * 1.5);
     gr.addColorStop(0, 'rgba(10,8,16,0.9)'); gr.addColorStop(0.55, 'rgba(10,8,16,0.5)'); gr.addColorStop(1, 'rgba(10,8,16,0)');
     t.fillStyle = gr; t.fillRect(0, 0, S2, S2);
@@ -788,7 +792,7 @@ MJ.Renderer = function (canvas, opt) {
       const seq = spk && (!A.dance || Math.random() < 0.8) ? MJ.Special.routine(sp, v)
         : (mid => [{ an: 'transform', dur: D('transform') }, { an: mid, dur: 2 * D(mid), loop: true }, { an: 'revert', dur: D('revert') }])(A.taunt && Math.random() < 0.4 ? 'taunt' : 'dance');   // v4.48.1 도발 동작이 있으면 가끔 도발
       dancers.set(i, { id: p.id, sp, t0: t, seq, spk, end: t + seq.reduce((a, b) => a + b.dur, 0) });
-      if (t - lastDanceSfx > 6 && canvas.id === 'gameCanvas' && canvas.offsetParent) {
+      if (t - lastDanceSfx > 6 && canvas.id === 'gameCanvas' && onScreen()) {
         lastDanceSfx = t;
         const sid = p.t === 'K' ? ((kingFor(p.s) || {}).id || '').replace(/-king$/, '') : skinFor(p).id;
         MJ.Audio.sfx('dance', p.s, null, sid, null, { vol: 0.55, delay: D('transform') });
@@ -835,7 +839,7 @@ MJ.Renderer = function (canvas, opt) {
   /* 스크립트(제너레이터) 실행기: yield 초 */
   function run(gen) {
     scripts.push({ it: gen, wait: 0 });
-    if (document.hidden || !canvas.offsetParent) flush(); // 화면이 안 보이면 연출 생략
+    if (document.hidden || !onScreen()) flush(); // 화면이 안 보이면 연출 생략
   }
   /* 진행 중인 연출을 즉시 끝냄 (백그라운드 전환 등) */
   function flush() {
@@ -1414,14 +1418,14 @@ MJ.Renderer = function (canvas, opt) {
     const L = self.state.loadout, st = MJ.Store.get().settings;
     const tN = performance.now();   // v4.25 최적화: 꾸미기 문자열은 매 프레임 만들지 않고 0.5초마다만
     if (L !== ljObj || tN - ljT > 500) { ljObj = L; ljT = tN; ljStr = L ? JSON.stringify(L) : ''; }
-    let key = [W, H, dpr, cell, ox, oy, calm.toFixed(2), S.selected, st.pieceBack ? 1 : 0, st.tokenMat || '', MJ.Style ? MJ.Style.ver() : 0, ljStr].join(',') + '#';
+    let key = [W, H, hd, cell, ox, oy, calm.toFixed(2), S.selected, st.pieceBack ? 1 : 0, st.tokenMat || '', MJ.Style ? MJ.Style.ver() : 0, ljStr].join(',') + '#';
     for (let i = 0; i < 90; i++) { const p = S.board[i]; key += p && !hiddenIdx.has(i) && !dancers.has(i) && !bounce.has(i) ? p.id + p.s + p.t + ',' : '.'; }
     if (key === layerKey) return layerSet;
     layerKey = key;
     if (!layerC) layerC = document.createElement('canvas');
-    if (layerC.width !== canvas.width || layerC.height !== canvas.height) { layerC.width = canvas.width; layerC.height = canvas.height; }
+    const lw = Math.max(1, Math.round(W * hd)), lh = Math.max(1, Math.round(H * hd)); if (layerC.width !== lw || layerC.height !== lh) { layerC.width = lw; layerC.height = lh; }
     const lg = layerC.getContext('2d');
-    lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, layerC.width, layerC.height); lg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, layerC.width, layerC.height); lg.setTransform(hd, 0, 0, hd, 0, 0);
     lg.imageSmoothingEnabled = true; lg.imageSmoothingQuality = 'high';
     // v4.45 발밑 진영 빛도 한 장으로 묶음 (기물마다 매번 찍던 것)
     layerSet = new Set();
@@ -1683,15 +1687,17 @@ MJ.Renderer = function (canvas, opt) {
   }
   function wipe(q, M) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, canvas.width, canvas.height); if (M) q.setTransform(M); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = MJ.LITE ? 'low' : 'medium'; }
   function paintLines() {
-    const k = bgGen + '|' + canvas.width + 'x' + canvas.height; if (k === lineKey) return; lineKey = k;
-    lineC.width = canvas.width; lineC.height = canvas.height; if (linesCache) lineC.getContext('2d').drawImage(linesCache, 0, 0, lineC.width, lineC.height);
+    const lw = Math.max(1, Math.round(W * hd)), lh = Math.max(1, Math.round(H * hd)), k = bgGen + '|' + lw + 'x' + lh; if (k === lineKey) return; lineKey = k;
+    lineC.width = lw; lineC.height = lh; if (linesCache) lineC.getContext('2d').drawImage(linesCache, 0, 0, lineC.width, lineC.height);
   }
   /* 연출 중 한 장면 준비: 이펙트·기물 층을 비우고 카메라를 맞춤. 판 층은 기물이 떠나거나 도착할 때만 다시 그림 */
   function layered(now, dt, S) {
-    const M = g.getTransform(); [fxC, actC].forEach(c => { if (c.width !== canvas.width || c.height !== canvas.height) { c.width = canvas.width; c.height = canvas.height; } }); wipe(fxG, M); wipe(actG, M); setCam(M); paintLines();
+    moving(true); const M = g.getTransform(); [fxC, actC].forEach(c => { if (c.width !== canvas.width || c.height !== canvas.height) { c.width = canvas.width; c.height = canvas.height; } }); wipe(fxG, M); wipe(actG, M); setCam(M); paintLines();
     ambDt += dt; const k = [...hiddenIdx].join() + '|' + bgGen;
     if (k !== ambK || now - ambT >= (scripts.length || cine ? 1e9 : 220) || ambC.width !== canvas.width || ambC.height !== canvas.height) { ambK = k; paintAmb(now, S, 'glow'); }
   }
+  /* v4.71 평소에는 비어 있는 두 층(이펙트·움직이는 기물)을 화면 합치기에서 뺌 */
+  let mvOn = true; const moving = v => { if (mvOn !== v) { mvOn = v; fxC.style.display = actC.style.display = v ? '' : 'none'; } };
   const LAY = canvas.id === 'gameCanvas';
   function mountLayers() {
     if (lineC && lineC.isConnected) return true; const par = canvas.parentElement; if (!par) return false; const mk = c => { c = c || document.createElement('canvas'); c.className = 'bd-lay'; return c; };
@@ -1702,7 +1708,7 @@ MJ.Renderer = function (canvas, opt) {
   function calmFrame(now, S) {
     const real = Math.min(0.25, (now - last) / 1000); last = now; clock += Math.min(0.05, real);
     if (bgDirty || !bgCache) { ambT = -1e9; layout(); buildBg(); lineKey = ''; MJ.emit && MJ.emit('board-layout', self); }
-    if (!calmNow) { calmNow = true; ambT = -1e9; topT = 0; hidden(false); wipe(fxG); wipe(actG); setCam(null); }
+    if (!calmNow) { calmNow = true; ambT = -1e9; topT = 0; hidden(false); wipe(fxG); wipe(actG); setCam(null); moving(false); }
     ambDt += real;
     const lv = pace.lv, gap = S.checkIdx >= 0 ? 60 : MJ.Store.get().settings.particles === false ? 150 : MJ.LITE ? [80, 120, 180][lv] : [64, 90, 140][lv];
     if (now - ambT >= gap || ambC.width !== canvas.width || ambC.height !== canvas.height) paintAmb(now, S, true);
@@ -1733,7 +1739,7 @@ MJ.Renderer = function (canvas, opt) {
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame); g = G0;
-    if (now - seenT > (seen ? 400 : 120)) { seenT = now; seen = !!canvas.offsetParent; }   // v4.46.1 안 보이는 판(미리보기 등)도 매 프레임 확인하지 않게   // v4.45 화면 배치 계산을 매번 시키지 않게 0.4초마다만 확인
+    if (now - seenT > (seen ? 400 : 120)) { seenT = now; seen = onScreen(); }   // v4.46.1 안 보이는 판(미리보기 등)도 매 프레임 확인하지 않게   // v4.45 화면 배치 계산을 매번 시키지 않게 0.4초마다만 확인
     if (!seen) { last = now; return; } // 화면에 안 보이면 쉼
     if (held) { if (heldN >= 3 && !bgDirty && bgCache) { last = now; return; } heldN++; }
     // 성능: 연출이 없을 땐 프레임 수를 낮춰 배터리 절약 (파티클 있으면 30fps, 없으면 20fps)

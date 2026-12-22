@@ -47,7 +47,7 @@ MJ.Mascot = (function () {
     function frame(now) {
       if (!M.alive) return;
       if (!wrap.isConnected) { M.alive = false; return; }
-      if (now - (M.visT || 0) > 400) { M.visT = now; M.vis = !!wrap.offsetParent; }   // v4.45.2 화면 배치 확인은 0.4초마다만
+      if (now - (M.visT || 0) > (M.vis ? 2500 : 400)) { M.visT = now; M.vis = !!wrap.offsetParent; }   // v4.45.2 화면 배치 확인은 0.4초마다만
       if (M.type !== 'none' && M.vis && now - (M.lastDraw || 0) > 32) {   // 마스코트는 30fps면 충분
         M.lastDraw = now;
         if (now > M.until && M.mood !== 'idle') M.mood = 'idle';

@@ -12,8 +12,8 @@ MJ.SidePanel = (function () {
   let root = null, raf = 0, last = { key: '', t0: 0, seq: null }, capKey = '', kingKey = '', bubbleT = {};
   const el = (tag, cls, html) => { const d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; };
   const G = () => MJ.Game.state(), RD = () => MJ.Game.rd();
-  let shownT = -1e9, shownV = false;   // v4.51 화면 배치 확인(강제 레이아웃)을 매 프레임 하지 않고 0.3초마다만
-  const shown = () => { const n = performance.now(); if (n - shownT > 300) { shownT = n; shownV = !!(root && root.offsetParent !== null && root.clientHeight > 60); } return shownV; };
+  /* v4.71 칸 크기는 바뀔 때만 알림으로 받아 둠: 수를 둘 때마다 화면 배치를 억지로 다시 계산시키던 것을 없앰 */
+  let RW = 0, RH = 0; const shown = () => RW > 0 && RH > 60;
 
   function ensure() {
     if (root) return root;
@@ -24,9 +24,10 @@ MJ.SidePanel = (function () {
       <div class="gs-mvp none"><span class="mv-cr">👑</span><span class="mv-pc"></span><div class="mv-t"></div><span class="mv-b">MVP</span></div>
       <div class="gs-close"><div class="gs-h">📈 형세와 수순</div><div class="gs-cv"><canvas width="300" height="250"></canvas><span class="gs-mo"></span><div class="gs-fx"></div></div><div class="gs-cl"></div>
         <div class="gs-info"><div class="gi-g"></div><div class="gi-h"><b>최근 수순</b><button type="button">전체 보기</button></div><ul class="movelog v2 gi-log"></ul></div>
-        <div class="gs-thr"><div class="tg"><span class="lbl">🎯 노리는 기물</span><div class="pcs"></div></div><div class="dg"><span class="lbl"></span><div class="pcs"></div></div></div></div>
+        <div class="gs-thr"><div class="tg"><span class="lbl">🎯 노림</span><div class="pcs"></div></div><div class="dg"><span class="lbl"></span><div class="pcs"></div></div></div></div>
       <div class="gs-caps"><div class="gs-h">⚔️ 잡은 기물</div><div class="gs-row me"><span class="lbl"></span><div class="pcs"></div><b class="sc"></b></div><div class="gs-row opp"><span class="lbl"></span><div class="pcs"></div><b class="sc"></b></div></div>
       <div class="gs-king me"><canvas width="160" height="160"></canvas><div class="gs-kt"><b></b><small></small></div><div class="gs-bub"></div></div>`;
+    new ResizeObserver(() => { const w = root.clientWidth, h = root.clientHeight; if (w === RW && h === RH) return; RW = w; RH = h; run(); }).observe(root);
     root.querySelector('.gi-h button').onclick = () => MJ.Game.moveLog();
     lay.insertBefore(root, lay.querySelector('.pcard.bottom'));
     const scr = document.querySelector('#scr-game');
@@ -74,7 +75,24 @@ MJ.SidePanel = (function () {
     if (!root || stageOn() || !shown()) return; const st = G(); if (!st) return;
     const box = root.querySelector('.gi-g'), ul = root.querySelector('.gi-log'), g = MJ.Game.evalGraph(true);
     box.innerHTML = ''; box.appendChild(g || el('p', 'gi-none', '몇 수 두면 형세 그래프가 나와요'));
-    const { rows } = MJ.Game.logRows(16); ul.innerHTML = rows || '<li><span>아직 둔 수가 없어요</span></li>'; ul.scrollTop = ul.scrollHeight;
+    const { rows } = MJ.Game.logRows(16); ul.innerHTML = rows || '<li><span>아직 둔 수가 없어요</span></li>'; fit();
+  }
+
+  /* v4.71 칸 높이에 맞춰 덜 중요한 것부터 접음 (t1 왕 카드 작게 → t2 그래프 낮게 → t3 왕 카드 숨김 → t4 잡은 기물 숨김 → t5 수순 숨김 → t6 노림수 숨김).
+     수순은 온전히 들어가는 줄만 남겨 반쯤 잘린 줄이 없게 함 */
+  const TS = ['t1', 't2', 't3', 't4', 't5', 't6'], ROW = 28; let fitKey = '', logH = 0;   // ROW: style.css 의 .gi-log li 높이
+  function fit(force) {
+    if (!root || !shown()) return; const st = stageOn(), box = root.querySelector('.gs-close'), inf = root.querySelector('.gs-info'), ul = root.querySelector('.gi-log');
+    const k = [RW, RH, st, root.querySelector('.gs-mvp').classList.contains('none'), !!root.querySelector('.ev-graph'), !!root.querySelector('.ev-graph small')].join();
+    if (k !== fitKey || force) {
+      fitKey = k; root.classList.remove(...TS);
+      const bad = () => root.scrollHeight > root.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || (!st && (inf.scrollHeight > inf.clientHeight + 1 || (!root.classList.contains('t5') && ul.clientHeight < 58)));
+      for (const c of TS) { if (!bad()) break; root.classList.add(c); }
+      logH = ul.clientHeight;
+    }
+    if (st || root.classList.contains('t5')) return;
+    const li = ul.children, n = Math.max(1, Math.floor((logH + 1) / ROW));
+    for (let i = 0; i < li.length; i++) li[i].hidden = i < li.length - n;
   }
 
   /* 방금 움직인 기물 */
@@ -322,14 +340,12 @@ MJ.SidePanel = (function () {
         R.legalMoves(st.board, foe).forEach(m => { if (m.cap && m.cap.s === side && m.cap.t !== 'K' && !hit.has(m.to)) hit.set(m.to, m.cap); });
         [...hit.values()].sort((a, b) => val(b.t) - val(a.t)).slice(0, 4).forEach((q, i) => {
           const w = el('span', 'dng'); w.style.setProperty('--d', (i * 0.13) + 's'); w.appendChild(capCanvas(q));
-          if (i === 0) w.appendChild(el('i', 'help', '도와줘!'));
           dg.appendChild(w); nD++;
         });
-        box.querySelector('.dg .lbl').innerHTML = `⚠️ <b style="color:${MJ.CONFIG.sides[side].aura || MJ.CONFIG.sides[side].color}">${MJ.CONFIG.sides[side].name}</b> 위험`;
+        box.querySelector('.dg .lbl').innerHTML = `⚠️ <b style="color:${MJ.CONFIG.sides[side].aura || MJ.CONFIG.sides[side].color}">${side === 'cho' ? '초' : '한'}</b> 위험`;
       } catch (e) {}
     }
-    box.querySelector('.tg').style.display = nT ? '' : 'none';
-    box.querySelector('.dg').style.display = nD ? '' : 'none';
+    if (!nT) tg.appendChild(el('span', 'none', '없음')); if (!nD) dg.appendChild(el('span', 'none', '없음'));   // 줄이 생겼다 없어졌다 하며 칸이 출렁이지 않게 늘 두 줄
   }
 
   /* MVP: 이번 판에서 가장 많이 잡은 기물 */
@@ -388,6 +404,7 @@ MJ.SidePanel = (function () {
       const pcs = row.querySelector('.pcs'); pcs.innerHTML = '';
       list.slice().sort((a, b) => PTS[b.t] - PTS[a.t]).forEach(p => pcs.appendChild(capCanvas(p)));
       if (!list.length) pcs.appendChild(el('span', 'none', '아직 없음'));
+      const w = Math.max(60, RW - 98), n = list.length; pcs.style.setProperty('--ov', n > 1 ? Math.min(0, (w - 28) / (n - 1) - 28).toFixed(1) + 'px' : '0px');   // 많이 잡아도 한 줄: 넘치면 겹쳐 놓음
       row.querySelector('.sc').textContent = '+' + list.reduce((a, p) => a + (PTS[p.t] || 0), 0);
     });
     if (grew) { const r = root.querySelector('.gs-caps'); r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop'); }
@@ -413,16 +430,21 @@ MJ.SidePanel = (function () {
     raf = requestAnimationFrame(tick);
   }
 
+  /* v4.71 기물이 움직이는 동안에는 미뤘다가 끝나면 한 번만 고침 (움직임을 먼저 부드럽게) */
+  let upT = 0, upN = 0;
   function update() {
+    if (!G() || !ensure()) return; if (stageOn() || !last.key) { run(); return; }
+    if (upT) return; upN = 0; const go = () => { upT = 0; if (G() && RD().busy() && ++upN < 40) { upT = setTimeout(go, 120); return; } run(); }; upT = setTimeout(go, 30);
+  }
+  function run() {
     const st = G(); if (!st) return;
-    shownT = -1e9;   // 판이 바뀌면 바로 다시 확인
     if (!ensure()) return;
     background();
     if (!shown()) { cancelAnimationFrame(raf); raf = 0; return; }
     if (root.classList.contains('stage') !== stageOn()) { root.classList.toggle('stage', stageOn()); last.key = ''; root.querySelector('.gs-close .gs-h').textContent = stageOn() ? '🎬 방금 움직인 기물 · 무대' : '📈 형세와 수순'; }
     const view = RD().state.view, kk = view + '|' + JSON.stringify((st.loadout || {}).kings || {});
     if (kk !== kingKey) { kingKey = kk; kingCard('me', view); kingCard('opp', MJ.other(view)); }
-    closeup(); caps(); mvp();
+    closeup(); caps(); mvp(); fit();
     if (!stageOn()) { cancelAnimationFrame(raf); raf = 0; return; }
     if (!raf) raf = requestAnimationFrame(tick);
   }

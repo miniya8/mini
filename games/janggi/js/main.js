@@ -6,6 +6,7 @@
   const ACTIONS = {
     'enter': () => { MJ.Audio.unlock(); if (MJ.Store.get().settings.fullscreen) MJ.fullscreen(true); MJ.UI.show('menu'); },
     'resume': () => MJ.Game.resume(),
+    'resume-end': () => MJ.UI.modal({ title: '🏳 대국 종료', text: '저장된 대국을 지울까요? 다시 이어서 둘 수 없어요.', buttons: [{ label: '종료하기', cls: 'danger', fn: () => dropResume() }, { label: '취소' }] }),
     'multi': () => MJ.Lobby.open(),
     'puzzle': () => MJ.PuzzleUI.open(),
     'tower': () => MJ.Tower.open(),   // v4.50 AI 도전 탑
@@ -122,9 +123,12 @@
   }
 
   /* v4.50 앱을 다시 열면 하던 판을 바로 이어서 할지 물어봄 (메뉴 위쪽 '이어하기'도 그대로 있음) */
+  /* v4.71 하던 대국을 끝냄: 저장된 판을 지워 다시 묻지 않음 */
+  function dropResume() { MJ.Store.get().resume = null; MJ.Store.save(); MJ.UI.refreshMenu(); MJ.UI.toast('하던 대국을 끝냈어요'); }
   function offerResume() {
     const R0 = MJ.Store.get().resume;
-    if (!R0 || !R0.setup || document.body.classList.contains('modal-open')) return;
+    if (!R0 || !R0.setup || R0.asked || document.body.classList.contains('modal-open')) return;
+    R0.asked = 1; MJ.Store.save();   // v4.71 같은 대국은 한 번만 물어봄 (그 뒤에는 메뉴 위 '이어하기' 줄에서)
     const mins = Math.max(1, Math.round((Date.now() - (R0.at || Date.now())) / 60000));
     const ago = mins < 60 ? `${mins}분 전` : mins < 1440 ? `${Math.round(mins / 60)}시간 전` : `${Math.round(mins / 1440)}일 전`;
     const what = R0.setup.tower ? `AI 도전 탑 ${R0.setup.tower}층` : R0.setup.mode === 'ai' ? 'AI 대전' : '2인 대전';
@@ -133,6 +137,7 @@
       text: `${what} · ${R0.ply || 0}수째 (${ago}). 이어서 둘까요?`,
       buttons: [
         { label: '▶ 이어서 두기', cls: 'primary', fn: () => { MJ.Audio.unlock(); MJ.Game.resume(); } },
+        { label: '🏳 종료하기 (기록 지움)', cls: 'danger', fn: () => dropResume() },
         { label: '나중에', fn: () => {} },
       ],
     });

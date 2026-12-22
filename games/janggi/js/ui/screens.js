@@ -229,6 +229,7 @@ MJ.UI = (function () {
     if (rs) {
       nt.className = 'notice resume'; nt.dataset.act = 'resume';
       nt.textContent = `▶ 이어하기 — ${rs.setup.tower ? `AI 도전 탑 ${rs.setup.tower}층` : rs.setup.mode === 'ai' ? 'AI 대전' : '2인 대전'} ${rs.ply}수째`;
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'nt-end'; x.dataset.act = 'resume-end'; x.textContent = '종료'; nt.appendChild(x);
     } else {
       nt.className = 'notice'; delete nt.dataset.act;
       nt.textContent = MJ.Festa ? MJ.Festa.greet() : '';

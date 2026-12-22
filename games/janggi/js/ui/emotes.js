@@ -188,6 +188,15 @@ MJ.Emotes = (function () {
     stampede: 'move', stamp: 'slam', crack: 'slam', flood: 'pass', photo: 'select', meter: 'skill', gas: 'pass', spotlight: 'check', clap: 'button',
     meteor: 'skill', slap: 'move', rush: 'skill', laser: 'skill', ko: 'check', news: 'check', wanted: 'select', toilet: 'pass', shout: 'slam', stomp: 'move', ufo: 'skill', phone: 'check', fworks: 'firework', report: 'select' };
 
+  /* v4.71 이모트는 10초에 한 번 · 남은 시간을 단추와 창에 보여 줌 */
+  const COOL = 10000; let coolT = 0;
+  function coolStart() { cool = performance.now() + COOL; clearInterval(coolT); coolT = setInterval(coolShow, 250); coolShow(); }
+  function coolShow() {
+    const n = Math.max(0, Math.ceil((cool - performance.now()) / 1000)), b = document.querySelector('#scr-game [data-act="emote"]'), p = document.querySelector('#scr-game .emote-panel');
+    if (b) { const t = b.querySelector('small'), w = n ? n + '초' : '이모트'; if (t && t.textContent !== w) t.textContent = w; b.classList.toggle('cooling', n > 0); }
+    if (p) { p.classList.toggle('cooling', n > 0); let c = p.querySelector('.emo-cool'); if (n && !c) { c = document.createElement('div'); c.className = 'emo-cool'; p.appendChild(c); } if (c) { if (n) c.textContent = `⏳ ${n}초 뒤에 다시 보낼 수 있어요`; else c.remove(); } }
+    if (!n) { clearInterval(coolT); coolT = 0; }
+  }
   let layer = null, cool = 0, tab = 'mock';
   const rnd = (a, b) => a + Math.random() * (b - a);
   function L() {
@@ -228,7 +237,7 @@ MJ.Emotes = (function () {
       const b = document.createElement('button'); b.className = 'emo-gb ' + G.id; b.innerHTML = `<i>${G.ic}</i><b>${G.name}</b><small>${G.pool.length}종</small>`;
       b.onclick = () => {
         const now = performance.now(); if (now < cool) { b.classList.add('wait'); setTimeout(() => b.classList.remove('wait'), 300); return; }
-        cool = now + 2000; const id = pickFrom(G); if (!id) return;
+        const id = pickFrom(G); if (!id) return; coolStart();
         b.classList.add('fire'); setTimeout(() => b.classList.remove('fire'), 350);
         send(id); setTimeout(() => p.remove(), 200);
       };
@@ -237,7 +246,7 @@ MJ.Emotes = (function () {
     const more = document.createElement('button'); more.className = 'emo-more'; more.textContent = '📋 목록에서 직접 고르기';
     more.onclick = () => { p.remove(); listPanel(); };
     p.appendChild(head); p.appendChild(grid); p.appendChild(more);
-    scr.appendChild(p);
+    scr.appendChild(p); coolShow();
     setTimeout(() => document.addEventListener('pointerdown', function off(ev) { if (!p.contains(ev.target)) { p.remove(); document.removeEventListener('pointerdown', off); } }), 0);
   }
   function listPanel() {
@@ -256,7 +265,7 @@ MJ.Emotes = (function () {
         b.textContent = e.text || e.ic || e.id; if (e.say) b.title = e.say;
         b.onclick = () => {
           const now = performance.now(); if (now < cool) { b.classList.add('wait'); setTimeout(() => b.classList.remove('wait'), 300); return; }
-          cool = now + 1600;
+          coolStart();
           send(e.id); p.remove();
         };
         grid.appendChild(b);
@@ -264,7 +273,7 @@ MJ.Emotes = (function () {
     };
     CATS.forEach(c => { const b = document.createElement('button'); b.dataset.id = c.id; b.textContent = c.name; b.onclick = () => { tab = c.id; MJ.Audio.sfx('button'); fill(); }; tabs.appendChild(b); });
     p.appendChild(tabs); p.appendChild(grid); fill();
-    scr.appendChild(p);
+    scr.appendChild(p); coolShow();
     setTimeout(() => document.addEventListener('pointerdown', function off(ev) { if (!p.contains(ev.target)) { p.remove(); document.removeEventListener('pointerdown', off); } }), 0);
   }
   function send(id) {

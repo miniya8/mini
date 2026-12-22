@@ -26,7 +26,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Nanum+Brush+Script&family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@700;900&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=4.71.0">
 </head>
 <body>
 <div id="app">
@@ -78,7 +78,7 @@
       <div class="menu-btns">
         <button class="mbtn hero" data-act="multi">
           <span class="mi"><i class="ic" data-ic="swords"></i></span>
-          <span class="mt"><b>멀티 대전</b><small>카카오톡으로 친구 초대 · 1:1 실시간</small></span>
+          <span class="mt"><b>멀티 대전</b><small>1:1 대결 · 친구와 한 팀으로 AI 협동전</small></span>
           <span class="mgo">›</span>
         </button>
         <button class="mbtn" data-act="setup-ai"><span class="mi"><i class="ic" data-ic="bot"></i></span><b>AI 대전</b><small>초보 · 중수 · 고수</small></button>
@@ -202,84 +202,84 @@
 </div>
 
 <!-- ========== 코어 (순서 중요) ========== -->
-<script src="js/core/registry.js"></script>
-<script src="js/config.js"></script>
+<script src="js/core/registry.js?v=4.71.0"></script>
+<script src="js/config.js?v=4.71.0"></script>
 
 <!-- ========== 기본 콘텐츠 데이터 ========== -->
-<script src="js/data/boards_all.js"></script>
-<script src="js/data/skins.js"></script>
-<script src="js/data/kings.js"></script>
-<script src="js/data/skin_packs.js"></script>
-<script src="js/data/skin_upgrade.js"></script>
-<script src="js/data/puzzles.js"></script>
+<script src="js/data/boards_all.js?v=4.71.0"></script>
+<script src="js/data/skins.js?v=4.71.0"></script>
+<script src="js/data/kings.js?v=4.71.0"></script>
+<script src="js/data/skin_packs.js?v=4.71.0"></script>
+<script src="js/data/skin_upgrade.js?v=4.71.0"></script>
+<script src="js/data/puzzles.js?v=4.71.0"></script>
 <!-- PACKS:BEGIN  새 기물 스킨 팩(js/data/packs/*.js)은 tools/sheet_extract/pack_build.py 가 이 사이에 자동으로 넣어요 -->
 <!-- PACKS:END -->
-<script src="js/data/small_sheets.js"></script>
-<script src="js/data/han_kings.js"></script>
-<script src="js/data/audio.js"></script>
-<script src="js/data/skills.js"></script>
+<script src="js/data/small_sheets.js?v=4.71.0"></script>
+<script src="js/data/han_kings.js?v=4.71.0"></script>
+<script src="js/data/audio.js?v=4.71.0"></script>
+<script src="js/data/skills.js?v=4.71.0"></script>
 
 <!-- ========== 추가 콘텐츠 (여기에 새 파일을 한 줄씩 추가) ==========
-     예) <script src="js/data/extra/my_skins.js"></script>
-          <script src="js/data/extra/spring_event.js"></script>
+     예) <script src="js/data/extra/my_skins.js?v=4.71.0"></script>
+          <script src="js/data/extra/spring_event.js?v=4.71.0"></script>
      ============================================================== -->
-<script src="js/data/extra/example_pack.js"></script>
+<script src="js/data/extra/example_pack.js?v=4.71.0"></script>
 
 <!-- ========== 엔진 ========== -->
-<script src="js/core/rules.js"></script>
-<script src="js/core/ai.js"></script>
-<script src="js/core/storage.js"></script>
-<script src="js/data/filelist.js"></script>
-<script src="js/core/preload.js"></script>
-<script src="js/core/assets.js"></script>
-<script src="js/core/audio.js"></script>
-<script src="js/core/gukak.js"></script>
-<script src="js/ui/quality.js"></script>
-<script src="js/ui/terrain.js"></script>
-<script src="js/ui/pieceart.js"></script>
-<script src="js/ui/effects.js"></script>
-<script src="js/ui/vfx.js"></script>
-<script src="js/ui/zodiac.js"></script>
-<script src="js/ui/skinfx.js"></script>
-<script src="js/ui/themefx.js"></script>
-<script src="js/ui/skinfx2.js"></script>
-<script src="js/ui/boardfx.js"></script>
-<script src="js/ui/skillfx.js"></script>
-<script src="js/ui/festa.js"></script>
-<script src="js/ui/mood.js"></script>
-<script src="js/ui/gfx.js"></script>
-<script src="js/ui/gfx2.js"></script>
-<script src="js/ui/gfx3.js"></script>
-<script src="js/ui/gfx4.js"></script>
-<script src="js/ui/gfx5.js"></script>
-<script src="js/ui/unitfx.js"></script>
-<script src="js/ui/edgefx.js"></script>
-<script src="js/ui/backdrop.js"></script>
-<script src="js/ui/bgs.js"></script>
-<script src="js/ui/scene.js"></script>
-<script src="js/ui/puzzle.js"></script>
-<script src="js/ui/style.js"></script>
-<script src="js/ui/theater.js"></script>
-<script src="js/ui/spectacle.js"></script>
-<script src="js/ui/show.js"></script>
-<script src="js/ui/special.js"></script><script src="js/ui/sidepanel.js"></script><script src="js/ui/emotes.js"></script>
-<script src="js/ui/skinpick.js"></script>
-<script src="js/ui/fxpack.js"></script>
-<script src="js/ui/ambient.js"></script>
-<script src="js/ui/mascot.js"></script>
-<script src="js/ui/renderer.js"></script>
-<script src="js/ui/screens.js"></script>
-<script src="js/ui/admin.js"></script>
-<script src="js/game.js"></script>
-<script src="js/ui/tower.js"></script>
-<script src="js/net/net.js"></script>
-<script src="js/net/fmgames.js"></script>
-<script src="js/net/firstmove.js"></script>
-<script src="js/net/hunsu.js"></script>
-<script src="js/net/lobby.js"></script>
-<script src="js/net/invite.js"></script>
-<script src="js/net/chat.js"></script>
-<script src="js/ui/icons.js"></script>
-<script src="js/main.js"></script>
+<script src="js/core/rules.js?v=4.71.0"></script>
+<script src="js/core/ai.js?v=4.71.0"></script>
+<script src="js/core/storage.js?v=4.71.0"></script>
+<script src="js/data/filelist.js?v=4.71.0"></script>
+<script src="js/core/preload.js?v=4.71.0"></script>
+<script src="js/core/assets.js?v=4.71.0"></script>
+<script src="js/core/audio.js?v=4.71.0"></script>
+<script src="js/core/gukak.js?v=4.71.0"></script>
+<script src="js/ui/quality.js?v=4.71.0"></script>
+<script src="js/ui/terrain.js?v=4.71.0"></script>
+<script src="js/ui/pieceart.js?v=4.71.0"></script>
+<script src="js/ui/effects.js?v=4.71.0"></script>
+<script src="js/ui/vfx.js?v=4.71.0"></script>
+<script src="js/ui/zodiac.js?v=4.71.0"></script>
+<script src="js/ui/skinfx.js?v=4.71.0"></script>
+<script src="js/ui/themefx.js?v=4.71.0"></script>
+<script src="js/ui/skinfx2.js?v=4.71.0"></script>
+<script src="js/ui/boardfx.js?v=4.71.0"></script>
+<script src="js/ui/skillfx.js?v=4.71.0"></script>
+<script src="js/ui/festa.js?v=4.71.0"></script>
+<script src="js/ui/mood.js?v=4.71.0"></script>
+<script src="js/ui/gfx.js?v=4.71.0"></script>
+<script src="js/ui/gfx2.js?v=4.71.0"></script>
+<script src="js/ui/gfx3.js?v=4.71.0"></script>
+<script src="js/ui/gfx4.js?v=4.71.0"></script>
+<script src="js/ui/gfx5.js?v=4.71.0"></script>
+<script src="js/ui/unitfx.js?v=4.71.0"></script>
+<script src="js/ui/edgefx.js?v=4.71.0"></script>
+<script src="js/ui/backdrop.js?v=4.71.0"></script>
+<script src="js/ui/bgs.js?v=4.71.0"></script>
+<script src="js/ui/scene.js?v=4.71.0"></script>
+<script src="js/ui/puzzle.js?v=4.71.0"></script>
+<script src="js/ui/style.js?v=4.71.0"></script>
+<script src="js/ui/theater.js?v=4.71.0"></script>
+<script src="js/ui/spectacle.js?v=4.71.0"></script>
+<script src="js/ui/show.js?v=4.71.0"></script>
+<script src="js/ui/special.js?v=4.71.0"></script><script src="js/ui/sidepanel.js?v=4.71.0"></script><script src="js/ui/emotes.js?v=4.71.0"></script>
+<script src="js/ui/skinpick.js?v=4.71.0"></script>
+<script src="js/ui/fxpack.js?v=4.71.0"></script>
+<script src="js/ui/ambient.js?v=4.71.0"></script>
+<script src="js/ui/mascot.js?v=4.71.0"></script>
+<script src="js/ui/renderer.js?v=4.71.0"></script>
+<script src="js/ui/screens.js?v=4.71.0"></script>
+<script src="js/ui/admin.js?v=4.71.0"></script>
+<script src="js/game.js?v=4.71.0"></script>
+<script src="js/ui/tower.js?v=4.71.0"></script>
+<script src="js/net/net.js?v=4.71.0"></script>
+<script src="js/net/fmgames.js?v=4.71.0"></script>
+<script src="js/net/firstmove.js?v=4.71.0"></script>
+<script src="js/net/hunsu.js?v=4.71.0"></script>
+<script src="js/net/lobby.js?v=4.71.0"></script>
+<script src="js/net/invite.js?v=4.71.0"></script>
+<script src="js/net/chat.js?v=4.71.0"></script>
+<script src="js/ui/icons.js?v=4.71.0"></script>
+<script src="js/main.js?v=4.71.0"></script>
 </body>
 </html>

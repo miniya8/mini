@@ -30,7 +30,7 @@ MJ.EdgeFX = (function () {
     out = el('efx-out', document.getElementById('scr-game')); dots = Array.from({ length: 24 }, () => el('efx-dot', box)); fires = {};
     if (window.ResizeObserver) new ResizeObserver(() => measure()).observe(wrap); measure(); return true;
   }
-  const ready = () => on() && mount() && W > 50 && !!box.offsetParent;
+  const ready = () => on() && mount() && W > 50 && document.getElementById('scr-game').classList.contains('active');
 
   /* ---------- 테두리 길 따라 도는 빛 ---------- */
   function at(s) { const w = W - 6, h = H - 6, P = 2 * (w + h); s = ((s % P) + P) % P; return s < w ? [3 + s, 3] : s < w + h ? [3 + w, 3 + s - w] : s < 2 * w + h ? [3 + w - (s - w - h), 3 + h] : [3, 3 + h - (s - 2 * w - h)]; }

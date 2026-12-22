@@ -3,14 +3,15 @@
  *  - 상대가 둔 직후 '훈수'를 누르면 상대에게 물어봄 → 수락하면 방금 둔 상대 수가 물려지고, 훈수 두는 쪽이 판 위에 그림을 그림
  *  - 도구: 길(교차점에 착 붙는 화살표) · 펜 · 동그라미 · 엑스 · 스티커 / 색 4가지 / 하나 지우기 · 모두 지우기 · 끝
  *  - 상대가 다시 두면 그림이 사라지고 끝남. 좌표는 판 기준(열·행)이라 뒤집힌 화면에서도 같은 자리에 보임
- *  - 메시지: hs-req {ply} · hs-ok {ply} · hs-no {why} · hs-d {op:'set'|'del'|'clear', o} · hs-end
+ *  - v4.71 한 팀(협동): 친구 차례에 누르면 묻지 않고 바로 그려 줌(물리기 없음), 내 차례에 누르면 친구에게 훈수를 부탁함
+ *  - 메시지: hs-go {ply} · hs-ask · hs-req {ply} · hs-ok {ply} · hs-no {why} · hs-d {op:'set'|'del'|'clear', o} · hs-end
  * ========================================================= */
 MJ.Hunsu = (function () {
   const COL = ['#ff3b4e', '#ffd21f', '#28e07a', '#3aa0ff'], STK = ['❗', '❓', '👍', '💀', '🔥', '🤦'];
   const TOOLS = [['p', '➡️', '길'], ['f', '✏️', '펜'], ['o', '⭕', '동그라미'], ['x', '❌', '엑스'], ['s', '❗', '스티커']];
   let S = null, ask = 0, cv = null, bar = null, tag = null, raf = 0;
   const G = () => MJ.Game.state(), rd = () => MJ.Game.rd(), send = m => MJ.Net.send(m), sfx = k => { try { MJ.Audio.sfx(k); } catch (e) {} };
-  const nick = () => { const s = G(); return (s && s.nicks && s.nicks[MJ.other(s.mySide)]) || '상대'; };
+  const nick = () => { const s = G(); if (s && s.coop) return s.coop.friend || '친구'; return (s && s.nicks && s.nicks[MJ.other(s.mySide)]) || '상대'; };
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), idx = (r, c) => r * 9 + c;
   const lastBy = who => { const s = G(), h = s && s.history[s.history.length - 1]; return !!h && h.side === who; };
 
@@ -23,9 +24,24 @@ MJ.Hunsu = (function () {
   }
   const r2 = v => Math.round(v * 100) / 100;
 
+  /* 한 팀: 우리 팀 차례 중 누구 차례인지 */
+  const teamTurn = s => (s.over || s.turn !== s.mySide ? '' : s.history.filter(h => h.side === s.mySide && (h.m || h.pass)).length % 2 === s.coop.me ? 'me' : 'friend');
+  const newer = (min) => { const v = String((MJ.Lobby.oppVer && MJ.Lobby.oppVer()) || '0').split('.').map(Number); return v[0] > 4 || (v[0] === 4 && v[1] >= min); };
+  let asked = 0;
+  function pressCoop(s) {
+    if (S) { if (S.role === 'draw') finish(); else { send({ t: 'hs-end' }); stop(); MJ.UI.toast('훈수를 그만 받아요'); } return; }
+    if (s.over || s.netLost) return;
+    if (!newer(71)) { MJ.UI.toast(`${nick()}님 게임이 예전 버전이라 훈수를 쓸 수 없어요. 새로고침해 달라고 해 주세요`, 4000); return; }
+    const w = teamTurn(s);
+    if (!w) { MJ.UI.toast('AI가 두는 중이에요. 친구 차례에 눌러 주세요'); return; }
+    if (rd().busy()) { MJ.UI.toast('잠깐만요, 움직임이 끝난 뒤에 눌러 주세요'); return; }
+    if (w === 'me') { if (Date.now() - asked < 8000) { MJ.UI.toast('방금 부탁했어요. 조금만 기다려 주세요'); return; } asked = Date.now(); send({ t: 'hs-ask', ply: s.ply }); MJ.UI.toast(`${nick()}님에게 훈수를 부탁했어요`, 2600); sfx('select'); return; }
+    send({ t: 'hs-go', ply: s.ply }); begin('draw');
+  }
   /* ---------- 요청 ---------- */
   function press() {
-    const s = G(); if (!s || s.mode !== 'online' || s.coop) { MJ.UI.toast('훈수는 멀티 대전에서 쓸 수 있어요'); return; }
+    const s = G(); if (!s || s.mode !== 'online') { MJ.UI.toast('훈수는 멀티 대전에서 쓸 수 있어요'); return; }
+    if (s.coop) { pressCoop(s); return; }
     if (S) { if (S.role === 'draw') finish(); else { send({ t: 'hs-end' }); stop(); MJ.UI.toast('훈수를 그만 받아요'); } return; }
     if (s.over || s.netLost) return;
     if (ask) { MJ.UI.toast('상대의 대답을 기다리는 중이에요…'); return; }
@@ -49,7 +65,9 @@ MJ.Hunsu = (function () {
   }
   function msg(d) {
     const s = G(); if (!s) return;
-    if (d.t === 'hs-req') gotReq(d);
+    if (d.t === 'hs-go') { if (s.coop && d.ply === s.ply && teamTurn(s) === 'me') begin('see'); else send({ t: 'hs-end' }); }
+    else if (d.t === 'hs-ask') { if (s.coop && d.ply === s.ply && teamTurn(s) === 'friend') { sfx('check'); MJ.UI.toast(`🧓 ${nick()}님이 훈수를 부탁했어요! 아래 ‘훈수’를 눌러 그려 주세요`, 4500); const b = document.querySelector('[data-act="hunsu"]'); if (b) { b.classList.add('hs-call'); setTimeout(() => b.classList.remove('hs-call'), 6000); } } }
+    else if (d.t === 'hs-req') gotReq(d);
     else if (d.t === 'hs-no') { if (ask) { ask = 0; s.waitingUndo = false; MJ.UI.toast(d.why || `${nick()}님이 훈수를 거절했어요 😤`, 3000); sfx('invalid'); } }
     else if (d.t === 'hs-ok') { ask = 0; s.waitingUndo = false; if (d.ply === s.ply && lastBy(MJ.other(s.mySide))) { MJ.Game.popPly(1); begin('draw'); } }
     else if (d.t === 'hs-end') { if (S) { const r = S.role; stop(); MJ.UI.toast(r === 'draw' ? `${nick()}님이 훈수를 그만 받아요` : '훈수가 끝났어요. 이제 두세요!', 2600); } }
@@ -72,7 +90,7 @@ MJ.Hunsu = (function () {
     cv = document.createElement('canvas'); cv.className = 'hs-cv ' + role; wrap.appendChild(cv);
     tag = document.createElement('div'); tag.className = 'hs-tag ' + role; tag.textContent = role === 'draw' ? '🧓 훈수 두는 중' : `🧓 ${nick()}님의 훈수`; wrap.appendChild(tag);
     if (role === 'draw') { makeBar(); bind(); MJ.UI.toast('판에 손가락으로 길을 그려 주세요!', 2800); }
-    else MJ.UI.toast('훈수를 보고 다시 두세요. 두면 그림이 사라져요', 3200);
+    else MJ.UI.toast(s.coop ? '친구가 판에 길을 그려 줘요. 두면 그림이 사라져요' : '훈수를 보고 다시 두세요. 두면 그림이 사라져요', 3200);
     sfx('skill'); document.getElementById('scr-game').classList.add(role === 'draw' ? 'hs-draw' : 'hs-see'); loop();
   }
   function stop() {
@@ -81,7 +99,7 @@ MJ.Hunsu = (function () {
     const g = document.getElementById('scr-game'); if (g) g.classList.remove('hs-draw', 'hs-see');
   }
   function reset() { ask = 0; stop(); }
-  function finish() { send({ t: 'hs-end' }); stop(); MJ.UI.toast('훈수를 마쳤어요. 상대가 둘 차례예요'); }
+  function finish() { send({ t: 'hs-end' }); stop(); MJ.UI.toast(`훈수를 마쳤어요. ${nick()}님이 둘 차례예요`); }
   /* game.js 가 차례가 바뀔 때마다 부름 */
   function turn(s) { if (S && (s !== S.st || s.over || s.ply !== S.ply)) stop(); if (ask && Date.now() - ask > 300 && s && (s.over || s.turn !== s.mySide)) { ask = 0; s.waitingUndo = false; } }
 

@@ -1333,7 +1333,7 @@ MJ.Game = (function () {
     renderEval();
     if (MJ.SidePanel) try { MJ.SidePanel.update(); } catch (e) { console.warn(e); }
     const cb = document.querySelector('[data-act="chat"]'); if (cb) cb.hidden = st.mode !== 'online';
-    const hb = document.querySelector('[data-act="hunsu"]'); if (hb) hb.hidden = st.mode !== 'online' || !!st.coop;
+    const hb = document.querySelector('[data-act="hunsu"]'); if (hb) hb.hidden = st.mode !== 'online';   // v4.71 한 팀(협동)에서도 훈수
     const eb = document.querySelector('[data-act="emote"]'); if (eb) eb.hidden = false;   // AI·로컬 대전에서도 이모트 사용
     const view = rd.state.view;
     fillCard($('#cardBottom'), view);
@@ -1474,7 +1474,8 @@ MJ.Game = (function () {
         { label: '⏭ 다음 곡', keep: true, fn: () => { MJ.Audio.unlock(); MJ.Audio.next(); MJ.UI.toast('다음 곡'); } },
         { label: S.sfxOn ? '🔇 효과음 끄기' : '🔊 효과음 켜기', fn: () => { S.sfxOn = !S.sfxOn; MJ.Store.save(); } },
         { label: '⚙️ 설정', fn: () => MJ.UI.openSettings() },
-        { label: '🏠 로비로 (대국 종료)', cls: 'danger', fn: () => quitToMenu() },
+        ...(st && st.mode !== 'online' && !st.over ? [{ label: '🏠 로비로 (나중에 이어하기)', fn: () => quitToMenu() }, { label: '🏳 대국 종료', cls: 'danger', fn: () => quitToMenu(true) }]
+          : [{ label: '🏠 로비로 (대국 종료)', cls: 'danger', fn: () => quitToMenu() }]),
       ],
     });
   }
@@ -1539,11 +1540,12 @@ MJ.Game = (function () {
     MJ.UI.modal({ cls: 'mlog', title: '📜 수순 기록', text: `${ply}수 · 자리는 위에서부터 줄, 왼쪽부터 칸 · % 는 ${st.mode === 'local' ? sideName(rd.state.view) : '우리 쪽'}이 이길 확률`, node, buttons: [{ label: '닫기', cls: 'primary' }] });
     setTimeout(() => { const ol = document.querySelector('.movelog'); if (ol) ol.scrollTop = ol.scrollHeight; }, 30);
   }
-  function quitToMenu() {
+  function quitToMenu(drop) {   // v4.71 drop: 저장하지 않고 완전히 끝냄
     stopTimer(); keepAwake(false);
     if (st) {
       if (st.mode === 'online' && !st.over) MJ.Net.send({ t: 'resign' });
-      else if (!st.over) saveResume(); // 로비로 나가도 이어하기 가능
+      else if (drop) { S.resume = null; MJ.Store.save(); }
+      else if (!st.over) { saveResume(); if (S.resume) { S.resume.asked = 1; MJ.Store.save(); } } // 로비로 나가도 이어하기 가능 (스스로 나온 판은 다음에 다시 묻지 않음)
       st.over = true;
     }
     if (st && st.mode === 'online') MJ.Lobby.leaveToMenu(); else MJ.UI.show('menu');
@@ -1565,7 +1567,7 @@ MJ.Game = (function () {
       if (over > 1 && dock.offsetHeight > 40) dock.style.zoom = Math.max(0.6, (dock.offsetHeight - over) / dock.offsetHeight).toFixed(3); }
     // 옆 칸 높이에 따라 보일 칸 고르기
     const gs = scr.querySelector('.gside');
-    if (gs) { const h = gs.clientHeight; gs.classList.toggle('h1', h > 0 && h < 210); gs.classList.toggle('h2', h >= 210 && h < 420); if (MJ.SidePanel) setTimeout(() => MJ.SidePanel.update(), 0); }
+    if (gs) { const h = gs.clientHeight; if (MJ.SidePanel) setTimeout(() => MJ.SidePanel.update(), 0); }
   }
   function setNetLost(v) { if (v && MJ.Hunsu) MJ.Hunsu.reset(); if (st) { st.netLost = v; document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; }); hud(); } }
 

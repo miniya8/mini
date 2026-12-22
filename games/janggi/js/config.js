@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.70.0',
+  version: '4.71.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -146,7 +146,7 @@ MJ.ANIM_RATE = {   // [초당 칸, 최소 초, 최대 초]
 };
 MJ.animFps = function (sp, an) {
   const A = sp && sp.anims && sp.anims[an]; if (!A) return 9;
-  if (an === 'transform' || an === 'revert') return sp.fps || 11;
+  if (an === 'transform' || an === 'revert') return (sp.fps || 11) * 1.12;   // v4.71 변신·복귀를 아주 살짝 빠르게
   const R = MJ.ANIM_RATE[an] || [8.5, 0, 0], t = A.n / R[0];
   return A.n / (R[2] ? Math.min(R[2], Math.max(R[1], t)) : t);
 };
