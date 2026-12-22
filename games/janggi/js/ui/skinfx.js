@@ -23,9 +23,10 @@
 MJ.SkinFX = (function () {
   const BEAST = { K: ['황룡', '#ffd86a'], R: ['청룡', '#5ab8ff'], C: ['주작', '#ff6a2a'], H: ['기린', '#ffe14a'], E: ['현무', '#3ad0d0'], A: ['해태', '#ff9a3a'], P: ['백호', '#eef6ff'] };
   // v4.43 각성하면 바뀌는 동작 (시트에 그 줄이 없으면 원래 동작)
-  const WAKE = { beasts: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, dragons: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, magical: { attack: 'batk', dance: 'bidle', move: 'bidle' }, joseon: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle', proj: 'proj2' }, clockwork: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, cards: { attack: 'ult', dance: 'bidle' } };
+  const WAKE = { beasts: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, dragons: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, magical: { attack: 'batk', dance: 'bidle', move: 'bidle' }, joseon: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle', proj: 'proj2' }, clockwork: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle' }, splash: { attack: 'batk', ranged: 'batk', dance: 'bidle', move: 'bidle', proj: 'proj2' }, cards: { attack: 'ult', dance: 'bidle' } };
   const WNAME = { beasts: BEAST,
     dragons: { K: ['황금 화염룡', '#ffb43a'], R: ['번개룡', '#4ac8ff'], C: ['용암룡', '#ff5a1a'], H: ['바람룡', '#b8f4e4'], E: ['얼음룡', '#9fe8ff'], A: ['수정룡', '#d8b8ff'], P: ['꼬마 보라룡', '#b45aff'] },
+    splash: { K: ['무지개 여름 여왕', '#6ad4ff'], R: ['황금 물대포 대장', '#ffc04a'], C: ['무지개 새총 소녀', '#ff8ac0'], H: ['황금 돌고래 기수', '#5ac8ff'], E: ['비눗방울 요정 여왕', '#d8c8ff'], A: ['불꽃 안전요원', '#ff6a5a'], P: ['오리 대왕 꼬마', '#ffd84a'] },
     clockwork: { K: ['태엽 심장 지휘관', '#ffd86a'], R: ['강철 호두까기', '#ff6a5a'], C: ['오르골 총사', '#ffd08a'], H: ['깜짝 상자 광대', '#c08aff'], E: ['황금 날개 발레리나', '#ff9ab8'], A: ['황동 수호 병정', '#e8c070'], P: ['꼬마 태엽 용사', '#ffb04a'] },
     joseon: { K: ['천제 해모수', '#ffd84a'], R: ['웅녀의 장사', '#e0a060'], C: ['해치 화포수', '#ff6a2a'], H: ['삼족오 기수', '#ffb02a'], E: ['바리공주', '#ff7a9a'], A: ['백호 여무사', '#7ad0ff'], P: ['도깨비 대장', '#4ac0ff'] },
     magical: { K: ['황금 번개 소녀', '#ffd84a'], R: ['진홍 검 소녀', '#ff4a5a'], C: ['자수정 포격 소녀', '#b46aff'], H: ['페가수스 기사', '#7ad0ff'], E: ['초승달 소녀', '#e8f0ff'], A: ['수호 천사', '#ffe0ec'], P: ['하트 망치 소녀', '#ff8ac8'] },

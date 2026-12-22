@@ -8,7 +8,7 @@ window.MJ = window.MJ || {};
 MJ.CONFIG = {
   title: '미니의 커스텀 장기',
   subtitle: 'MINI CUSTOM JANGGI',
-  version: '4.64.0',
+  version: '4.65.0',
 
   /* 에셋 폴더 (이미지/소리 경로의 기준) */
   assetBase: 'assets/',
@@ -134,7 +134,7 @@ MJ.smallSheets = function () {
 /* v4.33 초·한 시트 합치기: 이 폴더의 스킨은 한(han) 쪽도 초(cho) 시트를 같이 씀.
    두 진영 그림은 같고 장기알 글자 색만 달라서, 장기알 프레임(변신 첫 장·복귀 끝 장)은 코드 장기알로 그림 (pieceart.js) */
 MJ.SHARED_SIDES = new Set(['base2', 'demon', 'dessert', 'doll2', 'greek', 'hero2', 'jujutsu', 'kof2', 'mukbang', 'origami', 'soccer2',
-  'bleach', 'gundam', 'wuxia', 'steampunk', 'zodiac', 'paladin', 'xmas', 'beasts', 'dragons', 'cards', 'halloween', 'magical', 'joseon', 'clockwork'].map(n => 'assets/images/pieces/' + n + '/'));
+  'bleach', 'gundam', 'wuxia', 'steampunk', 'zodiac', 'paladin', 'xmas', 'beasts', 'dragons', 'cards', 'halloween', 'magical', 'joseon', 'clockwork', 'splash'].map(n => 'assets/images/pieces/' + n + '/'));
 /* v4.43 동작마다 감상하기 좋은 속도 (초당 칸 수, '보통' 빠르기 기준)
  *  - 변신·필살기·포효·춤은 천천히, 달리기·탄환은 경쾌하게. 칸 수가 적거나 많은 시트도 전체 시간이 비슷하도록 최소·최대 초를 둠
  *  - 게임 판·극장·옆 확대 창·꾸미기 미리보기·컷인이 모두 이 표를 씀. 설정의 느리게/보통/빠르게는 여기에 곱해짐 */

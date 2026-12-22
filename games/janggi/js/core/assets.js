@@ -54,9 +54,9 @@ MJ.Assets = (function () {
         const o = k === 1 ? undefined : { resizeWidth: Math.round(im.naturalWidth * k), resizeHeight: Math.round(im.naturalHeight * k), resizeQuality: 'high' };
         const mk = x => (o ? createImageBitmap(x, o) : createImageBitmap(x));
         const viaCanvas = () => { const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); return c; };
-        fetch(src, { cache: 'force-cache' }).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(mk).catch(() => mk(im)).catch(viaCanvas).then(out => { im.onload = im.onerror = null; im.src = ''; done(out); });
+        MJ.Preload.get(src).catch(() => fetch(src, { cache: 'force-cache' }).then(r => { if (!r.ok) throw 0; return r.blob(); })).then(mk).catch(() => mk(im)).catch(viaCanvas).then(out => { im.onload = im.onerror = null; im.src = ''; done(out); });
       };
-      im.src = src;
+      MJ.Preload.src(im, src);   // v4.65 저장해 둔 그림이 있으면 그것부터
     });
     liteNext();
   }
@@ -85,7 +85,7 @@ MJ.Assets = (function () {
         } else viaCanvas();
       };
       im.onerror = () => { e.state = 'missing'; };
-      im.src = src;
+      MJ.Preload.src(im, src);
     }
     if (!e) {
       const im = new Image();
@@ -95,25 +95,29 @@ MJ.Assets = (function () {
       const ok = () => { if (cache.get(path) !== e) return; e.state = 'ok'; if (isSheet(path)) setTimeout(trim, 0); listeners.forEach(fn => fn(path)); };
       im.onload = () => { if (im.decode) im.decode().then(ok, ok); else ok(); };
       im.onerror = () => { e.state = 'missing'; };
-      im.src = path;
+      MJ.Preload.src(im, path);
     }
     return e.state === 'ok' ? e.img : null;
   }
   function status(path) { const e = cache.get(path); return e ? e.state : 'unknown'; }
   function onLoad(fn) { listeners.push(fn); }
 
+  function forget(path) { const e = cache.get(path); if (e && e.state === 'missing') cache.delete(path); }   // v4.65 못 받았던 그림을 다시 시도
+  /* v4.65 꾸미기 구성에 필요한 기물 시트 경로 목록 */
+  function sheetsOf(L) {
+    const out = [];
+    ['cho', 'han'].forEach(s => MJ.CONFIG.skinnableTypes.concat('K').forEach(t => {
+      const sk = t === 'K' ? MJ.Registry.get('king', (L.kings || {})[s]) : MJ.Registry.get('skin', ((L.skins || {})[s] || {})[t]);
+      const sp = sk && sk.sprite && MJ.spriteFor(sk.sprite, s, t); if (sp) out.push(sp.sheet);
+    }));
+    return out;
+  }
   /* 꾸미기 구성에 필요한 스프라이트 시트·장기판 이미지를 미리 불러옴 (첫 변신 때 끊김 방지) */
   function preloadLoadout(L) {
     if (!L) return;
-    const keep = [];
+    const keep = sheetsOf(L);
     const B = MJ.Registry.get('board', L.board); if (B && B.image) img(B.image);
-    ['cho', 'han'].forEach(s => {
-      MJ.CONFIG.skinnableTypes.concat('K').forEach(t => {
-        const sk = t === 'K' ? MJ.Registry.get('king', L.kings[s]) : MJ.Registry.get('skin', (L.skins[s] || {})[t]);
-        const sp = sk && sk.sprite && MJ.spriteFor(sk.sprite, s, t);
-        if (sp) { keep.push(sp.sheet); img(sp.sheet); }
-      });
-    });
+    keep.forEach(p => img(p));
     pin(keep.concat([...extraPins]));
   }
   // 대국 중 상대 꾸미기(멀티) 등 추가로 쥐고 있을 시트
@@ -121,5 +125,5 @@ MJ.Assets = (function () {
   function pinExtra(paths) { extraPins.clear(); (paths || []).forEach(p => p && extraPins.add(p)); pinned = new Set([...pinned, ...extraPins]); }
 
   function debugInfo() { let n = 0, b = 0; cache.forEach((e, p) => { if (e.state === 'ok' && isSheet(p)) { n++; b += bytes(e); } }); return { sheets: n, mb: Math.round(b / 1e6), budget: BUDGET / 1e6 }; }
-  return { img, fill, status, onLoad, preloadLoadout, pinExtra, trim, debugInfo };
+  return { img, fill, status, forget, sheetsOf, onLoad, preloadLoadout, pinExtra, trim, debugInfo };
 })();

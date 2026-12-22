@@ -2227,3 +2227,43 @@ body.vs-cover #app { visibility: hidden; }   /* 덮여 있는 동안 뒤 화면�
 .board-wrap > .bd-lay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .board-wrap > #gameCanvas { position: relative; }
 .strip.turn .sbadge { animation: sbpulse2 1.2s ease-in-out infinite; } @keyframes sbpulse2 { 50% { transform: scale(1.12); } }
+
+/* v4.65 그림 미리 받기 */
+.dl-row { grid-column: 1 / -1; position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255,211,77,.4); background: rgba(14,10,26,.72); color: #ffe9b0; font: inherit; text-align: left; }
+.dl-row[hidden] { display: none; }
+.dl-row i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, rgba(255,180,60,.22), rgba(255,211,77,.42)); transition: width .3s; }
+.dl-row span, .dl-row b, .dl-row small { position: relative; white-space: nowrap; } .dl-row b { font-size: 14px; } .dl-row small { margin-left: auto; font-size: 11px; opacity: .8; }
+.pl-gate { background: rgba(6,4,14,.82); } .pl-gate .ow-card { width: min(330px, 86vw); max-width: none; }
+.pl-ic { font-size: 40px; } .pl-rows { margin-top: 14px; display: grid; gap: 10px; }
+.pl-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; text-align: left; font-size: 14px; } .pl-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pl-row em { font-style: normal; color: #ffd34d; }
+.pl-row u { grid-column: 1 / -1; height: 9px; border-radius: 5px; background: rgba(255,255,255,.12); overflow: hidden; } .pl-row u i { display: block; height: 100%; width: 0; border-radius: 5px; background: linear-gradient(90deg, #8a6cff, #ffd34d); transition: width .2s; }
+.pl-skip { margin-top: 16px; width: 100%; } .pl-skip[hidden] { display: none; }
+@media (max-height: 420px) { .pl-ic { display: none; } }
+
+/* v4.65 버튼 그림: 왼쪽(작은 버튼은 아래쪽)은 글자 자리라 어둡게, 그림은 오른쪽 */
+.mbtn[data-act="setup-ai"] { --pic: url(../assets/images/ui/btn_ai.webp); --pp: 88% 22%; } .mbtn[data-act="setup-local"] { --pic: url(../assets/images/ui/btn_local.webp); --pp: 92% 60%; } .mbtn[data-act="custom"] { --pic: url(../assets/images/ui/btn_custom.webp); --pp: 88% 40%; }
+.mbtn[data-act="puzzle"] { --pic: url(../assets/images/ui/btn_puzzle.webp); --pp: 100% 52%; } .mbtn[data-act="tower"] { --pic: url(../assets/images/ui/btn_tower.webp); --pp: 100% 42%; }
+.menu-btns > .mbtn:not(.hero) { min-height: 108px; justify-content: flex-end; padding: 8px 4px 9px; background: linear-gradient(180deg, rgba(8,4,14,0) 38%, rgba(8,4,14,.86) 74%, rgba(8,4,14,.95)) padding-box, var(--pic) var(--pp) / cover padding-box, var(--gold-border) border-box; }
+.menu-btns > .mbtn:not(.hero) .mi, .mbtn.hero .mi, .mwide2 .mbtn.wide .mi { display: none; }
+.menu-btns .mbtn b { filter: drop-shadow(0 1px 2px #000); } .menu-btns .mbtn small { text-shadow: 0 1px 3px #000; opacity: .95; }
+.mwide2 .mbtn.wide { min-height: 64px; background: linear-gradient(90deg, rgba(8,4,14,.9), rgba(8,4,14,.55) 52%, rgba(8,4,14,0) 82%) padding-box, var(--pic) var(--pp) / cover padding-box, var(--gold-border) border-box; }
+.mwide2 .mbtn[data-act="puzzle"] small { max-width: 74%; }
+.mbtn.hero { min-height: 104px; } .mbtn.hero .flame::after { background: linear-gradient(90deg, rgba(14,4,10,.86), rgba(14,4,10,.4) 46%, rgba(14,4,10,0) 72%), url(../assets/images/ui/btn_multi.webp) 100% 54% / cover; }
+.mbtn.hero .mt { max-width: 62%; } .mbtn.hero .mgo { margin-left: auto; }
+/* v4.65 제목 틀 (청룡·주작) */
+.logo.framed { position: relative; margin: 0; aspect-ratio: 900 / 582; background: url(../assets/images/ui/frame_title.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 8px 14px rgba(0,0,0,.55)); }
+.logo.framed .logo-sub, .logo.framed .logo-tag, .logo.framed .logo-line { display: none; }
+.logo.framed h1 { position: absolute; left: 21%; right: 21.5%; top: 29%; height: 38.5%; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.08; letter-spacing: 0; }
+.logo.framed h1 > span.lt { display: block; }
+.logo.big.framed { width: min(100vw, 62vh, 640px); } .logo.big.framed h1 { font-size: calc(min(100vw, 62vh, 640px) * .098); }
+#scr-menu .logo.framed { width: min(76vw, 34vh, 330px); margin: -4px auto -26px; } #scr-menu .logo.framed h1 { font-size: calc(min(76vw, 34vh, 330px) * .098); }
+/* v4.65 묘수풀이 창 머리 틀 */
+.modal .box.puzzles > h3 { width: min(300px, 82%); aspect-ratio: 760 / 435; margin: -8px auto 2px; display: flex; align-items: center; justify-content: center; padding: 6px 5% 0 2%; font-size: 25px; background: url(../assets/images/ui/frame_puzzle.webp) center / contain no-repeat; }
+/* v4.65 화면 배경 */
+.scr-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .5s; background: linear-gradient(180deg, rgba(8,5,16,.2), rgba(8,5,16,.42) 42%, rgba(8,5,16,.7)), var(--bg) center / cover no-repeat; }
+.scr-bg.bg-on { opacity: 1; } .screen.has-bg > *:not(.scr-bg) { position: relative; z-index: 1; }
+#scr-multi.has-bg::before { display: none; } #scr-multi.has-bg .menu-shade { display: none; }
+#scr-custom .scr-bg { background: linear-gradient(180deg, rgba(10,5,12,.3), rgba(10,5,12,.62)), var(--bg) center / cover no-repeat; }
+.modal[data-bg].bg-on { background: linear-gradient(180deg, rgba(6,4,12,.12), rgba(6,4,12,.42)), var(--bg) center / cover no-repeat; }
+.modal[data-bg] .box { background: linear-gradient(180deg, rgba(22,14,32,.66), rgba(12,7,18,.82)); border-color: rgba(255,211,77,.45); }
+@media (max-height: 700px) { .menu-btns > .mbtn:not(.hero) { min-height: 84px; } .mbtn.hero { min-height: 82px; } .mwide2 .mbtn.wide { min-height: 52px; } }

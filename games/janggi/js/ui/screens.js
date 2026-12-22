@@ -52,7 +52,7 @@ MJ.UI = (function () {
   function modal(o) {
     const m = $('#modal'), box = m.querySelector('.box');
     box.innerHTML = '';
-    box.className = 'box' + (o.cls ? ' ' + o.cls : '');
+    box.className = 'box' + (o.cls ? ' ' + o.cls : ''); if (MJ.Bgs) MJ.Bgs.modal(m, o.cls);
     if (o.king) { const c = el('canvas'); c.width = 180; c.height = 180; MJ.PieceArt.portrait(c.getContext('2d'), 180, 180, o.king, o.side); box.appendChild(c); }
     if (o.title) box.appendChild(el('h3', null, o.title));
     if (o.text) { const p = el('p'); p.textContent = o.text; box.appendChild(p); }
@@ -922,6 +922,16 @@ MJ.UI = (function () {
       row('🔆 대국 중 화면 꺼짐 방지', toggle(S.wakeLock, v => { S.wakeLock = v; MJ.Store.save(); }));
     }
     if (setTab === 'data') {
+      const P0 = MJ.Preload.info();
+      if (P0.on) {   // v4.65 그림 저장
+        sec('그림 저장');
+        const v = el('b', 'set-val'), go = el('button', 'btn'), rm = el('button', 'btn', '🧹 저장한 그림 지우기'); go.style.width = rm.style.width = '100%';
+        row('📥 받아 둔 그림', v);
+        const draw = s => { v.textContent = `${MJ.Preload.mb(s.bytes)} / ${MJ.Preload.mb(s.total)}`; go.textContent = s.done ? '✅ 모두 받았어요' : s.running ? `받는 중 ${Math.floor(s.p * 100)}% · 누르면 멈춤` : '📥 한 번에 받기'; go.disabled = s.done; };
+        go.onclick = () => { if (MJ.Preload.info().running) MJ.Preload.stopAll(); else MJ.Preload.startAll(); };
+        rm.onclick = () => confirm('저장한 그림 지우기', '폰에 저장한 그림을 지울까요? 꾸미기와 전적은 그대로예요.', () => { MJ.Preload.clear().then(() => toast('지웠어요')); });
+        put(go); put(rm); draw(P0); dlDraw = draw;
+      }
       sec('전적');
       const st = store().stats, ms = store().multiStats, cs = store().coopStats || { played: 0, win: 0, lose: 0 }, tw = Object.values((store().tower || {}).cleared || {}).filter(Boolean).length;
       const line = (t, v) => row(t, el('b', 'set-val', v));
@@ -935,7 +945,9 @@ MJ.UI = (function () {
     body.scrollTop = top;
   }
 
+  let dlDraw = null;
   function init() {
+    MJ.Preload.onChange(s => { if (dlDraw && current() === 'settings') dlDraw(s); });
     initTitle(); initMenu(); initCustom(); slots();
     MJ.on('loadout', () => { refreshMenu(); prevRd.state.loadout = L(); });
     MJ.on('screen', n => { if (n === 'menu') refreshMenu(); if (n === 'custom') prevRd.resize(); });

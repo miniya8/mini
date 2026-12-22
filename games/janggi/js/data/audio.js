@@ -48,6 +48,18 @@ MJ.register('sfx', [
   { id: 'capture_joseon_H', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 5.4, dur: 0.94 },
   { id: 'capture_joseon_E', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 6.55, dur: 0.836 },
   { id: 'dance_joseon', buf: true, sprite: 'assets/audio/sfx/pack_joseon.mp3', start: 0.0, dur: 1.437 },   // v4.48 조선 설화 영웅전 승리 춤
+  { id: 'transform_splash', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 0.0, dur: 1.45 },   // v4.65 물총 여름 축제: 물보라·풍선·돌고래·비눗방울·오리·우쿨렐레 (코드로 만든 소리)
+  { id: 'move_splash', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 1.65, dur: 0.6 },
+  { id: 'capture_splash', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 2.45, dur: 1.0 },
+  { id: 'capture_splash_K', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 3.65, dur: 1.45 },
+  { id: 'capture_splash_R', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 5.3, dur: 1.1 },
+  { id: 'capture_splash_C', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 6.6, dur: 0.95 },
+  { id: 'capture_splash_H', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 7.75, dur: 1.2 },
+  { id: 'capture_splash_E', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 9.15, dur: 1.1 },
+  { id: 'capture_splash_A', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 10.45, dur: 1.0 },
+  { id: 'capture_splash_P', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 11.65, dur: 0.9 },
+  { id: 'dance_splash', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 12.75, dur: 2.9 },
+  { id: 'rainbow_splash', buf: true, sprite: 'assets/audio/sfx/pack_splash.mp3', start: 15.85, dur: 2.0 },
   { id: 'transform_clockwork', buf: true, sprite: 'assets/audio/sfx/pack_clockwork.mp3', start: 0.0, dur: 1.45 },   // v4.49 태엽 인형: 오르골·태엽 감는 소리 (코드로 만든 팩)
   { id: 'move_clockwork', buf: true, sprite: 'assets/audio/sfx/pack_clockwork.mp3', start: 1.65, dur: 0.6 },
   { id: 'capture_clockwork', buf: true, sprite: 'assets/audio/sfx/pack_clockwork.mp3', start: 2.45, dur: 0.9 },

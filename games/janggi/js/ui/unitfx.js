@@ -10,7 +10,7 @@ MJ.UnitFX = (function () {
   let atlas = null, asked = false; const tints = new Map(), CAP = MJ.LITE ? 18 : 34, states = new WeakMap();
   const on = () => { const s = MJ.Store.get().settings; return s.vfx !== false && s.unitFx !== false; };
   const st = rd => { let s = states.get(rd); if (!s) { s = { fx: [], tr: [] }; states.set(rd, s); } return s; };
-  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; im.src = 'assets/images/ui/fx_pack6.webp?v=463'; }
+  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_pack6.webp?v=463'); }
   const rgbs = new Map();
   function rgb(c) {
     let v = rgbs.get(c); if (v) return v; let a; if (c && c[0] === '#') { const h = c.length < 7 ? c.slice(1).replace(/./g, '$&$&') : c.slice(1, 7), n = parseInt(h, 16); a = [n >> 16 & 255, n >> 8 & 255, n & 255]; } else { const m = /(\d+)\D+(\d+)\D+(\d+)/.exec(c || ''); a = m ? [+m[1], +m[2], +m[3]] : [255, 210, 130]; }
@@ -95,7 +95,7 @@ MJ.UnitFX = (function () {
   }
   const busy = (rd, glow) => { const S = states.get(rd); return !!(S && (S.fx.length > (glow ? 2 : 0) || (!glow && S.tr.length))); };   // glow: 번짐은 큰 결정타 때만
   function reset(rd) { const S = states.get(rd); if (S) { S.fx.length = 0; S.tr = []; } }
-  return { depart, land, capture, check, follow, under, prepare, busy, reset, _add: add, _info: () => ({ atlas: !!atlas, tints: tints.size }) };
+  return { load, depart, land, capture, check, follow, under, prepare, busy, reset, _add: add, _info: () => ({ atlas: !!atlas, tints: tints.size }) };
 })();
 
 /* 장기판 둘레 소품: 입체로 계산해 둔 그림(env_props.webp, 30종)을 판 바깥 빈 곳에 '배경 그림을 만들 때 한 번만' 그려 넣음.
@@ -114,7 +114,7 @@ MJ.EnvProps = (function () {
     sketchbook: 'pencils cup books pencils ink pencils books', arcade: 'stick holo balls stick lamp cup stick', billiard: 'balls cup candle balls books cup lamp', fossil: 'ammon rock books ammon fire rock lantern',
   };
   const on = () => MJ.Store.get().settings.envProps !== false;
-  function load() { if (asked) return; asked = true; const i = new Image(); i.onload = () => { im = i; try { const r = MJ.Game.rd(); if (r) r.invalidate(); } catch (e) {} }; i.src = 'assets/images/ui/env_props.webp?v=463'; }
+  function load() { if (asked) return; asked = true; const i = new Image(); i.onload = () => { im = i; try { const r = MJ.Game.rd(); if (r) r.invalidate(); } catch (e) {} }; MJ.Preload.src(i, 'assets/images/ui/env_props.webp?v=463'); }
   /* renderer buildBg 가 부름. box = 격자 바깥 네 줄의 위치 */
   function bake(rd, b, W, H, cell, id) {
     posOf.delete(rd); if (!on()) return; load(); if (!im) return;

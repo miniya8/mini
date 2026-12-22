@@ -23,7 +23,7 @@ MJ.Lobby = (function () {
   MJ.Net.on('lost', () => {
     if (MJ.FirstMove.active()) { MJ.FirstMove.close(); MJ.UI.toast('⚠️ 상대 연결이 끊겨 선공 정하기를 멈췄어요', 3500); }
     if (MJ.SkinPick && MJ.SkinPick.isOpen() && !inGame) { MJ.SkinPick.close(); clearTimeout(pickT); }
-    hideWait();
+    hideWait(); MJ.Preload.closeGate();
     oppLost = true; rmEmit();
     if (inGame) {
       MJ.Game.setNetLost(true);
@@ -49,11 +49,13 @@ MJ.Lobby = (function () {
           try { MJ.Audio.sfx('chat'); } catch (e) {}
           if (store().settings.vibrate && navigator.vibrate) try { navigator.vibrate([40, 40, 80]); } catch (e) {}
         }
-        { const wasNew = !opp && !inGame; opp = { nick: String(d.nick || '상대').slice(0, 12), loadout: d.loadout, form: d.form, ver: d.ver }; lastOppNick = opp.nick; oppLeft = false; if (wasNew) awayJoined(); }
+        { const wasNew = !opp && !inGame; opp = { nick: String(d.nick || '상대').slice(0, 12), loadout: d.loadout, form: d.form, ver: d.ver }; lastOppNick = opp.nick; oppLeft = false; if (wasNew) { awayJoined(); MJ.Preload.quiet(opp.loadout); } }
         if (MJ.Net.role() === 'host' && inGame) sendSync();
         render();
         break;
-      case 'loadout': if (opp) opp.loadout = d.loadout; break;
+      case 'loadout': if (opp) { opp.loadout = d.loadout; MJ.Preload.quiet(d.loadout); } break;
+      case 'prep': guestPrep(d); break;   // v4.65 대국 전 그림 준비
+      case 'prepst': MJ.Preload.oppProgress(d.p); break;
       case 'guest-form': if (opp) { opp.form = d.form; render(); } break;
       case 'room': roomInfo = d; render(); break;
       case 'start': rematch = { me: false, opp: false }; oppLeft = false; startGame(d.setup); break;
@@ -72,7 +74,7 @@ MJ.Lobby = (function () {
       }
       case 'chat': MJ.Chat.receive(d); break;
       case 'pzrec': if (MJ.Puzzle) MJ.Puzzle.receive(d); break;   // v4.30 친구 묘수풀이 기록
-      case 'fs': hideWait(); MJ.FirstMove.msg(d); break;
+      case 'fs': hideWait(); MJ.Preload.closeGate(); MJ.FirstMove.msg(d); break;
       case 'skpick': pillOff(); if (MJ.Net.role() === 'guest') { oppPick = 'picking'; openPick(() => { MJ.Net.send({ t: 'loadout', loadout: store().loadout }); MJ.Net.send({ t: 'skready' }); }); } break;
       case 'skready': oppPick = 'ready'; showOppPick(); if (MJ.Net.role() === 'host') { pickReady.opp = true; hostPickGo(); } break;
       case 'skstate': oppPick = d.s; showOppPick(); break;
@@ -85,6 +87,7 @@ MJ.Lobby = (function () {
         tryRematch();
         break;
       case 'bye': {
+        MJ.Preload.closeGate();
         const st0 = MJ.Game.state(), resultOpen = inGame && st0 && st0.over;
         oppLeft = true; rematch.opp = false; rmEmit(); clearSession();
         MJ.UI.toast(`🚪 ${opp ? opp.nick : '상대'}님이 방을 나갔어요`, 3000);
@@ -199,7 +202,18 @@ MJ.Lobby = (function () {
     if (!pickReady.opp) return;   // 대기 표시는 showWait 가 띄움
     pickReady.go = true; clearTimeout(pickT); hideWait();
     if (!opp || !MJ.Net.connected()) return;
-    MJ.FirstMove.host({ old: !verOk(62), onDecide: side => { if (opp && MJ.Net.connected()) launch(side); } });
+    hostPrep(MJ.Game.prepFor(opp.loadout), null, () => MJ.FirstMove.host({ old: !verOk(62), onDecide: side => { if (opp && MJ.Net.connected()) launch(side); } }));
+  }
+  /* v4.65 두 사람 모두 그림이 준비되면 next (상대가 예전 버전이면 내 것만 기다림) */
+  function hostPrep(P, extra, next) {
+    const can = verOk(65); if (can) MJ.Net.send(Object.assign({ t: 'prep' }, extra));
+    MJ.Preload.online({ Ls: P.Ls, boards: P.boards, me: store().profile.nick || '나', opp: oppName(), oppReady: !can, send: p => { if (can) MJ.Net.send({ t: 'prepst', p }); }, ready: () => { if (opp && MJ.Net.connected()) next(); } });
+  }
+  function guestPrep(d) {
+    if (MJ.Net.role() !== 'guest' || !opp) return;
+    hideWait(); if (MJ.SkinPick) MJ.SkinPick.close();
+    const P = d.lo ? { Ls: [d.lo], boards: [d.board] } : MJ.Game.prepFor(opp.loadout);
+    MJ.Preload.online({ Ls: P.Ls, boards: P.boards, me: store().profile.nick || '나', opp: oppName(), send: p => MJ.Net.send({ t: 'prepst', p }) });
   }
   /* 기물 스킨 고르기 창 (설정에서 끄면 바로 준비 완료) */
   /* v4.25: 상대가 꾸미는 중인지 표시 — 고르기 창 위쪽 줄 + 내가 먼저 끝냈을 땐 화면 가운데 대기 표시 */
@@ -277,8 +291,7 @@ MJ.Lobby = (function () {
     const diff = R.coopDiff || 'hard', persona = R.coopPer || 'balanced', ai = `AI · ${MJ.CONFIG.difficulties[diff].name}`;
     const mk = (n, a, f) => ({ mode: 'online', mySide: 'cho', forms: { cho: R.form, han: forms[(Math.random() * forms.length) | 0] }, time: R.time, diff, persona, myNick: `${a}·${f}`, oppNick: ai, coop: { me: n, friend: f, board, loadout: L } });
     const mine = mk(0, me, opp.nick), theirs = mk(1, opp.nick, me); theirs.forms = mine.forms;
-    MJ.Net.send({ t: 'start', setup: theirs });
-    rematch = { me: false, opp: false }; startGame(mine);
+    hostPrep({ Ls: [L], boards: [board] }, { lo: L, board }, () => { MJ.Net.send({ t: 'start', setup: theirs }); rematch = { me: false, opp: false }; startGame(mine); });
   }
   function sendSync() {
     const st = MJ.Game.state();
@@ -312,7 +325,7 @@ MJ.Lobby = (function () {
   function desync() { if (MJ.Net.role() === 'host') sendSync(); else MJ.Net.send({ t: 'sync-req' }); }
 
   function leave() {
-    clearTimeout(rejoinT); clearSession(); pillOff();
+    clearTimeout(rejoinT); clearSession(); pillOff(); MJ.Preload.closeGate();
     MJ.Net.send({ t: 'bye' });
     setTimeout(() => MJ.Net.leave(), 150);
     opp = null; roomInfo = null; inGame = false; view = 'home'; oppLeft = false; oppLost = false; rematch = { me: false, opp: false };

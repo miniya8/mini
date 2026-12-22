@@ -17,7 +17,7 @@ MJ.GFX5 = (function () {
   const AT = { slash0: [0, 0, 192, 192, 8, 1], slash1: [0, 192, 192, 192, 8, 1], ring: [0, 384, 192, 192, 8, 1], deep: [0, 576, 192, 192, 4, 1], hot: [768, 576, 192, 192, 4, 1], water: [0, 768, 128, 160, 8, 2], ice: [0, 1088, 160, 160, 8, 1], bolt: [0, 1248, 256, 64, 6, 1],
     petal: [1024, 768, 64, 64, 8, 1], feather: [1024, 832, 64, 64, 8, 1], leaf: [1024, 896, 64, 64, 8, 1], stone: [1024, 960, 64, 64, 8, 1], glass: [1024, 1024, 64, 64, 8, 1] };
   let atlas = null, asked = false; const tints = new Map(), CAP = MJ.LITE ? 26 : 48;
-  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; im.src = 'assets/images/ui/fx_pack5.webp?v=458'; }
+  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_pack5.webp?v=458'); }
   const cols = new Map();
   function rgb(c) {   // 비슷한 색은 묶음 (색마다 새 그림을 만들지 않게)
     let v = cols.get(c); if (v) return v; let a; if (c && c[0] === '#') { const h = c.length < 7 ? c.slice(1).replace(/./g, '$&$&') : c.slice(1, 7), n = parseInt(h, 16); a = [n >> 16 & 255, n >> 8 & 255, n & 255]; } else { const m = /(\d+)\D+(\d+)\D+(\d+)/.exec(c || ''); a = m ? [+m[1], +m[2], +m[3]] : [255, 220, 150]; }
@@ -60,7 +60,7 @@ MJ.GFX5 = (function () {
   /* ---------- 2) 속성 ---------- */
   const EL = { dragons: { K: 'fire', R: 'bolt', C: 'fire', H: 'wind', E: 'ice' }, beasts: { R: 'bolt', C: 'fire', H: 'bolt', E: 'water', A: 'fire', P: 'wind' }, demon: { R: 'fire', C: 'fire', H: 'water', E: 'petal' }, greek: { K: 'bolt', R: 'water', C: 'fire' },
     kof2: { K: 'fire', C: 'bolt', H: 'water', E: 'ice', A: 'petal', P: 'fire' }, hero2: { C: 'ice', H: 'bolt', A: 'bolt' }, doll2: { C: 'ice', E: 'water' }, dessert: { E: 'water' }, xmas: { C: 'ice', H: 'ice' }, bleach: { H: 'bolt' }, base2: { K: 'bolt', H: 'bolt' }, soccer2: { C: 'fire', H: 'wind' },
-    halloween: { R: 'bolt', H: 'fire' }, magical: { K: 'bolt' }, joseon: { C: 'fire', E: 'petal', P: 'fire' }, warlord: { C: 'fire' }, mukbang: { C: 'fire' }, gundam: { C: 'fire', E: 'fire' }, steampunk: { C: 'fire', H: 'fire' }, wuxia: { E: 'petal' }, clockwork: { C: 'fire' } };
+    halloween: { R: 'bolt', H: 'fire' }, magical: { K: 'bolt' }, joseon: { C: 'fire', E: 'petal', P: 'fire' }, warlord: { C: 'fire' }, mukbang: { C: 'fire' }, gundam: { C: 'fire', E: 'fire' }, steampunk: { C: 'fire', H: 'fire' }, wuxia: { E: 'petal' }, clockwork: { C: 'fire' }, splash: { K: 'water', R: 'water', C: 'water', H: 'water', E: 'water', A: 'water', P: 'water' } };
   const elOf = (id, t) => (EL[id] || {})[t] || 'light';
   const push = (S, o) => { S.fx.push(Object.assign({ t: 0, life: 1 }, o)); if (S.fx.length > 14) S.fx.shift(); };
   const toss = (S, kind, n, x, y, cell, col, v, up) => { for (let i = 0, m = pn(n); i < m; i++) { const a = R() * TAU, q = cell * v * (0.4 + R() * 0.8); S.bits.push({ k: kind, x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q * 0.6 - cell * up * (0.4 + R()), g: kind === 'glass' || kind === 'stone' ? 9 : 1.1, dr: kind === 'glass' || kind === 'stone' ? 0.3 : 1.7, t: 0, life: kind === 'glass' || kind === 'stone' ? 0.7 + R() * 0.4 : 1.2 + R() * 0.8, s: cell * (0.08 + R() * 0.09), rot: R() * 6, vr: (R() - 0.5) * 7, ph: R(), vp: 0.7 + R() * 1.6, col: Array.isArray(col) ? col[i % col.length] : col, fl: y + cell * (0.3 + R() * 0.3) }); } if (S.bits.length > 120) S.bits.splice(0, S.bits.length - 120); };

@@ -112,7 +112,16 @@ MJ.Game = (function () {
   /* ---------- 시작 ----------
    * setup: { mode, mySide, diff, myForm, oppForm, time, forms?, oppLoadout?, oppNick?, myNick? }
    * opts : { replay: [moves] }  (재접속 동기화) */
+  /* v4.65 시작하기 전에 이 판에 쓸 그림을 모두 펼쳐 둠 (멀티는 lobby.js 가 두 사람 것을 같이 확인한 뒤 부름) */
+  let startN = 0;
   function start(setup, opts) {
+    const n = ++startN; if (setup.mode === 'online') { MJ.Preload.closeGate(); return begin(setup, opts); }
+    let Ls = [], bd = []; try { prepare(); Ls = [gameLoadout(setup)]; bd = [(setup.tower && MJ.Tower && MJ.Tower.boardOf(setup.tower)) || nextBoard]; } catch (e) {}
+    MJ.Preload.gate(Ls, bd, () => { if (n === startN) begin(setup, opts); });
+  }
+  /* 멀티 준비용: 진영이 아직 안 정해졌으니 두 경우 모두 + 내 화면에 나올 장기판 */
+  function prepFor(oppLoadout) { prepare(); return { Ls: [mergeLoadout('cho', oppLoadout), mergeLoadout('han', oppLoadout)], boards: [nextBoard] }; }
+  function begin(setup, opts) {
     opts = opts || {};
     if (MJ.Hunsu) MJ.Hunsu.reset();
     MJ.Spectacle.stop(); MJ.SidePanel && MJ.SidePanel.reset(); MJ.Zodiac && MJ.Zodiac.reset(); MJ.SkinFX && MJ.SkinFX.reset(); MJ.ThemeFX && MJ.ThemeFX.reset(); MJ.SkillFX && MJ.SkillFX.reset();
@@ -161,7 +170,7 @@ MJ.Game = (function () {
     if (MJ.Env) MJ.Env.setBoard(gameBoardId());
     MJ.AI.warm();   // v4.59 생각하는 일꾼 미리 준비
     refreshFx();
-    MJ.Assets.preloadLoadout(st.loadout);
+    MJ.Assets.pinExtra([]); MJ.Assets.preloadLoadout(st.loadout);
     { const LL = st.loadout || {}; MJ.Audio.warm([].concat(Object.values((LL.skins || {}).cho || {}), Object.values((LL.skins || {}).han || {}))); }
     Object.assign(rd.state, { dayT: 0, board: st.board, view: mySide, selected: -1, targets: [], lastMove: null, checkIdx: -1, loadout: st.loadout, skillTargets: null, over: false });
     const vsOn = settings().vsIntro !== false && !st.puzzle && !(opts.replay && opts.replay.length) && !!MJ.Scene;
@@ -1553,6 +1562,6 @@ MJ.Game = (function () {
     start(R0.setup, { replay: R0.moves });
   }
 
-  return { popPly, evalGraph, logRows, moveLog, fitGame, emotePanel, init, start, undo, resume, showChat, pressSkill, useSkill, canUseSkill, pass: () => passTurn(false), resign, menu, remote, moveList, setNetLost,
+  return { popPly, evalGraph, logRows, moveLog, fitGame, emotePanel, init, start, prepFor, undo, resume, showChat, pressSkill, useSkill, canUseSkill, pass: () => passTurn(false), resign, menu, remote, moveList, setNetLost,
            state: () => st, stopTimer, rd: () => rd };
 })();

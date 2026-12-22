@@ -56,8 +56,10 @@
     MJ.Spectacle.init();
     MJ.Audio.bind(); MJ.Env.bind();   // v4.53 메뉴 음악·환경 소리
     if (MJ.Ambient) MJ.Ambient.init();
+    if (MJ.Bgs) MJ.Bgs.init();   // v4.65 화면별 배경 그림
     if (MJ.Scene) MJ.Scene.init();   // v4.53 오프닝·살아 있는 메뉴
     MJ.Audio.preload();
+    MJ.Preload.init();   // v4.65 그림 한 번에 받기 버튼 · 받다 멈춘 것 이어서
 
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-act]');

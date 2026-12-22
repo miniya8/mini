@@ -20,7 +20,7 @@ MJ.GFX4 = (function () {
   let asked = false;
   function load() {
     if (asked) return; asked = true;
-    Object.values(A).forEach(a => { const im = new Image(); im.onload = () => { if (!window.createImageBitmap) { a.im = im; return; } createImageBitmap(im).then(b => { a.im = b; }, () => { a.im = im; }); }; im.src = 'assets/images/ui/' + a.src + '.webp?v=457'; });
+    Object.values(A).forEach(a => { const im = new Image(); im.onload = () => { if (!window.createImageBitmap) { a.im = im; return; } createImageBitmap(im).then(b => { a.im = b; }, () => { a.im = im; }); }; MJ.Preload.src(im, 'assets/images/ui/' + a.src + '.webp?v=457'); });
   }
   /* 색 입힌 연기: 12칸 띠로 만들어 둠 (색·모양마다 한 번) */
   const SN = 12, SP = 80, smokes = new Map();
