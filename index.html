@@ -265,6 +265,8 @@
     .sound-btn.on::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #ffd43b; animation: ping 2.2s ease-out infinite; pointer-events: none; }
     @keyframes ping { from { transform: scale(1); opacity: .8; } to { transform: scale(1.5); opacity: 0; } }
 
+    @media (max-width: 365px) { .clock-sign { font-size: 0; gap: 0; } .topbar { gap: 6px; } }
+
     /* ===== 크리스마스 ===== */
     #snow-canvas { z-index: 30; }
     .garland { display: none; position: absolute; z-index: 3; left: -3%; width: 106%; top: -26px; pointer-events: none; filter: drop-shadow(0 7px 6px rgba(0, 0, 20, .55)); }
