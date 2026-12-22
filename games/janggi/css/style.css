@@ -2267,3 +2267,7 @@ body.vs-cover #app { visibility: hidden; }   /* 덮여 있는 동안 뒤 화면�
 .modal[data-bg].bg-on { background: linear-gradient(180deg, rgba(6,4,12,.12), rgba(6,4,12,.42)), var(--bg) center / cover no-repeat; }
 .modal[data-bg] .box { background: linear-gradient(180deg, rgba(22,14,32,.66), rgba(12,7,18,.82)); border-color: rgba(255,211,77,.45); }
 @media (max-height: 700px) { .menu-btns > .mbtn:not(.hero) { min-height: 84px; } .mbtn.hero { min-height: 82px; } .mwide2 .mbtn.wide { min-height: 52px; } }
+
+/* v4.66 메인 화면 심플하게: 캐릭터·왕 대결 칸을 빼고 제목을 크게 */
+#scr-menu .vs { display: none; }
+#scr-menu .logo.framed { width: min(92vw, 42vh, 460px); margin: 2vh auto -10px; } #scr-menu .logo.framed h1 { font-size: calc(min(92vw, 42vh, 460px) * .098); }

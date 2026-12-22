@@ -907,7 +907,6 @@ MJ.UI = (function () {
       pick('📈 넓은 화면 오른쪽 칸', [{ v: 'info', label: '그래프·수순' }, { v: 'stage', label: '움직이는 무대' }], S.sidePanel === 'stage' ? 'stage' : 'info', v => { S.sidePanel = v; MJ.Store.save(); }, '그래프·수순이 더 가벼워요 · 폴드·PC에서만 보여요');
       sec('메뉴');
       sw('🎬 게임 켤 때 오프닝', 'opening');
-      sw('🤺 메뉴에서 왕·기물 대치', 'menuStage');
       sw('🌫️ 메뉴 배경 움직임', 'liveBg', '깃발·안개·달빛·시간대 색');
       sw('🖌️ 화면 전환 효과', 'screenFx');
     }

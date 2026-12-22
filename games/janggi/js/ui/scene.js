@@ -1,7 +1,7 @@
 /* =========================================================
  * v4.53 장면 연출 (MJ.Scene)
  *  1) 오프닝: 초·한 왕이 양쪽에서 달려와 맞부딪히고 번개와 함께 제목이 쾅 (설정 opening)
- *  2) 살아 있는 메인 메뉴: 지금 고른 왕과 기물이 서로 노려보며 가끔 한 합씩 겨룸 + 배경 입체감 + 불꽃 (설정 menuStage)
+ *  2) 메인 메뉴: 배경 입체감 + 불꽃 (v4.66 캐릭터 대치 장면은 뺌)
  *  3) 대국 시작 VS: 갈라진 화면 가운데 길로 양쪽 스킨 부대가 행진해 와서 충돌
  *  4) 화면 전환: 먹물 붓질 · 빛 갈라짐 · 빛 터짐 (설정 screenFx)
  *  느려지지 않게: 그 화면이 떠 있을 때만 그림(대국 중에는 완전히 멈춤), 휴대폰은 초당 30장·해상도 1.25배, 전환은 CSS 만 사용
@@ -78,11 +78,6 @@ MJ.Scene = (function () {
     sec.insertBefore(c, sec.querySelector('.menu-inner, .title-inner'));
     stages.push({ id, sec, c, g: c.getContext('2d'), P: [], B: [], W: 0, H: 0, last: 0, key: '', units: null, duel: 0, shots: [], shake: 0 });
   }
-  function build(A) {
-    const L = MJ.Store.get().loadout, key = JSON.stringify([L.kings, L.skins]); if (A.key === key) return; A.key = key;
-    A.kc = unit('cho', 'K', L); A.kh = unit('han', 'K', L); A.units = [];
-    if (A.id === 'scr-menu') (MJ.LITE ? ['R'] : ['R', 'H']).forEach(t => ['cho', 'han'].forEach(s => A.units.push(unit(s, t, L))));
-  }
   /* 등장 애니메이션 중에도 제자리를 재도록 offset 으로 */
   function boxOf(e, sec) { let x = 0, y = 0; for (let q = e; q && q !== sec; q = q.offsetParent) { x += q.offsetLeft; y += q.offsetTop; } return { left: x, top: y, width: e.offsetWidth, height: e.offsetHeight, bottom: y + e.offsetHeight }; }
   function layout(A) {
@@ -104,18 +99,6 @@ MJ.Scene = (function () {
     }
     return true;
   }
-  /* 한 합 겨루기: 한쪽이 공격 → 기운이 날아가 → 상대가 맞고 움찔 */
-  function duel(A, now) {
-    if (now < A.duel) return; A.duel = now + 4200 + R() * 3200; if (!A.kc.sp || !A.kh.sp || !ready(A.kc) || !ready(A.kh)) return;
-    const a = R() < 0.5 ? A.kc : A.kh, b = a === A.kc ? A.kh : A.kc, d = act(a, 'attack', now); if (!d) return;
-    A.shots.push({ a, b, t0: now + d * 520, dur: 420, hit: false, c: aura(a.side) });
-  }
-  function shots(A, g, now) {
-    if (!A.shots.length) return; const y = A.gy - A.h * 0.45;
-    A.shots = A.shots.filter(s => { const u = (now - s.t0) / s.dur; if (u < 0) return true; const fromL = s.a === A.kc, x0 = (fromL ? A.xl : A.xr) + (fromL ? 1 : -1) * A.h * 0.25, x1 = (fromL ? A.xr : A.xl) - (fromL ? 1 : -1) * A.h * 0.12;
-      if (u >= 1) { act(s.b, 'hit', now); spark(A.P, x1, y, MJ.LITE ? 14 : 26, A.h * 1.6, ['#ffffff', s.c, '#ffd36b'], { s: A.h * 0.05 }); A.rg = { x: x1, y, t: now, c: s.c }; A.shake = 5; return false; }
-      const x = x0 + (x1 - x0) * u, z = A.h * 0.3; g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const q = x - (x1 - x0) * 0.03 * i; g.globalAlpha = 0.9 - i * 0.14; const s2 = z * (1 - i * 0.12); g.drawImage(glow(i ? s.c : '#ffffff'), q - s2, y - s2 * 0.55, s2 * 2, s2 * 1.1); } g.restore(); return true; });
-  }
   /* 오프닝 진행 */
   const op = { on: false, t0: 0, hit: false, wait: 0, done: false };
   function opStart() {
@@ -130,36 +113,21 @@ MJ.Scene = (function () {
     [-0.22, 0, 0.24].forEach(k => A.B.push(bolt(x + k * A.W * 1.4, -20, x + k * 30, y, A.W * 0.16)));
     spark(A.P, x, y, MJ.LITE ? 40 : 80, A.h * 2.6, ['#ffffff', aura('cho'), aura('han'), '#ffd36b'], { s: A.h * 0.055, life: 1 }); A.rg = { x, y: A.gy, t: performance.now(), c: '#ffe9b0', big: 1 };
   }
-  function opening(A, g, now, dt) {   // 돌아온 값: 왕들의 자리
-    if (!op.t0) { if ((ready(A.kc) && ready(A.kh)) || now - op.wait > 1900) op.t0 = now; else return null; }
-    const t = (now - op.t0) / 1000, m = A.W / 2, near = A.h * 0.36, run = 1.0;
-    if (t < 0.25) return null;
-    if (t < 0.25 + run) {
-      const u = (t - 0.25) / run, e = u * (2 - u) * 0.35 + u * 0.65; [A.kc, A.kh].forEach(U => { if (U.an !== 'move') act(U, 'move', now); });
-      A.stepT = (A.stepT || 0) - dt; const xl = -A.h * 0.5 + (m - near + A.h * 0.5) * e, xr = A.W - xl; if (A.stepT <= 0) { A.stepT = 0.07; dust(A.P, xl - A.h * 0.1, A.gy, A.h * 0.35); dust(A.P, xr + A.h * 0.1, A.gy, A.h * 0.35); }
-      return [xl, xr];
-    }
-    if (t < 1.62) { if (A.kc.an === 'move') { act(A.kc, 'attack', now); act(A.kh, 'attack', now); } if (t > 1.5 && !op.hit) opHit(A); return [m - near, m + near]; }
-    if (!op.hit) opHit(A);
-    const e = outE((t - 1.62) / 0.7), xl = m - near + (A.xl - m + near) * e; if (e < 0.9 && R() < 0.5) { dust(A.P, xl, A.gy, A.h * 0.3); dust(A.P, A.W - xl, A.gy, A.h * 0.3); }
-    return [xl, A.W - xl];
+  /* v4.66 오프닝: 캐릭터 없이 초(청록)·한(붉은) 두 빛이 양쪽에서 날아와 부딪히고 제목이 쾅 */
+  function opening(A, g, now) {
+    if (!op.t0) op.t0 = now; const t = (now - op.t0) / 1000 - 0.35; if (t < 0 || op.hit) return; if (t > 0.95) { opHit(A); return; }
+    const u = t / 0.95, e = u * u * (3 - 2 * u), y = A.gy - A.h * 0.5; g.save(); g.globalCompositeOperation = 'lighter';
+    [['cho', 1], ['han', -1]].forEach(([s, d]) => { const c = aura(s), x0 = d > 0 ? -A.h * 0.3 : A.W + A.h * 0.3; for (let i = 0; i < 9; i++) { const q = Math.max(0, e - i * 0.028), x = x0 + (A.W / 2 - x0) * q, z = A.h * 0.34 * (1 - i * 0.09); g.globalAlpha = 0.9 - i * 0.095; g.drawImage(glow(i ? c : '#ffffff'), x - z * 1.3, y - z * 0.5 + Math.sin(q * 9) * A.h * 0.05 * d, z * 2.6, z); } });
+    g.restore();
   }
   function drawStage(A, now) {
-    const g = A.g, dt = Math.min(0.06, (now - (A.last || now)) / 1000); A.last = now; build(A);
+    const g = A.g, dt = Math.min(0.06, (now - (A.last || now)) / 1000); A.last = now;
     if (!A.lt || now - A.lt > (A.id === 'scr-menu' ? 500 : 900)) { A.lt = now; if (!layout(A)) { A.lt = 0; return; } }
     const { W, H } = A, title = A.id === 'scr-title'; if (MJ.Backdrop) MJ.Backdrop.draw(A.sec, W, H, now, tilt);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, A.c.width, A.c.height); g.restore(); g.save();
     if (A.shake > 0) { g.translate((R() - 0.5) * A.shake, (R() - 0.5) * A.shake); A.shake = Math.max(0, A.shake - dt * 38); }
     const px = tilt.x * 9, py = tilt.y * 4;
-    let pos = [A.xl, A.xr], stageOn = set().menuStage !== false;
-    if (title && op.on && !op.done) { pos = opening(A, g, now, dt); stageOn = true; } else if (stageOn) duel(A, now);
-    if (stageOn && pos && (title || A.show)) {
-      if (A.units.length) { const n = A.units.length / 2, cx = W / 2;
-        A.units.forEach((U, i) => { const j = Math.floor(i / 2), L = U.side === 'cho', hh = A.small ? A.uh : A.h * 0.66, x = A.small ? W / 2 - A.uw * (0.18 + j * 0.2) : A.xl + A.h * (0.52 + j * 0.42); if (!A.small && x + hh * 0.35 > cx) return;
-          if (U.an === 'idle' && R() < dt * 0.06) act(U, U.sp && U.sp.anims.dance ? 'dance' : 'attack', now); draw(g, U, (L ? x : W - x) - px * 0.5, A.small ? A.uy : A.gy - A.h * 0.07, hh, now, { flip: !L, lit: true }); }); }
-      draw(g, A.kc, pos[0] - px, A.gy + py, A.h, now, { flip: false, lit: true }); draw(g, A.kh, pos[1] - px, A.gy + py, A.h, now, { flip: true, lit: true });
-      shots(A, g, now);
-    }
+    if (title && op.on && !op.done) opening(A, g, now);   // v4.66 첫 화면·메뉴의 캐릭터는 사용자 요청으로 뺌 (심플하게)
     if (A.rg) { const u = (now - A.rg.t) / (A.rg.big ? 900 : 520); if (u >= 1) A.rg = null; else { ring(g, A.rg.x, A.rg.y, u, A.h * (A.rg.big ? 2.4 : 0.8), A.rg.c, A.h * 0.06); if (A.rg.big) ring(g, A.rg.x, A.rg.y, u * 1.35 - 0.2, A.h * 1.7, '#ffffff', A.h * 0.04); } }
     // 제목·큰 버튼 둘레 불티
     A.em = (A.em || 0) - dt; if (A.em <= 0 && set().particles !== false && !(title && op.on)) {
