@@ -26,7 +26,7 @@ MJ.VS = (function () {
   function choose(L, w) { w = w || MJ.Store.get().loadout.intro; if (STY.includes(w)) return w; const q = STY.filter(s => s !== last); return q[(R() * q.length) | 0]; }
   function need(st, L) { return st === 'war' ? ['fort'] : st === 'fight' ? ['arena'] : st === 'ink' ? ['ink'] : [bgOf(L, 'cho')[0], bgOf(L, 'han')[0]]; }
   /* 대국이 시작되기 전에 미리 고르고 그림을 불러 둠 */
-  function prepare(L) { try { const s = choose(L); next = { s, L }; need(s, L).forEach(img); } catch (e) {} }
+  function prepare(L) { try { const s = choose(L); next = { s, L }; need(s, L).forEach(img); warm(L); } catch (e) {} }
 
   /* ---------- 미리 그려 두는 조각 ---------- */
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
@@ -87,7 +87,7 @@ MJ.VS = (function () {
     SC[st].init && SC[st].init(X); const w0 = performance.now(); let t0 = 0, lastT = 0, good = 0, prev = 0, ended = false; const cue = SC[st].cue.slice();
     (function frame(now) {
       if (!el.isConnected || el.classList.contains('out')) { MJ.hdForce = false; if (!el.isConnected) c.width = 0; else setTimeout(() => { c.width = 0; }, 500); return; } requestAnimationFrame(frame); if (!now) return;
-      if (!t0) { good = now - prev < 45 && cb.ready() && all.every(h.ready) && order.every(n => img(n).ok) ? good + 1 : 0; prev = now; if (good < 3 && now - w0 < 1300) return; t0 = now; el.classList.add('go'); }
+      if (!t0) { good = now - prev < 45 && cb.ready() && all.every(h.ready) && [KL, KR].every(U => { const q = MJ.kingHD(U.king, U.side); return !q || MJ.Assets.img(q.sheet); }) && order.every(n => img(n).ok) ? good + 1 : 0; prev = now; if (good < 3 && now - w0 < 1700) return; t0 = now; el.classList.add('go'); }
       const t = (now - t0) / 1000; if (!ended && t >= T) { ended = true; cb.end(); }
       if (MJ.LITE && now - lastT < 15) return; const dt = Math.min(0.06, (now - (lastT || now)) / 1000); lastT = now;
       while (cue.length && t >= cue[0][0]) { const q = cue.shift(); try { MJ.Audio.play(q[1], q[2] || {}); } catch (e) {} }
@@ -199,11 +199,17 @@ MJ.VS = (function () {
     },
   };
 
+  /* v4.73 다른 큰 장면(장군·외통 컷인, 승리 무대, 결과 창)에서도 스킨 배경을 씀 */
+  const bgOfKing = k => (BG[(k && (k.skin || String(k.id || '').replace(/-king$/, ''))) || ''] || ['fort'])[0];
+  function backdrop(el, k, cls) { const d = document.createElement('div'); d.className = cls; el.insertBefore(d, el.firstChild); const q = img(bgOfKing(k)), put = () => { if (q.ok) { d.style.backgroundImage = `url("${q.im.src}")`; d.classList.add('on'); } }; q.ok ? put() : q.p.then(put); return d; }
+  /* 대국이 시작되면 두 왕의 큰 시트와 배경을 조용히 불러 둠 */
+  function warm(L) { ['cho', 'han'].forEach(s => { const k = MJ.Registry.get('king', (L.kings || {})[s]), h = MJ.kingHD(k, s); if (h) MJ.Assets.img(h.sheet); if (k) img(bgOfKing(k)); }); }
+
   /* 꾸미기에서 미리보기 */
   function preview(style, L) {
     const el = document.createElement('div'); el.className = 'vs-intro'; document.body.appendChild(el); const LL = L, k = s => MJ.Registry.get('king', (L.kings || {})[s]) || MJ.Registry.first('king'), I = s => { const q = MJ.quotesOf(k(s), 'select'); return { name: k(s).name, who: s === 'cho' ? '나' : '상대', quote: q[(R() * q.length) | 0] }; };
     MJ.Assets.preloadLoadout && MJ.Assets.preloadLoadout(LL); let f = false; const fin = () => { if (f) return; f = true; el.classList.add('out'); setTimeout(() => el.remove(), 450); };
     play(el, LL, { style: STY.includes(style) ? style : 'auto', left: 'cho', right: 'han', info: { cho: I('cho'), han: I('han') } }, { ready: () => true, clash: () => {}, end: fin }); el.addEventListener('click', fin); setTimeout(fin, 7000);
   }
-  return { play, prepare, preview, NAME, STY, BG };
+  return { play, prepare, warm, backdrop, bgOfKing, img, preview, NAME, STY, BG };
 })();

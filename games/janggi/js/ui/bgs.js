@@ -5,7 +5,7 @@
  *  - 어둡게 덮는 정도는 style.css 의 .scr-bg / .modal[data-bg] 에서 조절. 그림이 없으면 예전 배경 그대로
  * ========================================================= */
 MJ.Bgs = (function () {
-  const SCR = { multi: 'lobby', setup: 'lobby', custom: 'custom', dex: 'custom' }, urls = new Map();
+  const SCR = { multi: 'lobby', setup: 'lobby', custom: 'custom', dex: 'custom', settings: 'custom' }, urls = new Map();
   const side = () => (innerWidth >= innerHeight ? 'wide' : 'tall');
   function url(name) {
     const p = `assets/images/ui/bg_${name}_${side()}.webp`; let q = urls.get(p); if (q) return q;

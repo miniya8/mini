@@ -182,9 +182,10 @@ MJ.Show = (function () {
     const S = MJ.CONFIG.sides[o.side], col = S.aura || S.color, k = o.king;
     const el = div('cere st-' + style);
     el.style.setProperty('--cc', col);
+    if (MJ.VS && style !== 'ink') MJ.VS.backdrop(el, k, 'cere-bg');
     const fx = fxCanvas(el, style, 'cere');
     const stage = div('cere-stage');
-    const c = document.createElement('canvas'); c.width = c.height = 340; c.className = 'cere-char';
+    const c = document.createElement('canvas'); const cz = 340 * Math.min(2, Math.max(1, devicePixelRatio || 1)); const cw = 540; c.width = cz * cw / 340; c.height = cz; c.className = 'cere-char';   // 가로로 긴 왕(용·날개)이 잘리지 않게 넓게
     stage.appendChild(c);
     const tt = div('cere-text', `<b>${o.title || '승리!'}</b><span></span><q></q>`);
     tt.querySelector('span').textContent = `${S.name} · ${k.name}`;
@@ -203,7 +204,7 @@ MJ.Show = (function () {
       if (!alive || !el.isConnected) return;
       if (MJ.LITE && now - lastD < 30) { requestAnimationFrame(draw); return; } lastD = now;   // 캐릭터 동작은 초당 30장이면 충분
       const t = (now - t0) / 1000;
-      g.clearRect(0, 0, 340, 340);
+      g.setTransform(cz / 340, 0, 0, cz / 340, 0, 0); g.imageSmoothingQuality = 'high'; g.clearRect(0, 0, cw, 340); g.translate((cw - 340) / 2, 0);
       if (sp && MJ.Assets.img(sp.sheet)) {
         let an, f; const tr = MJ.animDur(sp, 'transform');
         if (t < tr) { an = 'transform'; f = Math.floor(t * MJ.animFps(sp, an)); }
@@ -213,7 +214,7 @@ MJ.Show = (function () {
           an = seq[i][0]; f = Math.floor(e * MJ.animFps(sp, an)) % sp.anims[an].n;
         }
         const r = 70, bob = an === 'dance' ? 0 : Math.abs(Math.sin(t * 3)) * -6;
-        MJ.PieceArt.draw(g, 170, 340 - 22 - 51 * (2 * r * 1.04 / 66) + bob, r, { s: o.side, t: 'K' }, { king: k, anim: [an, f], noBadge: true, glowPulse: 0.5 + 0.5 * Math.sin(t * 4) });
+        MJ.PieceArt.draw(g, 170, 340 - 22 - 51 * (2 * r * 1.04 / 66) + bob, r, { s: o.side, t: 'K' }, { king: k, anim: [an, f], sprite: (h => (h === sp ? undefined : h))(MJ.hdPick(k, o.side, sp, an)), noBadge: true, glowPulse: 0.5 + 0.5 * Math.sin(t * 4) });
       } else {
         const s = 1 + Math.abs(Math.sin(t * 3.2)) * 0.06;
         g.save(); g.translate(170, 170); g.scale(s, s); g.beginPath(); g.arc(0, 0, 130, 0, TAU); g.clip();

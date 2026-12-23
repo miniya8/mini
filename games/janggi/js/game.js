@@ -175,7 +175,7 @@ MJ.Game = (function () {
     { const LL = st.loadout || {}; MJ.Audio.warm([].concat(Object.values((LL.skins || {}).cho || {}), Object.values((LL.skins || {}).han || {}))); }
     Object.assign(rd.state, { dayT: 0, board: st.board, view: mySide, selected: -1, targets: [], lastMove: null, checkIdx: -1, loadout: st.loadout, skillTargets: null, over: false });
     const vsOn = settings().vsIntro !== false && !st.puzzle && !(opts.replay && opts.replay.length) && !!MJ.Scene;
-    if (vsOn && MJ.VS) MJ.VS.prepare(st.loadout);   // v4.72 이번 컷인을 미리 골라 배경 그림을 불러 둠
+    if (MJ.VS) (vsOn ? MJ.VS.prepare : MJ.VS.warm)(st.loadout);   // v4.72 이번 컷인을 미리 골라 배경 그림을 불러 둠
     if (vsOn) { rd.hold(true); MJ.Scene.skipOnce(); } else rd.hold(false);
     document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; });
     try { rd.setBoardDef(MJ.Registry.get('board', gameBoardId())); } catch (e) {}
@@ -1125,12 +1125,13 @@ MJ.Game = (function () {
         const hl = MJ.Mood.highlight(winner, viewSide); if (hl) node.insertBefore(hl, node.firstChild);
         const pr = iWon ? MJ.Mood.parade(winner) : null; if (pr) node.insertBefore(pr, node.firstChild);
       }
+      const title = st.coop ? (iWon ? '🤝 우리 팀 승리!' : 'AI에게 졌어요') : mate ? (st.mode === 'local' ? `🏆 ${sideName(winner)} 외통승리!` : iWon ? '🏆 외통승리!' : '외통패배')
+          : st.mode === 'local' ? `${sideName(winner)} 승리` : iWon ? '🎉 승리!' : '패배';
       MJ.UI.modal({
         cls: iWon ? 'result win' : 'result lose',
-        king: wk, side: winner, node,
-        title: st.coop ? (iWon ? '🤝 우리 팀 승리!' : 'AI에게 졌어요') : mate ? (st.mode === 'local' ? `🏆 ${sideName(winner)} 외통승리!` : iWon ? '🏆 외통승리!' : '외통패배')
-          : st.mode === 'local' ? `${sideName(winner)} 승리` : iWon ? '🎉 승리!' : '패배',
-        text: `${reason}\n\n${wk.name}: "${pick(MJ.quotesOf(wk, 'win'))}"\n${lk.name}: "${pick(MJ.quotesOf(lk, 'lose'))}"`,
+        king: wk, side: winner, node, title,
+        hero: { win: { king: wk, side: winner }, lose: { king: lk, side: MJ.other(winner) }, title: title.replace(/^[🏆🎉🤝]\s*/u, ''), reason, good: iWon },   // v4.73 두 왕이 크게 나오는 머리 그림
+        text: `${wk.name}: "${pick(MJ.quotesOf(wk, 'win'))}"\n${lk.name}: "${pick(MJ.quotesOf(lk, 'lose'))}"`,
         buttons,
       });
     }, (mate ? 3600 : 2800) + (cereOn ? 2200 : 0));

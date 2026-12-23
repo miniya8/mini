@@ -35,6 +35,18 @@ MJ.GFX2 = (function () {
     const a = rd.cellXY(36), b = rd.cellXY(45), c = rd.cellXY(44);
     return { x0: a[0], x1: c[0], y0: a[1], y1: b[1], cy: (a[1] + b[1]) / 2, h: b[1] - a[1] };
   }
+  /* v4.78 진짜 물빛 무늬: 16장을 이어 섞으며 천천히 흘림 (작은 띠 한 장에 그린 뒤 한 번만 얹음) */
+  let caus = null, cAsk = false, cst = null;
+  function caustic(g, x0, cy, w, h, cell, t, sp, a) {
+    if (!cAsk) { cAsk = true; const im = new Image(); im.onload = () => { caus = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_river.webp?v=478'); } if (!caus) return false;
+    const W = Math.min(720, Math.round(w)), k = W / w, HH = Math.max(8, Math.round(h * k)); if (!cst) cst = document.createElement('canvas'); if (cst.width !== W || cst.height !== HH) { cst.width = W; cst.height = HH; }
+    const q = cst.getContext('2d'), z = cell * 1.45 * k, zy = z * 0.6, f = t * 5 * sp, i0 = Math.floor(f), u = f - i0, off = (t * sp * cell * 0.22 * k) % z; q.globalCompositeOperation = 'copy'; q.fillStyle = 'rgba(0,0,0,0)'; q.fillRect(0, 0, W, HH); q.globalCompositeOperation = 'lighter';
+    [[i0 & 15, 1 - u], [(i0 + 1) & 15, u]].forEach(([n, al]) => { if (al < 0.03) return; q.globalAlpha = al; for (let y = (HH / 2 - zy) % zy - zy; y < HH; y += zy) for (let x = off - z; x < W; x += z) q.drawImage(caus, (n & 7) * 160 + 0.5, (n >> 3) * 160 + 0.5, 159, 159, x, y, z + 0.6, zy + 0.6); });
+    q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; const m = q.createLinearGradient(0, 0, 0, HH); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(0.3, '#000'); m.addColorStop(0.7, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = m; q.fillRect(0, 0, W, HH); const m2 = q.createLinearGradient(0, 0, W, 0); m2.addColorStop(0, 'rgba(0,0,0,0)'); m2.addColorStop(0.06, '#000'); m2.addColorStop(0.94, '#000'); m2.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = m2; q.fillRect(0, 0, W, HH);
+    g.globalAlpha = a; g.drawImage(cst, x0, cy - h / 2, w, h); return true;
+  }
+  const DRY = new Set(['wood', 'dragon-wood', 'season-autumn', 'stone-dragon']);   // 나무·돌판은 물빛을 아주 옅게
+  const lum = rd => { const v = rd.luma && rd.luma(); return v == null ? 0.5 : v; };
   function river(rd, g, now, cell, S) {
     const B = S.boardDef || {}, ty = RIVER[B.id] || 'water', K = band(rd), t = now / 1000;
     if (!(K.h > 4)) return;
@@ -49,7 +61,7 @@ MJ.GFX2 = (function () {
         g.stroke();
       }
     };
-    const glints = (col, n, a, z) => { const ss = starS(); for (let i = 0; i < n; i++) { const k = 0.5 + 0.5 * Math.sin(t * (1.3 + hash(i, 3)) * 2 + i * 2.1); if (k < 0.55) continue; const x = x0 + w * ((hash(i, 1) + t * 0.02 * (hash(i, 7) - 0.5)) % 1 + 1) % 1, y = cy + (hash(i, 2) - 0.5) * hh * 1.7, s = cell * z * k; g.globalAlpha = a * (k - 0.5) * 2; g.drawImage(col ? glow(col) : ss, x - s / 2, y - s / 2, s, s); if (!col) { g.globalAlpha *= 0.6; g.drawImage(glow('#cfe8ff'), x - s, y - s, s * 2, s * 2); } } };
+    const glints = (col, n, a, z) => { const ss = starS(); for (let i = 0; i < n; i++) { const k = 0.5 + 0.5 * Math.sin(t * (1.3 + hash(i, 3)) * 2 + i * 2.1); if (k < 0.55) continue; const x = x0 + w * (((hash(i, 1) + t * 0.02 * (hash(i, 7) - 0.5)) % 1 + 1) % 1), y = cy + (hash(i, 2) - 0.5) * hh * 1.7, s = cell * z * k; g.globalAlpha = a * (k - 0.5) * 2; g.drawImage(col ? glow(col) : ss, x - s / 2, y - s / 2, s, s); if (!col) { g.globalAlpha *= 0.6; g.drawImage(glow('#cfe8ff'), x - s, y - s, s * 2, s * 2); } } };
     const drift = (shape, cols, n, sp) => { for (let i = 0; i < n; i++) { const u = ((hash(i, 5) + t * sp * (0.6 + hash(i, 6) * 0.8)) % 1), x = x0 + w * u, y = cy + (hash(i, 8) - 0.5) * hh * 1.4 + Math.sin(t * 1.5 + i) * cell * 0.05, rot = t * (hash(i, 9) - 0.5) * 2;
       g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = 0.55 * Math.sin(u * Math.PI); g.fillStyle = cols[i % cols.length]; g.beginPath();
       if (shape === 'petal') { g.ellipse(0, 0, cell * 0.07, cell * 0.04, 0, 0, TAU); } else { g.moveTo(0, -cell * 0.08); g.lineTo(cell * 0.05, 0); g.lineTo(0, cell * 0.08); g.lineTo(-cell * 0.05, 0); g.closePath(); }
@@ -59,14 +71,14 @@ MJ.GFX2 = (function () {
     const gr = g.createLinearGradient(0, cy - hh * 1.2, 0, cy + hh * 1.2);
     gr.addColorStop(0, tint + '0)'); gr.addColorStop(0.5, tint + (ty === 'ink' ? '0.08)' : '0.16)')); gr.addColorStop(1, tint + '0)');
     g.globalAlpha = 0.6 + 0.4 * Math.sin(t * 0.7); g.fillStyle = gr; g.fillRect(x0, cy - hh * 1.2, w, hh * 2.4);
-    if (ty === 'water' || ty === 'petal' || ty === 'leaf') { waves(['#bfe8ff', '#ffffff', '#8fd0ff'], 0.22, 0.9, 0.05, 4); glints(null, 14, 0.75, 0.22); if (ty === 'petal') drift('petal', ['#ffc0d6', '#ffe0ea', '#ff9ec0'], 7, 0.035); if (ty === 'leaf') drift('leaf', ['#ff8a3a', '#ffb04a', '#e0602a'], 6, 0.03); }
+    if (ty === 'water' || ty === 'petal' || ty === 'leaf') { if (!caustic(g, x0, cy, w, K.h * 0.96, cell, t, 1, DRY.has(B.id) ? 0.11 : 0.36 - 0.2 * lum(rd))) waves(['#bfe8ff', '#ffffff', '#8fd0ff'], 0.22, 0.9, 0.05, 4); glints(null, 14, 0.75, 0.22); if (ty === 'petal') drift('petal', ['#ffc0d6', '#ffe0ea', '#ff9ec0'], 7, 0.035); if (ty === 'leaf') drift('leaf', ['#ff8a3a', '#ffb04a', '#e0602a'], 6, 0.03); }
     else if (ty === 'lava') { waves(['#ff7a2a', '#ffb04a', '#ff4a1a'], 0.3, 0.5, 0.06, 4); for (let i = 0; i < 6; i++) { const k = 0.5 + 0.5 * Math.sin(t * 1.2 + i * 1.9), x = x0 + w * hash(i, 11), s = cell * (0.7 + k * 0.5); g.globalAlpha = 0.22 * k; g.drawImage(glow('#ff6a1a'), x - s / 2, cy - s / 2, s, s); }
       for (let i = 0; i < 8; i++) { const u = (t * 0.35 + hash(i, 12)) % 1, x = x0 + w * hash(i, 13) + Math.sin(t * 2 + i) * cell * 0.1, y = cy + hh - u * hh * 2.4, s = cell * 0.09; g.globalAlpha = Math.sin(u * Math.PI) * 0.9; g.drawImage(glow('#ffb04a'), x - s, y - s, s * 2, s * 2); } }
     else if (ty === 'star' || ty === 'cloud') { if (ty === 'cloud') { for (let i = 0; i < 5; i++) { const x = x0 + ((hash(i, 14) + t * 0.012) % 1) * w, s = cell * 1.6; g.globalAlpha = 0.13; g.drawImage(softW(), x - s / 2, cy - s * 0.28, s, s * 0.56); } }
       waves(['#c8c8ff', '#ffffff'], 0.12, 0.4, 0.03, 3); glints(null, 22, 0.9, 0.2); const u = (t * 0.18) % 1; if (u < 0.25) { const p = u / 0.25, x = x0 + w * p, s = cell * 0.25; g.globalAlpha = Math.sin(p * Math.PI) * 0.8; g.drawImage(glow('#ffffff'), x - s, cy - hh * 0.6 + p * hh * 0.5 - s, s * 2, s * 2); } }
     else if (ty === 'neon') { waves(['#40e0ff', '#ff4ad8'], 0.2, 1.4, 0.015, 3); const u = (t * 0.32) % 1, x = x0 + w * u; g.globalAlpha = 0.4; g.drawImage(MJ.glowSprite('#78f0ff'), x - cell * 1.6, cy - hh * 1.1, cell * 2.4, hh * 2.2);
       for (let i = 0; i < 10; i++) { const p = (t * (0.25 + hash(i, 15) * 0.3) + hash(i, 16)) % 1, s = cell * 0.12; g.globalAlpha = 0.7; g.drawImage(glow(i % 2 ? '#ff4ad8' : '#40e0ff'), x0 + w * p - s / 2, cy + (hash(i, 17) - 0.5) * hh * 1.5 - s / 2, s, s); } }
-    else if (ty === 'ice') { waves(['#e8f6ff', '#bfe4ff'], 0.14, 0.25, 0.02, 3); glints(null, 18, 1, 0.24); const u = (t * 0.12) % 1, x = x0 + w * u; g.globalAlpha = 0.3; g.drawImage(MJ.glowSprite('#e8f6ff'), x - cell * 1.5, cy - hh * 1.1, cell * 3, hh * 2.2);   /* v4.58 네모난 빛 → 부드러운 빛 */ }
+    else if (ty === 'ice') { if (!caustic(g, x0, cy, w, K.h * 0.96, cell, t, 0.45, 0.24 - 0.14 * lum(rd))) waves(['#e8f6ff', '#bfe4ff'], 0.14, 0.25, 0.02, 3); glints(null, 18, 1, 0.24); const u = (t * 0.12) % 1, x = x0 + w * u; g.globalAlpha = 0.3; g.drawImage(MJ.glowSprite('#e8f6ff'), x - cell * 1.5, cy - hh * 1.1, cell * 3, hh * 2.2);   /* v4.58 네모난 빛 → 부드러운 빛 */ }
     else if (ty === 'ink') { for (let i = 0; i < 3; i++) { const p = (t * 0.16 + i / 3) % 1, x = x0 + w * hash(i + Math.floor(t * 0.16 + i / 3), 18), r = cell * (0.15 + p * 0.9); g.globalAlpha = 0.16 * (1 - p); g.strokeStyle = '#141420'; g.lineWidth = cell * 0.03; g.beginPath(); g.ellipse(x, cy, r, r * 0.35, 0, 0, TAU); g.stroke(); } }
     else if (ty === 'mist' || ty === 'lantern') { for (let i = 0; i < 4; i++) { const x = x0 + ((hash(i, 19) + t * 0.015 * (i % 2 ? 1 : -1)) % 1 + 1) % 1 * w, s = cell * 1.3; g.globalAlpha = 0.09; g.drawImage(softW(), x - s / 2, cy - s * 0.25, s, s * 0.5); }
       if (ty === 'lantern') { for (let i = 0; i < 7; i++) { const x = x0 + w * (i + 0.5) / 7, k = 0.6 + 0.4 * Math.sin(t * 2.2 + i * 1.3), s = cell * 0.55 * k; g.globalAlpha = 0.28 * k; g.drawImage(glow('#ffa040'), x - s / 2, cy + Math.sin(t + i) * cell * 0.05 - s / 4, s, s / 2); } } else glints('#ffe8b0', 8, 0.5, 0.16); }

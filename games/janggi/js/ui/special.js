@@ -85,13 +85,14 @@ MJ.Special = (function () {
     if (o.text === '장군!' && tx.check) o = Object.assign({}, o, { text: tx.check, sub: '장군!' });
     if (o.text === '외통!' && tx.mate) o = Object.assign({}, o, { text: tx.mate, sub: '외통!' });
     busyUntil = now + dur; coverUntil = now + dur - 330;
-    const k = o.king, sp = kingSprite(k, o.side);
+    const k = o.king, sp = kingSprite(k, o.side), sp0 = sp;
     const el = div('spc bg-' + T.bgFx + ' enter-' + (T.enter || 'zoom') + ' font-' + (T.font || 'metal') + (SP ? ' th-' + k.special.theme : ' normal') + (o.mate ? ' mate' : ''));
     el.style.setProperty('--m', T.main); el.style.setProperty('--s', T.sub); el.style.setProperty('--d', T.deep);
     el.style.setProperty('--g', T.glow); el.style.setProperty('--b1', T.bg[0]); el.style.setProperty('--b2', T.bg[1]);
+    if (MJ.VS && T.bgFx !== 'paper' && T.bgFx !== 'comic') MJ.VS.backdrop(el, k, 'spc-bg');   // v4.73 스킨에 어울리는 배경 그림
     const fx = document.createElement('canvas'); fx.className = 'spc-fx'; el.appendChild(fx);
     el.appendChild(div('spc-band'));
-    const ch = document.createElement('canvas'); ch.className = 'spc-char'; ch.width = ch.height = 520; el.appendChild(ch);
+    const ch = document.createElement('canvas'); ch.className = 'spc-char'; const CZ = 820; ch.width = ch.height = CZ; el.appendChild(ch);
     const name = div('spc-name');
     name.innerHTML = `<small>${SP ? '👑 스페셜 왕 · ' : ''}${T.label}</small><b></b><em></em><i></i><q></q>`;
     name.querySelector('i').textContent = o.sub || '';
@@ -151,15 +152,14 @@ MJ.Special = (function () {
         g.restore();
       }
       // 캐릭터
-      if (sp && MJ.Assets.img(sp.sheet)) {
-        const sheet = MJ.Assets.img(sp.sheet);
-        let e = t, an = 'transform', f = sp.anims.transform.n - 1;   // 끝나면 포즈로 멈춤
+      if (sp0 && MJ.Assets.img(sp0.sheet)) {
+        let sp = sp0, sheet = MJ.Assets.img(sp.sheet), e = t, an = 'transform', f = sp.anims.transform.n - 1;   // 끝나면 포즈로 멈춤
         for (const [a, n] of seq) { const q = MJ.animFps(sp, a) * 1.1; if (e < n / q) { an = a; f = Math.floor(e * q) % sp.anims[a].n; break; } e -= n / q; }   // v4.43 동작별 속도
         if (an + f === lastKey) { requestAnimationFrame(frame); return; }   // 같은 그림이면 다시 그리지 않음
-        lastKey = an + f; cg.clearRect(0, 0, 520, 520);
+        lastKey = an + f; cg.clearRect(0, 0, CZ, CZ); { const h = MJ.hdPick(k, o.side, sp0, an); if (h !== sp0) { sp = h; sheet = MJ.Assets.img(h.sheet); } else if (an === 'transform' && f === sp0.anims.transform.n - 1) { const h2 = MJ.hdPick(k, o.side, sp0, 'still'); if (h2 !== sp0) { sp = h2; sheet = MJ.Assets.img(h2.sheet); an = 'still'; f = 0; } } }   // v4.73 큰 시트
         const A = sp.anims[an];
         const kk = 520 / sp.tokenDiam * 0.36, dw = sp.frameW * kk, dh = sp.frameH * kk;
-        cg.save(); cg.imageSmoothingQuality = 'high';
+        cg.save(); cg.imageSmoothingQuality = 'high'; cg.scale(CZ / 520, CZ / 520);
         cg.translate(260, 280);
         if (sp.tokenCode && MJ.PieceArt.isTokenFrame(sp, an, f)) {   // v4.41.1 초·한 공용 시트의 장기알 칸은 진영 색 코드 장기알로
           MJ.PieceArt.draw(cg, 0, 0, sp.tokenDiam * kk / 2, { s: o.side, t: 'K' }, { king: k, noSprite: true, aura: false });
@@ -174,7 +174,7 @@ MJ.Special = (function () {
         if (!MJ.LITE) cg.drawImage(sheet, f * sp.fw, A.row * sp.fh, sp.fw, sp.fh, -dw / 2, -dh / 2, dw, dh);
         cg.restore();
       } else if (lastKey !== 'p') {
-        lastKey = 'p'; try { MJ.PieceArt.portrait(cg, 520, 520, k, o.side); } catch (e) {}
+        lastKey = 'p'; try { MJ.PieceArt.portrait(cg, CZ, CZ, k, o.side); } catch (e) {}
       }
       requestAnimationFrame(frame);
     }

@@ -92,6 +92,7 @@ MJ.Tower = (function () {
         + (f.rule ? `<em class="tw-rule">📜 ${f.rule.text}</em>` : '')
         + `<i>${ok ? '“' + f.line + '”' : '🔒 아래층을 깨면 열려요'}</i></span>`
         + `<span class="tw-s">${cl ? '✅' : ok ? '▶' : '🔒'}${T.tries[n] ? `<small>${T.tries[n]}번</small>` : ''}</span>`;
+      if (MJ.HeroArt) MJ.HeroArt.floor(b, f.skin);   // v4.73 층마다 그 스킨의 배경과 왕
       if (ok) b.onclick = () => play(n);
       node.appendChild(b);
     }

@@ -49,8 +49,8 @@ MJ.CamFX = (function () {
       ray.forEach((pt, k) => { pt.forEach((p, i) => { if (i) seg(pt[i - 1], p, 3.4 * (1 - i / pt.length) + 0.7, 1 - i / pt.length * 0.7); const o = ray[(k + 1) % 13][i]; if (o && i && i < 5 && R() < 0.62) seg(p, o, 1.1, 0.6 - i * 0.09); }); }); CR.push(c); return c; }
     return CR[(R() * 3) | 0];
   }
-  function crack(w, x, y, s) {
-    if (!w) return; const m = crackImg(), c = document.createElement('canvas'); c.className = 'ccrack'; c.width = c.height = 512; c.getContext('2d').drawImage(m, 0, 0); Object.assign(c.style, { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px' }); w.appendChild(c); const a0 = R() * 360;
+  function crack(w, x, y, s, img) {   // v4.76 img: 컨셉에 맞게 화면에 튀는 것 (없으면 유리 금)
+    if (!w) return; const m = img || crackImg(), c = document.createElement('canvas'); c.className = 'ccrack'; c.width = c.height = 512; c.getContext('2d').drawImage(m, 0, 0); Object.assign(c.style, { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px' }); w.appendChild(c); const a0 = R() * 360;
     c.animate([{ transform: `rotate(${a0}deg) scale(.2)`, opacity: 1, easing: 'cubic-bezier(.1,.9,.2,1)' }, { transform: `rotate(${a0}deg) scale(1)`, opacity: 0.9, offset: 0.14 }, { transform: `rotate(${a0}deg) scale(1.02)`, opacity: 0.75, offset: 0.55 }, { transform: `rotate(${a0}deg) scale(1.1)`, opacity: 0 }], { duration: 850, fill: 'both' }); setTimeout(() => { c.remove(); c.width = 0; }, 880);
   }
   function word(w, txt) {
@@ -58,5 +58,9 @@ MJ.CamFX = (function () {
     e.animate([{ transform: 'translate(-50%,-50%) scale(3) rotate(-10deg)', opacity: 0, easing: 'cubic-bezier(.2,1.5,.4,1)' }, { transform: 'translate(-50%,-50%) scale(1) rotate(-4deg)', opacity: 1, offset: 0.16 }, { transform: 'translate(-50%,-50%) scale(1.06) rotate(-4deg)', opacity: 1, offset: 0.8 }, { transform: 'translate(-50%,-90%) scale(1.1) rotate(-4deg)', opacity: 0 }], { duration: 1500, fill: 'both' }); setTimeout(() => e.remove(), 1520);
     try { MJ.Audio.play('thunder', { vol: 0.4 }); } catch (x) {}
   }
-  return { bars, panels, crack, word };
+  function tag(w, txt, big) {   // v4.74 '치명타!' '필살!' — 왼쪽 위 모서리에 비스듬히 미끄러져 들어옴
+    if (!w) return; const o = w.querySelector('.ctag'); if (o) o.remove(); const e = document.createElement('div'); e.className = 'ctag' + (big ? ' big' : ''); e.innerHTML = '<b></b>'; e.firstChild.textContent = txt; w.appendChild(e);
+    e.animate([{ transform: 'translateX(-110%) rotate(-6deg)', easing: 'cubic-bezier(.1,1.2,.3,1)' }, { transform: 'translateX(0) rotate(-6deg)', offset: 0.18 }, { transform: 'translateX(2%) rotate(-6deg)', opacity: 1, offset: 0.78 }, { transform: 'translateX(14%) rotate(-6deg)', opacity: 0 }], { duration: 1250, fill: 'both' }); setTimeout(() => e.remove(), 1270);
+  }
+  return { bars, panels, crack, word, tag };
 })();

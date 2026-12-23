@@ -16,8 +16,8 @@ MJ.GFX5 = (function () {
   /* ---------- 그림 묶음: [x, y, 칸 너비, 칸 높이, 칸 수, 줄 수] ---------- */
   const AT = { slash0: [0, 0, 192, 192, 8, 1], slash1: [0, 192, 192, 192, 8, 1], ring: [0, 384, 192, 192, 8, 1], deep: [0, 576, 192, 192, 4, 1], hot: [768, 576, 192, 192, 4, 1], water: [0, 768, 128, 160, 8, 2], ice: [0, 1088, 160, 160, 8, 1], bolt: [0, 1248, 256, 64, 6, 1],
     petal: [1024, 768, 64, 64, 8, 1], feather: [1024, 832, 64, 64, 8, 1], leaf: [1024, 896, 64, 64, 8, 1], stone: [1024, 960, 64, 64, 8, 1], glass: [1024, 1024, 64, 64, 8, 1] };
-  let atlas = null, asked = false; const tints = new Map(), CAP = MJ.LITE && (navigator.deviceMemory || 4) < 8 ? 26 : 48;
-  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_pack5.webp?v=458'); }
+  let atlas = null, asked = false; const tints = new Map(), CAP = MJ.LITE && (navigator.deviceMemory || 4) < 8 ? 30 : 64;
+  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_pack5.webp?v=477'); }
   const cols = new Map();
   function rgb(c) {   // 비슷한 색은 묶음 (색마다 새 그림을 만들지 않게)
     let v = cols.get(c); if (v) return v; let a; if (c && c[0] === '#') { const h = c.length < 7 ? c.slice(1).replace(/./g, '$&$&') : c.slice(1, 7), n = parseInt(h, 16); a = [n >> 16 & 255, n >> 8 & 255, n & 255]; } else { const m = /(\d+)\D+(\d+)\D+(\d+)/.exec(c || ''); a = m ? [+m[1], +m[2], +m[3]] : [255, 220, 150]; }
@@ -37,7 +37,7 @@ MJ.GFX5 = (function () {
     else {
       const L = new Uint8Array(768), stone = name === 'stone';
       for (let i = 0; i < 256; i++) { const v = i / 255; for (let k = 0; k < 3; k++) { const q = C ? C[k] : [255, 236, 205][k]; L[i * 3 + k] = !C ? (v < 0.3 ? [26, 15, 9][k] * (0.6 + v * 2) : q * v) : stone ? Math.min(255, q * (0.25 + v * 1.05)) : v < 0.5 ? q * (0.22 + v * 1.56) : q + (255 - q) * (v - 0.5) * 2; } }
-      const c = mk(w, h); e = { c, g: c.getContext('2d'), L, done: new Uint8Array(n) }; tints.set(key, e); if (tints.size > CAP) tints.delete(tints.keys().next().value);
+      const c = mk(w, h); e = { c, g: c.getContext('2d'), L, done: new Uint8Array(n) }; tints.set(key, e); if (MJ.Warm) MJ.Warm.note('v', name, col || ''); if (tints.size > CAP) tints.delete(tints.keys().next().value);
     }
     const S = gray(name, w, h).data, B = boxOf(name);
     for (let f = only == null ? 0 : only, end = only == null ? n : only + 1; f < end; f++) {
@@ -47,25 +47,27 @@ MJ.GFX5 = (function () {
     }
     return e.c;
   }
+  const job = (n, c) => { let i = 0, k = AT[n][4] * AT[n][5]; return () => (atlas ? (tint(n, c, i), ++i < k ? 'more' : true) : null); };   // 한 번에 한 칸씩
+  { const J = new Map(); MJ.Warm.reg('v', (n, c) => { if (!AT[n]) return true; const k = n + c; let j = J.get(k); if (!j) J.set(k, j = job(n, c)); const r = j(); if (r === true) J.delete(k); return r; }); }
   const cellOf = (name, col, f) => { const a = AT[name]; f = Math.max(0, Math.min(a[4] * a[5] - 1, f | 0)); const c = tint(name, col, f); return c ? [c, (f % a[4]) * a[2], ((f / a[4]) | 0) * a[3], a[2], a[3], boxOf(name)[f]] : null; };
   const ready = () => !!atlas && on();
 
   /* ---------- 1) 하나씩 찍는 그림. 성공하면 true ---------- */
   /* 검기: 초승달 바깥쪽이 -y. r 반지름, u 0~1, sq 납작한 정도 */
   function slash(g, x, y, ang, r, u, col, v, sq) {
-    if (!ready() || u < 0 || u >= 1) return false; const q = cellOf('slash' + (v & 1), col, u * 8); const z = r / 0.93; g.save(); g.translate(x, y); g.rotate(ang); g.scale(v & 2 ? -1 : 1, sq || 1); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; MJ.Cells.put(g, ...q, -z, -z, z * 2, z * 2); g.restore(); return true;
+    if (!ready() || u < 0 || u >= 1) return false; const q = cellOf('slash' + (v & 1), col, u * 8); const z = r / 0.93; g.save(); g.translate(x, y); g.rotate(ang); g.scale(v & 2 ? -1 : 1, sq || 1); g.globalCompositeOperation = MJ.FxTex.add(g); g.globalAlpha = 1; MJ.Cells.put(g, ...q, -z, -z, z * 2, z * 2); g.restore(); return true;
   }
   function ring(g, x, y, r, u, col, sq, a) {
-    if (!ready() || r < 7 || u >= 1) return false; const q = cellOf('ring', col, u * 8), z = r / 0.9; g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, (a == null ? 1 : a) * Math.min(1, (1 - u) * 2.4)); g.translate(x, y); g.scale(1, sq || 1); g.rotate((x * 7 + y * 3) % 6.28); MJ.Cells.put(g, ...q, -z, -z, z * 2, z * 2); g.restore(); return true;
+    if (!ready() || r < 7 || u >= 1) return false; const q = cellOf('ring', col, u * 8), z = r / 0.9; g.save(); g.globalCompositeOperation = MJ.FxTex.add(g); g.globalAlpha = Math.min(1, (a == null ? 1 : a) * Math.min(1, (1 - u) * 2.4)); g.translate(x, y); g.scale(1, sq || 1); g.rotate((x * 7 + y * 3) % 6.28); MJ.Cells.put(g, ...q, -z, -z, z * 2, z * 2); g.restore(); return true;
   }
   /* 번개: 길면 두 토막으로 이어 그림. th 줄기 전체 두께 */
   function bolt(g, x0, y0, x1, y1, th, seed, col, a) {
     if (!ready()) return false; const L = Math.hypot(x1 - x0, y1 - y0); if (L < 3) return true; const n = L > th * 7 ? 2 : 1, an = Math.atan2(y1 - y0, x1 - x0); seed = Math.abs(seed | 0);
-    g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = a == null ? 1 : a; g.translate(x0, y0); g.rotate(an); let bx = 0, by = 0; const jy = n > 1 ? ((seed * 37 % 11) - 5) / 5 * th * 0.28 : 0;
+    g.save(); g.globalCompositeOperation = MJ.FxTex.add(g); g.globalAlpha = a == null ? 1 : a; g.translate(x0, y0); g.rotate(an); let bx = 0, by = 0; const jy = n > 1 ? ((seed * 37 % 11) - 5) / 5 * th * 0.28 : 0;
     for (let i = 0; i < n; i++) { const ex = L * (i + 1) / n, ey = i === n - 1 ? 0 : jy, q = cellOf('bolt', col, (seed + i * 5) % 6), l = Math.hypot(ex - bx, ey - by); g.save(); g.translate(bx, by); g.rotate(Math.atan2(ey - by, ex - bx)); if ((seed + i) & 2) g.scale(1, -1); MJ.Cells.put(g, ...q, 0, -th / 2, l, th); g.restore(); bx = ex; by = ey; }
     g.restore(); return true;
   }
-  function ground(g, x, y, r, seed, col, a) { if (!ready()) return false; for (let i = 0; i < 4; i++) { const an = i / 4 * TAU + (seed * 1.7 + i * 0.9) % 1.3, l = r * (0.7 + ((seed * 13 + i * 29) % 10) / 18); bolt(g, x, y, x + Math.cos(an) * l, y + Math.sin(an) * l * 0.5, r * 0.42, seed + i * 3, col, a); } return true; }
+  function ground(g, x, y, r, seed, col, a) { if (!ready()) return false; const tx = MJ.FxTex.get(seed & 1 ? 'arc0' : 'arc1', col); if (tx) { const z = r * 1.15; g.save(); g.globalCompositeOperation = MJ.FxTex.add(g); g.globalAlpha = a == null ? 1 : Math.min(1, a); g.translate(x, y); g.scale(1, 0.62); g.rotate((seed * 2.4) % 6.28); g.drawImage(tx, -z, -z, z * 2, z * 2); g.restore(); return true; } for (let i = 0; i < 4; i++) { const an = i / 4 * TAU + (seed * 1.7 + i * 0.9) % 1.3, l = r * (0.7 + ((seed * 13 + i * 29) % 10) / 18); bolt(g, x, y, x + Math.cos(an) * l, y + Math.sin(an) * l * 0.5, r * 0.42, seed + i * 3, col, a); } return true; }
   function crack(g, x, y, s, v, rot, a, hot, col) {
     if (!ready()) return false; g.save(); g.translate(x, y); g.scale(1, 0.66); g.rotate(rot || 0); g.globalCompositeOperation = 'source-over'; if (a > 0) { g.globalAlpha = Math.min(1, a); MJ.Cells.put(g, ...cellOf('deep', '', v & 3), -s / 2, -s / 2, s, s); }
     if (hot > 0.02) { g.globalAlpha = Math.min(1, hot); MJ.Cells.put(g, ...cellOf('hot', col, v & 3), -s / 2, -s / 2, s, s); } g.restore(); return true;
@@ -173,10 +175,10 @@ MJ.GFX5 = (function () {
   }
   /* 대국 시작 뒤 한가할 때: 두 진영이 쓸 색을 미리 물들임 */
   function prepare(rd) {
-    load(); const jobs = [], L = (rd.state || {}).loadout || MJ.Store.get().loadout || {}, add = (n, c) => jobs.push(() => tint(n, c)); add('deep', ''); add('hot', '#ffa040'); add('ring', '#ffffff'); add('stone', '#d8b480');
+    load(); const jobs = [], L = (rd.state || {}).loadout || MJ.Store.get().loadout || {}, add = (n, c) => jobs.push(job(n, c)); add('deep', ''); add('hot', '#ffa040'); add('ring', '#ffffff'); add('stone', '#d8b480');
     ['cho', 'han'].forEach(s => { const au = (MJ.CONFIG.sides[s] || {}).aura; ['slash0', 'slash1', 'ring', 'bolt'].forEach(n => add(n, au)); const sk = (L.skins || {})[s] || {}; Object.keys(sk).forEach(t => { const e = elOf(sk[t], t); if (e === 'water') { add('water', '#48a8f0'); add('water', '#6cc0fc'); } if (e === 'ice') { add('ice', '#90d8fc'); add('glass', '#b4e6ff'); } }); });
     if (MJ.UnitFX && MJ.UnitFX.colOf) ['cho', 'han'].forEach(s => ['R', 'C', 'H', 'E', 'A', 'P', 'K'].forEach(t => { try { add('ring', MJ.UnitFX.colOf(L, s, t)); } catch (e) {} }));   // v4.68 기물마다 쓰는 색도 미리
-    const go = () => { const f = jobs.shift(); if (!f) return; if (!atlas) { jobs.unshift(f); if (go.n = (go.n || 0) + 1, go.n > 60) return; setTimeout(go, 400); return; } try { f(); } catch (e) {} setTimeout(go, 70); }; setTimeout(go, 2600);
+    jobs.forEach(MJ.Warm.push);
   }
   const busy = rd => { const S = states.get(rd); return !!(S && (S.fx.length || S.bits.length || S.ch.length || (S.dis && S.dis.length))); };
   function reset(rd) { const S = states.get(rd); if (S) { S.fx.length = S.bits.length = S.ch.length = 0; S.dis = []; } }
