@@ -1,4 +1,4 @@
-# 세미니 영웅전 v9
+# 세미니 영웅전 v11
 
 ## 실행
 - 압축을 푼 뒤 `index.html`을 크롬 같은 브라우저로 엽니다. 설치할 것은 없습니다.
@@ -12,6 +12,20 @@
 - `js/story` 이야기와 전장, `js/data` 인물·병과·장비, `js/game` 규칙, `js/scene` 전투 장면과 배경, `js/ui` 화면, `js/engine` 그림과 소리
 - `assets` 그림과 음악, `css` 화면 모양
 - 스크립트는 `index.html`에 적힌 순서대로 읽어야 합니다.
+
+## 마을과 성장 (v10)
+- `js/data/warriors3.js` 고려·조선·삼국의 새 장수와 장식 단계, `js/data/gear3.js` 새 장비·한 벌·도구·재료
+- `js/game/awaken.js` 장수 각성, `js/game/after.js` 전리품 상자와 식사 효과, `js/ui/town2.js` 마을·시장·공방·주막·텃밭·회관
+- `js/engine/nature.js` 나무·들꽃·날씨·시간대, `js/story/33-nature.js` 옹달샘·꽃밭·서낭당 배치
+
+## 전투와 표현 (v11)
+- `js/data/ownskills.js` 네 주인공 전용 무공(동네 이름의 초식·비기·오의), `js/scene/own-fx.js` 그 연출, 소리는 `assets/sfx/own_*.mp3`
+- `js/ui/bakery.js` 특별 상인 빵수레. 가게 이름은 맨 위 `BAKERY.n` 한 곳에서 바꿉니다
+- `js/game/command.js` 위임과 자동 진행(Relay), `js/game/ai.js` 물러나 치료하기(Heal)
+- `js/game/autosave.js` 최근 플레이 자동 저장과 전투 중 저장
+- `js/engine/blocks.js` 여러 칸짜리 건물, `js/engine/regalia.js` 전직 단계별 차림새
+- `js/scene/duel-styles2.js`, `js/scene/field-skill2.js` 스킬 전용 연출과 계열별 마무리
+- `js/story/26-starfall.js` 추가 이야기와 이어짐 손질
 
 ## 출처
 배경·이펙트·음악·효과음은 OpenGameArt CC0, 아이콘은 game-icons.net(CC BY 3.0), 지도는 통계청 SGIS(공공누리 1유형)와 vuski/admdongkor(CC BY 4.0)입니다.

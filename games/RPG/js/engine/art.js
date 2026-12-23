@@ -97,7 +97,7 @@ const Art = (() => {
       if (h.front === 'spiky') { k.lineTo(3, -96); k.lineTo(8, -90); k.lineTo(14, -93); k.lineTo(15, -87); }
       k.quadraticCurveTo(24, -86, 26, -70); k.lineTo(b[0], b[1]); for (let i = 2; i < b.length; i += 2) { const mx = (b[i - 2] + b[i]) / 2, my = (b[i - 1] + b[i + 1]) / 2; k.quadraticCurveTo(b[i - 2] + (b[i] - b[i - 2]) * .2, my, b[i], b[i + 1]); }
     });
-    c.save(); c.globalAlpha = .5; line(lt(h.c, .55), 2.4, k => { k.moveTo(-14, -76); k.quadraticCurveTo(-4, -86, 12, -83); }); c.restore();
+    c.save(); c.globalAlpha = .5; line(lt(h.c, .55), 2.4, k => { k.moveTo(-14, -76); k.quadraticCurveTo(-4, -86, 12, -83); }); c.globalAlpha = .34; line(lt(h.c, .75), 1.2, k => { k.moveTo(-18, -70); k.quadraticCurveTo(-8, -81, 6, -79); }); line(dk(h.c, .45), 1.1, k => { k.moveTo(-20, -64); k.quadraticCurveTo(-19, -78, -8, -87); k.moveTo(-15, -60); k.quadraticCurveTo(-14, -74, -2, -88); k.moveTo(18, -72); k.quadraticCurveTo(17, -82, 9, -89); }); c.restore();
     if (h.streak) P(h.streak, Q(9, -89, 16, -80, 11, -70, 8, -78, 4, -88), { lw: 1 });
     if (h.front !== 'slick' && h.side !== 0) P(g, Q(-13, -62, -17, -50, -11, -40, -8, -48, -7, -60));
     if (h.bun) { P(g, el(h.bun === 2 ? -14 : -4, -94, 8, 7.4)); if (h.bun === 2) P(g, el(12, -94, 8, 7.4)); P(h.tie || '#e2b13c', el(h.bun === 2 ? -13 : -4, -88, 6, 2.4), { lw: 1.2 }); if (h.bun === 2) P(h.tie || '#e2b13c', el(11, -88, 6, 2.4), { lw: 1.2 }); }
@@ -110,14 +110,14 @@ const Art = (() => {
         if (H.plume !== 0) P(cel(H.plume || '#d8332f', -4, -118, -22, -92), Q(0, -98, 4, -114, -10, -116, -26 + sw, -118, -34 + sw, -98, -22, -106, -12, -100, -8, -96, 0, -98));
         P(cel(col, 14, -100, -16, -66), Q(-26, -70, -27, -97, 1, -98, 28, -96, 27, -73, 16, -78, 3, -77, -10, -76, -14, -64, -15, -52, -21, -47, -29, -54, -26, -70));
         P(col2, Q(-27, -72, -10, -83, 4, -82, 20, -82, 28, -73, 27, -70, 27, -69, 18, -76, 3, -76, -12, -76, -26, -66)); P('#d23a35', el(13, -82, 3.4, 3.4), { lw: 1.2 }); P(col2, el(0, -98, 4, 3.4));
-        line('#ffffff66', 1.8, k => { k.moveTo(-14, -84); k.quadraticCurveTo(-6, -92, 6, -92); });
+        line('#ffffff66', 1.8, k => { k.moveTo(-14, -84); k.quadraticCurveTo(-6, -92, 6, -92); }); if (L.orn) { line(col2, 1.5, k => { k.moveTo(1, -96); k.quadraticCurveTo(5, -90, 6, -83); k.moveTo(-9, -94); k.quadraticCurveTo(-13, -88, -13, -82); }); if (L.orn >= 2) { P(cel(col2, 14, -112, 6, -94), Q(9, -86, 6, -98, 12, -106, 13, -97, 19, -103, 20, -92, 17, -84), { lw: 1.2 }); P(L.gem || '#d23a35', el(13.5, -87, 2.4, 2.6), { lw: 1 }); } }
       },
       horn() { S.helm(); P('#f2e6c4', Q(16, -88, 28, -92, 26, -108, 36, -94, 26, -80)); P('#f2e6c4', Q(-16, -90, -30, -92, -28, -108, -38, -92, -24, -80)); },
       phoenix() { // 여포류 꿩깃 관
         for (const d of [0, 1]) { const f = k => { k.moveTo(-2 + d * 9, -94); k.bezierCurveTo(-8 + d * 8, -128, -40 + sw + d * 8, -132, -58 + sw * 2 + d * 10, -112 + d * 6); }; line(INK, 6.4, f); line('#d9573b', 4, f); c.save(); c.setLineDash([3, 6]); line('#ffe6a8', 2.4, f); c.restore(); }
         P(cel(col2, 14, -100, -10, -78), poly([-14, -80, -12, -96, -5, -88, 2, -102, 9, -88, 17, -95, 18, -78])); P('#d23a35', el(3, -87, 3.4, 3.8));
       },
-      crown() { P(cel(col2, 14, -100, -10, -78), poly([-13, -82, -13, -95, -6, -89, 2, -100, 10, -89, 17, -94, 17, -80])); P('#d23a35', el(2, -87, 3, 3)); },
+      crown() { P(cel(col2, 14, -100, -10, -78), poly([-13, -82, -13, -95, -6, -89, 2, -100, 10, -89, 17, -94, 17, -80])); P('#d23a35', el(2, -87, 3, 3)); if (L.orn) { for (const [x, y] of [[-13, -96], [2, -101.6], [17, -95]]) P(L.gem || '#7ae0ff', el(x, y, 2.2, 2.2), { lw: 1 }); line(lt(col2, .6), 1, k => { k.moveTo(-11, -83.4); k.lineTo(15, -82); }); } },
       topknot() { P(cel(L.hair ? L.hair.c : '#2a2230', 0, -108, -10, -92), el(-4, -97, 8.5, 8)); P(cel(col2, 6, -100, -12, -86), k => k.roundRect(-13, -94, 18, 8, 3)); line(INK, 4, k => { k.moveTo(-19, -92); k.lineTo(12, -89); }); line('#fff2b8', 2, k => { k.moveTo(-19, -92); k.lineTo(12, -89); }); },
       band() { P(cel(col, 10, -86, -20, -68), Q(-26, -72, -10, -83, 4, -82, 20, -82, 27, -73, 27, -70, 26, -67, 18, -75, 3, -75, -12, -75, -26, -64)); P(col, Q(-24, -68, -36, -70 + sw, -42, -58 + sw * 2, -34, -62, -30, -56, -28, -62, -22, -64)); },
       turban() { P(cel(col, 12, -100, -18, -68), Q(-27, -68, -31, -96, -2, -99, 28, -99, 28, -72, 16, -79, 3, -77, -12, -76, -27, -62)); line(dk(col, .4), 1.6, k => { k.moveTo(-22, -84); k.quadraticCurveTo(0, -92, 24, -78); k.moveTo(-14, -94); k.quadraticCurveTo(6, -92, 26, -84); }); P(col, Q(-25, -72, -38, -74 + sw, -43, -58 + sw * 2, -33, -62, -25, -62)); },
@@ -178,6 +178,7 @@ const Art = (() => {
     if (L.scar) line('#b5473c', 1.4, k => { k.moveTo(-2, -66); k.lineTo(4, -50); });
     if (L.glass) { for (const [x, w] of [[3.4, 7], [18, 5.6]]) { c.save(); c.globalAlpha = .25; P('#bfe8ff', el(x, -59, w, 6.4), { line: 0 }); c.restore(); line(L.glass, 1.7, k => k.ellipse(x, -59, w, 6.6, 0, 0, TAU)); } line(L.glass, 1.7, k => { k.moveTo(10.2, -60); k.lineTo(12.6, -60); k.moveTo(-3.6, -60); k.lineTo(-12, -61); }); }
     if (L.patch) { P('#1f1a26', el(3.4, -59, 6, 6.4)); line('#1f1a26', 2, k => { k.moveTo(-14, -66); k.lineTo(22, -76); }); }
+    if (L.ear) { P(L.ear, el(-13.4, -52.6, 1.8, 2.8), { lw: .9 }); }
     if (L.freck) for (const [x, y] of [[-2, -54], [1, -52], [20, -54]]) P('#c07a50', el(x, y, .8, .8), { line: 0 });
   }
   function beard(L) {
@@ -211,7 +212,33 @@ const Art = (() => {
       if (L.scarf) P(cel(L.scarf, 8, -50, -10, -38), Q(-12, -46, 0, -52, 13, -46, 14, -41, 10, -39, 0, -42, -10, -39, -14, -41, -12, -46));
     }
   }
-  const pad = (x, y, L) => { const a = L.arm || {}; if (a.pad === 0 || ['robe', 'dress', 'hoodie'].includes(a.s)) return; const col = a.p || a.c || '#5a6b8c'; P(cel(col, x + 6, y - 7, x - 6, y + 6), Q(x - 8, y + 3, x - 9, y - 8, x, y - 8, x + 9, y - 8, x + 8, y + 3, x, y + 8, x - 8, y + 3)); line(a.c2 || '#e2b13c', 1.6, k => { k.moveTo(x - 7, y + 2.6); k.quadraticCurveTo(x, y + 6.6, x + 7, y + 2.6); }); };
+  const pad = (x, y, L) => { const a = L.arm || {}; if (a.pad === 0 || ['robe', 'dress', 'hoodie'].includes(a.s)) return; const col = a.p || a.c || '#5a6b8c'; P(cel(col, x + 6, y - 7, x - 6, y + 6), Q(x - 8, y + 3, x - 9, y - 8, x, y - 8, x + 9, y - 8, x + 8, y + 3, x, y + 8, x - 8, y + 3)); line(a.c2 || '#e2b13c', 1.6, k => { k.moveTo(x - 7, y + 2.6); k.quadraticCurveTo(x, y + 6.6, x + 7, y + 2.6); }); const o = L.orn || 0, g = a.c2 || '#e2b13c'; if (!o) return;
+    /* 장식 단계: 겹어깨 → 금장식 → 뿔 달린 어깨 */
+    const d = x < 0 ? -1 : 1; if (o >= 3) P(cel(g, x + 6, y - 18, x - 6, y - 4), k => { k.moveTo(x - 4 * d, y - 7); k.quadraticCurveTo(x + 4 * d, y - 13, x + 11 * d, y - 17); k.quadraticCurveTo(x + 9 * d, y - 9, x + 7 * d, y - 3); }, { lw: 1.2 });
+    P(cel(lt(col, .16), x + 6, y - 8, x - 6, y + 2), Q(x - 6.6, y - 1.6, x - 7, y - 9.6, x, y - 9.6, x + 7, y - 9.6, x + 6.6, y - 1.6, x, y + 1.8, x - 6.6, y - 1.6), { lw: 1.2 }); line(g, 1.3, k => { k.moveTo(x - 5.6, y - 1.8); k.quadraticCurveTo(x, y + 1, x + 5.6, y - 1.8); });
+    P(o >= 2 ? L.gem || '#e8404a' : g, el(x, y - 4.8, 2, 2), { lw: .9 }); if (o >= 2) { c.fillStyle = '#ffffffcc'; c.beginPath(); c.arc(x - .6, y - 5.5, .6, 0, TAU); c.fill(); } };
+  /* 가슴의 문장 */
+  const EMB = {
+    leaf: (x, y) => { for (const r of [-.9, 0, .9]) { c.save(); c.translate(x, y + 2); c.rotate(r); c.beginPath(); c.ellipse(0, -3, 1.2, 2.8, 0, 0, TAU); c.fill(); c.restore(); } },
+    claw: (x, y) => { for (const r of [-2, 0, 2]) { c.beginPath(); c.moveTo(x + r - .8, y - 3); c.lineTo(x + r + 1, y - 2.4); c.lineTo(x + r - .4, y + 3.2); c.fill(); } },
+    wave: (x, y) => { for (const r of [-1.6, 1]) { c.beginPath(); c.moveTo(x - 3.4, y + r); c.quadraticCurveTo(x - 1.7, y + r - 2.4, x, y + r); c.quadraticCurveTo(x + 1.7, y + r + 2.4, x + 3.4, y + r); c.lineWidth = 1.2; c.strokeStyle = c.fillStyle; c.stroke(); } },
+    sun: (x, y) => { for (let i = 0; i < 8; i++) { const a = i * TAU / 8; c.beginPath(); c.moveTo(x + Math.cos(a - .24) * 2, y + Math.sin(a - .24) * 2); c.lineTo(x + Math.cos(a) * 4, y + Math.sin(a) * 4); c.lineTo(x + Math.cos(a + .24) * 2, y + Math.sin(a + .24) * 2); c.fill(); } c.beginPath(); c.arc(x, y, 1.6, 0, TAU); c.fill(); },
+    lotus: (x, y) => { for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - Math.PI / 2; c.beginPath(); c.ellipse(x + Math.cos(a) * 2, y + Math.sin(a) * 2, 1.7, 1.2, a, 0, TAU); c.fill(); } },
+    star: (x, y) => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * TAU / 10 - Math.PI / 2, r = i % 2 ? 1.6 : 3.9; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.fill(); },
+    gem: (x, y) => { c.beginPath(); c.moveTo(x, y - 3.6); c.lineTo(x + 2.8, y); c.lineTo(x, y + 3.6); c.lineTo(x - 2.8, y); c.fill(); },
+    cloud: (x, y) => { for (const [a, b, r] of [[-1.8, .6, 1.7], [1.8, .6, 1.7], [0, -.9, 2.1]]) { c.beginPath(); c.arc(x + a, y + b, r, 0, TAU); c.fill(); } },
+    taeguk: (x, y) => { for (const [col, a] of [['#d8343c', Math.PI], ['#2a56b8', 0]]) { c.fillStyle = col; c.beginPath(); c.arc(x, y, 3.2, a, a + Math.PI); c.fill(); } c.fillStyle = '#d8343c'; c.beginPath(); c.arc(x - 1.6, y, 1.6, 0, TAU); c.fill(); c.fillStyle = '#2a56b8'; c.beginPath(); c.arc(x + 1.6, y, 1.6, 0, TAU); c.fill(); }
+  };
+  /* 몸통 위 장식: 허리 갑옷판, 허리끈 자락, 문장, 털 깃, 옷자락 무늬 */
+  function finery(L, t) {
+    const o = L.orn || 0, a = L.arm || {}, g = a.c2 || '#e2b13c', c1 = a.c || '#5a6b8c', w = L.fat ? 9 : L.f ? -1.6 : 0, cloth = ['robe', 'dress'].includes(a.s), sw = Math.sin((t || 0) * 2.6) * 1.4;
+    if (cloth && o) { /* 옷자락 금무늬 */ line(g, 1.5, k => { k.moveTo(-18.6 - w, -6); k.quadraticCurveTo(0, -.6, 18 + w, -6); }); c.fillStyle = g; for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(i * (7 + w * .3), -7.6 + (2 - Math.abs(i)) * 1.5, 1.25, 0, TAU); c.fill(); } if (o >= 2) line(lt(g, .45), .9, k => { k.moveTo(-17.6 - w, -11); k.quadraticCurveTo(0, -6, 17 + w, -11); }); }
+    if (!cloth && a.s !== 'hoodie' && o) for (const [x, q] of [[-10 - w * .8, .16], [0, 0], [10 + w * .8, -.16]]) { c.save(); c.translate(x, -20); c.rotate(q); P(cel(lt(c1, .1), 5, 0, -5, 12), k => { k.moveTo(-4.8, 0); k.lineTo(4.8, 0); k.lineTo(5.2, 9); k.lineTo(0, 13); k.lineTo(-5.2, 9); }, { lw: 1.2 }); line(g, 1.2, k => { k.moveTo(-4.2, 8); k.lineTo(0, 11); k.lineTo(4.2, 8); }); if (o >= 2) { c.fillStyle = g; c.beginPath(); c.arc(0, 4.6, 1.3, 0, TAU); c.fill(); } c.restore(); }
+    if (L.sash) { P(cel(L.sash, -4, -22, -14, -2), Q(-8 - w * .5, -23, -13 - w * .5 + sw, -14, -12 - w * .5 + sw * 1.6, -4, -9 + sw, -6, -6 + sw * 1.6, -3, -6, -14, -4 - w * .5, -23), { lw: 1.2 }); line(lt(L.sash, .5), 1, k => { k.moveTo(-11.4 - w * .5 + sw * 1.5, -7); k.lineTo(-6.6 + sw * 1.5, -6); }); P(L.sash, el(-6 - w * .5, -23, 3.2, 2.7), { lw: 1.1 }); }
+    if (o >= 2 && !cloth && a.s !== 'hoodie') { c.save(); c.globalAlpha = .75; line(g, 1.1, k => { k.moveTo(-9 - w, -43); k.quadraticCurveTo(-4, -34, 1, -31); k.moveTo(14 + w, -42); k.quadraticCurveTo(11, -34, 6, -31); }); c.restore(); }
+    if (L.emb && EMB[L.emb] && a.s !== 'hoodie') { const x = cloth ? -7 : 4, y = cloth ? -33.5 : -37.6; P(o >= 2 ? g : dk(c1, .32), el(x, y, 5, 5), { lw: 1.1 }); c.fillStyle = o >= 2 ? dk(c1, .5) : lt(g, .35); EMB[L.emb](x, y); }
+    if (L.fur) { const f = [[-12 - w, -43], [-8 - w * .6, -46], [-3, -47.6], [3, -47], [9, -46], [14 + w * .8, -43]]; c.fillStyle = INK; for (const [x, y] of f) { c.beginPath(); c.arc(x, y, 5, 0, TAU); c.fill(); } c.fillStyle = L.fur; for (const [x, y] of f) { c.beginPath(); c.arc(x, y, 3.9, 0, TAU); c.fill(); } c.fillStyle = lt(L.fur, .6); for (const [x, y] of f) { c.beginPath(); c.arc(x + .8, y - 1.3, 1.7, 0, TAU); c.fill(); } }
+  }
   function arm(L, x, y, a, len, back) { // a: 0=아래
     const A = L.arm || {}, rb = ['robe', 'dress'].includes(A.s), col = A.sl || (rb || A.s === 'hoodie' ? A.c : dk(A.c || '#5a6b8c', .15)), sk = L.skin || '#ffdcbf';
     c.save(); c.translate(x, y); c.rotate(a); if (back) c.filter = 'none';
@@ -223,11 +250,11 @@ const cl = back ? dk(col, .25) : col, ex = UP ? -4.4 : -.6, ey = len * .52;
   function leg(L, x, a, back, kn = 0) {
     const A = L.arm || {}, col = L.pants || dk(A.c || '#445', .45), bt = L.boot || '#3a2c38'; c.save();
     if (!UP) { c.translate(x, -19); c.rotate(a); P(back ? dk(col, .3) : col, k => k.roundRect(-4.6, -3, 9.2, 15, 4)); P(cel(bt, 6, 8, -5, 19), Q(-5, 8, 0, 6.5, 5, 8, 5, 13, 9.4, 15, 10, 19, 8, 19, 0, 20, -5, 19, -6, 13, -5, 8)); c.restore(); return; }
-    /* 허벅지 → 무릎 → 정강이와 장화 */ const f = back ? dk(col, .3) : col, b = back ? dk(bt, .25) : bt, T1 = 7 + UP * .72, T2 = 19 + UP - T1; c.translate(x, -19 - UP); c.rotate(a); c.save(); c.translate(0, T1); c.rotate(kn); P(f, k => k.roundRect(-4.2, -4, 8.4, T2 - 3, 4)); P(cel(b, 6, 2, -5, T2), Q(-4.9, 1.5, 0, 0, 5, 1.5, 4.6, T2 - 7, 9, T2 - 5, 10.4, T2 - 1.6, 9.4, T2, 1, T2 + .8, -4.8, T2, -5.4, T2 - 7, -4.9, 1.5)); line(dk(b, .5), 1.1, k => { k.moveTo(-4.6, 4.4); k.quadraticCurveTo(0, 3.2, 4.8, 4.4); }); c.restore(); P(cel(f, 5, -4, -5, T1), k => k.roundRect(-5, -4, 10, T1 + 6, 4.8)); if (A.s === 'plate' || A.s === 'lam') P(cel(A.c2 || '#cdb46a', 4, T1 - 4, -4, T1 + 4), el(1, T1 + .5, 3.6, 3.9), { lw: 1.1 }); c.restore();
+    /* 허벅지 → 무릎 → 정강이와 장화 */ const f = back ? dk(col, .3) : col, b = back ? dk(bt, .25) : bt, T1 = 7 + UP * .72, T2 = 19 + UP - T1; c.translate(x, -19 - UP); c.rotate(a); c.save(); c.translate(0, T1); c.rotate(kn); P(f, k => k.roundRect(-4.2, -4, 8.4, T2 - 3, 4)); P(cel(b, 6, 2, -5, T2), Q(-4.9, 1.5, 0, 0, 5, 1.5, 4.6, T2 - 7, 9, T2 - 5, 10.4, T2 - 1.6, 9.4, T2, 1, T2 + .8, -4.8, T2, -5.4, T2 - 7, -4.9, 1.5)); line(dk(b, .5), 1.1, k => { k.moveTo(-4.6, 4.4); k.quadraticCurveTo(0, 3.2, 4.8, 4.4); }); c.restore(); P(cel(f, 5, -4, -5, T1), k => k.roundRect(-5, -4, 10, T1 + 6, 4.8)); if (L.orn) { line(A.c2 || '#e2b13c', 1.5, k => { k.moveTo(-4.6, T1 + 5); k.quadraticCurveTo(0, T1 + 3.6, 4.6, T1 + 5); }); } if (A.s === 'plate' || A.s === 'lam') P(cel(A.c2 || '#cdb46a', 4, T1 - 4, -4, T1 + 4), el(1, T1 + .5, 3.6, 3.9), { lw: 1.1 }); c.restore();
   }
   const lum = h => (parseInt(h.slice(1, 3), 16) * .3 + parseInt(h.slice(3, 5), 16) * .59 + parseInt(h.slice(5, 7), 16) * .11) / 255;
   function wings(L, t) { if (!L.wing) return; const f = Math.sin(t * 3) * .08; for (const d of [1, -1]) { c.save(); c.translate(-4, -38); c.rotate(-.1 + f * d); c.scale(d * (d < 0 ? 1 : .8), 1); if (lum(L.wing) > .52) { for (const [r, n, q] of [[0, 6, 1], [.16, 5, .7], [.3, 4, .45]]) for (let i = 0; i < n; i++) { const a = -1.12 + i * .29 + r, z = (62 - i * 6) * q; c.save(); c.translate(3, 0); c.rotate(a); P(r ? lt(L.wing, r) : L.wing, k => { k.moveTo(0, -4); k.quadraticCurveTo(z * .6, -9, z, 0); k.quadraticCurveTo(z * .6, 7, 0, 4); }, 1.3); c.restore(); } c.restore(); continue; } P(cel(L.wing, 40, -50, 0, 10), k => { k.moveTo(2, 2); k.quadraticCurveTo(18, -40, 52, -46); k.quadraticCurveTo(46, -30, 56, -14); k.quadraticCurveTo(42, -16, 40, 4); k.quadraticCurveTo(28, -6, 20, 14); k.quadraticCurveTo(12, 6, 2, 8); }); line(dk(L.wing, .4), 1.4, k => { k.moveTo(6, 0); k.lineTo(52, -46); k.moveTo(8, 0); k.lineTo(55, -15); k.moveTo(8, 2); k.lineTo(40, 3); }); c.restore(); } }
-  function cape(L, t, run) { wings(L, t); if (!L.cape) return; const s = Math.sin(t * 4) * 3, r = run ? 16 : 0; P(cel(L.cape, 0, -46, -26, -6), Q(-6, -46, -18 - r * .6, -34, -22 - r + s, -10 - r * .6, -14 - r + s, -4 - r * .5, -6 - r * .4, -5, 4, -20, 6, -46)); line(lt(L.cape, .3), 1.4, k => { k.moveTo(-10, -40); k.quadraticCurveTo(-16 - r * .5, -24, -16 - r + s, -9 - r * .4); }); }
+  function cape(L, t, run) { wings(L, t); if (!L.cape) return; const s = Math.sin(t * 4) * 3, r = run ? 16 : 0; P(cel(L.cape, 0, -46, -26, -6), Q(-6, -46, -18 - r * .6, -34, -22 - r + s, -10 - r * .6, -14 - r + s, -4 - r * .5, -6 - r * .4, -5, 4, -20, 6, -46)); line(lt(L.cape, .3), 1.4, k => { k.moveTo(-10, -40); k.quadraticCurveTo(-16 - r * .5, -24, -16 - r + s, -9 - r * .4); }); if (L.orn) { const g = (L.arm || {}).c2 || '#e2b13c'; line(g, L.orn >= 2 ? 2.2 : 1.5, k => { k.moveTo(-20.6 - r + s, -12 - r * .6); k.quadraticCurveTo(-13 - r + s, -6.4 - r * .5, -7 - r * .4, -7); }); if (L.orn >= 2) { line(g, 1.1, k => { k.moveTo(-7, -45); k.quadraticCurveTo(-17 - r * .6, -34, -20.6 - r + s, -13 - r * .6); }); c.fillStyle = g; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(-17.4 - r * .9 + s + i * 4, -14 - r * .5 + i * 1.6, 1.1, 0, TAU); c.fill(); } } } }
 
   /* ---------- 조립 ---------- */
   const WLEN = { sword: 47, dual: 47, hero: 57, hwando: 57, spear: 65, snake: 74, glaive: 68, halberd: 70, axe: 44, hammer: 44, dagger: 26, pan: 38, staff: 52 }, POLE = new Set(['spear', 'snake', 'glaive', 'halberd', 'staff', 'axe', 'hammer']), STAB = new Set(['spear', 'snake', 'staff']);
@@ -270,12 +297,12 @@ const cl = back ? dk(col, .25) : col, ex = UP ? -4.4 : -.6, ey = len * .52;
     const hb = arm(L, 9, -40, aB, 14, 1);
     if (w === 'dual') { c.save(); c.translate(hb[0], hb[1]); c.rotate(act === 'atk' ? wr - .8 : 1.1); W.sword(); c.restore(); }
     if (L.shield) { c.save(); c.translate(hb[0] + 4, hb[1] - 2); if (pose.guard) { c.translate(6, -8); c.scale(1.12, 1.12); } P(cel(L.shield, 9, -14, -9, 12), k => k.roundRect(-10, -16, 21, 31, 7)); line(lt(L.shield, .4), 1.3, k => k.roundRect(-7, -13, 15, 25, 5)); P(cel('#e2b13c', 4, -4, -4, 4), el(.6, 0, 4.6, 4.6)); P('#fff6d0', el(-.6, -1.4, 1.3, 1.3), { line: 0 }); c.restore(); }
-    torso(L); pad(12, -42, L);
+    torso(L); finery(L, t); pad(12, -42, L);
     c.save(); c.translate(5, -46); c.rotate(-lean * .6 + tilt + (act === 'idle' ? Math.sin(t * 1.5) * .02 : 0)); c.translate(-5, 46); const hs = (L.hs || 1) * headK(L); if (hs !== 1) { c.translate(5, -44); c.scale(hs, hs); c.translate(-5, 44); }
     face(L, ex, t); beard(L); if (L.hair && L.hair.front) capHair(L.hair); hat(L, t); if (L.sweat || ex === 'sweat') P('#9be0ff', Q(-18, -84, -23, -76, -18, -74, -13, -76, -18, -84), { lw: 1.1 }); c.restore();
     const sx = -9, sy = -40; // 앞쪽 팔
     const hx = sx - Math.sin(aF) * 15, hy = sy + Math.cos(aF) * 15; if (act === 'atk') { smear(w, p, L.sm || L.aura || '#bfe4ff'); if (L.rk >= 4 && !L.troop) { c.save(); c.translate(0, -5); c.scale(1.09, 1.09); c.globalAlpha = .5; smear(w, p - .05, L.arm && L.arm.c2 || '#ffe08a'); c.restore(); } }
-    c.save(); c.translate(hx, hy); c.rotate(wr); if (L.rk > 2 && Regalia.on) Regalia.weapon(c, L, w, t, WLEN[w] || 40); if (w === 'fan') c.scale(.8, .8); (W[w] || W.sword)(L, t, draw_); c.restore();
+    c.save(); c.translate(hx, hy); c.rotate(wr); if ((L.rk > 2 || L.wg) && Regalia.on) Regalia.weapon(c, L, w, t, WLEN[w] || 40); if (w === 'fan') c.scale(.8, .8); (W[w] || W.sword)(L, t, draw_); c.restore();
     arm(L, sx, sy, aF, 14, 0); pad(-10, -42, L); if (L.rk > 1 && Regalia.on) Regalia.front(c, L, t, act);
     c.restore(); UP = SW = 0;
   }

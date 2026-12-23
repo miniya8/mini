@@ -33,7 +33,7 @@ function dmg(a, d, sk = {}, o = {}) {
   if (mag && B.S.lv >= 9) v *= .82; if (a.side && !d.side) v *= clamp(1 - (B.S.lv - 12) * BAL.soft, BAL.softMin, 1);
   if (o.counter) v *= has(a, 'counter') ? 1.04 : .8; if (o.assist) v *= .45; return Math.max(1, v);
 }
-function hitP(a, d, sk = {}) { if (sk.tp === 'mag') return 97; let h = 96 + (a.st.agi - d.st.agi) * .35 - ter(d.x, d.y).av * (d.k === 'thief' ? 1.5 : 1) + (ter(a.x, a.y).high && dist(a, d) > 1 ? 8 : 0) - (has(d, 'evade') ? 15 : 0) - (!d.side && G.form === 'bagua' ? 10 : 0) - (B.wx === 'rain' && a.k === 'bow' ? 12 : 0) - (B.wx === 'snow' ? 4 : 0); h += Path.hit(a) - Path.eva(d); if (d.buffs.stun) h = 100; return clamp(h, 35, 100); }
+function hitP(a, d, sk = {}) { if (sk.tp === 'mag') return 97; let h = 96 + (a.st.agi - d.st.agi) * .35 - ter(d.x, d.y).av * (d.k === 'thief' ? 1.5 : 1) + (ter(a.x, a.y).high && dist(a, d) > 1 ? 8 : 0) - (has(d, 'evade') ? 15 : 0) - (!d.side && G.form === 'bagua' ? 10 : 0) - (B.wx === 'rain' && a.k === 'bow' ? 12 : 0) - (B.wx === 'snow' ? 4 : 0) - (B.wx === 'fog' && dist(a, d) > 1 ? 10 : 0); h += Path.hit(a) - Path.eva(d); if (d.buffs.stun) h = 100; return clamp(h, 35, 100); }
 function critP(a, d, sk = {}) { return clamp(5 + (a.st.luk - d.st.luk * .4) * .35 + (has(a, 'crit') ? 15 : 0) + (sk.crit || 0) + (a.buffs.stealth ? 25 : 0) + (a.buffs.focus ? 25 : 0) + Path.crit(a), 1, 85); }
 const inRng = (u, d, r = u.st.rng) => d >= r[0] && d <= r[1];
 const skRng = (u, s) => s.rng || (s.tp === 'atk' ? u.st.rng : [1, 1]);

@@ -1,7 +1,7 @@
 /* base.js — 화면 공통 도구: 아이콘, 초상, 창, 알림, 대화, 선택지 */
 'use strict';
 const ic = n => `<svg class="ic" viewBox="0 0 512 512" aria-hidden="true">${ICONS[n] || ICONS['wax-seal']}</svg>`;
-const KOF = { 촉: 'shu', 위: 'wei', 오: 'wu', 고구려: 'gog', 백제: 'baek', 신라: 'sil', 가야: 'gaya', 군웅: 'qun', 여포군: 'dong', 동탁군: 'dong', 원소: 'yuan', 원술: 'yuan', 황건: 'yellow', 남만: 'qun', 도사: 'qun', 의원: 'qun' };
+const KOF = { 촉: 'shu', 위: 'wei', 오: 'wu', 고구려: 'gog', 백제: 'baek', 신라: 'sil', 가야: 'gaya', 고려: 'gor', 조선: 'jos', 군웅: 'qun', 여포군: 'dong', 동탁군: 'dong', 원소: 'yuan', 원술: 'yuan', 황건: 'yellow', 남만: 'qun', 도사: 'qun', 의원: 'qun' };
 const UI = {}, ACT = {}; // ACT: data-a="이름:값" 버튼이 부르는 동작
 const scr = $('#scr'), hudEl = $('#hud'), dlg = $('#dlg'), modalEl = $('#modal'); let liveKey = null, uiPage = '';
 const heroLook = (id, cl) => { const c = G && G.chars[id]; return c ? adaptLook({ id, hero: 1, cl: cl || c.cl }) : LOOK[id]; };
