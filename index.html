@@ -413,7 +413,7 @@
         <div class="intro-host" id="intro-host">주인장 세미니가 초대합니다</div>
         <button type="button" class="intro-btn" id="intro-btn">입장하기</button>
       </div>
-      <div class="intro-hint">화면 아무 곳이나 눌러도 입장해요</div>
+      <div class="intro-hint" id="intro-hint">화면 아무 곳이나 눌러도 입장해요</div>
     </div>
   </div>
 
@@ -884,7 +884,14 @@ window.FESTIVAL_VIDEO = "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAekbW9vdgA
 
         // 정문 그림이 준비되면 보여주고, 없으면 커튼만 있는 화면으로 대신함
         const img = $('#gate-img'); let shown = false, opened = false;
-        const show = cls => { if (shown) return; shown = true; el.classList.add(cls); if (cls === 'ready') lights(); };
+        const show = cls => { if (shown) return; shown = true; el.classList.add(cls); if (cls === 'ready') lights(); countdown(AUTO_ENTER); };
+        const AUTO_ENTER = 5; // 자동 입장까지 걸리는 시간(초)
+        function countdown(n) { // 다른 화면을 보는 동안에는 멈춤
+          if (opened) return;
+          if (n <= 0) { open(); return; }
+          $('#intro-hint').textContent = `${n}초 뒤 자동으로 입장해요`;
+          setTimeout(() => countdown(document.hidden ? n : n - 1), 1000);
+        }
         img.onload = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => show('ready'));
         img.onerror = () => show('plain'); setTimeout(() => show('plain'), 6000);
         img.src = HUB + (xmas ? 'xmas/' : '') + 'gate.webp';
