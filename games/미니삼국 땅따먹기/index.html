@@ -2820,4 +2820,5 @@ function menu(title,m){const ov=$('ov'),oldS=$('gbr')?ov.scrollTop:0;ov.style.di
  ov.scrollTop=oldS;$('glo').onclick=()=>$('flb').scrollIntoView({behavior:'smooth',block:'start'});$('shopb').onclick=()=>shop(title,m);$('go').onclick=()=>{ac();try{navigator.wakeLock&&navigator.wakeLock.request('screen')}catch(e){}lastPts=0;ov.style.display='none';resize();newGame();run=true;paused=false;$('bP').textContent='⏸';if(tutNeed()){tutD={};tutGo(0)}else tutGo(-1)};
  requestAnimationFrame(()=>drawMenuArena(TT))}
 resize();menu('🏰 성 땅따먹기');(()=>{const e=document.createElement('span');e.id='sd';e.style.cssText='flex-basis:100%;font-size:12px;font-weight:600';$('hud').appendChild(e)})();requestAnimationFrame(loop);
-</script></body></html>
+</script><script defer src="../../assets/hub/friends.js"></script>
+</body></html>
