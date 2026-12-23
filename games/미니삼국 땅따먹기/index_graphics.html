@@ -230,7 +230,7 @@ const PAL=[{a:'#8be04e',b:'#48ad3a',s1:'#8a5a33',s2:'#5e3b20',rd:'#ecd9a2',bg:['
 if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Array.isArray(r)?r[0]:(r||0);r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this}}
 let x;const $=id=>document.getElementById(id),cv=$('cv'),$H=id=>{const e=$(id);return{set v(h){if(e._h!==h){e._h=h;e.innerHTML=h}}}},bg=document.createElement('canvas');
 x=cv.getContext('2d',{alpha:false});
-let W=720,H=1100,Q=1.5;const MAXL=20,MM={w:62,h:95};
+let W=720,H=1100,Q=1.5,MS=1.4;const MS0=1.4;const MAXL=20,MM={w:62,h:95};
 const fmt=n=>{n=Math.floor(Math.max(0,n||0));return n>=1e6?(n/1e6).toFixed(2)+'M':n.toLocaleString('en-US')},cost=(l,o=0)=>Math.round((150+l*l*38)*(fac(o).uc||1)*(o===0?Math.max(.55,1-PX('capUp')-(KS.lamp?.08:0))*curDiff().pCost:1)),rcCost=n=>Math.round((130+(n?n.lv:1)*38)*(fac(0).uc||1)*curDiff().pCost),rcGain=n=>Math.round((20+(n?n.lv:1)*16+PX('rc')+(KS.skel?12:0))*(fac(0).rcMult||1)),cap=n=>(90+n.lv*97)*(n.bar?1.3:1)*(n.owner===0?1+PX('cap'):1)*(n.bld==='gran'?1.3:1)*(1+(rb[n.owner]?rb[n.owner].cap:0)),tr=n=>Math.min(9,Math.floor((n.lv-1)/4)),vt=n=>Math.floor((n.lv-1)/4);
 const rad=n=>n.kind==='castle'?(12.5+n.lv*.38)*(capOf[n.owner]===n?1.05+Math.min(1.65,(n.blds?n.blds.length:0)*.055):1):n.relic?14+(RG[n.relic]||1)*3.6:17,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 let cw=300,ch=500,D=1,minZ=.4,cam={x:W/2,y:H/2,z:1},N=[],gr=[],gold=[],ais=[],bf=[],pm=[],fort=[],fx=[],edges=[],al=[],aexp=[],rev=[],dead=[],sel=null,drag=null,ptrw={x:0,y:0},multiSel=[],dragChain=[],boxSel=null,boxMode=false;
@@ -248,7 +248,7 @@ function clamp0(v){return Math.max(0,Math.min(3,v|0))}
 function gqTick(ms,t){const hi=gqM==='a120'&&rfA<9.6;if((gqM!=='auto'&&gqM!=='a120')||ms>400){gqA=Math.min(gqA,20);return}gqA+=(ms-gqA)*.04;if(t-gqLast<2500)return;
  if(gqA>(hi?12.5:25)&&gqL<3){gqL++;gqLast=t;gqUp=Math.min(60,gqUp*1.8);gqT=t;gqA=hi?10:20;resize()}
  else if(gqA<(hi?9.3:18.2)&&gqL>0&&t-gqT>gqUp*1000){gqL--;gqLast=gqT=t;resize()}}
-function resize(){const r=$('cw').getBoundingClientRect();D=Math.min(GQ[gqL].d,devicePixelRatio||1);cw=Math.max(240,r.width||innerWidth||360);ch=Math.max(260,r.height||(innerHeight-140)||540);cv.width=cw*D;cv.height=ch*D;cv.style.width=cw+'px';cv.style.height=ch+'px';const wasAll=cam.z<=minZ*1.03&&run;minZ=Math.min(cw/W,ch/H);if(wasAll)cam.z=minZ;const big=innerWidth>=640&&ch>=480,low=ch<330;MM.w=big?98:low?46:62;MM.h=big?150:low?70:95;$('cw').style.setProperty('--mm',(MM.h+19)+'px');clampCam()}
+function resize(){const r=$('cw').getBoundingClientRect();D=Math.min(GQ[gqL].d,devicePixelRatio||1);cw=Math.max(240,r.width||innerWidth||360);ch=Math.max(260,r.height||(innerHeight-140)||540);cv.width=cw*D;cv.height=ch*D;cv.style.width=cw+'px';cv.style.height=ch+'px';const wasAll=cam.z<=minZ*1.03&&run;minZ=Math.min(cw/W,ch/H);if(wasAll)cam.z=minZ;const big=innerWidth>=640&&ch>=480,low=ch<330;MM.w=big?116:low?56:76;MM.h=Math.round(MM.w*H/W);$('cw').style.setProperty('--mm',(MM.h+19)+'px');clampCam()}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- graph ---------- */
 const ccw=(a,b,c)=>(c.y-a.y)*(b.x-a.x)>(b.y-a.y)*(c.x-a.x),cross=(a,b,c,d)=>a!==c&&a!==d&&b!==c&&b!==d&&ccw(a,c,d)!==ccw(b,c,d)&&ccw(a,b,c)!==ccw(a,b,d);
@@ -272,66 +272,48 @@ function calc(){bf=[];pm=[];gm=[];lg=[];fort=[];const ct=Array(cfg.ai+1).fill(0)
   const seen=new Set([c0]),q=[c0];while(q.length){const c=q.pop();for(const m of c.adj)if(m.owner===o&&!seen.has(m)){seen.add(m);q.push(m)}}
   for(const n of N)if(n.owner===o&&!seen.has(n))n.cut=true}}
 const CITY_NAMES=['낙양','장안','건업','성도','업성','북평','양양','강릉','수춘','합비','한중','서주','소주','진강','태원','통주','밀운','장가','천수','무위','완성','허창','여남','진류','복양','동래','북해','계성','요동','상용','신야','강하','시상','오군','회계','예장','장사','무릉','영릉','계양','남만','익주','자동','부성','면죽','검각','기산','가정','호뢰관','동관','산해관','거용관','백제성','적벽','오장원','번성','맥성','이릉','정군산','양평관'];
-function mapBlocked(p,mpId){
- if(mpId==='redcliffs'){
-  const r1=W*.35+Math.sin(p.y/140)*75,r2=W*.66+Math.sin(p.y/135+1.7)*75;
-  if(Math.abs(p.x-r1)<30||Math.abs(p.x-r2)<30)return true;
-  if(Math.hypot((p.x-W*.50)/82,(p.y-H*.52)/62)<1)return true;
-  return false;
- }
- if(mpId==='silkroad'){
-  if(Math.hypot((p.x-W*.34)/52,(p.y-H*.42)/38)<1)return true;
-  if(Math.hypot((p.x-W*.68)/56,(p.y-H*.62)/40)<1)return true;
-  return false;
- }
- if(mpId==='frostland'){
-  if(p.x>W*.76&&p.y<H*.38&&Math.hypot((p.x-W*.90)/(W*.22),(p.y-H*.16)/(H*.26))<1)return true;
-  if(Math.hypot((p.x-W*.32)/62,(p.y-H*.64)/46)<1)return true;
-  return false;
- }
- if(mpId==='caldera'){
-  if(Math.hypot((p.x-W*.50)/54,(p.y-H*.50)/44)<1)return true;
-  return false;
- }
- if(p.x>W*.78&&p.y<H*.42&&Math.hypot((p.x-W*.92)/(W*.22),(p.y-H*.18)/(H*.28))<1)return true;
- if(Math.hypot((p.x-W*.74)/75,(p.y-H*.68)/55)<1)return true;
- return false;
-}
+function mapBlocked(p,mpId){const el=(cx,cy,rx,ry)=>Math.hypot((p.x-W*cx)/(rx*MS),(p.y-H*cy)/(ry*MS))<1,sea=()=>p.x>W*.72&&p.y<H*.4&&Math.hypot((p.x-W)/(W*.26),p.y/(H*.36))<1;
+ if(mpId==='redcliffs')return el(.5,.52,96,72);
+ if(mpId==='silkroad')return el(.34,.42,62,46)||el(.68,.62,66,48);
+ if(mpId==='frostland')return sea()||el(.32,.64,70,52);
+ if(mpId==='caldera')return el(.5,.5,78,64);
+ if(mpId==='archipelago')return false;
+ return sea()||el(.74,.68,76,56)}
 function newGame(){
  const mp=curMap(),df=curDiff();
  N=[];gr=[];fx=[];edges=[];al=[];aexp=[];aexpPair={};AB=[];coCool=[];coBase=[];pactT={};coT=6;coTgt=null;CORP=[];dead=[];sel=drag=null;multiSel=[];dragChain=[];boxSel=null;th=0;seed=1+(Math.random()*1e6|0);gt=0;admT=-999;msg='';msgT=0;barT=Math.round(220*df.barMult*(mp.barMult||1));supT=50;mobEv=null;mobEvT=45;altick=4;ldrOn=false;capOf=[];morale=[];ev=null;evT=60;dom=[];bt2=6;stat={cap:0,peak:0};unifyPrompted=false;items=[];ax=0;bldT=20;mis=null;misT=45;era=0;hegem=-1;pol=[];polPend=false;season=0;shr=[];wOwn=-1;wHold=0;clashes=[];battleBars=[];projs=[];tech=[];techQ=[];rs=[];gens=[];draftPend=false;facM=[];cars=[];islands=[];
- const k=cfg.ai,cnt=Math.round((32+k*5.5)*1.05);{const area=cnt*(mp.id==='archipelago'?92000:82000);W=Math.round(Math.sqrt(area*780/1100));H=Math.round(W*1100/780);Q=Math.min(1.7,3100/Math.max(W,H))}let t=0;
+ const k=cfg.ai,cnt=Math.round(46+k*5.6);MS=MS0;{const area=cnt*(mp.id==='archipelago'?92000:82000)*MS*MS;W=Math.round(Math.sqrt(area*.8));H=Math.round(W/.8);Q=Math.min(1.7,3600/Math.max(W,H))}let t=0;
  const cNames=CITY_NAMES.slice().sort(()=>Math.random()-.5);
  if(mp.id==='archipelago'){
-  const islCnt=Math.max(6,Math.min(10,Math.round(cnt/5.2)));
-  islands.push({x:W*.5,y:H*.5,rx:Math.min(W,H)*.17,ry:Math.min(W,H)*.14,ang:0});
+  const islCnt=Math.max(8,Math.min(15,Math.round(cnt/5.6)));
+  islands.push({x:W*.5,y:H*.5,rx:Math.min(W,H)*.15,ry:Math.min(W,H)*.125,ang:0});
   let it=0;
-  while(islands.length<islCnt&&it++<4000){
-   const rx=(115+Math.random()*55)*(W/1400),ry=(95+Math.random()*48)*(H/1950);
+  while(islands.length<islCnt&&it++<30000){
+   const rx=(115+Math.random()*55)*(H/1950),ry=(95+Math.random()*48)*(H/1950);
    const cx=rx+45+Math.random()*(W-rx*2-90),cy=ry+50+Math.random()*(H-ry*2-115);
-   if(islands.every(q=>Math.hypot(q.x-cx,q.y-cy)>(q.rx+rx)*.92+55))islands.push({x:cx,y:cy,rx:Math.max(105,rx),ry:Math.max(90,ry),ang:(Math.random()-.5)*.6});
+   if(islands.every(q=>Math.hypot(q.x-cx,q.y-cy)>(q.rx+rx)*.9+40))islands.push({x:cx,y:cy,rx:Math.max(105,rx),ry:Math.max(90,ry),ang:(Math.random()-.5)*.6});
   }
   while(N.length<cnt&&t++<28000){
-   const isl=islands[N.length%islands.length],a=Math.random()*6.283,rr0=Math.sqrt(Math.random())*.72;
+   const isl=islands[N.length%islands.length],a=Math.random()*6.283,rr0=Math.sqrt(Math.random())*.8;
    const p={x:isl.x+Math.cos(a)*isl.rx*rr0,y:isl.y+Math.sin(a)*isl.ry*rr0};
    if(p.x<56||p.x>W-88||p.y<58||p.y>H-92)continue;
-   if(N.every(n=>dist(n,p)>(t>14000?98:128)))N.push({x:p.x,y:p.y,name:cNames[N.length%cNames.length]+(N.length>=cNames.length?'Ⅱ':''),owner:-1,troops:0,lv:1,kind:'castle',relic:null,prot:0,bar:false,adj:[]});
+   if(N.every(n=>dist(n,p)>(t>12000?92:120)*MS*.94))N.push({x:p.x,y:p.y,name:cNames[N.length%cNames.length]+(N.length>=cNames.length?'Ⅱ':''),owner:-1,troops:0,lv:1,kind:'castle',relic:null,prot:0,bar:false,adj:[]});
   }
  }
  while(N.length<cnt&&t++<28000){
   let p={x:56+Math.random()*(W-145),y:58+Math.random()*(H-150)};
   if(mp.id==='silkroad'&&Math.random()<.55){p.y=H*(.30+Math.random()*.42)}
-  if(mapBlocked(p,mp.id))continue;
-  if(N.every(n=>dist(n,p)>(t>14000?112:144)))N.push({x:p.x,y:p.y,name:cNames[N.length%cNames.length]+(N.length>=cNames.length?'Ⅱ':''),owner:-1,troops:0,lv:1,kind:'castle',relic:null,prot:0,bar:false,adj:[]})}
+  if(mapBlocked(p,mp.id)||onRiver(p,mp.id,46*MS))continue;
+  if(N.every(n=>dist(n,p)>(t>14000?112:144)*MS))N.push({x:p.x,y:p.y,name:cNames[N.length%cNames.length]+(N.length>=cNames.length?'Ⅱ':''),owner:-1,troops:0,lv:1,kind:'castle',relic:null,prot:0,bar:false,adj:[]})}
  const st=[N[Math.random()*N.length|0]];
  while(st.length<k+1){let b=null,bd=-1;for(const n of N){if(st.includes(n))continue;const d=Math.min(...st.map(s=>dist(s,n)));if(d>bd){bd=d;b=n}}st.push(b)}
  {const rivals=FAC.map((f,i)=>i).filter(i=>i!==cfg.fac&&FAC[i].rival).sort(()=>Math.random()-.5),others=FAC.map((f,i)=>i).filter(i=>i!==cfg.fac&&!FAC[i].heroOnly&&!FAC[i].rival).sort(()=>Math.random()-.5),ids=[...rivals,...others];facId=[cfg.fac];NM[0]='나';for(let i=1;i<=k;i++){const fi=ids[(i-1)%ids.length];facId[i]=fi;NM[i]=FAC[fi].n+(i>ids.length?'Ⅱ':'')}}
  st.forEach((n,i)=>{const fi=facId[i]!==undefined?facId[i]:-1,fc0=fi>=0?FAC[fi]:{};n.owner=i;n.troops=60+(i?df.aiStTr:PX('tr')+Math.round(PX('lv')%1*40))+(fc0.stTr||0);n.lv=Math.min(MAXL,3+(i?df.aiStLv:Math.floor(PX('lv')+1e-6))+(fc0.stLv||0));n.blds=[];n.bldQ=[];capOf[i]=n});
  const rest=N.filter(n=>!st.includes(n)).sort(()=>Math.random()-.5);
- ['grand','prod','spd','atk','gold','def','cp','heal'].forEach(r=>{const gd=RG[r]||1,dm=gd>=3?340:gd===2?230:170;
+ ['grand','prod','spd','atk','gold','def','cp','heal'].forEach(r=>{const gd=RG[r]||1,dm=(gd>=3?340:gd===2?230:170)*MS;
   let i=-1;
   if((mp.id==='caldera'||mp.id==='redcliffs')&&(r==='grand'||r==='atk')){
-   let bestD=1e9;rest.forEach((q,idx)=>{if(st.every(s=>dist(s,q)>160)){const dc=Math.hypot(q.x-W*.5,q.y-H*.5);if(dc<bestD){bestD=dc;i=idx}}});
+   let bestD=1e9;rest.forEach((q,idx)=>{if(st.every(s=>dist(s,q)>160*MS)){const dc=Math.hypot(q.x-W*.5,q.y-H*.5);if(dc<bestD){bestD=dc;i=idx}}});
   }
   if(i<0)i=rest.findIndex(q=>st.every(s=>dist(s,q)>dm));
   const n=rest.splice(i<0?0:i,1)[0];if(n){n.kind='relic';n.relic=r;n.name=r==='grand'?'천단·대신전':r==='atk'?'화염산 비경':n.name;n.lv=gd>=3?10:gd===2?7:5;n.troops=gd>=3?340:gd===2?195:115}});
@@ -339,15 +321,15 @@ function newGame(){
  const nm=Math.max(3,Math.round(cnt/11*kw.mine)),nc=Math.max(3,Math.round(cnt/13*kw.camp)),ns=Math.max(2,Math.round(cnt/22*kw.smith)),nk=Math.max(2,Math.round(cnt/20*kw.market)),nf=Math.max(2,Math.round(cnt/18*kw.fort));
  rest.forEach((n,i)=>{if(i<nm)n.kind='mine';else if(i<nm+nc)n.kind='camp';else if(i<nm+nc+ns)n.kind='smith';else if(i<nm+nc+ns+nk)n.kind='market';else if(i<nm+nc+ns+nk+nf)n.kind='fort';n.lv=1+(Math.random()*3|0);n.troops=14+n.lv*14});
  const all=[];for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++)all.push([N[i],N[j],dist(N[i],N[j])]);all.sort((p,q)=>p[2]-q[2]);
- const maxD=mp.id==='caldera'?520:450,maxDeg=mp.id==='caldera'?4:3;
+ const maxD=(mp.id==='caldera'?520:450)*MS,maxDeg=mp.id==='caldera'?4:3;
  for(const[a,b,d]of all){if(d>maxD)break;if(a.adj.length>=(a.relic?8:a.kind==='castle'?maxDeg:4)||b.adj.length>=(b.relic?8:b.kind==='castle'?maxDeg:4))continue;if(edges.some(e=>cross(a,b,e[0],e[1])))continue;link(a,b)}
- for(const r of N.filter(n=>n.relic)){const need=r.relic==='grand'?9:6;for(const m of N.filter(q=>q!==r).sort((a,b)=>dist(a,r)-dist(b,r))){if(r.adj.length>=need||dist(m,r)>530)break;if(r.adj.includes(m)||edges.some(e=>cross(r,m,e[0],e[1])))continue;link(r,m)}}
+ for(const r of N.filter(n=>n.relic)){const need=r.relic==='grand'?9:6;for(const m of N.filter(q=>q!==r).sort((a,b)=>dist(a,r)-dist(b,r))){if(r.adj.length>=need||dist(m,r)>530*MS)break;if(r.adj.includes(m)||edges.some(e=>cross(r,m,e[0],e[1])))continue;link(r,m)}}
  let cmp;do{const seen=new Set([N[0]]),q=[N[0]];while(q.length){const c2=q.pop();c2.adj.forEach(m=>{if(!seen.has(m)){seen.add(m);q.push(m)}})}cmp=N.filter(n=>!seen.has(n));if(cmp.length){let bd=1e9,bp;for(const a of seen)for(const b of cmp){const d=dist(a,b);if(d<bd){bd=d;bp=[a,b]}}link(bp[0],bp[1])}}while(cmp.length);
  edges.forEach(mkHz);
  gold=Array(k+1).fill(50);gold[17]=0;gold[0]=Math.max(0,gold[0]+PX('gold')+(KS.lamp?120:0)+(KS.isekai?60:0)+(FAC[cfg.fac].stGold||0)+df.stGoldAdd);for(let i=1;i<=k;i++){const fi=facId[i];if(fi>=0&&FAC[fi].stGold)gold[i]+=FAC[fi].stGold}if(KS.isekai){const rl=N.filter(n=>n.relic&&n.owner===-1).sort((a,b)=>dist(a,st[0])-dist(b,st[0]))[0];if(rl){rl.owner=0;rl.troops=55;rl.lv=Math.max(rl.lv,5)}}if(KS.hero&&st[0]){st[0].lv=Math.min(MAXL,st[0].lv+1);st[0].troops+=25}rev=Array(k+1).fill(1);ais=[];
  const off=Math.random()*8|0;for(let i=1;i<=k;i++)ais[i]={tr:(i-1+off)%8,t:2+Math.random()*3};
  TRU=[];REL=[];DCD=[];brk=null;envT=110;HIST=[];EVL=[];hsA=0;bigT=0;pick=null;for(let i=1;i<=k;i++)REL[i]=(FAC[facId[i]]&&FAC[facId[i]].rival?-18:0)+(ais[i].tr===0?-12:ais[i].tr===3?14:0);hrInit();
- assignRegions();resize();calc();renderBG();cam.z=Math.max(minZ,.85);cam.x=st[0].x;cam.y=st[0].y;clampCam()}
+ assignRegions();resize();calc();renderBG();cam.z=Math.max(minZ,.78);cam.x=st[0].x;cam.y=st[0].y;clampCam()}
 const mkG=(f,t,q,p)=>{const n0=p[0],d=dist(f,n0)||1,fo=fac(f.owner);return {o:f.owner===-2?17:f.owner,path:p,to:n0,fin:t,pf:f,org:f,hist:[f],trail:[{x:f.x,y:f.y}],phase:Math.random()*6.28,dep:0,emerge:0,chgT:(fo.blitz||(f.owner===0&&(KS.gale||P('ambush')>0)))?4:0,rallyT:0,gen:f.bld==='general',sup:fr(f.owner,t.owner)?1:0,tier:clamp(tr(f)+(f.owner>=0&&capOf[f.owner]?Math.floor((capOf[f.owner].lv-1)/5):0)+(trt(f.owner)===6?1:0)+(fo.tier||0)+(bf[f.owner]&&bf[f.owner].acad?1:0),0,9),x:f.x,y:f.y,n:q,mx:q,d:q,dx:(n0.x-f.x)/d,dy:(n0.y-f.y)/d,R:10,f:0,sg:0}};
 function send(f,t,r){if(f.owner===-1||((f.owner===0)!==(t.owner===0)&&f.owner>=0&&t.owner>=0&&tru(f.owner,t.owner)))return false;const p=route(f,t);if(!p)return false;const q=Math.floor(f.troops*r);if(q<2)return false;f.troops-=q;if(f.owner===0)sfx('send',f.x,f.y);const g=mkG(f,t,q,p);gr.push(g);if(f._hl&&r>=.4||hrMan&&f._hl)hrGo(g,f,t);return true}
 function playerSend(f,t){if(!truGuard(t))return;const src=mass?N.filter(n=>n.owner===0&&n!==t&&(n===f||n.troops>=10)&&(n===f||(r=>r&&r.length<=4)(route(n,t)))):[f];let ok=0;for(const s of src)if(send(s,t,ratio))ok++;if(ok&&navigator.vibrate)navigator.vibrate(12);if(!ok){msg='❌ 길이 막혔어요! 내 성·동맹 성만 지나갈 수 있어요';msgT=2.5}}
@@ -357,13 +339,13 @@ function edgeOf(a,b){if(EM.src!==edges||EM.n!==edges.length){EM=new Map();EM.src
 let EM=new Map();
 function hz(g){const fo=fac(g.o),e=edgeOf(g.pf,g.to),h=e&&e[2];if(fo.navy&&h&&h.k===1&&dist(g,h)<h.r+12)return 1.45;if(fo.ambush&&!fr(g.o,g.to.owner))return 1.15;const supSpd=(g.o===0&&P('supply')&&fr(0,g.to.owner))?1+PX('supply'):1;if(U[g.tier][7]||fo.tm)return supSpd;return(h&&dist(g,h)<h.r+4&&!fr(g.o,h.own.owner)?(g.o===0?.5+PX('terr'):.5):1)*supSpd}
 function retreat(g){const p=g.hist.slice().reverse();if(!p.length){g.n=0;return}g.path=p;g.to=p[0];g.fin=g.org;g.foe=null;g.free=2.2;g.hist=[];g.sg=0;g.trail=[{x:g.x,y:g.y}]}
-function capture(g){const n=g.to,old=n.owner;hrLost(n,old,g.o);n.cmd=null;if(old===0&&n===sel&&multiSel.length<1)sel=n;if(g._hl)for(const h of g._hl)hrXp(h,30+n.lv*4);if(old===0&&g.o>0)addRel(g.o,-6);if(old>0&&g.o===0)addRel(old,-10);if(old>=0&&capOf[old]===n){evLog('🏛 '+(g.o===17?'이민족':NM[g.o])+', '+NM[old]+'의 수도 함락',g.o);N.forEach(m=>{if(m.owner===old)m.troops*=.75});morale[old]=30;msg='🏛 수도 함락! '+NM[old]+' 세력 사기 저하';msgT=3.5}if(g.o===0||old===0)shake=Math.max(shake,7);if(g.o===0){stat.cap++;if(n.bar)stat.bar=(stat.bar||0)+1;{const c=(gt-(stat.ct||-99)<25)?Math.min(6,(stat.cb||0)+1):1;stat.cb=Math.max(stat.cb||0,c);stat.cc=c;stat.ct=gt;if(c>=2){gold[0]+=12*c*(1+PX('cmb'));msg='🔥 연속 점령 x'+c+' (+'+12*c+'💰)';msgT=2.5}}sfx('cap')}else if(old===0)sfx('lost');n.troops=Math.max(2,g.n||0);n.owner=g.o===17?-2:g.o;n.bar=g.o===17;n.wall=0;n.wd=Math.min(.35,n.wd||0);n.occ=n.occ0=old>=0?50:22;n.bld=null;n.blds=null;n.spec=null;n.ht=0;gold[g.o]+=(15+n.lv*10)*(g.o===0?1+PX('loot'):1)*(1+(bf[g.o]&&bf[g.o].relLoot?bf[g.o].relLoot:0))*(fac(g.o).loot||1)*(curMap().lootMult||1);const fCap=fac(g.o);n.lv=fCap.keepLv?Math.max(1,n.lv):Math.max(1,n.lv-2+(fCap.lt||0));n.prot=Math.max(0,4+(g.o===0?PX('prot')+curDiff().protAdd:0)+(fCap.pr||0));if(fCap.heroRally){n.troops+=30;for(const q of gr)if(q.o===g.o&&dist(q,n)<220)q.rallyT=8;fx.push({x:n.x,y:n.y-42,t:0,c:'#ffd34d',life:1.3,k:'tx',tx:'👑 황실 근위 +30!',sz:13,vx:.001,vy:-18})}fx.push({x:n.x,y:n.y,t:0,c:COL[g.o],life:.6});for(let i=0;i<24;i++){const a=Math.random()*6.28,s=60+Math.random()*90;fx.push({x:n.x,y:n.y,t:0,c:i%3?COL[g.o]:'#ffd34d',life:.9,k:'sp',vx:Math.cos(a)*s,vy:Math.sin(a)*s,gy:60})}fx.push({x:n.x,y:n.y-24,t:0,c:'#fff',life:1.2,k:'tx',tx:'점령!',sz:18,vx:.001,vy:-22});if(n.relic==='dragon'){gold[g.o]+=350;if(g.o===0)stat.dragon=1}if(n.relic&&Math.random()<.25)barT=Math.min(barT,5);fx.push({x:n.x,y:n.y,t:0,c:COL[g.o],life:.85,k:'sw',r:rad(n)*2.6});calc();hrAt(g,n);if(g.o===0)checkSeals()}
+function capture(g){const n=g.to,old=n.owner;hrLost(n,old,g.o);n.cmd=null;if(old===0&&n===sel&&multiSel.length<1)sel=n;if(g._hl)for(const h of g._hl)hrXp(h,30+n.lv*4);if(old===0&&g.o>0)addRel(g.o,-6);if(old>0&&g.o===0)addRel(old,-10);if(old>=0&&capOf[old]===n){evLog('🏛 '+(g.o===17?'이민족':NM[g.o])+', '+NM[old]+'의 수도 함락',g.o);N.forEach(m=>{if(m.owner===old)m.troops*=.75});morale[old]=30;msg='🏛 수도 함락! '+NM[old]+' 세력 사기 저하';msgT=3.5}if(g.o===0||old===0)shake=Math.max(shake,7);if(g.o===0){stat.cap++;if(n.bar)stat.bar=(stat.bar||0)+1;{const c=(gt-(stat.ct||-99)<25)?Math.min(6,(stat.cb||0)+1):1;stat.cb=Math.max(stat.cb||0,c);stat.cc=c;stat.ct=gt;if(c>=2){gold[0]+=12*c*(1+PX('cmb'));msg='🔥 연속 점령 x'+c+' (+'+12*c+'💰)';msgT=2.5}}sfx('cap')}else if(old===0)sfx('lost');n.troops=Math.max(2,g.n||0);n.owner=g.o===17?-2:g.o;n.bar=g.o===17;n.wall=0;n.wd=Math.min(.35,n.wd||0);n.occ=n.occ0=old>=0?50:22;n.bld=null;n.blds=null;n.spec=null;n.ht=0;gold[g.o]+=(15+n.lv*10)*(g.o===0?1+PX('loot'):1)*(1+(bf[g.o]&&bf[g.o].relLoot?bf[g.o].relLoot:0))*(fac(g.o).loot||1)*(curMap().lootMult||1);const fCap=fac(g.o);n.lv=fCap.keepLv?Math.max(1,n.lv):Math.max(1,n.lv-2+(fCap.lt||0));n.prot=Math.max(0,4+(g.o===0?PX('prot')+curDiff().protAdd:0)+(fCap.pr||0));if(fCap.heroRally){n.troops+=30;for(const q of gr)if(q.o===g.o&&dist(q,n)<220*MS)q.rallyT=8;fx.push({x:n.x,y:n.y-42,t:0,c:'#ffd34d',life:1.3,k:'tx',tx:'👑 황실 근위 +30!',sz:13,vx:.001,vy:-18})}fx.push({x:n.x,y:n.y,t:0,c:COL[g.o],life:.6});for(let i=0;i<24;i++){const a=Math.random()*6.28,s=60+Math.random()*90;fx.push({x:n.x,y:n.y,t:0,c:i%3?COL[g.o]:'#ffd34d',life:.9,k:'sp',vx:Math.cos(a)*s,vy:Math.sin(a)*s,gy:60})}fx.push({x:n.x,y:n.y-24,t:0,c:'#fff',life:1.2,k:'tx',tx:'점령!',sz:18,vx:.001,vy:-22});if(n.relic==='dragon'){gold[g.o]+=350;if(g.o===0)stat.dragon=1}if(n.relic&&Math.random()<.25)barT=Math.min(barT,5);fx.push({x:n.x,y:n.y,t:0,c:COL[g.o],life:.85,k:'sw',r:rad(n)*2.6});calc();hrAt(g,n);if(g.o===0)checkSeals()}
 function addBar(){if(N.filter(n=>n.bar).length>=Math.max(1,Math.floor(N.length/18)))return;
  const own=N.filter(n=>n.owner>=0),av=k=>own.reduce((a,n)=>a+n[k],0)/Math.max(1,own.length);let p,t=0;
- do{p={x:56+Math.random()*(W-145),y:58+Math.random()*(H-150)};t++}while(t<400&&(N.some(n=>dist(n,p)<95)||mapBlocked(p,curMap().id)||(curMap().id==='archipelago'&&!islands.some(isl=>Math.hypot((p.x-isl.x)/isl.rx,(p.y-isl.y)/isl.ry)<.85))));if(t>=400)return;
+ do{p={x:56+Math.random()*(W-145),y:58+Math.random()*(H-150)};t++}while(t<400&&(N.some(n=>dist(n,p)<95*MS)||mapBlocked(p,curMap().id)||(curMap().id==='archipelago'&&!islands.some(isl=>Math.hypot((p.x-isl.x)/isl.rx,(p.y-isl.y)/isl.ry)<.85))));if(t>=400)return;
  const n={x:p.x,y:p.y,name:'이민족 채',owner:-2,bar:true,kind:'castle',relic:null,prot:0,adj:[],lv:Math.min(MAXL,Math.max(2,Math.round(av('lv')+1))),troops:Math.round(av('troops')*.95+30)};
  n.reg=regOf(n);N.push(n);const cs=N.filter(m=>m!==n).sort((a,b)=>dist(a,n)-dist(b,n));let k=0;
- for(const m of cs){if(k>=3||dist(m,n)>460)break;if(m.adj.length>=5||edges.some(e=>cross(n,m,e[0],e[1])))continue;link(n,m);k++}
+ for(const m of cs){if(k>=3||dist(m,n)>460*MS)break;if(m.adj.length>=5||edges.some(e=>cross(n,m,e[0],e[1])))continue;link(n,m);k++}
  if(!k){link(n,cs[0]);k=1}
  edges.slice(-k).forEach(mkHz);bgAdd(n,edges.slice(-k));calc();fx.push({x:n.x,y:n.y,t:0,c:'#ff7a1f',life:.9});msg='⚠️ 이민족 성이 출현했어요! 인접 성에서 토벌을 준비하세요';msgT=3.5;if(auto)autoBar()}
 function supply(){let w=-1,ws=1e9;for(let o=0;o<=cfg.ai;o++){const s=scr(o);if(s>0&&s<ws){ws=s;w=o}}if(w<0)return;const m=N.filter(n=>n.owner===w).sort((a,b)=>(a.underSiege?1:0)-(b.underSiege?1:0)||b.troops-a.troops)[0];m.troops+=m.underSiege?15:60;gold[w]+=100+(w===0?PX('sup'):0);fx.push({x:m.x,y:m.y,t:0,c:'#ffd34d',life:.8});if(w===0){msg='📦 보급 상자 도착! 골드+병력 지급';msgT=3}}
@@ -421,8 +403,8 @@ function think(o){const a=ais[o],mine=N.filter(n=>n.owner===o);if(!mine.length)r
  const capN=capOf[o];if(capN&&capN.owner===o&&capN.lv<MAXL&&gold[o]>=cost(capN.lv,o)*1.4&&(tt===2||Math.random()<.45)){gold[o]-=cost(capN.lv,o);capN.lv++;calc()}
  const ra=tt===0?.75:tt===2?.5:.6,atkM=1+(rb[o]?rb[o].atk:0);let best=null,bs=-1e9;
  for(const s of mine){if(s.troops<14)continue;const pv=reach(s),sent=s.troops*ra,tierS=clamp(tr(s)+(capN?Math.floor((capN.lv-1)/3):0)+(tt===6?1:0)+(fo.tier||0),0,9),ua=U[tierS][1]*(1+.07*tierS);
-  for(const t of N){if(fr(o,t.owner)||t.prot>2||!pv.has(t)||tru(o,t.owner))continue;const d=dist(s,t),dfE=Math.pow(defm(t),.84);
-   const need=t.troops*dfE/(atkM*ua)+3+(t.owner>=0?d/80*(.6+.28*t.lv):0);if(sent<need)continue;
+  for(const t of N){if(fr(o,t.owner)||t.prot>2||!pv.has(t)||tru(o,t.owner))continue;const d=dist(s,t)/MS,dfE=Math.pow(defm(t),.84);
+   const need=t.troops*dfE/(atkM*ua)+3+(t.owner>=0?d*MS/80*(.6+.28*t.lv):0);if(sent<need)continue;
    let sc=regBonus(o,t)+(ldrOn&&t.owner===allyLd?(co?38+(t===coTgt?30:0):14):0)+(t.relic?(t.relic==='grand'?68:t.relic==='wonder'?90:t.relic==='dragon'?58:34):t.kind!=='castle'?22:0)+(t.owner<0?(tt===1?24:t.bar?-8:12):(t.owner===0?(tt===0||fo.rival?16:8):8))+t.lv*2-d/18-need/4+Math.random()*6;
    if(tt===7)sc+=30-30*t.troops/(cap(t)+1);if(sc>bs){bs=sc;best=[s,t]}}}
  if(best)send(best[0],best[1],ra);
@@ -575,7 +557,7 @@ function drawStatic(sx0,sy0){const z=cam.z,hw=cw/2/z,hh=ch/2/z,now=performance.n
  if(!ok||(STL.z!==z&&(now-STL.zt>160||STL.z/z<.55))||(STL.h!==h&&now-STL.t>300)){
   if(!STL||STL.cw!==cw||STL.ch!==ch||STL.D!==D){const c=STL?STL.c:document.createElement('canvas');c.width=Math.ceil(cw*D*1.3);c.height=Math.ceil(ch*D*1.3);STL={c,g:c.getContext('2d',{alpha:false}),D,cw,ch}}
   const m=x;x=STL.g;STL.x=cam.x;STL.y=cam.y;STL.z=z;STL.h=h;STL.v=bgV;STL.t=now;STL.hw=STL.c.width/2/D/z;STL.hh=STL.c.height/2/D/z;const X0=cam.x-STL.hw-50,X1=cam.x+STL.hw+50,Y0=cam.y-STL.hh-50,Y1=cam.y+STL.hh+70,vis=(a,b)=>a>X0&&a<X1&&b>Y0&&b<Y1;
-  x.setTransform(1,0,0,1,0,0);x.fillStyle=PAL[th].bg[1];x.fillRect(0,0,STL.c.width,STL.c.height);x.setTransform(D*z,0,0,D*z,STL.c.width/2-cam.x*D*z,STL.c.height/2-cam.y*D*z);x.drawImage(bg,0,0,W,H);
+  x.setTransform(1,0,0,1,0,0);x.fillStyle=PAL[th].bg[1];x.fillRect(0,0,STL.c.width,STL.c.height);x.setTransform(D*z,0,0,D*z,STL.c.width/2-cam.x*D*z,STL.c.height/2-cam.y*D*z);x.drawImage(bg,0,0,W,H);if(D*z>Q*1.12&&gqL<3){const X=cam.x-STL.hw,Y=cam.y-STL.hh;crispG(X,Y,cam.x+STL.hw,cam.y+STL.hh)}
   for(const n of N){if((n.owner<0&&!n.bar)||!vis(n.x,n.y))continue;const tr0=rad(n)*3.8+(capOf[n.owner]===n?34:0),gl=getGlowSprite(hexRgb(n.bar?'#7b3f1d':COL[n.owner]),108);x.globalAlpha=n.owner===0?.40:.28;x.drawImage(gl.cv,n.x-tr0*1.35,n.y-tr0*1.1,tr0*2.7,tr0*2.2)}
   x.globalAlpha=1;drawPave(vis);drawLots(vis);x.lineCap='round';x.lineWidth=3;x.globalAlpha=.42;const by=new Map();for(const[a,b]of edges){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;for(const q of[a,b]){if(q.owner===-1)continue;const c=q.bar?'#7b3f1d':COL[q.owner];let l=by.get(c);if(!l)by.set(c,l=[]);l.push(q.x,q.y,mx,my)}}
   for(const[c,l]of by){x.strokeStyle=c;x.beginPath();for(let i=0;i<l.length;i+=4){x.moveTo(l[i],l[i+1]);x.lineTo(l[i+2],l[i+3])}x.stroke()}x.globalAlpha=1;x=m}
@@ -583,22 +565,22 @@ function drawStatic(sx0,sy0){const z=cam.z,hw=cw/2/z,hh=ch/2/z,now=performance.n
  const s=z/STL.z,K=D*z;let X=cw*D/2-(cam.x-STL.x)*K-STL.c.width/2*s+sx0,Y=ch*D/2-(cam.y-STL.y)*K-STL.c.height/2*s+sy0;if(s===1){X=Math.round(X);Y=Math.round(Y)}
  if(sx0||sy0){x.fillStyle=PAL[th].bg[1];x.fillRect(0,0,cv.width,cv.height)}x.drawImage(STL.c,X,Y,STL.c.width*s,STL.c.height*s)}
 let RV=[];
-function bgRoads(b,mpId,E){
- for(const[n,m]of E){(GX.ok?(mpId==='frostland'?[[18,'rgba(60,80,104,.26)'],[13,'#8d99a8'],[10.6,'#cfd8e0'],[6,'#e3e9ee'],[1.2,'rgba(90,104,122,.45)']]:mpId==='caldera'?[[18,'rgba(0,0,0,.4)'],[13,'#2c211e'],[10.6,'#7b6456'],[6,'#8f7767'],[1.2,'rgba(30,18,14,.5)']]:[[18,'rgba(36,28,10,.28)'],[13,'#86693a'],[10.6,'#d3b77f'],[6,'#e6cf9c'],[1.2,'rgba(120,88,40,.45)']]):[[16,'rgba(24,18,8,.42)'],[11,'#b8963e'],[6.5,'#f7df7c'],[1.6,'rgba(120,85,20,.52)']]).forEach(q=>{b.strokeStyle=q[1];b.lineWidth=q[0];if(q[0]<2)b.setLineDash([6,6]);b.beginPath();b.moveTo(n.x,n.y);b.lineTo(m.x,m.y);b.stroke();b.setLineDash([])})}
+function bgRoads(b,mpId,E){b.lineCap='round';
+ {(GX.ok?(mpId==='frostland'?[[18,'rgba(60,80,104,.26)'],[13,'#8d99a8'],[10.6,'#cfd8e0'],[6,'#e3e9ee'],[1.2,'rgba(90,104,122,.45)']]:mpId==='caldera'?[[18,'rgba(0,0,0,.4)'],[13,'#2c211e'],[10.6,'#7b6456'],[6,'#8f7767'],[1.2,'rgba(30,18,14,.5)']]:[[21,'rgba(36,28,10,.20)'],[15.5,'#8d7344'],[13,'#cdb27c'],[8,'#dfc896'],[1.2,'rgba(120,88,40,.34)']]):[[16,'rgba(24,18,8,.42)'],[11,'#b8963e'],[6.5,'#f7df7c'],[1.6,'rgba(120,85,20,.52)']]).forEach(q=>{b.strokeStyle=q[1];b.lineWidth=q[0];if(q[0]<2)b.setLineDash([6,6]);b.beginPath();for(const[n,m]of E){b.moveTo(n.x,n.y);b.lineTo(m.x,m.y)}b.stroke();b.setLineDash([])})}
  // Road hazards
  for(const e of E){const h=e[2];if(!h)continue;b.save();b.translate(h.x,h.y);b.rotate(h.ang);
-  if(h.k===0){b.fillStyle='#6b4a2a';b.beginPath();b.ellipse(0,0,17,10,0,0,7);b.fill();b.fillStyle='#4a3218';b.beginPath();b.ellipse(1,1,11,6,0,0,7);b.fill()}
-  else if(h.k===1){b.fillStyle='#2a8fd0';b.beginPath();b.ellipse(0,0,17,10,0,0,7);b.fill();b.fillStyle='#5fcff5';b.beginPath();b.ellipse(-1,-1,12,6,0,0,7);b.fill()}
+  if(h.k===0){for(const[k,c]of[[1.25,'rgba(70,48,24,.35)'],[1,'#7a5a36'],[.72,'#5d4226'],[.4,'#6d4f2f']]){b.fillStyle=c;blob(b,0,0,19,9,k);b.fill()}b.strokeStyle='rgba(50,32,14,.5)';b.lineWidth=1.2;b.beginPath();b.moveTo(-15,-3);b.lineTo(15,-3);b.moveTo(-15,3);b.lineTo(15,3);b.stroke()}
+  else if(h.k===1){for(const[k,c]of mpId==='caldera'?[[1.25,'rgba(30,10,6,.5)'],[1,'#8a2a12'],[.74,'#e8590c'],[.42,'#fcc419']]:[[1.25,'rgba(96,78,40,.45)'],[1,'#4f93a6'],[.76,'#6fb2c2'],[.4,'#93cbd6']]){b.fillStyle=c;blob(b,0,0,19,9.5,k);b.fill()}}
   else{rr(b,-4,-14,8,28,2,'#8d8472');rr(b,-4,-14,3,28,2,'#b3aa94');b.strokeStyle='#5d5646';b.lineWidth=1;for(let i=-10;i<14;i+=6){b.beginPath();b.moveTo(-4,i);b.lineTo(4,i);b.stroke()}}
   b.restore()}
  // Arched Stone Bridges where roads cross rivers or sea channels
  for(const[n,m]of E){const ang=Math.atan2(m.y-n.y,m.x-n.x);let last=-9;for(let i=1;i<48;i++){const t=i/48,px=n.x+(m.x-n.x)*t,py=n.y+(m.y-n.y)*t;
-  const overWater=mpId==='archipelago'?!islands.some(isl=>Math.hypot((px-isl.x)/isl.rx,(py-isl.y)/isl.ry)<1.03):RV.some((f,idx)=>!(mpId==='continent'&&idx===2&&py<=H*.22)&&Math.abs(px-f(py))<14);
-  if(overWater){if(i-last>(mpId==='archipelago'?5:7)){b.save();b.translate(px,py);b.rotate(ang);b.fillStyle='#8c7f6a';b.fillRect(-20,-8.5,40,17);b.strokeStyle='#443b2e';b.lineWidth=1.3;b.strokeRect(-20,-8.5,40,17);b.fillStyle='#e7e0d0';b.fillRect(-20,-9.5,40,2.6);b.fillRect(-20,6.9,40,2.6);b.restore()}last=i}}}
+  const overWater=mpId==='archipelago'?!islands.some(isl=>Math.hypot((px-isl.x)/isl.rx,(py-isl.y)/isl.ry)<1.03):RV.some((f,idx)=>!(mpId==='continent'&&idx===2&&py<=H*.22)&&Math.abs(px-f(py))<14*MS);
+  if(overWater){if(mpId==='archipelago'||i-last>7){b.save();b.translate(px,py);b.rotate(ang);{const bl=mpId==='archipelago'?dist(n,m)/96+.8:27*MS;b.fillStyle='rgba(8,24,34,.35)';b.fillRect(-bl,-5,bl*2,18);b.fillStyle='#a1937a';b.fillRect(-bl,-9,bl*2,18);b.strokeStyle='rgba(68,56,40,.55)';b.lineWidth=1;b.beginPath();for(let q=-bl+5;q<bl;q+=6){b.moveTo(q,-8);b.lineTo(q,8)}b.stroke();b.fillStyle='#e9e2d2';b.fillRect(-bl,-10.5,bl*2,3.2);b.fillRect(-bl,7.3,bl*2,3.2);b.fillStyle='#7d7260';b.fillRect(-bl,10.5,bl*2,1.6);for(const q of mpId==='archipelago'?(i%3?[]:[0]):[-bl,0,bl])for(const w of[-9,9]){b.fillStyle='#f4eee0';b.beginPath();b.arc(q,w,2.7,0,7);b.fill()}}b.restore()}last=i}}}
 }
-function bgAdd(n,E){if(!GX.ok||!bg.width){renderBG();return}const b=bg.getContext('2d'),mpId=curMap().id;bgV++;b.save();b.setTransform(Q,0,0,Q,0,0);const c=mpId==='silkroad'?'205,160,92':mpId==='frostland'?'214,224,234':mpId==='caldera'?'58,38,31':mpId==='archipelago'?'112,150,82':'104,140,74';softE(b,n.x,n.y+4,74,50,0,c,.95);softE(b,n.x,n.y+4,58,40,0,c,.95);bgRoads(b,mpId,E);b.restore();
+function bgAdd(n,E){if(!GX.ok||!bg.width){renderBG();return}const b=bg.getContext('2d'),mpId=curMap().id;bgV++;b.save();b.setTransform(Q,0,0,Q,0,0);const c=mpId==='silkroad'?'205,160,92':mpId==='frostland'?'214,224,234':mpId==='caldera'?'58,38,31':mpId==='archipelago'?'112,150,82':'104,140,74';softE(b,n.x,n.y+4,92,62,0,c,.95);softE(b,n.x,n.y+4,74,50,0,c,.95);plazaG(b,[n]);DS=DS.filter(d=>dist(d,n)>62&&!E.some(e=>segD(d,e[0],e[1])<17));bgRoads(b,mpId,E);b.restore();
  gxLots=gxLots.filter(p=>dist(p,n)>54&&!E.some(e=>segD(p,e[0],e[1])<17))}
-function renderBG(){bgV++;const mpId=curMap().id;bg.width=W*Q;bg.height=H*Q;const b=bg.getContext('2d');sd=seed;b.setTransform(Q,0,0,Q,0,0);
+function renderBG(){if(GX.ok){renderMap();return}bgV++;const mpId=curMap().id;bg.width=W*Q;bg.height=H*Q;const b=bg.getContext('2d');sd=seed;b.setTransform(Q,0,0,Q,0,0);
  rr(b,6,28,W-12,H-36,36,mpId==='frostland'?'#1e293b':mpId==='caldera'?'#271714':mpId==='archipelago'?'#0c2d48':'#3d2814');
  rr(b,6,18,W-12,H-36,36,mpId==='frostland'?'#334155':mpId==='caldera'?'#451a14':mpId==='archipelago'?'#134063':'#5c3d1e');
  const g=b.createLinearGradient(0,0,W*.85,H);
@@ -1075,10 +1057,10 @@ function calcReg(){rb=[];for(let o=0;o<=17;o++)rb[o]={prod:0,gold:0,atk:0,def:0,
  if(mine>=3)stat.reg3=1}
 function regBonus(o,t){const r=regs[t.reg];if(!r)return 0;const m=N.filter(n=>n.reg===r.id),c=m.filter(n=>n.owner===o).length;return c>=m.length*.6&&c<m.length?18+(m.length-c<=2?15:0):c>0?5:0}
 function drawReg(){x.textAlign='center';x.textBaseline='middle';for(const r of regs){const own=r.own>=0;x.font='bold 40px sans-serif';x.lineWidth=4;x.strokeStyle='rgba(20,12,4,.32)';x.fillStyle=own?COL[r.own]+'99':'rgba(255,250,235,.36)';x.strokeText(r.name,r.x,r.y);x.fillText(r.name,r.x,r.y);x.font='bold 18px sans-serif';x.fillStyle=own?'rgba(255,255,255,.88)':'rgba(255,248,225,.48)';x.fillText((own?'🏆 ':'')+r.txt,r.x,r.y+28)}x.textBaseline='alphabetic'}
-function addRelic(rt){let p,t=0;do{p={x:34+Math.random()*(W-68),y:44+Math.random()*(H-130)};t++}while(t<400&&(N.some(n=>dist(n,p)<60)||(th&&Math.hypot(p.x-W/2,p.y-H/2)<50)));if(t>=400)return;
+function addRelic(rt){let p,t=0;do{p={x:34+Math.random()*(W-68),y:44+Math.random()*(H-130)};t++}while(t<400&&(N.some(n=>dist(n,p)<60*MS)||(th&&Math.hypot(p.x-W/2,p.y-H/2)<50)));if(t>=400)return;
  const rs=['prod','spd','atk','gold','def','cp','heal'],own=N.filter(n=>n.owner>=0),av=own.reduce((a,n)=>a+n.troops,0)/Math.max(1,own.length);
  const rPick=rt||rs[Math.random()*rs.length|0],gdR=RG[rPick]||1;const n={x:p.x,y:p.y,owner:-1,bar:false,kind:'relic',relic:rPick,prot:0,adj:[],lv:gdR>=3?10:gdR===2?7:5,troops:rPick==='dragon'?Math.round(360+av*1.2):rPick==='wonder'?Math.round(280+av):gdR===2?Math.round(160+av*.8):Math.round(95+av*.6)};n.reg=regOf(n);N.push(n);
- const cs=N.filter(m=>m!==n).sort((a,b)=>dist(a,n)-dist(b,n));let k=0;for(const m of cs){if(k>=4||dist(m,n)>380)break;if(edges.some(e=>cross(n,m,e[0],e[1])))continue;link(n,m);k++}if(!k){link(n,cs[0]);k=1}
+ const cs=N.filter(m=>m!==n).sort((a,b)=>dist(a,n)-dist(b,n));let k=0;for(const m of cs){if(k>=4||dist(m,n)>380*MS)break;if(edges.some(e=>cross(n,m,e[0],e[1])))continue;link(n,m);k++}if(!k){link(n,cs[0]);k=1}
  edges.slice(-k).forEach(mkHz);bgAdd(n,edges.slice(-k));calc();fx.push({x:n.x,y:n.y,t:0,c:'#ffd34d',life:.9});msg='🔮 새로운 유적이 발견되었어요!';msgT=4}
 function aiSupply(o){let active=gr.filter(g=>g.o===o&&g.sup).length;if(active>=MAX_SUP_AI)return;
  const fd=frontDist(o),cands=N.filter(n=>n.owner===o&&!touchesEnemy(n,o)).sort((a,b)=>(b.troops/cap(b))-(a.troops/cap(a)));
@@ -1476,7 +1458,7 @@ function castle(n){if(GX.ok){castleG(n);return}curSt=styleOf(n);const r=rad(n),t
  x.textAlign='center';if(n.bar){x.font='14px serif';x.fillText('☠️',n.x-r*1.2,by-h*.8)}
  if(isCap||n.lv>=MAXL){x.font='13px serif';x.fillText('👑',n.x,byTop-22)}
  x.restore()}
-function spawnCar(o){const mine=N.filter(n=>n.owner===o&&n.kind==='castle');if(mine.length<2)return;const a=mine[Math.random()*mine.length|0],pv=reach(a),cand=mine.filter(m=>m!==a&&pv.has(m)&&dist(a,m)>150);if(!cand.length)return;const b=cand[Math.random()*cand.length|0],p=route(a,b);if(!p)return;cars.push({o,x:a.x,y:a.y,path:p,gold:Math.round((60+dist(a,b)*.4+gt/20)*(1+(fac(o).gc||0)+(o===0?PX('gcp'):0))*(curMap().carMult||1)),dx:0,dy:-1})}
+function spawnCar(o){const mine=N.filter(n=>n.owner===o&&n.kind==='castle');if(mine.length<2)return;const a=mine[Math.random()*mine.length|0],pv=reach(a),cand=mine.filter(m=>m!==a&&pv.has(m)&&dist(a,m)>150*MS);if(!cand.length)return;const b=cand[Math.random()*cand.length|0],p=route(a,b);if(!p)return;cars.push({o,x:a.x,y:a.y,path:p,gold:Math.round((60+dist(a,b)/MS*.4+gt/20)*(1+(fac(o).gc||0)+(o===0?PX('gcp'):0))*(curMap().carMult||1)),dx:0,dy:-1})}
 function updCars(dt){for(let i=cars.length-1;i>=0;i--){const c=cars[i],nd=c.path[0];if(!nd||(nd.owner!==c.o&&!fr(c.o,nd.owner))){cars.splice(i,1);continue}
  const d=dist(c,nd),sp=38*dt;if(d<=sp){c.x=nd.x;c.y=nd.y;c.path.shift();if(!c.path.length){gold[c.o]+=c.gold;if(c.o===0){msg='🐂 상단 도착 +'+c.gold+'💰';msgT=2;sfx('cap')}cars.splice(i,1);continue}}else{c.dx=(nd.x-c.x)/d;c.dy=(nd.y-c.y)/d;c.x+=c.dx*sp;c.y+=c.dy*sp}
  for(const g of gr)if(!fr(c.o,g.o)&&dist(g,c)<g.R+8){const v=Math.round(c.gold*.6);gold[g.o]+=v;if(g.o===0){msg='🏴 상단 약탈! +'+v+'💰';msgT=2.5;sfx('cap')}else if(c.o===0){msg='⚠ 내 상단이 약탈당했어요!';msgT=2.5}fx.push({x:c.x,y:c.y,t:0,c:'#ffd34d',life:.6});cars.splice(i,1);break}}}
@@ -1512,7 +1494,7 @@ FAC.length=0;FAC.push(
 {n:'그림자 결사',i:'🥷',tag:'야간암살',ambush:1,evadeArrow:.7,nightAtk:.3,d:'[야간암살] 적 성 화살 70% 회피 · 적진 진격 가속 · 야간 공격 +30% | 약점: 방어 -16%',rb:{spd:.15,def:-.16}},
 {n:'태양의 동맹',i:'☀️',tag:'황금조화',d:'[황금조화] 전 능력 +7% · 행군 회복 +0.2%/초 · 점령 보호 +1초 · 시작 골드 +40',rb:{atk:.07,def:.07,prod:.07,gold:.07,spd:.07,cap:.07},hl:.002,pr:1,stGold:40});
 function autoBar(){for(const t of N.filter(n=>n.bar&&n.prot<=0)){if(gr.some(g=>g.o===0&&g.fin===t))continue;const need=t.troops*defm(t)*1.45+20;let tot=0;const src=[];
- const near=N.filter(n=>n.owner===0&&!n.underSiege&&n.troops>=28&&dist(n,t)<=540).map(n=>({n,r:route(n,t),d:dist(n,t)})).filter(q=>q.r&&q.r.length<=2).sort((a,b)=>a.r.length-b.r.length||a.d-b.d);
+ const near=N.filter(n=>n.owner===0&&!n.underSiege&&n.troops>=28&&dist(n,t)<=540*MS).map(n=>({n,r:route(n,t),d:dist(n,t)})).filter(q=>q.r&&q.r.length<=2).sort((a,b)=>a.r.length-b.r.length||a.d-b.d);
  for(const q of near){const n=q.n;tot+=n.troops*.7*(1+.12*tr(n))*U[tr(n)][1]*.9;src.push(n);if(tot>=need)break}
  if(tot>=need&&src.length){for(const n of src)send(n,t,.7);msg='⚔️ 인접 거점('+src.length+'곳)에서 이민족 성 토벌 출격!';msgT=3}}}
 const PV={},KS={},KSD={
@@ -1819,10 +1801,10 @@ function draw(){LQ.length=0;UQ.length=0;GX.fr++;const z=cam.z,shx=shake>0?(Math.
   for(let i=0;i<22;i++){const ex=(W*.5+Math.sin(TT*1.3+i*1.9)*(40+(i%5)*55)),ey=(H*.5+Math.cos(TT*1.1+i*2.3)*(35+(i%4)*45))-((TT*18+i*17)%36);if(!vis(ex,ey))continue;x.fillStyle=i%2?'rgba(253,224,71,.55)':'rgba(249,115,22,.45)';x.beginPath();x.arc(ex,ey,1.6+(i%2),0,7);x.fill()}
  }else{
   x.fillStyle=mpId==='frostland'?'rgba(255,255,255,.55)':'rgba(224,242,254,.46)';
-  for(let i=0;i<28;i++){const wy=(i*73+TT*22)%H,wx=(mpId==='archipelago'?((i*193+Math.sin(TT*2+i)*14)%W):(i%2?W*.48+Math.sin(wy/135+.8)*105:W*.24+Math.sin(wy/115+2)*60))+Math.sin(TT*4+i)*6;if(vis(wx,wy))x.fillRect(wx-3.5,wy,7,1.6)}
+  for(let i=0;i<28;i++){const wy=(i*73+TT*22)%H,wx=(mpId==='archipelago'?((i*193+Math.sin(TT*2+i)*14)%W):(RV.length?RV[i%RV.length](wy):-99))+Math.sin(TT*4+i)*6;if(vis(wx,wy))x.fillRect(wx-3.5,wy,7,1.6)}
   // Great Wall watchtower beacon fires on continent/frostland
   if(mpId==='continent'||mpId==='frostland'){
-   for(let gi=0;gi<5;gi++){const gx=W*(.12+gi*.14),gy=H*(.16+Math.sin(gx/140)*.055+Math.cos(gx/75)*.025)-6;
+   for(let gi=0;gi<5;gi++){const gx=W*(.12+gi*.14),gy=wallY(gx)-12;
     if(!vis(gx,gy)||N.some(n=>dist(n,{x:gx,y:gy})<45))continue;
     const bp=.5+.5*Math.sin(TT*6+gi*1.7);x.fillStyle='rgba(251,146,60,'+(.28*bp)+')';x.beginPath();x.arc(gx,gy,8+bp*4,0,7);x.fill();x.fillStyle='#fde047';x.beginPath();x.arc(gx,gy,2,0,7);x.fill()}
   }
@@ -1984,7 +1966,7 @@ function gxFlag(q,u,gen){const H=u*(gen?(q.m?3.7:3.2):(2.75)),X=q.X-(gen?u*.5:0)
 /* ---- 거점 치수 ---- */
 const gxStage=n=>{const b=n.blds?n.blds.length:0;return b<6?1:b<16?2:3},GXF=[1.9,2.31,2.72,3.06,3.4],isCapN=n=>n.owner>=0&&capOf[n.owner]===n;
 const gxZ=()=>cam.z<.85?Math.min(1.6,.85/cam.z):1;
-function gxNode(n){const q=gxNode0(n),z=gxZ();if(z!==1){q.u*=z;q.hw*=z}return q}
+function gxNode(n){const q=gxNode0(n),z=gxZ()*1.22;if(z!==1){q.u*=z;q.hw*=z}return q}
 function gxNode0(n){const r=rad(n);if(n.kind==='castle'){if(isCapN(n)){const s=gxStage(n),w=52+r*2.05;return{nm:'k'+(n.bar?9:styleOf(n))+'_'+s,u:w/[0,3.4,4.01,4.62][s],hw:w/2}}const t=Math.min(4,vt(n)),u=16.8+r*.38;return{nm:'c'+(n.bar?9:styleOf(n))+'_'+t,u,hw:u*GXF[t]/2}}
  if(n.relic){const gd=RG[n.relic]||1,w=gd>=3?88:gd===2?68:60;return{nm:'r_'+n.relic,u:w/2.76,hw:w/2}}
  const s=n.lv>=12?2:n.lv>=6?1:0,w=56+s*6;return{nm:'s_'+n.kind+'_'+s,u:w/2.72,hw:w/2}}
@@ -2025,8 +2007,8 @@ const gxLabY=n=>GX.ok?n.y+gxHalf(n)*.66+Math.max(9,11/cam.z)*.75:n.y+rad(n)+Math
 let gxLots=[];
 const segD=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t)};
 const roadD=p=>{let m=1e9;for(const e of edges){const a=e[0],b=e[1];if(Math.min(a.x,b.x)-60>p.x||Math.max(a.x,b.x)+60<p.x||Math.min(a.y,b.y)-60>p.y||Math.max(a.y,b.y)+60<p.y)continue;const d=segD(p,a,b);if(d<m)m=d}return m};
-function gxPlan(bad){gxLots=[];const all=[];for(const n of N){if(n.kind!=='castle')continue;let c=0,s0=((n.x*13+n.y*7)|0)%63/10;for(let i=0;i<26&&c<8;i++){const a=s0+i*2.399,r=50+(i%4)*9+i*.5,p={x:n.x+Math.cos(a)*r,y:n.y+Math.sin(a)*r*.78};
-   if(p.x<36||p.x>W-46||p.y<40||p.y>H-70||bad(p)||roadD(p)<17||N.some(m=>m!==n&&dist(m,p)<54)||all.some(q=>dist(q,p)<25))continue;p.n=n;p.i=c;p.v=(i*7+(n.x|0))%3;c++;all.push(p)}}
+function gxPlan(bad){gxLots=[];const all=[];for(const n of N){if(n.kind!=='castle')continue;let c=0,s0=((n.x*13+n.y*7)|0)%63/10;for(let i=0;i<26&&c<8;i++){const a=s0+i*2.399,r=62+(i%4)*10+i*.6,p={x:n.x+Math.cos(a)*r,y:n.y+Math.sin(a)*r*.78};
+   if(p.x<36||p.x>W-46||p.y<40||p.y>H-70||bad(p)||roadD(p)<17||N.some(m=>m!==n&&dist(m,p)<66)||all.some(q=>dist(q,p)<25))continue;p.n=n;p.i=c;p.v=(i*7+(n.x|0))%3;c++;all.push(p)}}
  all.sort((a,b)=>a.y-b.y);gxLots=all}
 function drawLots(vis){for(const p of gxLots){const n=p.n;if((n.owner<0&&!n.bar)||!vis(p.x,p.y))continue;const cnt=Math.min(8,1+Math.floor(n.lv*.42)+(isCapN(n)?2:0));if(p.i>=cnt)continue;
    if(p._o!==n.owner||p._c===undefined){p._o=n.owner;p._c=TT}const g=Math.min(1,(TT-p._c)*2.2),s=.6+.4*g;
@@ -2087,6 +2069,100 @@ function engage(a,b,c){for(const[g,q,an]of[[a,b,c.ang],[b,a,c.ang+Math.PI]]){if(
  if(!c.keep&&a.eT===gt&&fx.length<260){fx.push({x:c.x,y:c.y,t:0,c:'#fff3b0',life:.45,k:'sw',r:30});for(let i=0;i<8;i++)fx.push({x:c.x+(Math.random()-.5)*26,y:c.y+(Math.random()-.5)*14,t:0,c:'rgba(214,194,152,.75)',life:.8,k:'sh',r:3+Math.random()*4,vx:(Math.random()-.5)*46,vy:-12-Math.random()*14,gy:0});if(a.o===0||b.o===0)sfx('horn',c.x,c.y)}}
 /* 교전 중 이동 배율: 0=완전히 멈춤, 원거리 접촉이면 근접전까지만 전진 */
 function lockSp(g){if(g.free>0)return .6;const e=g.foe;if(!e||g.tier===3||g.tier===6)return 0;const d=dist(g,e);return d>24&&(g.cd||0)>22&&d<(g.cd||0)+4&&((e.x-g.x)*g.dx+(e.y-g.y)*g.dy)>0?.45:0}
+/* ================= 새 지도: 산맥·숲·평야·마을을 하나의 지형 지도에서 만든다 ================= */
+let NP=null,DS=[],tileC={};
+function nzInit(){NP=new Uint8Array(512);const a=[...Array(256).keys()];for(let i=255;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}for(let i=0;i<512;i++)NP[i]=a[i&255]}
+function vn(x0,y0,k){const xi=Math.floor(x0),yi=Math.floor(y0),fx0=x0-xi,fy0=y0-yi,u=fx0*fx0*(3-2*fx0),v=fy0*fy0*(3-2*fy0),h=(a,b)=>NP[(NP[(a+k*37)&255]+b)&255]/255,a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+const fbm=(X,Y,k)=>(vn(X,Y,k)*4+vn(X*2.1,Y*2.1,k+5)*2+vn(X*4.3,Y*4.3,k+11))/7;
+const nzM=(X,Y)=>{const e=Math.min(X,W-X,Y,H-30-Y);return 1-Math.abs(2*fbm(X/620,Y/470,1)-1)+(e<150?(150-e)/150*.09:0)},nzF=(X,Y)=>fbm(X/310,Y/290,2),nzD=(X,Y)=>fbm(X/600,Y/600,3);
+/* 강줄기: 배치·그리기·다리가 모두 이 식을 쓴다 */
+function riverF(mpId){const m=MS;return mpId==='redcliffs'?[y=>W*.35+Math.sin(y/m/140)*75*m,y=>W*.66+Math.sin(y/m/135+1.7)*75*m,y=>W*.5+Math.sin(y/m/110+.5)*55*m]:mpId==='continent'?[y=>W*.46+Math.sin(y/m/145+.8)*115*m+Math.cos(y/m/70)*24*m,y=>W*.22+Math.sin(y/m/115+2.1)*65*m,y=>W*.72+Math.sin(y/m/130+1.4)*70*m]:mpId==='frostland'?[y=>W*.42+Math.sin(y/m/150+.6)*95*m]:[]}
+const rvOn=(mpId,idx,y)=>!(mpId==='continent'&&idx===2&&(y<=H*.22||y>=H*.74));
+const onRiver=(p,mpId,r)=>riverF(mpId).some((f,i)=>rvOn(mpId,i,p.y)&&Math.abs(p.x-f(p.y))<r);
+function blob(b,cx,cy,rx,ry,k){b.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.2832,w=1+.07*Math.sin(a*3+cx)+.05*Math.sin(a*5+cy)+.03*Math.sin(a*8),X=cx+Math.cos(a)*rx*k*w,Y=cy+Math.sin(a)*ry*k*w;i?b.lineTo(X,Y):b.moveTo(X,Y)}b.closePath()}
+function lake(b,cx,cy,rx,ry,cols){for(const[k,c]of cols){b.fillStyle=c;blob(b,cx,cy,rx,ry,k);b.fill()}b.strokeStyle='rgba(255,255,255,.42)';b.lineWidth=1.3;b.setLineDash([14,9,5,11]);blob(b,cx,cy,rx,ry,cols[cols.length-1][0]*1.02);b.stroke();b.setLineDash([])}
+function seaP(b,off){const P0=[.75,0],P1=[.79,.15],P2=[.86,.26],P3=[1,.33];b.beginPath();for(let i=0;i<=46;i++){const t=i/46,u=1-t,q=j=>u*u*u*P0[j]+3*u*u*t*P1[j]+3*u*t*t*P2[j]+t*t*t*P3[j],w=Math.sin(t*23)*9*MS+Math.sin(t*51+1)*4*MS+off,X=q(0)*W+w*.8,Y=q(1)*H-w*.6;i?b.lineTo(X,Y):b.moveTo(X,Y-20);if(i===46)b.lineTo(W+40,Y+10)}b.lineTo(W+40,-20);b.closePath()}
+function waterG(b,mpId){b.save();b.beginPath();b.roundRect(6,6,W-12,H-36,36);b.clip();b.lineCap='round';b.lineJoin='round';const m=MS;
+ if(mpId==='continent'||mpId==='frostland'){const f=mpId==='frostland';for(const[o,c]of f?[[-26,'#dbe6ef'],[-8,'#f8fbfd'],[4,'#7fb3cf'],[26,'#41759b'],[70,'#24507a'],[150,'#183a5e']]:[[-34,'rgba(150,140,80,.55)'],[-22,'#e3d3a0'],[-4,'#f2e6be'],[6,'#7fd0d2'],[24,'#3fa3bd'],[62,'#23769a'],[140,'#17567a']]){b.fillStyle=c;seaP(b,o*m);b.fill()}
+  b.strokeStyle='rgba(255,255,255,.7)';b.lineWidth=2;b.setLineDash([22,10,8,12]);seaP(b,8*m);b.stroke();b.strokeStyle='rgba(255,255,255,.3)';b.lineWidth=1.4;seaP(b,20*m);b.stroke();b.setLineDash([])}
+ const L=[[1.16,'rgba(120,130,70,.5)'],[1.08,'#dccb98'],[1,'#3d94ae'],[.8,'#2c7f9f'],[.52,'#256f92']];
+ if(mpId==='continent')lake(b,W*.74,H*.68,60*m,43*m,L);
+ else if(mpId==='redcliffs')lake(b,W*.5,H*.52,76*m,55*m,L);
+ else if(mpId==='silkroad')for(const[ox,oy,rx,ry]of[[W*.34,H*.42,48,34],[W*.68,H*.62,52,36]])lake(b,ox,oy,rx*m,ry*m,[[1.28,'rgba(122,150,52,.45)'],[1.12,'rgba(110,160,50,.85)'],[.86,'#dcc27e'],[.76,'#38a5b8'],[.55,'#1f86a6'],[.34,'#17708f']]);
+ else if(mpId==='frostland')lake(b,W*.32,H*.64,52*m,37*m,[[1.16,'#f4f8fb'],[1,'#a9d3e6'],[.84,'#c5e4f0'],[.5,'#dbf0f7']]);
+ else if(mpId==='caldera'){const X=W*.5,Y=H*.5;for(const[k,c]of[[1.5,'rgba(20,10,8,.55)'],[1.22,'#2a1712'],[1.02,'#7a1f10'],[.9,'#d9480f'],[.7,'#f97316'],[.42,'#fcc419'],[.2,'#fff3bf']]){b.fillStyle=c;blob(b,X,Y,56*m,45*m,k);b.fill()}}
+ riverF(mpId).forEach((f,idx)=>{const part=mpId==='continent'&&idx===2,y0=part?H*.24:-10,y1=part?H*.72:H,fr0=mpId==='frostland';
+  for(const[w,c]of fr0?[[44,'rgba(120,146,172,.35)'],[37,'#eef4f8'],[28,'#5fa3c6'],[20,'#86c2dc'],[9,'#b9e0ee']]:[[48,'rgba(92,104,46,.45)'],[39,'#cdbb86'],[32,'#2b7894'],[25,'#3a93ae'],[13,'#56aec4']]){b.strokeStyle=c;b.lineWidth=w*m*.86;b.beginPath();for(let y=y0;y<=y1;y+=12)y===y0?b.moveTo(f(y),y):b.lineTo(f(y),y);b.stroke()}
+  b.lineWidth=1.3;for(const s of[-1,1]){b.strokeStyle='rgba(245,253,255,.55)';b.setLineDash([18,10,6,14]);b.beginPath();for(let y=y0;y<=y1;y+=12){const X=f(y)+s*11.6*m;y===y0?b.moveTo(X,y):b.lineTo(X,y)}b.stroke()}b.setLineDash([]);
+  b.strokeStyle='rgba(255,255,255,.3)';b.beginPath();for(let y=y0+20;y<y1;y+=19){const X=f(y)+((y*7)%15-7)*m;b.moveTo(X-6,y);b.quadraticCurveTo(X,y-2.6,X+6,y)}b.stroke()});
+ b.restore()}
+const wallY=X=>H*(.16+Math.sin(X/MS/140)*.055+Math.cos(X/MS/75)*.025);
+function wallG(b,mpId){if(mpId!=='continent'&&mpId!=='frostland')return;const pts=[];for(let X=36;X<W*.74;X+=30)pts.push(wallOk(X,mpId)?{x:X,y:wallY(X)}:null);b.save();b.lineCap='round';b.lineJoin='round';const P=o=>{b.beginPath();let on=0;for(const p of pts){if(!p){on=0;continue}on?b.lineTo(p.x,p.y+o):b.moveTo(p.x,p.y+o);on=1}b.stroke()};
+ b.strokeStyle='rgba(20,14,8,.35)';b.lineWidth=13;P(5);b.strokeStyle='#7d7361';b.lineWidth=10;P(2);b.strokeStyle='#b5aa93';b.lineWidth=8;P(-2);b.strokeStyle='#ddd4bf';b.lineWidth=2.4;b.setLineDash([5,4]);P(-5);P(1);b.setLineDash([]);
+ pts.forEach((p,i)=>{if(!p||i%4)return;b.fillStyle='rgba(0,0,0,.25)';b.beginPath();b.ellipse(p.x+3,p.y+6,12,5,0,0,7);b.fill();rr(b,p.x-8,p.y-15,16,20,1.5,'#8f8571');rr(b,p.x-8,p.y-15,10,20,1.5,'#b9ae97');rr(b,p.x-9.5,p.y-18,19,5,1,'#d6ccb6');b.fillStyle='#4a3a2a';b.fillRect(p.x-2,p.y-9,4,5)});b.restore()}
+const wallOk=(X,mpId)=>{const y=wallY(X);return !N.some(n=>Math.hypot(n.x-X,n.y-y)<62)&&!onRiver({x:X,y},mpId,24*MS)&&roadD({x:X,y})>16};
+/* 땅 빛깔: 낮은 해상도로 칠해 부드럽게 늘린다 */
+function groundG(b,mpId){const c0=11,w=Math.ceil(W/c0),h=Math.ceil(H/c0),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data,hx=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));
+ const P={continent:['#a9b560','#7fa84a','#4d7a37','#94875a'],redcliffs:['#9db65c','#74a548','#467637','#8a8357'],silkroad:['#ecce90','#dcb06a','#c98f49','#b5713a'],frostland:['#f3f7fa','#dfe8ef','#c3d1dd','#a9b9c8'],archipelago:['#2f86ad','#1f6d96','#175a80','#114a6c'],caldera:['#7d5a48','#664538','#4a3029','#38241f']}[mpId].map(hx),oc=mpId==='archipelago',nor=mpId==='continent';
+ for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k+=4){const X=i*c0,Y=j*c0,D0=nzD(X,Y),F=oc?.5:nzF(X,Y),M=oc?0:nzM(X,Y);let t=clamp((D0-.36)/.28,0,1);const a=P[0],q=P[1];let r0=a[0]+(q[0]-a[0])*t,g0=a[1]+(q[1]-a[1])*t,b0=a[2]+(q[2]-a[2])*t;const mix=(p,v)=>{r0+=(p[0]-r0)*v;g0+=(p[1]-g0)*v;b0+=(p[2]-b0)*v};
+  if(oc)mix(P[3],clamp((fbm(X/420,Y/420,7)-.42)*3,0,1));else{mix(P[2],clamp((F-.5)/.12,0,1)*(mpId==='silkroad'?.6:.78));mix(P[3],clamp((M-.84)/.12,0,1)*.8);if(nor)mix([222,228,226],clamp((H*.15-Y)/(H*.11),0,1)*.72)}
+  if(mpId==='caldera'){const c1=Math.abs(fbm(X/230,Y/230,8)-.5),c2=clamp((fbm(X/700,Y/700,9)-.47)*9,0,1);mix([255,122,34],clamp((.012-c1)/.012,0,1)*c2*.9);mix([120,34,14],clamp((.035-c1)/.035,0,1)*c2*.6)}
+  const n=(NP[(i*7+j*131)&511]/255-.5)*7;d[k]=r0+n;d[k+1]=g0+n;d[k+2]=b0+n;d[k+3]=255}
+ g.putImageData(im,0,0);b.imageSmoothingEnabled=true;b.imageSmoothingQuality='high';b.drawImage(c,0,0,w*c0,h*c0)}
+function tileG(b,mpId,a,X0,Y0,X1,Y1){const k=mpId==='silkroad'?'sand':mpId==='frostland'?'snow':mpId==='caldera'?'lava':'grass',t=tileC[k]||(tileC[k]=gxTile(k));b.save();b.beginPath();if(mpId==='archipelago')for(const q of islands){b.moveTo(q.x+q.rx,q.y);b.ellipse(q.x,q.y,q.rx*.97,q.ry*.97,q.ang||0,0,7)}else b.roundRect(6,6,W-12,H-36,36);b.clip();b.globalAlpha=a;b.fillStyle=b.createPattern(t,'repeat');b.fillRect(X0,Y0,X1-X0,Y1-Y0);b.restore()}
+function plazaG(b,L){for(const n of L){const r=rad(n)*1.15+8;b.fillStyle='rgba(30,22,8,.22)';b.beginPath();b.ellipse(n.x,n.y+3,r*1.75,r*1.12,0,0,7);b.fill();b.fillStyle='rgba(204,176,116,.62)';b.beginPath();b.ellipse(n.x,n.y+2,r*1.55,r*.98,0,0,7);b.fill()}}
+function islG(b){for(let i=0;i<150;i++){const X=rnd()*W,Y=rnd()*H,w=35+rnd()*80;b.strokeStyle=i%2?'rgba(190,235,250,.16)':'rgba(125,211,252,.10)';b.lineWidth=1.5;b.beginPath();b.moveTo(X,Y);b.quadraticCurveTo(X+w*.5,Y-6,X+w,Y);b.stroke()}
+ for(const q of islands){b.save();b.translate(q.x,q.y);b.rotate(q.ang||0);const B=(k,c)=>{b.fillStyle=c;blob(b,0,0,q.rx,q.ry,k);b.fill()};B(1.5,'rgba(56,170,196,.22)');B(1.32,'rgba(72,196,206,.32)');B(1.18,'rgba(110,222,214,.5)');b.strokeStyle='rgba(255,255,255,.65)';b.lineWidth=2;b.setLineDash([20,9,7,12]);blob(b,0,0,q.rx,q.ry,1.13);b.stroke();b.setLineDash([]);B(1.1,'#d9c288');B(1.06,'#f3e4b4');const g=b.createRadialGradient(-q.rx*.2,-q.ry*.25,10,0,0,q.rx);g.addColorStop(0,'#9cc95c');g.addColorStop(.65,'#6ea648');g.addColorStop(1,'#4c8538');b.fillStyle=g;b.beginPath();b.ellipse(0,0,q.rx*.98,q.ry*.98,0,0,7);b.fill();b.restore()}}
+/* 장식 하나 그리기: s=[스프라이트,크기,그림자 폭,종류,색] */
+let _shd=null;
+function decD(b,d){if(d.sh){if(!_shd){const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(12,20,6,.62)');q.addColorStop(.55,'rgba(12,20,6,.34)');q.addColorStop(1,'rgba(12,20,6,0)');g.fillStyle=q;g.fillRect(0,0,64,64);_shd=c}b.drawImage(_shd,d.x-d.sh*.86,d.y-d.sh*.4+1.5,d.sh*2,d.sh*.86)}gxS(b,d.at||'P',d.nm,d.x,d.y,d.u,d.c)}
+function scenery(mpId){DS=[];const cs=mpId==='frostland'?'snow':mpId==='caldera'?'lava':mpId==='silkroad'?'sand':'g',oc=mpId==='archipelago',C=10,gw=Math.ceil(W/C)+1,gh=Math.ceil(H/C)+1,RD=new Float32Array(gw*gh).fill(99),ND=new Float32Array(gw*gh).fill(999),OC=new Uint8Array(gw*gh),ix=(X,Y)=>clamp(X/C|0,0,gw-1)+clamp(Y/C|0,0,gh-1)*gw;
+ const stamp=(A,X,Y,R)=>{const a=Math.max(0,(X-R)/C|0),b=Math.min(gw-1,(X+R)/C|0),c=Math.max(0,(Y-R)/C|0),d=Math.min(gh-1,(Y+R)/C|0);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){const q=Math.hypot(i*C+5-X,j*C+5-Y),k=i+j*gw;if(q<A[k])A[k]=q}};
+ for(const[a,b]of edges){const L=dist(a,b),m=Math.ceil(L/12);for(let i=0;i<=m;i++)stamp(RD,a.x+(b.x-a.x)*i/m,a.y+(b.y-a.y)*i/m,70)}for(const n of N)stamp(ND,n.x,n.y,150);
+ const occ=(X,Y,rx,up,dn,v)=>{for(let j=Math.max(0,(Y-up)/C|0);j<=Math.min(gh-1,(Y+dn)/C|0);j++)for(let i=Math.max(0,(X-rx)/C|0);i<=Math.min(gw-1,(X+rx)/C|0);i++)OC[i+j*gw]=v};
+ if(mpId==='continent'||mpId==='frostland')for(let X=36;X<W*.74;X+=10)occ(X,wallY(X),6,24,12,1);
+ const bl=p=>p.x<22||p.x>W-26||p.y<30||p.y>H-52||mapBlocked(p,mpId)||onRiver(p,mpId,27*MS)||(oc&&!islands.some(q=>Math.hypot((p.x-q.x)/q.rx,(p.y-q.y)/q.ry)<.9));
+ gxPlan(bl);for(const q of gxLots)occ(q.x,q.y,20,20,10,1);const add=(X,Y,nm,u,sh,at,c)=>DS.push({x:X,y:Y,nm,u,sh,at,c});
+ // 산맥: 능선값이 높은 곳부터 채워 이어지게
+ const mc=[];for(let Y=60;Y<H-60;Y+=24)for(let X=40;X<W-40;X+=30){const p={x:X+(rnd()-.5)*22,y:Y+(rnd()-.5)*16};p.v=nzM(p.x,p.y);if(p.v>(oc?.93:.872))mc.push(p)}mc.sort((a,b)=>b.v-a.v);let mn=0;const mx=W*H/(oc?90000:mpId==='silkroad'?30000:25000),MT=[];
+ for(const p of mc){if(mn>=mx)break;const s=(25+(p.v-.87)*150+rnd()*9)*(oc?.8:1),k=ix(p.x,p.y);if(ND[k]<72+s*.7||RD[k]<s*.95||RD[ix(p.x,p.y-s*.6)]<s*.7||RD[ix(p.x-s,p.y)]<14||RD[ix(p.x+s,p.y)]<14||bl(p)||bl({x:p.x-s*1.1,y:p.y})||bl({x:p.x+s*1.1,y:p.y})||OC[k]||MT.some(q=>Math.abs(q.x-p.x)<(s+q.u)*.62&&Math.abs(q.y-p.y)<(s+q.u)*.24))continue;
+  mn++;const sn=cs==='snow'||(cs==='g'&&!oc&&(p.y<H*.18||s>44));const v=sn?'snow':cs==='g'?(nzD(p.x,p.y)<.42?'auto':'green'):cs;MT.push({x:p.x,y:p.y,nm:'mt_'+v+(rnd()*4|0),u:s,sh:s*1.7})}
+ for(const m of MT){occ(m.x,m.y,m.u*1.35,m.u*.95,5,1);DS.push(m);for(let i=0;i<2;i++){const X=m.x+(rnd()-.5)*m.u*2.9,Y=m.y+6+rnd()*10,k=ix(X,Y);if(RD[k]>18&&ND[k]>60&&!OC[k]&&!bl({x:X,y:Y}))add(X,Y,(rnd()<.5?'rl_':'rk_')+cs,30,8)}}
+ // 마을: 길가에 집 몇 채와 밭을 한데 모아
+ const roofs=['#b4532a','#7a4a3a','#4f6f8c','#8c6a3a','#a03c34'],vn0=Math.round(W*H/(oc?200000:mpId==='caldera'?620000:cs==='g'?230000:360000));
+ for(let i=0,t=0;i<vn0&&t<vn0*60;t++){const p={x:60+rnd()*(W-120),y:70+rnd()*(H-150)},k=ix(p.x,p.y);if(RD[k]<30||RD[k]>68||ND[k]<95||OC[k]||bl(p)||nzM(p.x,p.y)>.86||DS.some(q=>q.vl&&dist(q,p)<230))continue;i++;const rg=regs[regOf(p)],ar=cs==='snow'?1:cs==='sand'?2:rg?rg.arch:0,rc=roofs[rnd()*5|0],free=(X,Y,r)=>{const q=ix(X,Y);return RD[q]>r&&ND[q]>72&&!OC[q]&&!bl({x:X,y:Y})};
+  const hn=3+(rnd()*4|0);for(let j=0;j<hn;j++){const a=j*2.4+rnd(),r=j?17+j*4:0,X=p.x+Math.cos(a)*r*1.25,Y=p.y+Math.sin(a)*r*.75;if(!free(X,Y,20))continue;DS.push({x:X,y:Y,nm:'hut'+ar,u:25+rnd()*4,sh:19,at:'C',c:rc,vl:1});occ(X,Y,14,14,6,1)}
+  if(cs==='g'){const sx=rnd()<.5?1:-1,fc=2+(rnd()*2|0),fr0=2+(rnd()*2|0),kd=rnd()*3|0;for(let u=0;u<fc;u++)for(let v=0;v<fr0;v++){const X=p.x+sx*(52+u*39),Y=p.y-14+v*20+u*4;if(!free(X,Y,24))continue;DS.push({x:X,y:Y,nm:'field'+((kd+(u+v)%2)%3),u:25,sh:0,fl:1});occ(X,Y,20,12,8,1)}}
+  if(rnd()<.35&&free(p.x,p.y-30,20))add(p.x,p.y-30,cs==='sand'?'obelisk':cs==='snow'?'stupa':'pagoda',cs==='g'?28:27,13,'P',rnd()<.5?'#2f8f83':'#a83a2c')}
+ // 숲: 숲 지도에서 짙은 곳만 빽빽하게, 나머지는 거의 비움
+ const st=19;for(let Y=36;Y<H-56;Y+=st*.8)for(let X=26;X<W-28;X+=st){const p={x:X+(rnd()-.5)*st*.9,y:Y+(rnd()-.5)*st*.7},k=ix(p.x,p.y),R=rnd(),f=rnd();if(OC[k]||RD[k]<17||ND[k]<64)continue;const F=nzF(p.x,p.y),near=p=>{if(mpId!=='silkroad')return 0;return Math.max(0,1-Math.min(Math.hypot(p.x-W*.34,p.y-H*.42),Math.hypot(p.x-W*.68,p.y-H*.62))/(120*MS))};
+  let pr=F>.585?.95:F>.545?.5:F>.52?.12:.012;if(cs==='sand')pr=F>.62?.4:F>.58?.14:.008;if(cs==='lava')pr*=.62;if(oc)pr=F>.5?.6:.16;pr=Math.max(pr,near(p)*.9);if(R>pr||bl(p))continue;
+  const A=fbm(p.x/360,p.y/360,4),B=fbm(p.x/280,p.y/280,6),rg=regs[regOf(p)],bm=rg&&REG_BIOME[rg.name],pp=bm&&bm.prop,z=.92+f*.3;let nm,u=19*z,sh=19;
+  if(cs==='sand')nm=f<.86?'palm':'t1_g',u=(f<.86?27:26)*z,sh=11;
+  else if(oc)nm=f<.5?'palm':f<.75?'tA_g':'tB_g',u=(f<.5?27:18)*z,sh=f<.5?11:18;
+  else if(cs!=='g'||p.y<H*.13)nm=(f<.5?'pA_':f<.82?'pB_':'p1_')+(cs==='g'?'snow':cs),u=(f<.82?19:30)*z,sh=f<.82?18:8;
+  else if(B>.66)nm='bamboo',u=27*z,sh=14;
+  else if(pp==='sakura'&&A>.46&&A<.6)nm=f<.35?'cherry':f<.7?'tA_pink':'tB_pink',u=(f<.35?29:18)*z,sh=16;
+  else if(B<.31)nm=(f<.5?'tA_':'tB_')+'autumn',u=18*z;
+  else if(A<.5)nm=(f<.45?'pA_':f<.8?'pB_':'p1_')+(R*7%1<.6?'deep':'g'),u=(f<.8?19:30)*z,sh=f<.8?18:8;
+  else nm=f<.42?'tA_g':f<.8?'tB_g':'t1_g',u=(f<.8?18.5:29)*z,sh=f<.8?18:9;
+  add(p.x,p.y,nm,u,sh)}
+ // 드문드문 눈에 띄는 것
+ const lm=cs==='sand'?['mesa','mesa','mesa','ruin','obelisk','hm_sand','hl_sand','hm_sand']:cs==='snow'?['stupa','iceberg','hl_snow','hm_snow','ruin']:cs==='lava'?['lava','lava','fire','mesa','ruin','hl_lava']:oc?['lighthouse','ruin','hl_g']:['pagoda','ruin','hl_g','hm_g','hl_g','stupa'],lu={mesa:36,ruin:32,obelisk:28,stupa:28,iceberg:30,lava:32,fire:26,lighthouse:28,pagoda:28},ln=W*H/(cs==='g'?170000:cs==='sand'?62000:80000);
+ for(let i=0,t=0;i<ln&&t<ln*20;t++){const X=40+rnd()*(W-80),Y=50+rnd()*(H-120),k=ix(X,Y);if(OC[k]||RD[k]<26||ND[k]<74||bl({x:X,y:Y})||nzF(X,Y)>.56)continue;i++;const nm=lm[rnd()*lm.length|0];add(X,Y,nm,(lu[nm]||20)*(.9+rnd()*.35),16,'P',nm==='pagoda'?(rnd()<.5?'#2f8f83':'#a83a2c'):undefined);occ(X,Y,40,34,20,1)}
+ for(let i=0;i<W*H/42000;i++){const X=30+rnd()*(W-60),Y=40+rnd()*(H-100),k=ix(X,Y);if(!OC[k]&&RD[k]>16&&ND[k]>56&&!bl({x:X,y:Y}))add(X,Y,(rnd()<.6?'rk_':'rl_')+cs,30,7)}
+ // 배
+ const sh=(X,Y)=>DS.push({x:X,y:Y,nm:'ship'+(rnd()*2|0),u:24,sh:0});if(oc)for(let i=0;i<26;i++){const X=40+rnd()*(W-80),Y=50+rnd()*(H-110);if(!islands.some(q=>Math.hypot((X-q.x)/q.rx,(Y-q.y)/q.ry)<1.3)&&RD[ix(X,Y)]>40)sh(X,Y)}
+ riverF(mpId).forEach((f,i)=>{if(cs!=='g')return;for(let j=0;j<5;j++){const Y=H*(.1+rnd()*.8);if(rvOn(mpId,i,Y+20)&&rvOn(mpId,i,Y-60)&&RD[ix(f(Y),Y)]>45)sh(f(Y),Y+6)}});
+ if(mpId==='continent')for(let i=0;i<9;i++)sh(W*(.86+rnd()*.12),H*(.03+rnd()*.17));
+ DS.sort((a,b)=>(b.fl||0)-(a.fl||0)||a.y-b.y)}
+function renderMap(){bgV++;const mpId=curMap().id;bg.width=W*Q;bg.height=H*Q;const b=bg.getContext('2d');sd=seed;nzInit();b.setTransform(Q,0,0,Q,0,0);RV=riverF(mpId);
+ rr(b,6,20,W-12,H-36,36,mpId==='frostland'?'#334155':mpId==='caldera'?'#2b120e':mpId==='archipelago'?'#0c2d48':'#4a3018');
+ b.save();b.beginPath();b.roundRect(6,6,W-12,H-36,36);b.clip();groundG(b,mpId);if(mpId==='archipelago')islG(b);else{b.globalAlpha=.42;drawRegBG(b);b.globalAlpha=1}tileG(b,mpId,.6,0,0,W,H);b.restore();
+ waterG(b,mpId);plazaG(b,N);bgRoads(b,mpId,edges);wallG(b,mpId);scenery(mpId);for(const d of DS)decD(b,d);
+ b.strokeStyle='rgba(255,235,175,.5)';b.lineWidth=4;b.beginPath();b.roundRect(10,10,W-20,H-44,32);b.stroke();b.strokeStyle='rgba(70,40,14,.45)';b.lineWidth=1.6;b.beginPath();b.roundRect(16,16,W-32,H-56,28);b.stroke()}
+/* 가까이 볼 때는 보이는 부분만 원본 해상도로 다시 그린다 */
+function crispG(X0,Y0,X1,Y1){const mpId=curMap().id,v=(X,Y,m)=>X>X0-m&&X<X1+m&&Y>Y0-m&&Y<Y1+m;tileG(x,mpId,.55,X0,Y0,X1,Y1);waterG(x,mpId);plazaG(x,N.filter(n=>v(n.x,n.y,60)));bgRoads(x,mpId,edges.filter(([a,b])=>Math.max(a.x,b.x)>X0&&Math.min(a.x,b.x)<X1&&Math.max(a.y,b.y)>Y0&&Math.min(a.y,b.y)<Y1));wallG(x,mpId);for(const d of DS)if(d.x>X0-70&&d.x<X1+70&&d.y>Y0-10&&d.y<Y1+90)decD(x,d)}
 /* ---- 정확한 손실 집계 + 전사자 ---- */
 let CORP=[];
 function lossTick(o,was,now,dt,X,Y,col,nm,cc,spr){const l=was-now;if(l>0){o.ls=(o.ls||0)+l;o.cs=(o.cs||0)+l;o.rt=(o.rt||0)*(1-dt*1.6)+l*1.6}else o.rt=(o.rt||0)*(1-dt*1.6);
@@ -2513,7 +2589,7 @@ function hrTick(dt){if(!HO.length)return;for(const h of HO){const q=h.g||h.n;if(
  if(ch)hrCalc();
  if((hrAi-=dt2)<=0){hrAi=9;for(let o=1;o<=cfg.ai;o++){if(dead[o])continue;const mine=hOf(o),cn=N.filter(n=>n.owner===o).length;if(!cn)continue;
    if(mine.length<Math.min(5,1+Math.floor(cn/5))&&Math.random()<.35){const c=HO.filter(h=>h.o<0&&!hD(h).sp.startsWith('m')&&hCost(h,mine.length)*1.25<gold[o]).sort(()=>Math.random()-.5)[0];if(c){gold[o]-=hCost(c,mine.length);c.o=o;c.n=hrHome(o);c.lv=Math.max(c.lv,1+Math.floor(gt/240));c.md=trt(o)===2&&Math.random()<.5?'def':'atk';hrCalc()}}
-   for(const h of mine){if(!h.n||h.n.underSiege||touchesEnemy(h.n,o)||Math.random()<.4)continue;const t=N.filter(n=>n.owner===o&&n!==h.n&&touchesEnemy(n,o)&&!n._hl).sort((a,b)=>b.troops-a.troops)[0];if(t){h.mv={n:t,t:gt+3+dist(h.n,t)/85};h.n=null;hrCalc()}}}}}
+   for(const h of mine){if(!h.n||h.n.underSiege||touchesEnemy(h.n,o)||Math.random()<.4)continue;const t=N.filter(n=>n.owner===o&&n!==h.n&&touchesEnemy(n,o)&&!n._hl).sort((a,b)=>b.troops-a.troops)[0];if(t){h.mv={n:t,t:gt+3+dist(h.n,t)/MS/85};h.n=null;hrCalc()}}}}}
 const hCost=(h,own)=>Math.round(({4:300,5:600,6:1250}[hD(h).t]*(hD(h).sp.startsWith('m')?1.6:1))*(1+.28*Math.max(0,own-1))*(1+gt/1500)/10)*10;
 function tavRoll(){const p=HO.filter(h=>h.o<0),l=[];while(l.length<3&&p.length){let s=0;const w=p.map(h=>s+={4:1,5:.7,6:.28}[hD(h).t]),r=Math.random()*s,i=w.findIndex(v=>v>=r);l.push(p.splice(i,1)[0].id)}tav={l,t:gt+90}}
 function heroPic(c,h,col){const g=c.getContext('2d'),d=hD(h);c.width=c.height=132;const bgx=g.createRadialGradient(66,50,8,66,66,92);bgx.addColorStop(0,HCOL[d.t]);bgx.addColorStop(1,'#1c120a');g.fillStyle=bgx;g.fillRect(0,0,132,132);if(!GX.ok)return;const M4=d.sp[0]==='m',ty=+d.sp[1],mt=M4||ty===4||ty>=7;gxU(g,M4?'M':'G',d.sp,.75,.66,0,mt?54:62,mt?188:150,mt?58:62,col)}
@@ -2561,7 +2637,7 @@ function cmdMenu(){const l=multiSel.length>1?multiSel.filter(n=>n.owner===0):sel
  const go=document.createElement('button');go.className='okb';go.textContent=d.k==='sup'?'🎯 보급받을 내 성 고르기':'🎯 공격할 성 고르기';go.onclick=()=>{pick={k:'cmd',l,d:{...d}};closeOv();msg='🎯 지도에서 목표 성을 눌러 주세요';msgT=8};L.append(go);
  if(l.some(n=>n.cmd)){const b=document.createElement('button');b.textContent='🗑 명령 해제';b.onclick=()=>{l.forEach(n=>n.cmd=null);closeOv();msg='📌 자동 명령을 해제했어요';msgT=2};L.append(b)}const c=document.createElement('button');c.textContent='닫기';c.onclick=closeOv;L.append(c)}
 cmdDraft.win=true;
-function pickDone(n){const p=pick;if(!n){msg='목표가 없는 곳이에요. 취소하려면 ❌ 해제를 눌러 주세요';msgT=2.5;return}if(p.k==='hero'){const h=p.h;if(n.owner!==0){msg='내 성만 고를 수 있어요';msgT=2;return}pick=null;if(!h.n||h.o!==0||h.n===n)return;h.mv={n,t:gt+2+dist(h.n,n)/110};h.n=null;hrCalc();msg='🚶 '+hTag(h)+' → '+(n.name||'거점')+' ('+Math.ceil(h.mv.t-gt)+'초)';msgT=2.5;return}
+function pickDone(n){const p=pick;if(!n){msg='목표가 없는 곳이에요. 취소하려면 ❌ 해제를 눌러 주세요';msgT=2.5;return}if(p.k==='hero'){const h=p.h;if(n.owner!==0){msg='내 성만 고를 수 있어요';msgT=2;return}pick=null;if(!h.n||h.o!==0||h.n===n)return;h.mv={n,t:gt+2+dist(h.n,n)/MS/110};h.n=null;hrCalc();msg='🚶 '+hTag(h)+' → '+(n.name||'거점')+' ('+Math.ceil(h.mv.t-gt)+'초)';msgT=2.5;return}
  const own=fr(0,n.owner);if(p.d.k==='sup'&&!own){msg='보급은 내 성에만 할 수 있어요';msgT=2;return}if(p.d.k==='atk'&&own){msg='공격할 적·중립 성을 골라 주세요';msgT=2;return}pick=null;const ok=p.l.filter(m=>m.owner===0&&m!==n&&route(m,n));for(const m of ok)m.cmd={k:p.d.k,t:n,th:p.d.th,win:p.d.win};multiSel=[];msg=ok.length?'📌 '+ok.length+'개 성에 명령 완료: '+(p.d.k==='sup'?'계속 보급':'조건 공격')+' → '+(n.name||'목표'):'❌ 그 성까지 가는 길이 없어요';msgT=3}
 function drawCmd(){let a=null;for(const n of N)if(n.cmd&&n.owner===0&&n.cmd.t)(a||(a=[])).push(n);if(!a)return;x.lineWidth=Math.max(2,2.2/cam.z);x.setLineDash([2,9]);x.lineDashOffset=-TT*22;for(const n of a){const t=n.cmd.t,c=n.cmd.k==='sup'?'#7dd3fc':'#fb923c',mx=(n.x+t.x)/2,my=(n.y+t.y)/2-dist(n,t)*.14;x.strokeStyle=c;x.beginPath();x.moveTo(n.x,n.y);x.quadraticCurveTo(mx,my,t.x,t.y);x.stroke()}x.setLineDash([]);x.lineDashOffset=0}
 /* ================= 외교: 휴전 · 조공 · 공동 공격 ================= */
@@ -2650,7 +2726,7 @@ $('bCmd').onclick=cmdMenu;
 const SAVE='cc_save1';let svT=0;
 function saveGame(){if(!run||!N.length||N.every(n=>n.owner!==0))return false;const nm=new Map(N.map((n,i)=>[n,i])),gm0=new Map(gr.map((g,i)=>[g,i]));
  const enc=(v,top)=>{if(typeof v==='number')return isFinite(v)?Math.round(v*1e3)/1e3:0;if(v===null||v===undefined||typeof v!=='object')return typeof v==='function'?undefined:v;if(!top){if(nm.has(v))return{$n:nm.get(v)};if(gm0.has(v))return{$g:gm0.get(v)};if(v.adj||v.hist)return null}if(Array.isArray(v))return Array.from(v,q=>{const r=enc(q);return r===undefined?null:r});if(Object.getPrototypeOf(v)!==Object.prototype)return undefined;const o={};for(const k in v){if(k[0]==='_'||k==='aimG'||k==='trail')continue;const r=enc(v[k]);if(r!==undefined)o[k]=r}if(v.trail)o.trail=v.trail.slice(0,40).map(p=>({x:Math.round(p.x),y:Math.round(p.y)}));return o};
- const A={gold,ais,al,aexp,aexpPair,rev,dead,capOf,morale,ev,evT,dom,bt2,th,seed,gt,barT,supT,altick,ldrOn,mass,auto,islands,unifyPrompted,stat,items,bldT,regs,misT,era,hegem,pol,polPend,season,shr,wOwn,wHold,facId,tech,techQ,rs,autoUp,AB,coCool,coBase,pactT,coT,coTgt,allyLd,cfg,W,H,Q,ratio,speed,mobEvT,HO,tav,TRU,REL,DCD,HIST,EVL,envT},o={v:1,at:Date.now(),N:N.map(n=>enc(n,1)),gr:gr.map(g=>enc(g,1)),edges:edges.map(e=>enc(e)),NM:NM.slice(),gens:Array.from(gens,l=>(l||[]).map(g=>GEN.indexOf(g))),cam:{x:cam.x,y:cam.y,z:cam.z},S:enc(A,1)};
+ const A={gold,ais,al,aexp,aexpPair,rev,dead,capOf,morale,ev,evT,dom,bt2,th,seed,gt,barT,supT,altick,ldrOn,mass,auto,islands,unifyPrompted,stat,items,bldT,regs,misT,era,hegem,pol,polPend,season,shr,wOwn,wHold,facId,tech,techQ,rs,autoUp,AB,coCool,coBase,pactT,coT,coTgt,allyLd,cfg,W,H,Q,MS,ratio,speed,mobEvT,HO,tav,TRU,REL,DCD,HIST,EVL,envT},o={v:1,at:Date.now(),N:N.map(n=>enc(n,1)),gr:gr.map(g=>enc(g,1)),edges:edges.map(e=>enc(e)),NM:NM.slice(),gens:Array.from(gens,l=>(l||[]).map(g=>GEN.indexOf(g))),cam:{x:cam.x,y:cam.y,z:cam.z},S:enc(A,1)};
  try{localStorage.setItem(SAVE,JSON.stringify(o));return true}catch(e){return false}}
 const dropSave=()=>{try{localStorage.removeItem(SAVE)}catch(e){}};
 function peekSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.v===1&&o.N&&o.N.length?o:null}catch(e){return null}}
@@ -2658,7 +2734,7 @@ function loadGame(){const o=peekSave();if(!o)return false;try{
  const n1=o.N.map(()=>({})),g1=o.gr.map(()=>({})),dec=v=>{if(v===null||typeof v!=='object')return v;if(Array.isArray(v))return v.map(dec);if(v.$n!==undefined)return n1[v.$n];if(v.$g!==undefined)return g1[v.$g];const r={};for(const k in v)r[k]=dec(v[k]);return r};
  o.N.forEach((q,i)=>Object.assign(n1[i],dec(q)));o.gr.forEach((q,i)=>Object.assign(g1[i],dec(q)));const S=dec(o.S);
  Object.assign(cfg,S.cfg);newGameReset();
- ({gold,ais,al,aexp,aexpPair,rev,dead,capOf,morale,ev,evT,dom,bt2,th,seed,gt,barT,supT,altick,ldrOn,mass,auto,islands,unifyPrompted,stat,items,bldT,regs,misT,era,hegem,pol,polPend,season,shr,wOwn,wHold,facId,tech,techQ,rs,autoUp,AB,coCool,coBase,pactT,coT,coTgt,allyLd,W,H,Q,ratio,speed,mobEvT}=S);
+ ({gold,ais,al,aexp,aexpPair,rev,dead,capOf,morale,ev,evT,dom,bt2,th,seed,gt,barT,supT,altick,ldrOn,mass,auto,islands,unifyPrompted,stat,items,bldT,regs,misT,era,hegem,pol,polPend,season,shr,wOwn,wHold,facId,tech,techQ,rs,autoUp,AB,coCool,coBase,pactT,coT,coTgt,allyLd,W,H,Q,ratio,speed,mobEvT}=S);MS=S.MS||1;
  N=n1;gr=g1.filter(g=>g.to&&g.path);edges=dec(o.edges);o.NM.forEach((q,i)=>{NM[i]=q});gens=o.gens.map(l=>l.map(i=>GEN[i]).filter(Boolean));
  HO=S.HO||[];tav=S.tav||{l:[],t:0};TRU=S.TRU||[];REL=S.REL||[];DCD=S.DCD||[];HIST=S.HIST||[];EVL=S.EVL||[];envT=S.envT||90;pick=null;tutGo(-1);if(HO.length)hrCalc();else hrInit();
  lastPts=0;resize();calc();renderBG();Object.assign(cam,o.cam);clampCam();$('bR').textContent=Math.round(ratio*100)+'%';$('bS').textContent=speed+'x';return true}catch(e){console.error('load',e);dropSave();return false}}
