@@ -948,7 +948,7 @@ MJ.Renderer = function (canvas, opt) {
   function shotHit(x, y, piece, tier) {
     if (!SH || !cam3OK()) return; if (V3) V3.follow = null; wind = null;
     const F = MJ.CamFX, p = project(x, y), col = auraOf(piece.s); kick = { t0: performance.now(), a: Math.random() * 6.28, p: tier >= 3 ? 15 : tier === 2 ? 10 : 5 };
-    if (F) { if (tier >= 2) try { MJ.Audio.play('glass', { vol: tier === 3 ? 0.4 : 0.26, rate: 1 + Math.random() * 0.15 }); } catch (e) {} if (tier >= 2) F.crack(canvas.parentElement, p[0], p[1], cell * (tier === 3 ? 7.5 : 5), col, SH.t); if (SH.up) F.word(canvas.parentElement, '대이변!'); else if (SH.n >= 3) F.word(canvas.parentElement, SH.n + '연속 격파!'); }
+    if (F) { if (tier >= 2 && !(MJ.Ground && !MJ.Ground.rocky())) try { MJ.Audio.play('glass', { vol: tier === 3 ? 0.4 : 0.26, rate: 1 + Math.random() * 0.15 }); } catch (e) {} if (tier >= 2) { const G = MJ.Ground, q = G && G.pick((skinFor(piece) || {}).id, piece.t), im = q ? G.lens(q.k, q.c) : undefined; if (im !== null) F.crack(canvas.parentElement, p[0], p[1], cell * (tier === 3 ? 7.5 : 5), im); } if (SH.up) F.word(canvas.parentElement, '대이변!'); else if (SH.n >= 3) F.word(canvas.parentElement, SH.n + '연속 격파!'); }
     signature(x, y, piece, col, tier);
     if (SH.bullet && V3) { V3.spin = { t0: performance.now(), dur: SH.up ? 1050 : 850, from: V3.rz, dir: SH.dir }; V3.trx = 0.92; V3.k = 9; aim(x, y, 1.85); cine.fast = true; slowmo(0.05, SH.up ? 1.05 : 0.85); try { MJ.Audio.play('whoosh', { vol: 0.5, rate: 0.6 }); MJ.Audio.play('heart', { vol: 0.75 }); MJ.Audio.play('warp', { vol: 0.25, rate: 0.7 }); } catch (e) {} }
   }
@@ -1309,6 +1309,7 @@ MJ.Renderer = function (canvas, opt) {
   /* 타격 순간 섬광 + 파편 */
   const myFx = k => { const L0 = MJ.Store.get().loadout || {}; return L0[k]; };   // 효과 꾸미기는 내 화면 설정
   function fxImpact(x, y, side, piece) {
+    if (MJ.Ground) { const k0 = piece && skinFor(piece); MJ.Ground.mark(k0 ? { id: k0.id, t: piece.t } : null); }   // v4.76 이번 공격의 컨셉
     if (cine && !cine.done) impactFrame(lb > 0.3);
     const tierI = cine && !cine.done ? (lb > 0.3 ? 3 : 2) : 1, colI = (MJ.CONFIG.sides[side] || {}).aura || '#fff';
     if (MJ.VFX) MJ.VFX.impact(x, y, colI, tierI, cell, self);
@@ -1802,9 +1803,10 @@ MJ.Renderer = function (canvas, opt) {
     else if (DU) { DU = null; fxG = fxPlain; glowC.style.visibility = 'hidden'; glowC._on = false; }
   }
   /* 확대 장면: 판을 살짝 어둡게(밝은 판일수록 더), 판 바깥엔 공격하는 스킨의 풍경 */
+  this.luma = () => { if (lumK !== bgGen && bgCache) { lumK = bgGen; lum = MJ.Glow.luma(bgCache); } return lum; };   // 판 그림의 밝기 0~1
   function stageStep() {
     if (!ST) return; const act = MJ.Glow.on() && !!(cine && !cine.done);
-    if (lumK !== bgGen && bgCache) { lumK = bgGen; lum = MJ.Glow.luma(bgCache); }
+    self.luma();
     const dv = act ? 0.42 + lum * 0.24 : 0; ST.dim(dv); if (glowC) { const m = lum * (1 - dv * 0.6) < 0.4 ? 'plus-lighter' : 'normal'; if (glowC._m !== m) { glowC._m = m; glowC.style.mixBlendMode = m; } }
     ST.sky(MJ.Glow.on() && !!V3 && Math.abs(V3.rx) > 0.02, SH && SH.skin, V3 ? V3.rx : 0, V3 ? V3.rz : 0);
   }
@@ -1840,7 +1842,7 @@ MJ.Renderer = function (canvas, opt) {
     const keep = g; g = ag;
     try {
       if (still === 'glow') { seasonGlow(S, now); return; }
-      if (S.lastMove && S.board[S.lastMove.to]) drawLastPath(S.lastMove, S.board[S.lastMove.to], now); drawCheckWarn(S, now);
+      if (MJ.Ground) MJ.Ground.draw(self, g, now, cell); if (S.lastMove && S.board[S.lastMove.to]) drawLastPath(S.lastMove, S.board[S.lastMove.to], now); drawCheckWarn(S, now);
       if (MJ.GFX) MJ.GFX.under(self, g, d, now, W, H, cell, S); if (MJ.GFX3) MJ.GFX3.under(self, g, d, now, W, H, cell, S); if (MJ.VFX) MJ.VFX.under(self, g, d, now, W, H, cell, S);
       if (MJ.Zodiac) MJ.Zodiac.under(self, g, d, now, W, H, cell, S); if (MJ.SkinFX) MJ.SkinFX.under(self, g, d, now, W, H, cell, S); if (MJ.ThemeFX) MJ.ThemeFX.under(self, g, d, now, W, H, cell, S, 'act');
       seasonGlow(S, now);
@@ -1936,6 +1938,7 @@ MJ.Renderer = function (canvas, opt) {
     if (!MJ.LITE && !(active || LAY)) ambient(g, dt, now, S);   // 파티클 · v4.44 장기판 전용 효과 · v4.42 명절 장식 · 스킨 바닥 효과
     const blm = !LAY && MJ.Bloom && canvas.id === 'gameCanvas' && !intro && !!((MJ.GFX4 && MJ.GFX4.busy(self, 1)) || fxList.length || flashA > 0.01 || (MJ.GFX && MJ.GFX.busy(self) && S.checkIdx < 0) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busyHard()));
     if (blm) MJ.Bloom.before(canvas);   // v4.54 이 뒤로 더해지는 빛만 번짐
+    if (MJ.Ground) MJ.Ground.draw(self, g, now, cell);   // v4.76 바닥 여운 (다른 이펙트보다 아래)
     MJ.Effects.step(fxList, g, dt);
     if (MJ.GFX) MJ.GFX.under(self, g, dt, now, W, H, cell, S);   // v4.27 극한 그래픽 (광원·그림자·하늘·장군선·불꽃놀이)
     if (MJ.GFX3) MJ.GFX3.under(self, g, dt, now, W, H, cell, S);   // v4.53 고르기·놓기 연출

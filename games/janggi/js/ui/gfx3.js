@@ -63,6 +63,7 @@ MJ.GFX3 = (function () {
   const EMBER = { scorch: '#ff7a2a', bolt: null, rune: null, curse: '#b060ff', frost: '#bfeaff' };
   /* 잡은 순간 (game.js impact): 자국 + 자국 소리 */
   function capture(rd, m, piece, side, L, check) {
+    if (MJ.Ground) { MJ.Ground.capture(rd, m, piece, side, L, check); return; }   // v4.76 자국은 컨셉별 여운(ground.js)이 맡음
     if (!on() || set().scars === false) return;
     const id = MJ.ThemeFX && MJ.ThemeFX.skinOf ? MJ.ThemeFX.skinOf(L, side, piece.t) : null, big = 'RCHK'.includes(piece.t) || m.cap.t === 'R' || check;
     if (!big && m.cap.t === 'P') return;
@@ -184,7 +185,7 @@ MJ.GFX3 = (function () {
     g.restore();
   }
   function busy(rd) { const S = states.get(rd); return !!(S && (S.lights.length || S.warp || S.bits.length)); }
-  function reset(rd) { const S = states.get(rd); if (S) { S.scars.length = S.lights.length = S.bits.length = 0; S.warp = null; S.sel = -1; S.tg = null; } }
+  function reset(rd) { if (MJ.Ground) MJ.Ground.reset(rd); const S = states.get(rd); if (S) { S.scars.length = S.lights.length = S.bits.length = 0; S.warp = null; S.sel = -1; S.tg = null; } }
   function rewind(rd, i) { const S = states.get(rd); if (S) S.scars = S.scars.filter(q => q.i !== i); }
   return { matOf, capture, impact, amb, under, rim, warp, lift, place, busy, reset, rewind, warping: rd => { const S = states.get(rd); return !!(S && S.warp); }, _st: st, _scar: scarImg };
 })();

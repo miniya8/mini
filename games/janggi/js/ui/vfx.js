@@ -83,7 +83,7 @@ MJ.VFX = (function () {
     const S = st(rd), L = lite() ? 0.5 : 1;
     S.waves.push({ x, y, t: 0, life: 0.5, r0: cell * 0.2, r1: cell * (1.1 + tier * 0.35), col, w: cell * 0.09 });
     S.waves.push({ x, y, t: -0.08, life: 0.6, r0: cell * 0.1, r1: cell * (0.8 + tier * 0.3), col, w: cell * 0.06 });
-    if (tier >= 2) { const dn = Math.floor(R() * 4), ds = cell * (0.9 + tier * 0.25), dr = R() * 6.3; S.decals.push({ x, y: y + cell * 0.12, t: 0, life: 6 + tier, n: dn, s: ds, rot: dr });
+    if (tier >= 2 && !(MJ.Ground && !MJ.Ground.rocky())) { const dn = Math.floor(R() * 4), ds = cell * (0.9 + tier * 0.25), dr = R() * 6.3; S.decals.push({ x, y: y + cell * 0.12, t: 0, life: 6 + tier, n: dn, s: ds, rot: dr });
       if (MJ.Store.get().settings.gfx !== 'normal') S.hot.push({ x, y: y + cell * 0.12, t: 0, life: tier >= 3 ? 3.2 : 1.8, n: dn, s: ds, rot: dr }); }
     if (S.hot.length > 4) S.hot.shift();
     // v4.27 불똥 줄기: 속도 방향으로 늘어난 빛줄 (L 적용)

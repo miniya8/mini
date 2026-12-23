@@ -101,7 +101,7 @@ MJ.Preload = (function () {
   }
 
   /* ---------- 1) 대국 전 준비 ---------- */
-  const FX = ['fx_boom', 'fx_smoke', 'fx_flame', 'fx_pack5', 'fx_pack6', 'fx_tex', 'env_props'].map(n => 'assets/images/ui/' + n + '.webp');
+  const FX = ['fx_boom', 'fx_smoke', 'fx_flame', 'fx_pack5', 'fx_pack6', 'fx_tex', 'fx_ground', 'env_props'].map(n => 'assets/images/ui/' + n + '.webp');
   function job(Ls, boards) {
     const A = MJ.Assets, set = new Set();
     Ls.forEach(L => L && A.sheetsOf(L).forEach(p => set.add(p)));

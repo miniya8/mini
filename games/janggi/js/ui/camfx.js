@@ -49,8 +49,8 @@ MJ.CamFX = (function () {
       ray.forEach((pt, k) => { pt.forEach((p, i) => { if (i) seg(pt[i - 1], p, 3.4 * (1 - i / pt.length) + 0.7, 1 - i / pt.length * 0.7); const o = ray[(k + 1) % 13][i]; if (o && i && i < 5 && R() < 0.62) seg(p, o, 1.1, 0.6 - i * 0.09); }); }); CR.push(c); return c; }
     return CR[(R() * 3) | 0];
   }
-  function crack(w, x, y, s) {
-    if (!w) return; const m = crackImg(), c = document.createElement('canvas'); c.className = 'ccrack'; c.width = c.height = 512; c.getContext('2d').drawImage(m, 0, 0); Object.assign(c.style, { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px' }); w.appendChild(c); const a0 = R() * 360;
+  function crack(w, x, y, s, img) {   // v4.76 img: 컨셉에 맞게 화면에 튀는 것 (없으면 유리 금)
+    if (!w) return; const m = img || crackImg(), c = document.createElement('canvas'); c.className = 'ccrack'; c.width = c.height = 512; c.getContext('2d').drawImage(m, 0, 0); Object.assign(c.style, { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px' }); w.appendChild(c); const a0 = R() * 360;
     c.animate([{ transform: `rotate(${a0}deg) scale(.2)`, opacity: 1, easing: 'cubic-bezier(.1,.9,.2,1)' }, { transform: `rotate(${a0}deg) scale(1)`, opacity: 0.9, offset: 0.14 }, { transform: `rotate(${a0}deg) scale(1.02)`, opacity: 0.75, offset: 0.55 }, { transform: `rotate(${a0}deg) scale(1.1)`, opacity: 0 }], { duration: 850, fill: 'both' }); setTimeout(() => { c.remove(); c.width = 0; }, 880);
   }
   function word(w, txt) {
