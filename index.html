@@ -12,7 +12,7 @@
     크리스마스 화면과 음악은 assets/hub 폴더에 있음 (평소 그림은 assets/hub/base, 핸드폰용은 이름 끝이 -m)
     크리스마스 화면 : 12월 1일 ~ 12월 31일 자동 적용. 주소 뒤에 ?season=xmas 또는 ?season=none 을 붙이면 미리보기
     사용한 자료
-    - 축제장 영상, 전구 간판, 게임 부스 6종, 풍선, 커튼 : 이 사이트를 위해 직접 만든 3D 렌더링
+    - 축제장 영상, 전구 간판, 게임 부스 7종, 풍선, 커튼 : 이 사이트를 위해 직접 만든 3D 렌더링
     - 렌더링에 쓴 돌바닥/나무/성벽 재질, 회전목마 말 모형 : Poly Haven (CC0, polyhaven.com)
     - 작은 3D 아이콘 : Microsoft Fluent Emoji (MIT License, Copyright (c) Microsoft Corporation)
     - 빛/불꽃 이펙트 : Kenney Particle Pack (CC0, www.kenney.nl)
@@ -20,7 +20,7 @@
     - 방명록 연결 : MQTT.js (MIT License, github.com/mqttjs/MQTT.js)
     - 간판 글꼴 : Jua (SIL Open Font License)
   -->
-  <meta name="description" content="장기, 땅따먹기, 핀볼, 디펜스까지! 원하는 게임을 골라 즐기는 세미니의 페스티벌 놀이터">
+  <meta name="description" content="RPG, 장기, 땅따먹기, 핀볼, 디펜스까지! 원하는 게임을 골라 즐기는 세미니의 페스티벌 놀이터">
   <meta property="og:title" content="세미니의 페스티벌 놀이터">
   <meta property="og:description" content="원하는 게임을 골라 축제를 즐겨보세요!">
   <link rel="icon" href="assets/hub/icon-192.png">
@@ -256,6 +256,7 @@
     /* ===== 5. 게임 부스 (3D 렌더링 그림 + 글자판) ===== */
     #game-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 8px; padding: 18px 0 0; }
     .game-item { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; container-type: inline-size; }
+    @media (max-width: 699px) { .game-item:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 4px); } } /* 홀수 개일 때 마지막 부스는 가운데 */
     .game-item::before { content: ""; position: absolute; left: -6%; right: -6%; bottom: -22px; height: 70px; border-radius: 50%; background: radial-gradient(closest-side, var(--c1), transparent); opacity: .5; }
     .game-item.appear { animation: card-in .6s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--n, 0) * 70ms); }
     @keyframes card-in { from { opacity: 0; transform: translateY(30px) scale(.92); } }
@@ -580,6 +581,7 @@
     <div class="ticker" aria-hidden="true">
       <div class="ticker-move" id="ticker-move">
         <span><img data-a="tent" alt="">세미니 페스티벌 <b>성황리에 운영 중!</b></span>
+        <span><img data-a="crown" alt="">새로운 모험 <b>미니RPG</b> 신규 오픈!</span>
         <span><img data-a="swords" alt="">삼국장기, 커스텀 장기 대국실 <b>상시 오픈</b></span>
         <span><img data-a="trophy" alt="">미니 스코어보드로 오늘의 <b>챔피언</b>을 가려보세요</span>
         <span><img data-a="bullseye" alt="">복불복 핀볼, 오늘 커피는 <b>누가</b> 살까?</span>
@@ -637,8 +639,18 @@
 
     <!-- ================= 게임 부스 ================= -->
     <div id="game-grid">
-      <!-- 1. 세미니 삼국장기 -->
-      <div class="game-item" data-category="strategy" style="--n:0; --c1:#f0284a; --c2:#ff7a59; --c3:#a5143a; --dk:#5c0a2a; --pt:#ff4a5e;">
+      <!-- 1. 미니RPG -->
+      <div class="game-item" data-category="strategy" style="--n:0; --c1:#0fb5b0; --c2:#6ff5e6; --c3:#0a7480; --dk:#06363f; --pt:#22c4bd;">
+        <span class="lucky-tag">오늘의 픽!</span>
+        <a class="ticket" href="games/RPG/index.html" target="_self" draggable="false">
+          <span class="tag">신규 오픈</span>
+          <div class="stage"><img data-a="b6" alt=""></div>
+          <div class="counter"><h3 class="t-title">미니RPG</h3><p class="t-desc">영웅들과 함께 마왕군을 물리치는 모험!</p><span class="t-cta">모험 시작</span></div>
+        </a>
+      </div>
+
+      <!-- 2. 세미니 삼국장기 -->
+      <div class="game-item" data-category="strategy" style="--n:1; --c1:#f0284a; --c2:#ff7a59; --c3:#a5143a; --dk:#5c0a2a; --pt:#ff4a5e;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/삼국장기/index.html" target="_self" draggable="false">
           <span class="tag">인기 추천</span>
@@ -647,8 +659,8 @@
         </a>
       </div>
 
-      <!-- 2. 커스텀 장기 (BEST) -->
-      <div class="game-item featured" data-category="strategy" style="--n:1; --c1:#f59a00; --c2:#ffd43b; --c3:#b35a00; --dk:#5e2600; --pt:#ff9a2e;">
+      <!-- 3. 커스텀 장기 (BEST) -->
+      <div class="game-item featured" data-category="strategy" style="--n:2; --c1:#f59a00; --c2:#ffd43b; --c3:#b35a00; --dk:#5e2600; --pt:#ff9a2e;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/janggi/index.html" target="_self" draggable="false">
           <span class="best"><b>BEST</b></span>
@@ -658,8 +670,8 @@
         </a>
       </div>
 
-      <!-- 3. 미니삼국 땅따먹기 -->
-      <div class="game-item" data-category="strategy" style="--n:2; --c1:#0c8fd6; --c2:#4fd8ff; --c3:#0a5aa0; --dk:#08285e; --pt:#3aa4ff;">
+      <!-- 4. 미니삼국 땅따먹기 -->
+      <div class="game-item" data-category="strategy" style="--n:3; --c1:#0c8fd6; --c2:#4fd8ff; --c3:#0a5aa0; --dk:#08285e; --pt:#3aa4ff;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/미니삼국 땅따먹기/index.html" target="_self" draggable="false">
           <span class="tag">영토 쟁탈</span>
@@ -668,8 +680,8 @@
         </a>
       </div>
 
-      <!-- 4. 미니 스코어보드 -->
-      <div class="game-item" data-category="party" style="--n:3; --c1:#0f9d6b; --c2:#8fe86a; --c3:#0a6b50; --dk:#063a35; --pt:#2fd08a;">
+      <!-- 5. 미니 스코어보드 -->
+      <div class="game-item" data-category="party" style="--n:4; --c1:#0f9d6b; --c2:#8fe86a; --c3:#0a6b50; --dk:#063a35; --pt:#2fd08a;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/점수/index.html" target="_self" draggable="false">
           <span class="tag">파티 랭킹</span>
@@ -678,8 +690,8 @@
         </a>
       </div>
 
-      <!-- 5. 복불복 핀볼 -->
-      <div class="game-item" data-category="party" style="--n:4; --c1:#e0369c; --c2:#ff8fd0; --c3:#971f7c; --dk:#4d0d55; --pt:#ff5cb8;">
+      <!-- 6. 복불복 핀볼 -->
+      <div class="game-item" data-category="party" style="--n:5; --c1:#e0369c; --c2:#ff8fd0; --c3:#971f7c; --dk:#4d0d55; --pt:#ff5cb8;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/pinball/index.html" target="_self" draggable="false">
           <span class="tag">내기 · 추첨</span>
@@ -688,8 +700,8 @@
         </a>
       </div>
 
-      <!-- 6. 미니멀티디펜스 -->
-      <div class="game-item" data-category="party" style="--n:5; --c1:#7a3df0; --c2:#b79bff; --c3:#4e22b0; --dk:#260f6b; --pt:#9a6cff;">
+      <!-- 7. 미니멀티디펜스 -->
+      <div class="game-item" data-category="party" style="--n:6; --c1:#7a3df0; --c2:#b79bff; --c3:#4e22b0; --dk:#260f6b; --pt:#9a6cff;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/미니디펜스/index.html" target="_self" draggable="false">
           <span class="tag">기지 방어</span>
@@ -742,7 +754,7 @@
       const $ = (s, r = document) => r.querySelector(s);
       const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
       const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const A = {}; 'tent tickets clover swords trophy bullseye shield slot crown fx_glow fx_star fx_rays sign0 sign1 b0 b1 b2 b3 b4 b5 ball bg curt plank poster'.split(' ').forEach(k => { A[k] = new URL('assets/hub/base/' + k + '.webp', location.href).href; }); // 평소 그림
+      const A = {}; 'tent tickets clover swords trophy bullseye shield slot crown fx_glow fx_star fx_rays sign0 sign1 b0 b1 b2 b3 b4 b5 b6 ball bg curt plank poster'.split(' ').forEach(k => { A[k] = new URL('assets/hub/base/' + k + '.webp', location.href).href; }); // 평소 그림
       const store = {
         get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
         set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -754,7 +766,7 @@
       const HUB = 'assets/hub/';
       const FRIENDS = window.SeminiFriends || null; // 친구 접속 표시 (파일이 없으면 친구 광장만 숨김)
       const xmas = BOOT.xmas, phone = BOOT.phone;
-      const XMAS_IMG = ['sign0', 'sign1', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'poster'];
+      const XMAS_IMG = ['sign0', 'sign1', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'poster'];
       if (xmas) {
         const d = new Date(), day = d.getMonth() === 11 ? d.getDate() : 0;
         const line = day && day < 24 ? `크리스마스까지 ${25 - day}일! 함께 축제를 즐겨요` : day === 24 ? '두근두근 크리스마스 이브예요!' : day > 25 ? '따뜻한 연말 보내세요!' : '메리 크리스마스!';
