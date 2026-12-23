@@ -28,3 +28,8 @@
 /* 이야기 무대는 캔버스가 직접 그린다 */#dlg.set:before{display:none}#dlg .box{background:linear-gradient(#fffae8,#f6e8c8);box-shadow:0 0 0 2px #c99a45,0 0 0 5px #2a1a30cc,0 18px 44px #000b}#dlg .chs button{background:linear-gradient(#2c2444f2,#1a1530f2);box-shadow:0 6px 18px #0007}#dlg .chs button:disabled{opacity:1;background:#1a1530ee;filter:none}#dlg .chs button:disabled b,#dlg .chs button:disabled small{opacity:.62}
 .ttl .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.svc.no{grid-template-columns:40px 1fr auto}.svc.no>i{width:40px;height:40px}.svc.no p{grid-column:3;grid-row:1}.svc.no b{display:inline;margin-right:8px}.svc.no small{display:inline}
 .wm .li>canvas{width:46px;height:46px;flex:none;border-radius:10px;background:#0004;grid-row:auto}.wm .li .kd{font-size:11.5px;font-style:normal;padding:1px 7px;border-radius:6px;color:#160b20;background:var(--k);margin-left:4px}
+/* 전용 무공 */
+.ow{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:7px;background:linear-gradient(90deg,#c8902a,#ffe08a);color:#2a1408;font-size:.82em;font-weight:800;vertical-align:1px}
+.skg button.own{background:linear-gradient(100deg,#ffd24a26,#ffffff0b);outline:1px solid #ffd24a55}
+.li.own .lore{display:block;margin-top:3px;color:#d8c090;font-style:italic;opacity:.9}.li.own.lock{opacity:.55}
+.bkv{height:min(34vh,250px)}.bkv canvas{width:100%;height:100%;display:block}.li.bkc{background:linear-gradient(100deg,#c8502a66,#ffb45a22);outline:1px solid #ffb45a88}

@@ -1,12 +1,15 @@
 /* battle.js — 전투 진행: 시작, 공격 해결, 필드 스킬, 턴 */
 'use strict';
+/* 적의 레벨을 부대의 성장에 맞춘다: 부대가 앞서 있으면 그 절반만큼 따라오고(최대 +4), 많이 뒤처졌으면 조금 봐준다(최대 -2).
+   권장 레벨 근처(±1)에서는 그대로. 무한전장과 토벌은 정해진 레벨을 지킨다 */
+const foeAdj = (S, picks) => { if (S.tower || S.hunt || !picks.length) return 0; const L = picks.map(i => G.chars[i] ? G.chars[i].lv : 1).sort((a, b) => b - a).slice(0, 6), avg = L.reduce((a, b) => a + b, 0) / L.length - (S.lv + (G.round - 1) * 30); return avg > 1.5 ? Math.min(4, Math.round((avg - 1) * .5)) : avg < -2.5 ? Math.max(-2, Math.round((avg + 2) * .5)) : 0; };
 /* ---------- 시작 ---------- */
 function startBattle(S, picks, resume, plan) {
   for (const k in LK) delete LK[k]; Art.clear(); FX.length = FT.length = 0; FV.clear();
   if (resume) { B = { ...resume, S }; }
   else {
     B = { S, sid: S.id, tower: S.tower || 0, map: [...S.map], units: [], uid: 1, turn: 1, side: 0, wx: S.wx, wind: pick([[1, 0], [-1, 0], [0, -1], [0, 1]]), fires: {}, traps: [], t0: Date.now(), visited: {}, loot: { gold: 0 }, killed: [], lv0: {}, reinDone: [] };
-    picks.forEach((id, i) => { const a = S.al[i]; if (a) { B.units.push(heroUnit(id, a[0], a[1])); B.lv0[id] = G.chars[id].lv; } });
+    B.adj = foeAdj(S, picks); picks.forEach((id, i) => { const a = S.al[i]; if (a) { B.units.push(heroUnit(id, a[0], a[1])); B.lv0[id] = G.chars[id].lv; } });
     for (const g of S.guest || []) { if (picks.includes(g[0])) continue; const p = freeNear(g[2], g[3]); if (p) B.units.push(npcUnit([g[0], g[1], ...p, 'a', g[5], g[6]], 0, S)); }
     /* 동맹군: 스스로 판단해 싸우는 우군 */ for (const g of S.army || []) { if (!LETTER[g[0]] && (picks.includes(g[0]) || S.en.some(e => e[0] === g[0]))) continue; const p = freeNear(g[2], g[3]); if (p) B.units.push(npcUnit([g[0], g[1], ...p, 'a', g[5], g[6], 1], 0, S)); }
     for (const e of S.en) { const p = freeNear(e[2], e[3]); if (p) B.units.push(npcUnit([e[0], e[1], ...p, e[4], e[5], e[6]], 1, S)); }
@@ -66,7 +69,7 @@ function supportExp(u, sk, L, amount) { if (!u.hero || u.hp <= 0) return; const 
 function addExp(u, e) {
   const c = G.chars[u.id], base = B.S.lv + (G.round - 1) * 30, adj = lv => { const gap = base - lv; return gap > 0 ? 1 + gap * .3 : gap < -2 ? Math.max(.05, 1 + (gap + 2) * .2) : 1; };
   const show = Math.round(e * adj(c.lv) * (c.id === G.me ? 1.6 : 1)), up = gainExp(c, e * adj(c.lv)), tu = gainTroopExp(c, e * 1.1 * adj(c.tr.lv)); text(u, `EXP +${show}`, '#ffe9a0');
-  if (up || tu) { const s = calc(c), dh = s.hp - u.mhp, dn = s.nm - u.nm; u.lv = c.lv; u.tlv = c.tr.lv; u.st = s; u.mhp = s.hp; u.th = s.th; u.ta = s.ta; if (u.hp > 0) u.hp = Math.min(u.mhp, u.hp + Math.max(0, dh) + (up ? Math.round(s.hp * .1) : 0)); u.mmp = s.mp; u.mp = Math.min(s.mp, u.mp + (up ? 6 : 0)); text(u, up ? 'LEVEL UP!' : `병사 Lv.${c.tr.lv}`, '#ffe15a', up); if (up) { fieldFx.levelup(u.x, u.y); Snd.sfx('gem'); } }
+  if (up || tu) { const s = calc(c), dh = s.hp - u.mhp, dn = s.nm - u.nm; u.lv = c.lv; u.tlv = c.tr.lv; u.st = s; u.mhp = s.hp; u.th = s.th; u.ta = s.ta; if (u.hp > 0) u.hp = Math.min(u.mhp, u.hp + Math.max(0, dh) + (up ? Math.round(s.hp * .1) : 0)); u.mmp = s.mp; u.mp = Math.min(s.mp, u.mp + (up ? 6 : 0)); text(u, up ? 'LEVEL UP!' : `병사 Lv.${c.tr.lv}`, '#ffe15a', up); if (up) { fieldFx.levelup(u.x, u.y); Snd.sfx('gem'); const nw = ownNew(u.id, c.lv - up, c.lv); if (nw.length) { u.sk.unshift(...nw.filter(k => !u.sk.includes(k))); fieldFx.learn(u, SK[nw[nw.length - 1]]); } } }
 }
 function addMast(u) {
   const c = G.chars[u.id], k = c.cl, t = c.tr; if ((t.mast[t.id] || 0) < trNeed(t.id)) { t.mast[t.id] = (t.mast[t.id] || 0) + 1; if (t.mast[t.id] >= trNeed(t.id)) UI.toast(`${u.name}의 병사 — ${TR[t.id].n} 숙련 완료!`); }
@@ -125,7 +128,7 @@ async function phaseStart(side) {
 /* 아군 차례의 회복과 정리가 끝난 뒤 적장의 다음 기술을 알린다 */
 { const ps = phaseStart; phaseStart = async side => { await ps(side); if (!side) Pat.ready(); }; }
 function decay(side) { for (const u of B.units) if (u.side === side) for (const k in u.buffs) if (--u.buffs[k] <= 0) delete u.buffs[k]; }
-async function playerPhase(first) { UI.banner(`${B.turn}턴`, '아군의 차례', '#3a66b8'); Snd.bgm(B.units.some(u => u.side && u.hp > 0 && u.boss && (CH[u.id] || {}).boss) && B.turn > 2 ? (B.S.n >= 10 ? 'boss2' : 'boss') : tuneOf(B.S)); Snd.ambient(ambOf(B.S, B.wx)); if (!first) await phaseStart(0); snapshot(); await sleep(700); if (!B || B.over) return; Gim.omen(); B.mode = 'idle'; Keep.put(); UI.hud(); const h = B.units.find(u => u.id === G.me); if (!first && h && !B.auto) focus(h); if (B.auto) autoTurn(); }
+async function playerPhase(first) { UI.banner(`${B.turn}턴`, '아군의 차례', '#3a66b8'); Snd.bgm(B.units.some(u => u.side && u.hp > 0 && u.boss && (CH[u.id] || {}).boss) && B.turn > 2 ? (B.S.n >= 10 ? 'boss2' : 'boss') : tuneOf(B.S)); Snd.ambient(ambOf(B.S, B.wx)); if (!first) await phaseStart(0); snapshot(); await sleep(700); if (!B || B.over) return; Gim.omen(); B.mode = 'idle'; Keep.put(); UI.hud(); const h = B.units.find(u => u.id === G.me); if (!first && h && !B.auto) focus(h); if (B.auto) autoTurn(); else Relay.check(1500); }
 function snapshot() { if (!B || B.over) return; const { canvas, S, ...o } = B; G.susp = { ...o, ver: 3, mode: 'idle', towerF: S.tower || 0 }; save(); }
 async function endTurn() {
   if (B.mode === 'busy' || B.over) return; Keep.put({ k: 'end' }); B.mode = 'busy'; sel = null; UI.hud(); if (!B.auto && await runCmd()) return; B.mode = 'busy'; decay(0); for (const u of B.units) if (!u.side && u.hp > 0 && u.id !== G.me && u.hero && dist(u, B.units.find(v => v.id === G.me)) === 1) addBond(u.id, .12);

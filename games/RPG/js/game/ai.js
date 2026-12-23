@@ -12,12 +12,26 @@ function stValue(u, t, k, E, M) {
   return { atkUp: can ? 11 : 2, focus: can ? 7 : 1, defUp: nf ? 7 + nf * 1.5 : 1, ward: nf ? 8 + nf * 2 : 1, thorn: nf ? 5 + nf * 1.5 : 1, regen: low < .8 ? 12 : nf ? 4 : 1, undying: low < .45 && nf ? 24 : nf > 2 ? 8 : 1, flow: t.mp < t.mmp * .5 ? 9 : 3, spd: can ? 2 : 5, stealth: nf ? 7 : 1,
     mark: 3 + pal * 2.4, atkDn: 9, defDn: 5 + pal, root: 10, slow: 6, stun: 20, conf: 18, seal: t.sk.length ? 9 : 2, dull: isMag(t) ? 9 : 1, poison: 9, taunt: 8 }[k] || 3;
 }
+/* ───── 물러나 치료하기: 아군이든 적이든, 위임과 자동으로 움직이는 부대가 함께 쓴다 ─────
+   크게 다치면 의원·병영·후방으로 빠져 몸을 추스르고, 65%까지 나으면 다시 나선다. 적의 우두머리와 마물은 물러서지 않는다 */
+const Heal = {
+  /* 물러날 때인가. u.rest 가 켜져 있는 동안은 다 나을 때까지 치료를 먼저 생각한다 */
+  need(u, key, wk, iq) {
+    const r = u.hp / u.mhp, tr = u.n / u.nm; if (u.boss || u.mon || u.decoy || u.ai === 'g' || key === 'atk' || key === 'hold' || iq < 1) return 0; const w = B.S.win, pal = mates(u).filter(m => m !== u && !m.decoy).length;
+    /* 혼자 남았거나, 지켜야 할 목표가 급하면 끝까지 싸운다 */ if (u.side && (pal < 2 || (u.fled || 0) >= 2) || !u.side && (pal < 1 || w.id === u.id)) return u.rest = 0;
+    if (u.rest && B.turn - u.restT > 5) return u.rest = 0; /* 너무 오래 숨지 않는다 */ if (u.rest && r >= .65) { u.rest = 0; text(u, '다시 나간다!', '#9affc0'); } else if (!u.rest && (wk || r < .5 && tr < .3)) { u.rest = 1; u.restT = B.turn; if (u.side) u.fled = (u.fled || 0) + 1; } return u.rest ? 1 : 0;
+  },
+  /* 갈 만한 치료 자리: 병영·온천 같은 회복 지형과 치유할 수 있는 동료 */
+  spots(u) { if (Heal.map !== B.map.join('')) { Heal.map = B.map.join(''); Heal.L = []; B.map.forEach((r, y) => [...r].forEach((t, x) => { if (TER[t] && TER[t].heal && TER[t].mv[0] < 99) Heal.L.push({ x, y, h: 1 }); })); } const L = Heal.L.filter(p => { const o = unitAt(p.x, p.y); return !o || o === u; }), D_ = mates(u).filter(m => m !== u && !m.rest && m.mp >= 6 && m.sk.some(s => SK[s] && SK[s].tp === 'heal')); return [...L, ...D_]; },
+  /* 치료 자리까지의 걸음. 멀리 돌아가야 하면 0 (그 자리에서 후방으로 빠진다) */
+  goal(u) { const L = Heal.spots(u).map(p => ({ p, d: dist(p, u) - (p.h ? 1 : 0), e: Math.min(9, ...foes(u).map(f => dist(f, p))) })).filter(q => q.d <= 12 && q.e >= 3).sort((a, b) => a.d - a.e * .6 - b.d + b.e * .6); return L[0] ? L[0].p : null; }
+};
 async function aiUnit(u) {
   if (u.buffs.stun) { text(u, '기절…', '#ffe05a'); await sleep(200); return endAct(u); }
   if (u.buffs.conf) { focus(u); await sleep(200); const adj = B.units.filter(v => v !== u && v.hp > 0 && inRng(u, dist(u, v))); if (adj.length) { const t = pick(adj); text(u, '혼란!', '#ff7ad0'); fx('light4', t.x, t.y); hurt(t, dmg(u, t) * .8); fieldFx.hit(t.x, t.y); if (t.hp <= 0) await afterKill(u, t); await sleep(400); } return endAct(u); }
   const E = foes(u).filter(v => !v.buffs.stealth), near = Math.min(99, ...E.map(e => dist(u, e))); if (!E.length && !Gim.goals(u).length) return endAct(u); if (u.ai === 'f') { await Gim.flee(u); return endAct(u); }
   /* 위임 방식 */ const auto = u.side === 0, key = auto ? cmdOf_(u) || 'free' : '', isMe = u.id === G.me && auto, IQ = auto ? 1.1 : DIFF[G.diff].iq, hero = auto && B.units.find(v => v.id === G.me && v.hp > 0), wk = u.hp < u.mhp * (auto ? .36 : .32), GO = Gim.goals(u), esc = auto && B.S.win.t === 'escort' && u.id === B.S.win.id, reachGoal = auto && B.S.win.t === 'reach' && isMe;
-  const M = auto ? { ...CMD[key] } : { w: 1, h: 1, r: u.boss || u.mon ? 2 * IQ : u.role === 'snipe' ? 20 * IQ : 5 * IQ }, weak = wk && !u.boss && !u.mon && key !== 'atk' && key !== 'hold' && IQ >= 1 && (auto || (u.fled || 0) < 2); if (weak) M.r = Math.max(M.r, 40); if (isMe) M.r = Math.max(M.r * 1.7, 14);
+  const M = auto ? { ...CMD[key] } : { w: 1, h: 1, r: u.boss || u.mon ? 2 * IQ : u.role === 'snipe' ? 20 * IQ : 5 * IQ }, weak = Heal.need(u, key, wk, IQ); if (weak) { M.r = Math.max(M.r, 40); M.w *= .72; } if (isMe) M.r = Math.max(M.r * 1.7, 14);
   if (!auto && u.ai === 'h' && (near <= mvOf(u) + u.st.rng[1] + 1 || u.hp < u.mhp || B.turn > 8 + B.W / 4)) { u.ai = 'a'; /* 옆 부대도 함께 깨어난다 */ for (const m of mates(u)) if (m.ai === 'h' && dist(m, u) <= 3) m.ai = 'a'; }
   const lim = !auto && u.ai === 'd' && u.hp > u.mhp * .6 ? Math.min(2, mvOf(u)) : !auto && u.ai === 'h' ? 1 : key === 'hold' ? 0 : mvOf(u), post = u.ai === 'g' && u.hp > u.mhp * .45 && u.post;
   const R = u.moved || !lim ? { [u.x + ',' + u.y]: { c: 0, x: u.x, y: u.y } } : reach(u, lim); let tiles = Object.values(R).filter(n => !n.block && (!post || Math.abs(n.x - post[0]) + Math.abs(n.y - post[1]) <= 3 || n.x === u.x && n.y === u.y));
@@ -32,7 +46,7 @@ async function aiUnit(u) {
       let sc = (Math.min(1, q.g / e.mhp) * 78 + q.k / e.nm * 32 + (kill ? 55 : 0) + (e.id === G.me ? 9 : 0) + (e.boss ? 14 : 0) + (e.id === 'goblin' ? 25 : 0) + (B.S.win.id === e.id ? 12 : 0) + (u.side ? (B.aim === e.uid ? 16 * IQ : 0) : B.pat && B.pat.u === e.uid ? 16 : 0) + prey(u, e, IQ)) * M.w - (s ? sk.mp * (kill ? .3 : .5) : 0) + (s && sk.st && !kill ? stValue(u, e, sk.st[0], E, M) * sk.st[2] * .6 : 0); if (e.buffs.thorn) sc -= 6; if (sc < (best ? best.sc - 46 : -99)) continue;
       for (const n of tiles) { const d = dist(n, e); if (!inRng(u, d, r)) continue; const cq = !kill && !sk.noc && inRng(e, d) && !e.buffs.stun ? split(u, dmg(e, u)) : null, cnt = cq ? (cq.g / u.mhp * 40 + (cq.g >= u.hp * .95 ? 60 : 0)) * (key === 'atk' ? .6 : M.keep ? 2 : 1) + (M.keep && u.st.rng[1] > 1 ? 14 : 0) : 0; consider(sc + pos(n) * (kill ? .7 : 1) * (Path.is(u, 'slip') ? .5 : 1) - cnt + (d > 1 ? 4 : 0) + Path.worth(u, e, n, IQ), { n, e, s }); } }
   }
-  /* 다친 부대는 의원이나 병영 쪽으로 물러난다 */ if (weak && near <= 7) { const doc = mates(u).filter(m => m !== u && (SUPPORT.has(m.cl) || m.sk.some(s => SK[s] && SK[s].tp === 'heal')))[0]; for (const n of tiles) { const hl = ter(n.x, n.y).heal ? 26 : 0; if (hl || doc) consider(24 + hl - (doc ? dist(n, doc) * 1.5 : 0) + pos(n), { n, go: 1, flee: 1 }); } }
+  /* 다친 부대는 의원이나 병영 쪽으로 물러난다. 갈 곳이 없으면 적에게서 멀어져 숨을 고른다 */ if (weak && near <= 12) { const hg = Heal.goal(u), hd = hg && distMap(hg.x, hg.y, KIND[u.k].mt), h0 = hd ? hd[u.x + ',' + u.y] ?? 30 : 0, far = n => Math.min(8, ...E.map(e => dist(e, n))); for (const n of tiles) { const hl = ter(n.x, n.y).heal ? 26 : 0, st = n.x === u.x && n.y === u.y, safe = !T_.some(t => dist(t.e, n) <= t.r); consider(16 + hl + (hd ? (h0 - (hd[n.x + ',' + n.y] ?? 40)) * 2.6 : 0) + far(n) * 2.2 + (safe ? 9 : 0) + (st && safe ? 7 : 0) + pos(n), { n, go: 1, flee: 1 }); } }
   for (const s of sks) { const sk = SK[s]; if (sk.tp === 'atk') continue;
     if (sk.tp === 'act') {
       if (s === 'resurrect' && fallen(u.side).length) { for (const n of tiles) for (const [a, b] of D4) { const X = n.x + a, Y = n.y + b; if (ter(X, Y) && ter(X, Y).mv[0] < 99 && !unitAt(X, Y) && (X !== n.x || Y !== n.y)) consider(84 * M.h + pos(n), { n, s, x: X, y: Y }); } }
@@ -51,8 +65,8 @@ async function aiUnit(u) {
       } if (sk.self) v -= u.hp < u.mhp * .5 ? 40 : 8; if (v > 0) consider(v * (fr || sk.tp === 'buff' ? M.h : 1) - cost + pos(n), { n, s, x, y }); }
     });
   }
-  const done = async rest => { if (auto && !u.ally && rest && best !== 1) restU(u, 1); u.ran = 0; return endAct(u); }, minS = key === 'def' || key === 'hold' ? -16 : -8 - Math.min(20, M.r * .4);
-  if (best && best.sc > minS) { const mv = best.n.x !== u.x || best.n.y !== u.y; if (mv) { if (!auto || !B.fast) focus(best.n); u.ran = await walk(u, pathTo(R, best.n.x, best.n.y)); if (u.trapped) { u.trapped = 0; if (u.hp <= 0) await afterKill(u, u); return endAct(u); } if (u.halted) { u.halted = 0; return; /* 멈춘 자리에서 다시 생각한다 */ } } else focus(u); await sleep(150 / G.opt.spd); if (best.flee) { u.fled = (u.fled || 0) + 1; text(u, '후퇴', '#ffd0a0'); } if (best.go) return done(!mv); if (best.e) { await doAttack(u, best.e, best.s, { ran: u.ran || 0 }); await Path.slipAI(u, pos); } else await doSkill(u, best.s, best.x, best.y); return done(0); }
+  const done = async rest => { if ((auto && !u.ally || u.rest) && rest && best !== 1) { restU(u, 1); if (u.rest) { fieldFx.buff(u.x, u.y, '#8affb0'); text(u, '정비 중', '#b8ffb0'); } } u.ran = 0; return endAct(u); }, minS = key === 'def' || key === 'hold' ? -16 : -8 - Math.min(20, M.r * .4);
+  if (best && best.sc > minS) { const mv = best.n.x !== u.x || best.n.y !== u.y; if (mv) { if (!auto || !B.fast) focus(best.n); u.ran = await walk(u, pathTo(R, best.n.x, best.n.y)); if (u.trapped) { u.trapped = 0; if (u.hp <= 0) await afterKill(u, u); return endAct(u); } if (u.halted) { u.halted = 0; return; /* 멈춘 자리에서 다시 생각한다 */ } } else focus(u); await sleep(150 / G.opt.spd); if (best.flee && mv) text(u, '물러나 치료', '#ffd0a0'); if (best.go) return done(!mv); if (best.e) { await doAttack(u, best.e, best.s, { ran: u.ran || 0 }); await Path.slipAI(u, pos); } else await doSkill(u, best.s, best.x, best.y); return done(0); }
   if (post) { if (u.x !== post[0] || u.y !== post[1]) { const b = [...tiles].sort((a, c) => Math.abs(a.x - post[0]) + Math.abs(a.y - post[1]) - Math.abs(c.x - post[0]) - Math.abs(c.y - post[1]))[0]; if (b && (b.x !== u.x || b.y !== u.y)) await walk(u, pathTo(R, b.x, b.y)); } return done(0); }
   if (!auto && u.ai !== 'a' && u.ai !== 'g') return done(0); if (key === 'hold') return done(1);
   /* 갈 곳: 위임 방식에 따라 목표가 다르다 */

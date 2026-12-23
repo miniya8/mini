@@ -80,7 +80,7 @@ const Gim = (() => {
   /* ───────── 비밀과 희귀 이벤트 ───────── */
   const EV = {
     chest: { n: '보물 상자', ico: 'locked-chest', col: '#ffcf4a', p: 46 }, shrine: { n: '작은 사당', ico: 'temple-gate', col: '#ff8a6a', p: 18 }, shop: { n: '비밀 상점', ico: 'shop', col: '#c86aff', p: 15, hid: 1 }, relic: { n: '반짝이는 흙더미', ico: 'dig-dug', col: '#8affea', p: 14, hid: 1 },
-    gamble: { n: '도깨비 노름판', ico: 'rolling-dices', col: '#5ae07a', p: 11, hid: 1 }, child: { n: '길 잃은 아이', ico: 'backup', col: '#ffb0c8', p: 13 }, well: { n: '오래된 우물', ico: 'well', col: '#8ac8ff', p: 14 }, bard: { n: '떠돌이 악사', ico: 'lyre', col: '#ffd0f0', p: 11 }, medic: { n: '왕진 온 의원', ico: 'first-aid-kit', col: '#8aff9a', p: 13 }, goblin: { n: '황금 도깨비', p: 9 }, star: { n: '떨어진 별똥별', ico: 'falling-star', col: '#ffe9a0', p: 6, hid: 1 }
+    gamble: { n: '도깨비 노름판', ico: 'rolling-dices', col: '#5ae07a', p: 11, hid: 1 }, child: { n: '길 잃은 아이', ico: 'backup', col: '#ffb0c8', p: 13 }, well: { n: '오래된 우물', ico: 'well', col: '#8ac8ff', p: 14 }, bard: { n: '떠돌이 악사', ico: 'lyre', col: '#ffd0f0', p: 11 }, medic: { n: '왕진 온 의원', ico: 'first-aid-kit', col: '#8aff9a', p: 13 }, goblin: { n: '황금 도깨비', p: 9 }, bread: { n: '길 잃은 빵수레', ico: 'bread', col: '#ffb45a', p: 13 }, star: { n: '떨어진 별똥별', ico: 'falling-star', col: '#ffe9a0', p: 6, hid: 1 }
   };
   G_.EV = EV;
   function placeEvents() {
@@ -101,6 +101,7 @@ const Gim = (() => {
     else if (e.k === 'child') { const r = await ask('<h2>길 잃은 아이</h2><p>“엄마가… 저쪽으로 갔는데…” 전투 한가운데서 아이가 울고 있다.</p>', [['p', '못 본 척한다', 'b2'], ['e', '업어서 데려다준다']]); if (r === 'e') { eu(G); u.acted = 1; B.kid = 1; UI.toast('아이가 손에 사탕 하나를 쥐여 주었다. 의 +1'); for (const m of mates(u)) if (m.hero) addBond(m.id, .2); } else { pae(G); gold(200 + lv * 30); UI.toast('아이가 떨어뜨린 주머니를 주웠다. 패 +1'); } }
     else if (e.k === 'gamble') { const c = 300 + lv * 60; const r = await ask(`<h2>도깨비 노름판</h2><p>도깨비가 씩 웃는다. “홀이냐, 짝이냐? 금 ${c.toLocaleString()} 걸고 한 판!”</p>`, [['n', '도망친다', 'b2'], ['a', '홀!'], ['b', '짝!']]); if (r !== 'n') { if (G.gold < c) UI.toast('“빈털터리구나! 재미없다!”'); else if (chance(52)) { gold(c * 2); Snd.sfx('coin'); UI.toast('도깨비가 방망이를 내던지며 웃었다. 두 배!'); } else { G.gold -= c; UI.toast('졌다. 도깨비가 펑 하고 사라졌다'); } } }
     else if (e.k === 'shop' && !au) await secretShop();
+    else if (e.k === 'bread') await Bakery.field(u, au || cmdOf_(u));
     save();
   }
   /* 비밀 상점: 희귀 장비 셋과 도구를 싸게 판다. 그 전장에서만 열린다 */

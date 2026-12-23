@@ -13,7 +13,7 @@ let sel = null; // {u,R,mode,sk,from,path,tx,ty}
 function select(u) { sel = { u, R: reach(u), mode: u.moved ? 'menu' : 'move', from: [u.x, u.y] }; Snd.pluck(u.uid % 6, .22); B.hint = 0; UI.hud(); }
 function desel() { if (sel && sel.slip) return endSlip(); sel = null; UI.hud(); }
 async function tapTile(x, y) {
-  if (B && Place.on) return Place.tap(x, y); if (!B || B.mode !== 'idle' || B.side || B.auto) return; const u = unitAt(x, y), v = ter(x, y);
+  if (B && Place.on) return Place.tap(x, y); if (B && Relay.stop()) return; if (!B || B.mode !== 'idle' || B.side || B.auto) return; const u = unitAt(x, y), v = ter(x, y);
   if (!sel) { if (u && u.side === 0 && !u.ally && !u.acted) return select(u); if (u) { sel = { u, R: reach(u), mode: 'info' }; Snd.sfx('tap', .3); return UI.hud(); } if (v) UI.tileInfo(x, y); return; }
   const s = sel; if (s.mode === 'info') { sel = null; if (u && u !== s.u) return tapTile(x, y); return UI.hud(); }
   if (s.slip) { const n = s.R[x + ',' + y]; return n && !n.block && n.c ? goTo(x, y) : endSlip(); }
@@ -40,8 +40,8 @@ function endSlip() { const u = sel.u; sel = null; return finish(u); }
 /* 대기: 움직이지 않았으면 정비 — 체력 8%, 병사 1명(지휘 범위 안이면 2명) */
 const restU = (u, rest) => { u.mp = Math.min(u.mmp, u.mp + (rest ? 5 : 2)); if (rest) { const k = Math.min(u.nm - u.n, inCmd(u) || u.id === G.me ? 2 : 1); u.n += k; if (k) text(u, `병사 +${k}`, '#b8ffb0'); if (u.hp < u.mhp) healU(u, u.mhp * .08); } };
 async function waitAct() { const u = sel.u, rest = !sel.ran && !u.extra; Keep.put({ k: 'wait', uid: u.uid, from: sel.from, ran: sel.ran || 0 }); sel = null; restU(u, rest); await finish(u); }
-async function useItem(id) { const u = sel.u, I = USE[id]; if (!G.use[id]) return; Keep.put({ k: 'item', uid: u.uid, id, from: sel.from, ran: sel.ran || 0 }); G.use[id]--; sel = null; B.mode = 'busy'; UI.hud(); fieldFx.buff(u.x, u.y, I.mp ? '#7fb8ff' : '#8aff9a'); Snd.sfx('heal'); if (I.hp) healU(u, u.mhp * I.hp, I.hp >= 1 ? 1 : I.hp); if (I.mp) { u.mp = Math.min(u.mmp, u.mp + I.mp); text(u, '책략 +' + I.mp, '#8ac8ff'); } if (I.clean) for (const b of BAD) delete u.buffs[b]; await sleep(500); await finish(u); }
-async function finish(u) { B.mode = 'busy'; if (await endAct(u)) return; B.mode = 'idle'; Keep.put(); if (!B.units.some(v => !v.side && !v.ally && v.hp > 0 && !v.acted && !cmdOf_(v))) return endTurn(); UI.hud(); }
+async function useItem(id) { const u = sel.u, I = USE[id]; if (!G.use[id]) return; Keep.put({ k: 'item', uid: u.uid, id, from: sel.from, ran: sel.ran || 0 }); G.use[id]--; sel = null; B.mode = 'busy'; UI.hud(); fieldFx.buff(u.x, u.y, I.mp ? '#7fb8ff' : '#8aff9a'); Snd.sfx('heal'); if (I.hp) healU(u, u.mhp * I.hp, I.hp >= 1 ? 1 : I.hp); if (I.mp) { u.mp = Math.min(u.mmp, u.mp + I.mp); text(u, '책략 +' + I.mp, '#8ac8ff'); } if (I.clean) for (const b of BAD) delete u.buffs[b]; if (I.up) for (const [k, n] of I.up) addSt(u, k, n); if (I.bread) Snd.sfx('crunch', .9); await sleep(500); await finish(u); }
+async function finish(u) { B.mode = 'busy'; if (await endAct(u)) return; B.mode = 'idle'; Keep.put(); if (!Relay.mine().length && (G.opt.relay !== 0 && B.stopR !== B.turn || !Relay.left())) return endTurn(); UI.hud(); }
 {
   const pt = new Map(); let mv = 0, pd = 0, st = null;
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pt.set(e.pointerId, [e.clientX, e.clientY]); if (pt.size === 1) { mv = 0; st = [e.clientX, e.clientY, cam.tx, cam.ty]; } else { mv = 99; const [a, b] = [...pt.values()]; pd = Math.hypot(a[0] - b[0], a[1] - b[1]) / cam.z; } });

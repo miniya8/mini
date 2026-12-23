@@ -19,6 +19,16 @@ const bestCmd = u => u.id === G.me ? 'esc' : SUPPORT.has(u.cl) ? 'sup' : ['bow',
 /* 위임한 부대를 차례로 움직인다. 전투가 끝나면 1 */
 async function runCmd() {
   const L = B.units.filter(u => !u.side && !u.ally && u.hp > 0 && !u.acted && cmdOf_(u)); if (!L.length) return 0; B.mode = 'busy'; sel = null; UI.hud();
-  /* 강화 → 원거리 → 근접 → 치유 순서로 움직여야 서로 돕는다 */ const ord = { sup: 3, rng: 1, free: 2, goal: 2, atk: 2, esc: 2, def: 4, hold: 4 }; const buf = u => SUPPORT.has(u.cl) || u.k === 'dance' ? (mates(u).some(m => m.hp < m.mhp * .5) ? 0 : 1) : 2; L.sort((a, b) => ord[cmdOf_(a)] - ord[cmdOf_(b)] || buf(a) - buf(b));
+  /* 강화 → 원거리 → 근접 → 치유 순서로 움직여야 서로 돕는다 */ const ord = { sup: 3, rng: 1, free: 2, goal: 2, atk: 2, esc: 2, def: 4, hold: 4 }; const buf = u => SUPPORT.has(u.cl) || u.k === 'dance' ? (mates(u).some(m => m.hp < m.mhp * .5) ? 0 : 1) : 2; if (L.some(u => u.hp > 0)) UI.toast(`맡긴 부대 ${L.length}곳이 움직입니다`); L.sort((a, b) => ord[cmdOf_(a)] - ord[cmdOf_(b)] || buf(a) - buf(b));
   for (const u of L) { let g = 0; while (u.hp > 0 && !u.acted && !B.over && g++ < 3) await aiUnit(u); if (B.over) return 1; } B.mode = 'idle'; UI.hud(); return 0;
 }
+
+/* ───── 위임 자동 진행: 내가 직접 움직일 부대가 모두 끝나면 맡긴 부대가 저절로 움직이고 차례가 넘어간다 ─────
+   차례가 시작될 때 모두 맡겨 둔 상태면 잠깐 기다렸다가 시작한다. 그사이 화면을 누르면 이번 턴은 멈춘다 */
+const Relay = {
+  tm: 0, mine: () => B.units.filter(v => !v.side && !v.ally && v.hp > 0 && !v.acted && !cmdOf_(v) && !v.buffs.stun), left: () => B.units.some(v => !v.side && !v.ally && v.hp > 0 && !v.acted && cmdOf_(v)),
+  ok: () => B && !B.over && !B.auto && !B.fast && B.mode === 'idle' && !B.side && !sel && !Place.on && G.opt.relay !== 0,
+  /* 직접 움직일 부대가 남지 않았으면 이어서 진행 */
+  check(ms = 0) { clearTimeout(Relay.tm); if (!Relay.ok() || B.stopR === B.turn || Relay.mine().length || !Relay.left()) return 0; Relay.wait = 1; if (ms) UI.toast('맡긴 부대가 곧 움직입니다. 멈추려면 화면을 누르세요'); Relay.tm = setTimeout(() => { Relay.wait = 0; if (Relay.ok() && !Relay.mine().length && dlg.hidden && !document.querySelector('.modal:not([hidden]) .box, #modal:not([hidden]) .box')) endTurn(); }, ms || 60); return 1; },
+  stop() { if (!Relay.wait) return 0; clearTimeout(Relay.tm); Relay.wait = 0; B.stopR = B.turn; UI.toast('이번 턴은 멈췄습니다. 위임 단추나 턴 종료를 누르면 이어집니다'); return 1; }
+};

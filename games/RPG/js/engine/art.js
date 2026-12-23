@@ -263,7 +263,7 @@ const cl = back ? dk(col, .25) : col, ex = UP ? -4.4 : -.6, ey = len * .52;
     const fast = act === 'run' || act === 'charge' || act === 'atk'; if (M) { c.save(); c.scale(.92, .92); if (act === 'atk' && p > .3 && p < .7) { c.translate(-30, 0); c.rotate(-.1 * Math.sin((p - .3) / .4 * Math.PI)); c.translate(30, 0); } horse(L.mount, t + (L.seed || 0), act === 'charge' ? 'run' : act, L.barding); c.restore(); const hb = fast ? Math.sin(t * 13) * 2.4 : 0; c.translate(-6, -28 + hb); }
     const sc = L.sc || 1; if (sc !== 1) c.scale(sc, sc);
     c.translate(0, bob * .4); const run = act === 'run' || act === 'charge';
-    c.save(); c.translate(0, -20 - UP); c.rotate(lean); c.translate(0, 20 + bob * .6); cape(L, t, run); if (!L.hat || !['helm', 'horn', 'gogu'].includes(L.hat.s) || L.hair && L.hair.back !== 'short') { const k = headK(L); c.translate(5, -44); c.scale(k, k); c.translate(-5, 44); backHair(L.hair, t); } c.restore();
+    c.save(); c.translate(0, -20 - UP); c.rotate(lean); c.translate(0, 20 + bob * .6); if (L.rk > 2 && Regalia.on) Regalia.back(c, L, t, act); cape(L, t, run); if (!L.hat || !['helm', 'horn', 'gogu'].includes(L.hat.s) || L.hair && L.hair.back !== 'short') { const k = headK(L); c.translate(5, -44); c.scale(k, k); c.translate(-5, 44); backHair(L.hair, t); } c.restore();
     if (!M) { leg(L, -5.5, lB, 1, kB); leg(L, 5.5, lF, 0, kF); }
     c.translate(0, -20 - UP); c.rotate(lean); c.translate(0, 20 + bob * .6);
     if (M) { c.save(); c.translate(3, 2 + UP); leg(L, 2, -.35, 0, .5); c.restore(); }
@@ -274,9 +274,9 @@ const cl = back ? dk(col, .25) : col, ex = UP ? -4.4 : -.6, ey = len * .52;
     c.save(); c.translate(5, -46); c.rotate(-lean * .6 + tilt + (act === 'idle' ? Math.sin(t * 1.5) * .02 : 0)); c.translate(-5, 46); const hs = (L.hs || 1) * headK(L); if (hs !== 1) { c.translate(5, -44); c.scale(hs, hs); c.translate(-5, 44); }
     face(L, ex, t); beard(L); if (L.hair && L.hair.front) capHair(L.hair); hat(L, t); if (L.sweat || ex === 'sweat') P('#9be0ff', Q(-18, -84, -23, -76, -18, -74, -13, -76, -18, -84), { lw: 1.1 }); c.restore();
     const sx = -9, sy = -40; // 앞쪽 팔
-    const hx = sx - Math.sin(aF) * 15, hy = sy + Math.cos(aF) * 15; if (act === 'atk') smear(w, p, L.aura || '#bfe4ff');
-    c.save(); c.translate(hx, hy); c.rotate(wr); if (w === 'fan') c.scale(.8, .8); (W[w] || W.sword)(L, t, draw_); c.restore();
-    arm(L, sx, sy, aF, 14, 0); pad(-10, -42, L);
+    const hx = sx - Math.sin(aF) * 15, hy = sy + Math.cos(aF) * 15; if (act === 'atk') { smear(w, p, L.sm || L.aura || '#bfe4ff'); if (L.rk >= 4 && !L.troop) { c.save(); c.translate(0, -5); c.scale(1.09, 1.09); c.globalAlpha = .5; smear(w, p - .05, L.arm && L.arm.c2 || '#ffe08a'); c.restore(); } }
+    c.save(); c.translate(hx, hy); c.rotate(wr); if (L.rk > 2 && Regalia.on) Regalia.weapon(c, L, w, t, WLEN[w] || 40); if (w === 'fan') c.scale(.8, .8); (W[w] || W.sword)(L, t, draw_); c.restore();
+    arm(L, sx, sy, aF, 14, 0); pad(-10, -42, L); if (L.rk > 1 && Regalia.on) Regalia.front(c, L, t, act);
     c.restore(); UP = SW = 0;
   }
   /* 키 큰 비례에서는 머리를 조금 줄인다. 병사는 장수보다 한 번 더 줄여 어른의 몸으로 */
