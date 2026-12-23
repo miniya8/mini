@@ -13,10 +13,12 @@ const INK = '#241a2c';
 
 const Art = (() => {
   let c, LW = 1.7;
+  /* 몸의 비례: UP 은 다리가 길어진 만큼, HS 는 머리 크기. 흉상(sd)은 예전 비례 그대로 */
+  let UP = 0, SW = 0;
   /* 셀 셰이딩 채색: 밝은면/기본/그늘 */
   function cel(col, x0, y0, x1, y1) {
     const g = c.createLinearGradient(x0, y0, x1, y1), s = dk(col, .3);
-    g.addColorStop(0, lt(col, .22)); g.addColorStop(.3, col); g.addColorStop(.6, col); g.addColorStop(.62, s); g.addColorStop(1, dk(col, .38)); return g;
+    g.addColorStop(0, lt(col, .3)); g.addColorStop(.14, lt(col, .12)); g.addColorStop(.36, col); g.addColorStop(.56, col); g.addColorStop(.68, s); g.addColorStop(.93, dk(col, .42)); g.addColorStop(1, dk(col, .3)); return g; /* 끝의 살짝 밝은 띠는 땅에서 되비친 빛 */
   }
   function P(fill, fn, o = {}) {
     c.beginPath(); fn(c); if (o.close !== 0) c.closePath();
@@ -57,16 +59,16 @@ const Art = (() => {
   /* ---------- 말 ---------- */
   function horse(col, t, act, arm) {
     const run = act === 'run' || act === 'atk', s = run ? t * 13 : 0, m = dk(col, .55);
-    const leg = (x, y, a, back) => { c.save(); c.translate(x, y); c.rotate(a); const f = back ? dk(col, .3) : col; P(f, Q(-5, -4, -5, 8, -3.5, 14, -4, 20, -3.6, 24, 1, 25, 4, 24, 4, 16, 4.5, 8, 6, 2, 5, -4)); P('#2b2233', k => k.roundRect(-4.4, 21, 9.6, 5.4, 2)); c.restore(); };
-    const g = i => run ? Math.sin(s + i) * .75 : Math.sin(i) * .06;
+    /* 다리는 무릎에서 꺾인다. kn: 접히는 정도, h: 뒷다리(반대로 접힘) */
+    const leg = (x, y, i, back, h) => { const a = run ? Math.sin(s + i) * .8 : Math.sin(i) * .06, kn = run ? Math.max(0, Math.cos(s + i + (h ? .5 : 0))) * (h ? -.95 : 1.15) : 0, f = back ? dk(col, .3) : col; c.save(); c.translate(x, y); c.rotate(a); c.save(); c.translate(.2, 11); c.rotate(kn); P(f, Q(-3.6, -2, -3.4, 5, -3.4, 12, 0, 14, 3.8, 12, 3.4, 5, 3.8, -2)); P('#2b2233', Q(-3.8, 10.5, 0, 9.4, 4, 10.5, 6, 15.4, 5, 15.6, 0, 16, -4.4, 15.4)); c.restore(); P(f, Q(-6, -5, -6.6, 4, -4, 12, 0, 14.4, 4.2, 12, 6.8, 4, 6, -5)); c.restore(); };
     P(m, k => { k.moveTo(-31, -40); k.bezierCurveTo(-48, -44 - (run ? 8 : 0), -50, -22, -44 - (run ? 8 : 0), -10 - (run ? 12 : 0)); k.bezierCurveTo(-40, -16, -37, -22, -30, -30); });
-    leg(-19, -25, g(2.4), 1); leg(20, -25, g(.6), 1);
+    leg(-19, -25, 2.4, 1, 1); leg(20, -25, .6, 1);
     P(cel(col, 10, -50, -8, -16), k => { k.moveTo(-32, -38); k.bezierCurveTo(-30, -51, -6, -46, 6, -46); k.bezierCurveTo(18, -48, 26, -54, 30, -66); k.bezierCurveTo(36, -76, 46, -72, 50, -64); k.lineTo(61, -53); k.bezierCurveTo(64, -46, 57, -42, 51, -46); k.bezierCurveTo(44, -48, 42, -48, 40, -44); k.bezierCurveTo(36, -28, 28, -20, 18, -19); k.bezierCurveTo(4, -16, -14, -17, -22, -20); k.bezierCurveTo(-32, -23, -34, -30, -32, -38); });
     P(m, k => { k.moveTo(40, -75); k.bezierCurveTo(28, -80, 20, -62, 13, -48); k.bezierCurveTo(20, -52, 25, -50, 26, -48); k.bezierCurveTo(30, -56, 31, -62, 40, -66); });
     P(col, poly([38, -72, 39, -82, 45, -72])); P('#1c1422', el(48, -60, 2.4, 3.2), { line: 0 }); P('#fff', el(48.7, -61.2, .9, .9), { line: 0 }); P(INK, el(58, -50, 1.1, 1.5), { line: 0 });
     line('#c8342e', 2.2, k => { k.moveTo(42, -70); k.quadraticCurveTo(46, -56, 52, -46); k.moveTo(47, -53); k.quadraticCurveTo(30, -44, 10, -44); });
     if (arm) { P(cel(arm, 20, -48, -6, -20), Q(-28, -44, -8, -50, 14, -46, 18, -34, 10, -22, -6, -16, -24, -21, -32, -32, -28, -44)); line('#f0c654', 1.6, k => { k.moveTo(-26, -24); k.quadraticCurveTo(-6, -19, 9, -25); }); P('#f0c654', el(35, -55, 3, 3)); }
-    leg(-24, -25, g(0)); leg(14, -25, g(3.3));
+    leg(-24, -25, 0, 0, 1); leg(14, -25, 3.3);
   }
 
   /* ---------- 머리 ---------- */
@@ -192,13 +194,13 @@ const Art = (() => {
     const a = L.arm || {}, c1 = a.c || '#5a6b8c', c2 = a.c2 || '#e2b13c', w = L.fat ? 9 : L.f ? -1.6 : 0, s = a.s || 'lam';
     const body = k => { k.moveTo(-11 - w, -44); k.quadraticCurveTo(0, -48, 11 + w, -44); k.quadraticCurveTo(14 + w * 1.6, -32, 12 + w, -20); k.lineTo(-13 - w, -20); k.quadraticCurveTo(-14 - w * 1.6, -32, -11 - w, -44); };
     if (s === 'robe' || s === 'dress') {
-      P(cel(c1, 14, -30, -16, -4), Q(-12 - w, -24, -18 - w, -10, -20 - w, -2, 0, 3, 19 + w, -2, 17 + w, -12, 12 + w, -24)); if (s === 'dress') { P(lt(c1, .35), Q(-20 - w, -4, 0, 4, 19 + w, -4, 19 + w, -1, 20 + w, 0, 0, 5, -21 - w, 0), { lw: 1.2 }); P(c2, Q(-2, -22, 2, -10, 0, -2, 6, -2, 8, -3, 8, -12, 6, -22), { lw: 1.2 }); } else line(c2, 1.8, k => { k.moveTo(4, -22); k.lineTo(6, 0); });
+      const u = UP, sv = SW; P(cel(c1, 14, -30, -16, -4 + u), Q(-12 - w, -24, -18 - w, -10, -20 - w - sv, -2 + u, 0, 3 + u, 19 + w - sv, -2 + u, 17 + w, -12, 12 + w, -24)); { c.save(); c.globalAlpha = .4; line(dk(c1, .55), 1.3, k => { for (const [a, b] of [[-7, -11], [-1, -2], [10, 13]]) { k.moveTo(a, -19); k.quadraticCurveTo((a + b) / 2, -8, b - sv, u - 2); } }); c.restore(); } if (s === 'dress') { P(lt(c1, .35), Q(-20 - w - sv, -4 + u, 0, 4 + u, 19 + w - sv, -4 + u, 19 + w - sv, -1 + u, 20 + w - sv, u, 0, 5 + u, -21 - w - sv, u), { lw: 1.2 }); P(c2, Q(-2, -22, 2, -10, 0, -2, 6, -2, 8, -3, 8, -12, 6, -22), { lw: 1.2 }); } else line(c2, 1.8, k => { k.moveTo(4, -22); k.lineTo(6, 0); });
       P(cel(c1, 12, -46, -12, -22), body); P(a.c3 || '#fff', Q(-1, -46, 4, -38, 7, -32, 10, -38, 11, -45, 6, -47, -1, -46), { lw: 1.2 }); line(c2, 2.6, k => { k.moveTo(-3, -46); k.quadraticCurveTo(2, -38, 8, -30); k.moveTo(12, -44); k.quadraticCurveTo(10, -36, 6, -31); });
       P(c2, k => k.roundRect(-13 - w, -26, 26 + w * 2, 5.4, 2)); P(lt(c2, .5), el(7, -23.4, 2.6, 2.8), { lw: 1 });
     } else if (s === 'hoodie') {
       P(cel(a.c3 || '#2c3350', 12, -24, -12, -12), k => k.roundRect(-12 - w, -24, 25 + w * 2, 10, 4)); P(cel(c1, 12, -46, -12, -20), body); P(dk(c1, .2), Q(-10, -46, 0, -37, 13, -45, 14, -40, 4, -35, -8, -36, -10, -46), { lw: 1.3 }); line('#fff', 1.2, k => { k.moveTo(4, -39); k.lineTo(4, -32); k.moveTo(8, -39); k.lineTo(8.6, -33); }); P(c2, k => k.roundRect(-5, -30, 14, 8, 3), { lw: 1.1 });
     } else { // 갑옷
-      P(cel(a.c3 || dk(c1, .35), 14, -24, -14, -6), Q(-13 - w, -24, -18 - w, -12, -17 - w, -8, 0, -4, 16 + w, -8, 17 + w, -14, 12 + w, -24)); line(c2, 1.6, k => { k.moveTo(-16 - w, -10); k.quadraticCurveTo(0, -6, 15.4 + w, -10); });
+      const sv = SW; P(cel(a.c3 || dk(c1, .35), 14, -24, -14, -6), Q(-13 - w, -24, -18 - w, -12, -17 - w - sv, -8, 0, -4, 16 + w - sv, -8, 17 + w, -14, 12 + w, -24)); line(c2, 1.6, k => { k.moveTo(-16 - w - sv, -10); k.quadraticCurveTo(0, -6, 15.4 + w - sv, -10); }); if (UP) for (const [x, q] of [[-8.5 - w * .6, .06], [8.5 + w * .6, -.06], [.4, 0]]) { c.save(); c.translate(x, -20); c.rotate(q + sv * .02); P(cel(dk(c1, .12), 6, 0, -6, 15), Q(-5.4, 0, -6.4, 8, -5.6, 14.4, 0, 16.4, 5.6, 14.4, 6.4, 8, 5.4, 0), { lw: 1.3 }); line(c2, 1.2, k => { k.moveTo(-5.2, 12.4); k.quadraticCurveTo(0, 14.2, 5.2, 12.4); }); c.save(); c.globalAlpha = .45; line(dk(c1, .6), .9, k => { k.moveTo(-5.6, 5); k.lineTo(5.6, 5); k.moveTo(-5.8, 9); k.lineTo(5.8, 9); }); c.restore(); c.restore(); }
       c.save(); c.globalAlpha = .5; line(dk(c1, .6), 1, k => { for (let i = -2; i < 3; i++) { k.moveTo(i * 6, -21); k.lineTo(i * 7, -8); } }); c.restore();
       P(cel(c1, 13, -46, -12, -20), body);
       c.save(); c.beginPath(); body(c); c.clip();
@@ -213,65 +215,86 @@ const Art = (() => {
   function arm(L, x, y, a, len, back) { // a: 0=아래
     const A = L.arm || {}, rb = ['robe', 'dress'].includes(A.s), col = A.sl || (rb || A.s === 'hoodie' ? A.c : dk(A.c || '#5a6b8c', .15)), sk = L.skin || '#ffdcbf';
     c.save(); c.translate(x, y); c.rotate(a); if (back) c.filter = 'none';
-    P(cel(back ? dk(col, .25) : col, 5, 0, -5, 12), rb ? Q(-4.6, 0, -8, 10, -8, len - 1, 0, len + 3, 8, len - 1, 7, 8, 4.6, 0) : k => k.roundRect(-4.4, -2, 8.8, len, 4)); if (!rb && A.s !== 'hoodie') P(A.c2 || '#e2b13c', k => k.roundRect(-4.8, len - 6, 9.6, 5, 2), { lw: 1.2 });
+const cl = back ? dk(col, .25) : col, ex = UP ? -4.4 : -.6, ey = len * .52;
+    if (rb) P(cel(cl, 5, 0, -5, 12), Q(-4.8, -1, -8.6 + ex * .5, ey, -8, len - 1, 0, len + 3, 8, len - 1, 6 + ex * .5, ey, 4.8, -1));
+    else { /* 위팔과 아래팔이 팔꿈치에서 굽는다 */ const pth = k => { k.moveTo(0, 1); k.quadraticCurveTo(ex * 1.5, ey, 0, len - 1.4); }; line(INK, 10.2, pth); line(cl, 7.2, pth); c.save(); c.globalAlpha = .55; c.translate(1.6, 0); line(lt(cl, .28), 1.7, k => { k.moveTo(0, 1); k.quadraticCurveTo(ex * 1.5, ey, 0, len - 4); }); c.translate(-3.6, 0); line(dk(cl, .4), 1.6, k => { k.moveTo(0, 2); k.quadraticCurveTo(ex * 1.5, ey, 0, len - 4); }); c.restore(); if (A.s !== 'hoodie') P(cel(A.c2 || '#e2b13c', 5, len - 7, -5, len), k => k.roundRect(-4.8, len - 7, 9.6, 5.6, 2), { lw: 1.2 }); }
     P(sk, el(0, len + 1.6, 4, 4)); c.restore(); return [x - Math.sin(a) * (len + 1), y + Math.cos(a) * (len + 1)];
   }
-  function leg(L, x, a, back) {
-    const A = L.arm || {}, col = L.pants || dk(A.c || '#445', .45); c.save(); c.translate(x, -19); c.rotate(a);
-    P(back ? dk(col, .3) : col, k => k.roundRect(-4.6, -3, 9.2, 15, 4)); P(cel(L.boot || '#3a2c38', 6, 8, -5, 19), Q(-5, 8, 0, 6.5, 5, 8, 5, 13, 9.4, 15, 10, 19, 8, 19, 0, 20, -5, 19, -6, 13, -5, 8)); c.restore();
+  function leg(L, x, a, back, kn = 0) {
+    const A = L.arm || {}, col = L.pants || dk(A.c || '#445', .45), bt = L.boot || '#3a2c38'; c.save();
+    if (!UP) { c.translate(x, -19); c.rotate(a); P(back ? dk(col, .3) : col, k => k.roundRect(-4.6, -3, 9.2, 15, 4)); P(cel(bt, 6, 8, -5, 19), Q(-5, 8, 0, 6.5, 5, 8, 5, 13, 9.4, 15, 10, 19, 8, 19, 0, 20, -5, 19, -6, 13, -5, 8)); c.restore(); return; }
+    /* 허벅지 → 무릎 → 정강이와 장화 */ const f = back ? dk(col, .3) : col, b = back ? dk(bt, .25) : bt, T1 = 7 + UP * .72, T2 = 19 + UP - T1; c.translate(x, -19 - UP); c.rotate(a); c.save(); c.translate(0, T1); c.rotate(kn); P(f, k => k.roundRect(-4.2, -4, 8.4, T2 - 3, 4)); P(cel(b, 6, 2, -5, T2), Q(-4.9, 1.5, 0, 0, 5, 1.5, 4.6, T2 - 7, 9, T2 - 5, 10.4, T2 - 1.6, 9.4, T2, 1, T2 + .8, -4.8, T2, -5.4, T2 - 7, -4.9, 1.5)); line(dk(b, .5), 1.1, k => { k.moveTo(-4.6, 4.4); k.quadraticCurveTo(0, 3.2, 4.8, 4.4); }); c.restore(); P(cel(f, 5, -4, -5, T1), k => k.roundRect(-5, -4, 10, T1 + 6, 4.8)); if (A.s === 'plate' || A.s === 'lam') P(cel(A.c2 || '#cdb46a', 4, T1 - 4, -4, T1 + 4), el(1, T1 + .5, 3.6, 3.9), { lw: 1.1 }); c.restore();
   }
   const lum = h => (parseInt(h.slice(1, 3), 16) * .3 + parseInt(h.slice(3, 5), 16) * .59 + parseInt(h.slice(5, 7), 16) * .11) / 255;
   function wings(L, t) { if (!L.wing) return; const f = Math.sin(t * 3) * .08; for (const d of [1, -1]) { c.save(); c.translate(-4, -38); c.rotate(-.1 + f * d); c.scale(d * (d < 0 ? 1 : .8), 1); if (lum(L.wing) > .52) { for (const [r, n, q] of [[0, 6, 1], [.16, 5, .7], [.3, 4, .45]]) for (let i = 0; i < n; i++) { const a = -1.12 + i * .29 + r, z = (62 - i * 6) * q; c.save(); c.translate(3, 0); c.rotate(a); P(r ? lt(L.wing, r) : L.wing, k => { k.moveTo(0, -4); k.quadraticCurveTo(z * .6, -9, z, 0); k.quadraticCurveTo(z * .6, 7, 0, 4); }, 1.3); c.restore(); } c.restore(); continue; } P(cel(L.wing, 40, -50, 0, 10), k => { k.moveTo(2, 2); k.quadraticCurveTo(18, -40, 52, -46); k.quadraticCurveTo(46, -30, 56, -14); k.quadraticCurveTo(42, -16, 40, 4); k.quadraticCurveTo(28, -6, 20, 14); k.quadraticCurveTo(12, 6, 2, 8); }); line(dk(L.wing, .4), 1.4, k => { k.moveTo(6, 0); k.lineTo(52, -46); k.moveTo(8, 0); k.lineTo(55, -15); k.moveTo(8, 2); k.lineTo(40, 3); }); c.restore(); } }
   function cape(L, t, run) { wings(L, t); if (!L.cape) return; const s = Math.sin(t * 4) * 3, r = run ? 16 : 0; P(cel(L.cape, 0, -46, -26, -6), Q(-6, -46, -18 - r * .6, -34, -22 - r + s, -10 - r * .6, -14 - r + s, -4 - r * .5, -6 - r * .4, -5, 4, -20, 6, -46)); line(lt(L.cape, .3), 1.4, k => { k.moveTo(-10, -40); k.quadraticCurveTo(-16 - r * .5, -24, -16 - r + s, -9 - r * .4); }); }
 
   /* ---------- 조립 ---------- */
-  function draw(ctx, L, pose = {}) {
-    c = ctx; if (L.beast) { LW = pose.lw || 1.7; Beast.draw(ctx, L, pose); return; } const act = pose.act || 'idle', t = pose.t || 0, p = pose.p || 0, w = L.wp || 'sword'; LW = pose.lw || 1.7; let ex = pose.ex || L.ex || '';
-    let bob = 0, lean = 0, aF = -.5, aB = .5, wr = .35, lF = .06, lB = -.06, dx = 0, dy = 0, draw_ = 0, rot = 0;
-    const pole_ = ['spear', 'snake', 'glaive', 'halberd', 'staff', 'axe', 'hammer'].includes(w), mage = ['fan', 'staff', 'book', 'ribbon', 'drum'].includes(w);
-    if (act === 'idle') { bob = Math.sin(t * 3) * 1; aF = (pole_ ? .95 : .7) + Math.sin(t * 3) * .05; wr = pole_ ? -.16 : -.62; if (w === 'bow') { aF = .8; wr = -.15; } if (w === 'fan') { aF = -1; wr = 1.05; } if (w === 'ribbon' || w === 'book') { aF = -1.15; wr = 1; } if (w === 'pan' || w === 'dagger') wr = -.5; }
-    else if (act === 'run') { const s = t * 12; bob = -Math.abs(Math.sin(s)) * 3; lean = .16; lF = Math.sin(s) * .8; lB = -lF; aF = -1 + Math.sin(s) * .22; aB = Math.sin(s) * .9; wr = pole_ ? 1.05 : .9; }
-    else if (act === 'atk') {
-      if (w === 'bow') { draw_ = p < .55 ? clamp(p / .45, 0, 1) : 0; aF = -1.55; wr = 0; lean = -.05; lF = -.25; lB = .25; aB = -1.2 + draw_ * .5; }
-      else if (['spear', 'snake', 'staff'].includes(w)) { const k = p < .4 ? -ease(p / .4) : p < .58 ? lerp(-1, 1, ease((p - .4) / .18)) : lerp(1, 0, ease((p - .58) / .42)); lean = .14 * k; dx = k * 7; aF = -1.35 + k * -.16; wr = 1.5; lF = -.3 * Math.max(0, k); lB = .35 * Math.max(0, k); c.save; }
-      else { const k = p < .42 ? ease(p / .42) : 1, s = p < .42 ? 0 : p < .6 ? ease((p - .42) / .18) : 1, r = p > .72 ? ease((p - .72) / .28) : 0; aF = lerp(lerp(-.6, -3.1, k), -.75, s); wr = lerp(lerp(.5, -.35, k), 1.75, s); lean = lerp(-.14 * k, .22, s) * (1 - r); dx = lerp(-3 * k, 8, s) * (1 - r); lF = -.35 * s * (1 - r); lB = .35 * s * (1 - r); if (r) { aF = lerp(aF, .7, r); wr = lerp(wr, -.4, r); } }
-      ex = pose.ex || (L.f ? 'angry' : 'angry');
-    }
-    else if (act === 'cast') { const k = Math.sin(clamp(p, 0, 1) * Math.PI); aF = lerp(-.7, -2.5, k); wr = lerp(.4, .5 + Math.sin(t * 14) * .14, k); aB = lerp(.5, -2.2, k); bob = -k * 4; }
-    else if (act === 'hit') { lean = -.3; dx = -5; aF = .4; aB = 1.1; wr = -.4; ex = 'shock'; lF = -.3; }
-    else if (act === 'down') { rot = -1.45 * ease(clamp(p * 1.6, 0, 1)); ex = 'close'; aF = .6; aB = 1; wr = -1; dy = -4; }
-    else if (act === 'win') { bob = -Math.abs(Math.sin(t * 6)) * 5; aF = -2.9; wr = .1; aB = .7; ex = 'smile'; }
-    c.save(); c.translate(dx, dy); if (rot) { c.translate(-10 * p, 0); c.rotate(rot); }
-    const M = L.mount && !pose.foot; if (M) { c.save(); c.scale(.86, .86); horse(L.mount, t + (L.seed || 0), act === 'idle' ? 'idle' : act, L.barding); c.restore(); const hb = act === 'run' || act === 'atk' ? Math.sin(t * 13) * 2.4 : 0; c.translate(-6, -25 + hb); }
-    const sc = L.sc || 1; if (sc !== 1) c.scale(sc, sc);
-    c.translate(0, bob * .4);
-    c.save(); c.translate(0, -20); c.rotate(lean); c.translate(0, 20 + bob * .6); cape(L, t, act === 'run'); if (!L.hat || !['helm', 'horn', 'gogu'].includes(L.hat.s) || L.hair && L.hair.back !== 'short') backHair(L.hair, t); c.restore();
-    if (!M) { leg(L, -5.5, lB, 1); leg(L, 5.5, lF, 0); }
-    c.translate(0, -20); c.rotate(lean); c.translate(0, 20 + bob * .6);
-    if (M) { c.save(); c.translate(3, 2); leg(L, 2, -.35, 0); c.restore(); }
-    const hb = arm(L, 9, -40, aB, 14, 1);
-    if (w === 'dual') { c.save(); c.translate(hb[0], hb[1]); c.rotate(act === 'atk' ? wr - .8 : 1.1); W.sword(); c.restore(); }
-    if (L.shield) { c.save(); c.translate(hb[0] + 4, hb[1] - 2); P(cel(L.shield, 9, -14, -9, 12), k => k.roundRect(-9, -15, 19, 29, 6)); P('#e2b13c', el(.6, 0, 4, 4)); c.restore(); }
-    torso(L); pad(12, -42, L);
-    c.save(); c.translate(0, L.f ? 0 : 0); c.translate(5, -46); c.rotate(-lean * .55 + (act === 'idle' ? Math.sin(t * 1.5) * .015 : 0)); c.translate(-5, 46); const hs = L.hs || 1; if (hs !== 1) { c.translate(5, -44); c.scale(hs, hs); c.translate(-5, 44); }
-    face(L, ex, t); beard(L); if (L.hair && L.hair.front) capHair(L.hair); hat(L, t); if (L.sweat || ex === 'sweat') P('#9be0ff', Q(-18, -84, -23, -76, -18, -74, -13, -76, -18, -84), { lw: 1.1 }); c.restore();
-    const sx = -9, sy = -40; // 앞쪽 팔
-    const hx = sx - Math.sin(aF) * 15, hy = sy + Math.cos(aF) * 15;
-    c.save(); c.translate(hx, hy); c.rotate(wr); if (w === 'fan') c.scale(.8, .8); (W[w] || W.sword)(L, t, draw_); c.restore();
-    arm(L, sx, sy, aF, 14, 0); pad(-10, -42, L);
+  const WLEN = { sword: 47, dual: 47, hero: 57, hwando: 57, spear: 65, snake: 74, glaive: 68, halberd: 70, axe: 44, hammer: 44, dagger: 26, pan: 38, staff: 52 }, POLE = new Set(['spear', 'snake', 'glaive', 'halberd', 'staff', 'axe', 'hammer']), STAB = new Set(['spear', 'snake', 'staff']);
+  /* 휘두르기의 한순간: 몸을 틀어 힘을 모으고(예비) → 한 발 내디디며 터뜨리고 → 끝까지 따라간 뒤 자세를 되찾는다 */
+  function swingAt(p, w) {
+    if (STAB.has(w)) { const k = p < .4 ? -ease(p / .4) : p < .56 ? lerp(-1, 1.12, ease((p - .4) / .16)) : p < .7 ? lerp(1.12, 1, (p - .56) / .14) : lerp(1, 0, ease((p - .7) / .3)); return { lean: .17 * k, dx: k * 9, aF: -1.35 + k * -.16, wr: 1.5, lF: k > 0 ? -.55 * k : .18 * k, lB: k > 0 ? .55 * k : -.2 * k, kF: k > 0 ? .5 * k : .3, kB: k > 0 ? .1 : .45, aB: .6 + k * .5 }; }
+    const k = p < .42 ? ease(p / .42) : 1, s = p < .42 ? 0 : p < .58 ? ease((p - .42) / .16) : 1, f = p < .58 ? 0 : p < .74 ? easeOut((p - .58) / .16) : 1, r = p > .76 ? ease((p - .76) / .24) : 0, u = 1 - r;
+    return { aF: lerp(lerp(lerp(.2, -3.15, k), -.72, s) + f * .3, .7, r), wr: lerp(lerp(lerp(-.4, -.55, k), 1.8, s) + f * .42, -.5, r), lean: lerp(-.17 * k, .26 + f * .05, s) * u, dx: lerp(-4 * k, 10, s) * u, lF: lerp(-.16, -.62 * s + .1 * k, u), lB: lerp(.2, .6 * s - .12 * k, u), kF: lerp(.2, .22 + .45 * s, u), kB: lerp(.25, .42 * k - .3 * s, u), aB: lerp(.5, -.5 * k + 1.5 * s, u) };
+  }
+  /* 무기가 지나간 자리에 남는 빛 */
+  function smear(w, p, col) {
+    const len = WLEN[w]; if (!len || p < .45 || p > .8) return; const fade = p < .6 ? 1 : clamp((.8 - p) / .2, 0, 1); c.save(); c.globalCompositeOperation = 'lighter';
+    if (STAB.has(w)) { const y = -40 + Math.cos(-1.5) * 15, x1 = 14 + len; const g = c.createLinearGradient(x1 - 74, 0, x1, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${.75 * fade})`); c.fillStyle = g; c.beginPath(); c.moveTo(x1 - 74, y - 1); c.lineTo(x1 - 16, y - 5.5); c.lineTo(x1 + 6, y); c.lineTo(x1 - 16, y + 5.5); c.closePath(); c.fill(); }
+    else { const N = 26, a0 = Math.max(.42, p - .13), O = []; for (let i = 0; i <= N; i++) { const q = swingAt(lerp(a0, Math.min(p, .66), i / N), w), hx = -9 - Math.sin(q.aF) * 15, hy = -40 + Math.cos(q.aF) * 15; O.push([hx, hy, Math.sin(q.wr) * len, -Math.cos(q.wr) * len]); }
+      /* 겹친 띠 셋: 넓고 옅은 바람, 색 띠, 날 끝의 흰 선 */ for (const [r0, r1, col_, al] of [[.58, 1.03, col, .2], [.78, 1.05, col, .32], [.93, 1.06, '#ffffff', .8]]) { c.fillStyle = col_; for (let k = 0; k < 4; k++) { const n0 = Math.floor(N * k / 5); c.globalAlpha = al * fade * .42; c.beginPath(); for (let i = n0; i <= N; i++) { const [x, y, u, v] = O[i]; i > n0 ? c.lineTo(x + u * r1, y + v * r1) : c.moveTo(x + u * r1, y + v * r1); } for (let i = N; i >= n0; i--) { const [x, y, u, v] = O[i], r = lerp(r1, r0, (i - n0) / (N - n0)); c.lineTo(x + u * r, y + v * r); } c.closePath(); c.fill(); } } }
     c.restore();
   }
+  function draw(ctx, L, pose = {}) {
+    c = ctx; if (L.beast) { LW = pose.lw || 1.7; Beast.draw(ctx, L, pose); return; } const act = pose.act || 'idle', t = pose.t || 0, p = pose.p || 0, w = L.wp || 'sword', M = L.mount && !pose.foot; LW = pose.lw || 1.7; UP = pose.sd ? 0 : M ? 3 : L.troop ? 11 : 9; SW = 0; let ex = pose.ex || L.ex || '';
+    let bob = 0, lean = 0, aF = -.5, aB = .5, wr = .35, lF = -.1, lB = .1, kF = .1, kB = .12, dx = 0, dy = 0, draw_ = 0, rot = 0, tilt = 0; const pole_ = POLE.has(w);
+    if (act === 'idle') { const b = Math.sin(t * 3); bob = b; SW = Math.sin(t * 3 - .8) * .8; aF = (pole_ ? .95 : .7) + b * .05; wr = pole_ ? -.16 : -.62; lF = -.17; lB = .2; kF = .16 + b * .03; kB = .2 + b * .03; aB = .5 + b * .05; if (w === 'bow') { aF = .8; wr = -.15; } if (w === 'fan') { aF = -1; wr = 1.05; } if (w === 'ribbon' || w === 'book') { aF = -1.15; wr = 1; } if (w === 'pan' || w === 'dagger') wr = -.5; if (pose.guard) { aF = -.95; wr = STAB.has(w) ? 1.15 : .25; lean = .08; lF = -.34; lB = .38; kF = .42; kB = .3; ex = ex || 'angry'; } }
+    else if (act === 'run' || act === 'charge') { const s = t * 12, S = Math.sin(s), C = Math.cos(s), q = act === 'charge'; bob = -Math.abs(Math.sin(s + .5)) * 4.4 + 1.4; lean = q ? .27 : .2; lF = S * .92; lB = -S * .92; kF = .2 + Math.max(0, C) * 1.25; kB = .2 + Math.max(0, -C) * 1.25; SW = 3 + Math.sin(s * 2) * 1.4; tilt = -.1; aF = -1 + S * .24; aB = S * 1.05; wr = pole_ ? 1.05 : .9; if (q) { ex = ex || 'angry'; if (STAB.has(w)) { aF = -1.25 + S * .06; wr = 1.42; } else if (w === 'bow') { aF = -.9; wr = .2; } else { aF = -2.75 + S * .1; wr = .5 + S * .06; } } }
+    else if (act === 'atk') {
+      if (w === 'bow') { draw_ = p < .55 ? clamp(p / .45, 0, 1) : 0; const k = p > .55 ? clamp((1 - p) / .45, 0, 1) : 0; aF = -1.55; wr = 0; lean = -.07 + k * .1; lF = -.34; lB = .36; kF = .2; kB = .16; aB = -1.2 + draw_ * .5; tilt = .05; }
+      else ({ lean, dx, aF, wr, lF, lB, kF, kB, aB } = swingAt(p, w)); SW = -dx * .35;
+      ex = pose.ex || 'angry';
+    }
+    else if (act === 'cast') { const k = Math.sin(clamp(p, 0, 1) * Math.PI); aF = lerp(-.7, -2.5, k); wr = lerp(.4, .5 + Math.sin(t * 14) * .14, k); aB = lerp(.5, -2.2, k); bob = -k * 4; SW = Math.sin(t * 9) * 2.4 * k; tilt = -.08 * k; }
+    else if (act === 'hit') { lean = -.36; dx = -6; aF = .9; aB = 1.5; wr = -.9; ex = 'shock'; lF = -.5; lB = .12; kF = .2; kB = .5; SW = 3; tilt = -.2; }
+    else if (act === 'down') { rot = -1.45 * ease(clamp(p * 1.6, 0, 1)); ex = 'close'; aF = .6; aB = 1; wr = -1; dy = -4; kF = .5; kB = .3; }
+    else if (act === 'win') { bob = -Math.abs(Math.sin(t * 6)) * 5; aF = -2.9; wr = .1; aB = .7; ex = 'smile'; }
+    c.save(); c.translate(dx, dy); if (rot) { c.translate(-10 * p, 0); c.rotate(rot); }
+    const fast = act === 'run' || act === 'charge' || act === 'atk'; if (M) { c.save(); c.scale(.92, .92); if (act === 'atk' && p > .3 && p < .7) { c.translate(-30, 0); c.rotate(-.1 * Math.sin((p - .3) / .4 * Math.PI)); c.translate(30, 0); } horse(L.mount, t + (L.seed || 0), act === 'charge' ? 'run' : act, L.barding); c.restore(); const hb = fast ? Math.sin(t * 13) * 2.4 : 0; c.translate(-6, -28 + hb); }
+    const sc = L.sc || 1; if (sc !== 1) c.scale(sc, sc);
+    c.translate(0, bob * .4); const run = act === 'run' || act === 'charge';
+    c.save(); c.translate(0, -20 - UP); c.rotate(lean); c.translate(0, 20 + bob * .6); cape(L, t, run); if (!L.hat || !['helm', 'horn', 'gogu'].includes(L.hat.s) || L.hair && L.hair.back !== 'short') { const k = headK(L); c.translate(5, -44); c.scale(k, k); c.translate(-5, 44); backHair(L.hair, t); } c.restore();
+    if (!M) { leg(L, -5.5, lB, 1, kB); leg(L, 5.5, lF, 0, kF); }
+    c.translate(0, -20 - UP); c.rotate(lean); c.translate(0, 20 + bob * .6);
+    if (M) { c.save(); c.translate(3, 2 + UP); leg(L, 2, -.35, 0, .5); c.restore(); }
+    const hb = arm(L, 9, -40, aB, 14, 1);
+    if (w === 'dual') { c.save(); c.translate(hb[0], hb[1]); c.rotate(act === 'atk' ? wr - .8 : 1.1); W.sword(); c.restore(); }
+    if (L.shield) { c.save(); c.translate(hb[0] + 4, hb[1] - 2); if (pose.guard) { c.translate(6, -8); c.scale(1.12, 1.12); } P(cel(L.shield, 9, -14, -9, 12), k => k.roundRect(-10, -16, 21, 31, 7)); line(lt(L.shield, .4), 1.3, k => k.roundRect(-7, -13, 15, 25, 5)); P(cel('#e2b13c', 4, -4, -4, 4), el(.6, 0, 4.6, 4.6)); P('#fff6d0', el(-.6, -1.4, 1.3, 1.3), { line: 0 }); c.restore(); }
+    torso(L); pad(12, -42, L);
+    c.save(); c.translate(5, -46); c.rotate(-lean * .6 + tilt + (act === 'idle' ? Math.sin(t * 1.5) * .02 : 0)); c.translate(-5, 46); const hs = (L.hs || 1) * headK(L); if (hs !== 1) { c.translate(5, -44); c.scale(hs, hs); c.translate(-5, 44); }
+    face(L, ex, t); beard(L); if (L.hair && L.hair.front) capHair(L.hair); hat(L, t); if (L.sweat || ex === 'sweat') P('#9be0ff', Q(-18, -84, -23, -76, -18, -74, -13, -76, -18, -84), { lw: 1.1 }); c.restore();
+    const sx = -9, sy = -40; // 앞쪽 팔
+    const hx = sx - Math.sin(aF) * 15, hy = sy + Math.cos(aF) * 15; if (act === 'atk') smear(w, p, L.aura || '#bfe4ff');
+    c.save(); c.translate(hx, hy); c.rotate(wr); if (w === 'fan') c.scale(.8, .8); (W[w] || W.sword)(L, t, draw_); c.restore();
+    arm(L, sx, sy, aF, 14, 0); pad(-10, -42, L);
+    c.restore(); UP = SW = 0;
+  }
+  /* 키 큰 비례에서는 머리를 조금 줄인다. 병사는 장수보다 한 번 더 줄여 어른의 몸으로 */
+  const headK = L => UP ? L.troop ? .8 : .87 : 1;
+  /* 빛 입히기: 위에서 드는 햇빛, 발치의 그늘, 가장자리의 밝은 테. x 는 이미 그림이 그려진 170x170 칸 */
+  function light(x, W0, H0, warm = '255,240,205', cool = '24,18,64') { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; let g = x.createLinearGradient(0, H0 * .3, 0, H0 * .9); g.addColorStop(0, `rgba(${warm},.13)`); g.addColorStop(.45, `rgba(${cool},0)`); g.addColorStop(1, `rgba(${cool},.36)`); x.fillStyle = g; x.fillRect(0, 0, W0, H0); g = x.createLinearGradient(0, 0, W0, H0 * .25); g.addColorStop(.25, `rgba(${cool},.16)`); g.addColorStop(.55, `rgba(${warm},0)`); g.addColorStop(.8, `rgba(${warm},.16)`); x.fillStyle = g; x.fillRect(0, 0, W0, H0); x.restore(); }
   function portrait(ctx, L, x, y, h, ex, t = 0, flip) { // 가슴 위 흉상. (x,y)=하단 중앙
     if (L.beast) { ctx.save(); const q = h / (['dragon', 'serpent', 'treant', 'golem', 'griffin'].includes(L.beast) ? 108 : 74); ctx.translate(x, y - h * .06); ctx.scale(flip ? -q : q, q); ctx.translate(-8, 0); Beast.draw(ctx, { ...L, sc: 1 }, { act: 'idle', t }); ctx.restore(); return; } ctx.save(); ctx.translate(x, y); const s = h / 88; ctx.scale(flip ? -s : s, s); ctx.translate(-3, 28);
-    draw(ctx, { ...L, sc: 1 }, { act: 'idle', t, ex, foot: 1, lw: 1.35 }); ctx.restore();
+    draw(ctx, { ...L, sc: 1 }, { act: 'idle', t, ex, foot: 1, sd: 1, lw: 1.35 }); ctx.restore();
   }
   const cache = {};
   /* 병사/지도용 프레임 캐시 */
   function frame(key, L, pose, S = 2) {
     const k = key + '|' + pose.act + '|' + (pose.f | 0) + '|' + S; if (cache[k]) return cache[k];
-    const W0 = 170, H0 = 170, cv = document.createElement('canvas'); cv.width = W0 * S; cv.height = H0 * S; const x = cv.getContext('2d'); x.scale(S, S); x.translate(80, 150); draw(x, L, pose); return cache[k] = cv;
+    const W0 = 170, H0 = 170, cv = document.createElement('canvas'); cv.width = W0 * S; cv.height = H0 * S; const x = cv.getContext('2d'); x.scale(S, S); x.translate(80, 150); draw(x, L, pose); if (S > 1) light(x, cv.width, cv.height, Art.warm, Art.cool); return cache[k] = cv;
   }
   function blit(ctx, key, L, pose, x, y, s, flip, S = 2) { const f = frame(key, L, pose, S); ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s); ctx.drawImage(f, -80, -150, 170, 170); ctx.restore(); }
   const clear = () => { for (const k in cache) delete cache[k]; };
-  return { draw, portrait, frame, blit, clear, cel(ctx, ...a) { c = ctx; return cel(...a); }, P(ctx, ...a) { c = ctx; LW = 1.7; P(...a); }, el, Q, poly, line(ctx, ...a) { c = ctx; line(...a); } };
+  /* 그림이 너무 많이 쌓이면 비운다 (휴대전화 메모리) */ const trim = n => { if (Object.keys(cache).length > n) clear(); };
+  return { trim, draw, light, portrait, frame, blit, clear, cel(ctx, ...a) { c = ctx; return cel(...a); }, P(ctx, ...a) { c = ctx; LW = 1.7; P(...a); }, el, Q, poly, line(ctx, ...a) { c = ctx; line(...a); } };
 })();

@@ -51,7 +51,7 @@ const RUMOR = [
   { id: 'r8', who: 'elder', q: '촌장이 옛 지도를 펼친다. “한밭, 큰 밭이라는 이름이 왜 붙었는지 아나?”', o: [['끝까지 듣는다', '세 시간 걸렸다. 지력 +2', g => up(g, 'int', 2)], ['졸면서 듣는다', '체력이 돌아왔다. 체력 +2', g => up(g, 'hp', 2)]] },
   { id: 'r9', who: 'ranger1', q: '수목원 관리인이 씨앗을 준다. “전쟁이 끝난 자리에 심어 주세요.”', o: [['약속한다', '의 +1', g => eu(g)], ['지금 당장 심는다', '다음 날 해독초가 자랐다', g => { g.use.herb = (g.use.herb || 0) + 5; }]] },
   { id: 'r10', who: 'stmaster', q: '역장이 분실물 상자를 정리한다. “일 년 지난 건 가져가셔도 됩니다.”', o: [['우산을 고른다', '비 오는 날 누군가에게 줬다. 인연 +', g => bondAll(g, .3)], ['묵직한 가방을 고른다', '금괴는 아니었지만 금 1,200', g => { g.gold += 1200; }]] },
-  { id: 'r11', who: 'eomma', q: '하도리 어머니가 반찬통을 쌓아 놓고 있다. “젊은 사람들이 밥은 먹고 다녀야지.”', o: [['전부 받는다', '만두 6, 매실주 2', g => { g.use.bun = (g.use.bun || 0) + 6; g.use.wine = (g.use.wine || 0) + 2; }], ['설거지를 돕는다', '모두의 능력 포인트 +1', g => ptAll(g, 1)]] },
+  { id: 'r11', who: 'banchan', q: '반찬가게 사장님이 반찬통을 쌓아 놓고 있다. “젊은 사람들이 밥은 먹고 다녀야지.”', o: [['전부 받는다', '만두 6, 매실주 2', g => { g.use.bun = (g.use.bun || 0) + 6; g.use.wine = (g.use.wine || 0) + 2; }], ['설거지를 돕는다', '모두의 능력 포인트 +1', g => ptAll(g, 1)]] },
   { id: 'r12', who: 'jwaja', q: '웬 노인이 배 하나를 반으로 가른다. 안에서 바둑돌이 나온다. “흑이냐 백이냐?”', o: [['흑', '공격과 지력 +1', g => { up(g, 'atk', 1); up(g, 'int', 1); }], ['백', '방어와 민첩 +1', g => { up(g, 'def', 1); up(g, 'agi', 1); }]] }
 ];
 const bondAll = (g, n) => { for (const i of g.order) if (i !== g.me) g.bond[i] = (g.bond[i] || 0) + n; }, ptAll = (g, n) => { for (const i in g.chars) g.chars[i].pt += n; }, up = (g, k, n) => { const c = g.chars[g.me]; c.alloc[k] = (c.alloc[k] || 0) + n; }, nextRumor = () => RUMOR.find((r, i) => !G.seen['rm_' + r.id]);

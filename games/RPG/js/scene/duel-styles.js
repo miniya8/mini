@@ -8,7 +8,7 @@ const Styles = (() => {
   const BY_KIND = { foot: 'combo', spear: 'thrust', cav: 'ride', bow: 'shoot', mage: 'magic', thief: 'shadow', dance: 'dance', siege: 'smash' };
   const gx = x => x.Df.g.x + x.Df.g.kx, gy = x => x.Df.g.y, hits = x => x.lite ? 2 : Math.min(6, 2 + x.tier);
   Z.of = (who, sk, crit) => { const k = sk && sk.n ? BY_SKILL[sk.n] : null; let s = k || who.mon && CH[who.id].st || (CLO[who.cl] || [])[6] || BY_KIND[who.k]; if (!k && !who.mon && Duel.S.dist > 1 && ['combo', 'smash', 'thrust', 'whirl', 'dance'].includes(s)) s = 'wave'; return s; };
-  Z.run = async x => { let s = Z.of(x.who, x.sk); if (!x.lite && !x.sk.n && x.st.crit && x.tier >= 3 && s === 'combo') s = 'iai'; x.g.slow = .6; if (!x.lite) { Duel.dark(.34); V.spr('twirl_02', x.g.x, x.g.y - 50 * x.K, { s: 200 * x.K, s1: 60 * x.K, vr: 10, col: x.col, d: .35 }).ring(x.g.x, x.g.y, 190 * x.K, x.col); } await Z[s](x); x.g.trail = 0; Duel.dark(0); };
+  Z.run = async x => { let s = Z.of(x.who, x.sk); if (x.rep && s !== 'shoot') s = Duel.S.dist > 1 ? 'wave' : BY_KIND[x.who.k] === 'ride' ? 'combo' : BY_KIND[x.who.k]; if (!x.lite && !x.sk.n && x.st.crit && x.tier >= 3 && s === 'combo') s = 'iai'; x.g.slow = .6; if (!x.lite) { Duel.dark(.34); V.spr('twirl_02', x.g.x, x.g.y - 50 * x.K, { s: 200 * x.K, s1: 60 * x.K, vr: 10, col: x.col, d: .35 }).ring(x.g.x, x.g.y, 190 * x.K, x.col); } if (x.sk.n && !x.rep && Z.prelude) { await Z.prelude(x); Duel.follow(x.g, 1.04, x.dir * 80 * x.K); } await Z[s](x); x.g.trail = 0; Duel.dark(0); };
   const dash = async (x, off = 74, d = .2) => { d *= clamp(Math.abs(gx(x) - x.g.x) / (260 * x.K), 1, 1.9); const g = x.g, a = g.x, b = gx(x) - x.dir * off * x.K; g.act = 'run'; g.trail = 1; Snd.sfx('swish', .7); await tw(d, k => { g.x = lerp(a, b, k); }, ease); V.spr('smoke_10', a, g.y, { s: 50 * x.K, s1: 120 * x.K, ay: .5, col: '#e8d8b8', add: 0, a: .5, d: .5 }); };
   const swing = x => { x.g.act = 'atk'; x.g.t0 = Duel.clockNow(); };
   const leap = async (x, h, tx, d = .3) => { const g = x.g, a = g.x; g.act = 'atk'; swing(x); g.slow = d * 3; await tw(d, k => { g.x = lerp(a, tx, k); g.z = Math.sin(k * Math.PI * .5) * h * x.K; }, easeOut); };
@@ -71,5 +71,6 @@ const Styles = (() => {
   Z.breath = x => blow(x, 1); Z.frost = x => blow(x, 0);
   /* 거미줄·뿌리. 원거리 */
   Z.web = async x => { const n = hits(x), { K, dir, g } = x; g.act = 'atk'; for (let i = 0; i < n; i++) { swing(x); g.slow = .7; await wait(.1); const X = gx(x), Y = gy(x) - 44 * K, tx = (X - g.x) / .28, ty = (Y - g.y + 40 * K) / .28; V.spr('circle_02', g.x + dir * 30 * K, g.y - 40 * K, { s: 26 * K, s1: 70 * K, vx: tx, vy: ty, col: '#f0fff0', d: .28, vr: 5 }); Snd.sfx('swish', .6); await wait(.27); V.spr('scratch_01', X, Y, { s: 170 * K, r: rnd(0, 6), col: '#d8ffd8', d: .5, hold: .6 }); hit(x, .6 / n); } const o = x.Df.g; V.spr('magic_02', gx(x), gy(x), { s: 260 * K, ay: .4, col: '#8aff8a', d: .7, back: 1 }); await tw(.2, k => o.z = Math.sin(k * Math.PI) * 50 * K); o.z = 0; V.crack(gx(x), gy(x) + 6, 260 * K, '#1c2414', { back: 1 }); hit(x, 0, { last: 1 }); await wait(.28); };
+  Z.kit = { dash, swing, leap, slam, beam, dragon, gx, gy, hits, BY_SKILL };
   return Z;
 })();

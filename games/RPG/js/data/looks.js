@@ -45,7 +45,7 @@ const LOOK = {
 /* 병종별 병사 */
 const FAC = { ally: ['#3a66b8', '#4f86e0'], wei: ['#4a3f86', '#7a68d0'], shu: ['#2f7a4a', '#58b070'], wu: ['#b03a30', '#e8703a'], yellow: ['#b8882a', '#e8b93a'], dong: ['#6a2f3a', '#a84a3a'], yuan: ['#a8842f', '#e0c050'], magic: ['#4a2f78', '#a868e8'], bandit: ['#6a5238', '#9a7a4a'], demon: ['#4a1428', '#a82a4a'], qun: ['#5a6a7a', '#9aaabb'] };
 function soldierLook(kind, fac) {
-  const [c1, c2] = FAC[fac] || FAC.ally, base = { skin: '#f6cfae', small: 0, blush: 0, hair: H('full', 'short', '#2f2630') }, yel = fac === 'yellow';
+  const [c1, c2] = FAC[fac] || FAC.ally, base = { troop: 1, skin: '#f0c4a0', small: 1, blush: 0, hair: H('full', 'short', '#2f2630') }, yel = fac === 'yellow';
   const helm = yel ? { s: 'turban', c: '#e8b93a' } : fac === 'bandit' ? { s: 'band', c: '#7a4a2a' } : { s: 'helm', c: c2, c2: '#d8c078', plume: c1 };
   const M = { foot: { arm: A('lam', c1, '#cdb46a'), wp: 'sword', shield: c2, hat: helm }, spear: { arm: A('lam', c1, '#cdb46a'), wp: 'spear', hat: helm }, cav: { arm: A('lam', c1, '#cdb46a'), wp: 'spear', hat: helm, mount: '#8a5f42', barding: c1 }, bow: { arm: A('hoodie', c1, c2, { c3: '#3a3040' }), wp: 'bow', hat: yel ? helm : { s: 'band', c: c2 } }, mage: { arm: A('robe', c1, '#e8d8a0'), wp: 'staff', hat: { s: 'hood', c: c2 } }, thief: { arm: A('hoodie', dk(c1, .4), '#8a8a9a', { c3: '#2a2430' }), wp: 'dagger', hat: { s: 'hood', c: dk(c1, .5) } }, dance: { f: 1, arm: A('dress', c2, '#fff2d0'), wp: 'ribbon', hair: H('full', 'twin', '#4a2f38', { tie: c1 }) }, siege: { fat: 1, arm: A('plate', c1, '#cdb46a'), wp: 'hammer', hat: helm } };
   return { ...base, ...M[kind] || M.foot };
@@ -61,3 +61,7 @@ function troopLook(id, fac) {
   if (L.hat && L.hat.s === 'helm') L.hat = { ...L.hat, s: t.t >= 4 ? 'horn' : 'helm', c: dark ? '#3a3448' : wh ? '#f0f2f8' : t.t >= 5 ? '#ffe08a' : c2, c2: gold, plume: t.t === 1 ? undefined : wh ? '#ffffff' : t.hard ? '#ff3a3a' : c1 }; if (t.t === 1 && L.hat && L.hat.s === 'helm') L.hat.plume = 0;
   if (t.t >= 4) L.cape = dark ? '#14101c' : t.t >= 5 ? (t.hard ? '#c8283a' : '#f4e8c8') : c1; else if (t.t === 3) L.scarf = c2; if (L.mount) { L.mount = TMOUNT[id] || L.mount; L.barding = t.t >= 3 ? col : c1; } L.shield = TSHIELD.has(id) ? (t.t >= 4 ? gold : c2) : undefined; if (['ribbons', 'flowerguard', 'petals', 'celestial', 'choir'].includes(id)) L.hair = H('full', id === 'choir' ? 'long' : 'pony', t.t >= 4 ? '#6a3a5a' : '#4a2f38', { pin: '#ff9ab8', tie: c2 }); if (t.k === 'siege') L.sc = 1.08; if (id === 'giants' || id === 'elephants') { L.sc = 1.22; L.skin = '#b8805a'; } return L;
 }
+
+/* 같은 부대라도 얼굴이 다르다: 살빛, 머리, 수염, 키. v 는 0~2 */
+const TVAR = [{}, { skin: '#d9a27c', brw: 3.2, beard: 'goat', beardC: '#2a2028', fierce: 1, sc: 1.05 }, { skin: '#f7d6ba', eye: '#3a4a6a', brw: 2, sc: .96, hairC: '#5a3a28' }], _tv = {};
+function troopVar(L, key, v) { if (L.beast || !L.troop || !v) return L; const k = key + v; if (_tv[k]) return _tv[k]; const o = TVAR[v], n = { ...L, ...o, sc: (L.sc || 1) * o.sc }; if (L.skin !== '#f0c4a0') n.skin = L.skin; if (L.f) { n.beard = 0; n.small = 0; } if (o.hairC && L.hair) n.hair = { ...L.hair, c: L.hair.c === '#2f2630' ? o.hairC : L.hair.c, front: L.hair.front === 'full' ? 'side' : L.hair.front }; return _tv[k] = n; }
