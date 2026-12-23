@@ -107,11 +107,15 @@ canvas{display:block;touch-action:none}
 #panel #bRet{flex:0 0 auto!important;margin-left:auto;padding:4px 14px}#panel #bDg{flex:1 1 0}
 .res{width:100%;max-width:380px;background:#0006;border:1px solid #ffd34d44;border-radius:11px;padding:7px 12px;box-sizing:border-box;margin:3px auto 6px;font-size:12.5px;color:#f3e5c8}.res span{display:flex;justify-content:space-between;padding:2px 0}.res .sum{border-top:1px solid #ffd34d44;margin-top:3px;padding-top:5px;font-size:14px;color:#fde047;font-weight:800}
 #stg{display:grid;grid-template-columns:1fr 1fr;gap:7px}#stg button{min-height:54px;font-size:14px}#stg small{display:block;font-size:11.5px;opacity:.8;margin-top:2px}#stg .on{background:linear-gradient(180deg,#1f4d33,#17382a);border-color:#4ade80aa}.gu{background:linear-gradient(180deg,#5c1f1c,#3d1412)!important;border-color:#f8717188!important}
+#sEv{position:absolute;left:8px;bottom:56px;z-index:2;background:linear-gradient(180deg,#7e22ce,#4c1d95);border:1.5px solid #e9d5ff;box-shadow:0 3px 12px #000a;font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:12px;animation:pulseGlow 1.4s infinite ease-in-out;max-width:calc(100% - 100px)}#stbk{width:100%;max-width:640px;background:linear-gradient(180deg,#7e22ce,#4c1d95);border:1.5px solid #d8b4fe88;font-weight:800;padding:11px;font-size:15px}
+.stc{width:100%;max-width:520px;background:linear-gradient(180deg,#3a2413,#1d110a);border:2px solid #d9a441;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px #000c;text-align:left}.sth{background:radial-gradient(circle at 50% 0,#8a3b12,#3b1508 75%);text-align:center;padding:14px 12px 11px;border-bottom:1.5px solid #d9a44188}.sth i{font-style:normal;font-size:44px;line-height:1.1;display:block;filter:drop-shadow(0 4px 8px #000a)}.sth small{color:#fbd38d;font-size:12px;font-weight:700;letter-spacing:.5px}.sth h2{margin:3px 0 0;font-size:21px;color:#fff3d6}
+.stt{padding:13px 16px;font-size:15px;line-height:1.65;color:#f6ead2;word-break:keep-all}.stb{display:flex;flex-direction:column;gap:8px;padding:0 12px 14px}.stb button{text-align:left;background:linear-gradient(180deg,#4a3120,#352114);border:1.5px solid #d9a44166;border-radius:12px;padding:10px 12px;font-size:15px}.stb button:active{background:#5b3d27}.stb button:disabled{opacity:.55}.stb b{display:block;color:#ffe9b8;line-height:1.35}.stb span,.sto{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.stc em{font-style:normal;font-size:12px;font-weight:600;background:#0005;border-radius:7px;padding:2px 7px;line-height:1.45;color:#e7dcc6}.stc em.gd{color:#a7f3c0;background:#14532d66}.stc em.bd{color:#fecaca;background:#7f1d1d55}.stc em.rk{color:#fde68a;background:#78350f66}.stc em.lk{color:#fca5a5}.sto{padding:0 16px 6px;margin:0}.sto em{font-size:13.5px;padding:4px 9px}.stc #stk{display:block;margin:10px auto 16px;min-width:150px}
+.edx{display:grid;grid-template-columns:1fr 1fr;gap:6px}.edx div{background:#1c120b;border:1px solid #ffffff14;border-radius:9px;padding:6px 8px;opacity:.45;text-align:left}.edx .on{opacity:1;background:#3b1d5a;border-color:#d8b4fe88}.edx b{font-size:12.5px;display:block}.edx small{font-size:11px;opacity:.8}
 </style></head><body>
 <div id="app">
 <div id="hud"><span id="g">💰0</span><span id="c">🏰0</span><span id="r"></span><span class="sp"></span>
 <button id="bX" style="display:none"></button><button id="bR" title="출격 비율">50%</button><button id="bS" title="게임 배속">1x</button><button id="bP" title="일시정지">⏸</button><button id="bM" title="메뉴 · 설정">☰</button><div id="pwr"></div></div>
-<div id="mid"><div id="side"></div><div id="cw"><canvas id="cv"></canvas><button id="mEv" style="display:none;position:absolute;left:8px;bottom:8px;z-index:2;background:linear-gradient(180deg,#d97706,#9a3412);border:1.5px solid #fde047;box-shadow:0 3px 12px #000a;font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:12px"></button><div id="qbar" hidden><button id="qFront" title="적과 맞닿은 최전선 성 전체 선택">🎯 최전선</button><button id="qReinf" title="후방 병력을 가장 위급한 최전방으로 자동 지원">🛡️ 집결지원</button><button id="qRush" title="선택한 적 성으로 주변 아군 성 일제 돌격">🔥 일제돌격</button></div><div id="tb"><button id="t1" title="전체 맵 보기">🗺<small>전체</small></button><button id="tO" title="성 고르기 · 한꺼번에 출격">⚔️<small>작전</small></button><button id="tN" title="건설 · 연구 · 장수 · 정책 · 군략">🏛<small>나라</small><u></u></button><button id="tZ" title="보급·증축·징병·건설·연구를 알아서">⚙️<small>자동</small></button></div><div id="opp"></div><div hidden><button id="t2" title="자동 보급 (최전방 제외 활발 보급)">🔁<small>보급</small></button><button id="t3" title="주변 일괄 출격">📣<small>일괄</small></button><button id="tm" title="영역 다중 선택">⬚<small>선택</small></button><button id="t4" title="모든 거점 자동 관리 (증축·징병·건설·연구)">⚙️<small>자동</small></button><button id="t8" title="군략 지원 · 골드 소모 컨텐츠">⚡<small>군략</small></button><button id="t10" title="장수 영입·배치">🎖<small>장수</small></button><button id="t6" title="수도 건설 (60종 건물 · 5개 예약)">🏛<small>수도</small></button><button id="t9" title="국가 연구">🔬<small>연구</small></button><button id="t7" title="국가 정책">⚖️<small>정책</small></button><button id="t0" style="display:none" title="화질 (자동/높음/보통/낮음/절전)">🎨<small>화질</small></button><button id="t5" style="display:none" title="효과음">🔊<small>소리</small></button><button id="t12" title="설정">🔧<small>설정</small></button></div><div id="tut"></div></div></div>
+<div id="mid"><div id="side"></div><div id="cw"><canvas id="cv"></canvas><button id="mEv" style="display:none;position:absolute;left:8px;bottom:8px;z-index:2;background:linear-gradient(180deg,#d97706,#9a3412);border:1.5px solid #fde047;box-shadow:0 3px 12px #000a;font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:12px"></button><button id="sEv" style="display:none"></button><div id="qbar" hidden><button id="qFront" title="적과 맞닿은 최전선 성 전체 선택">🎯 최전선</button><button id="qReinf" title="후방 병력을 가장 위급한 최전방으로 자동 지원">🛡️ 집결지원</button><button id="qRush" title="선택한 적 성으로 주변 아군 성 일제 돌격">🔥 일제돌격</button></div><div id="tb"><button id="t1" title="전체 맵 보기">🗺<small>전체</small></button><button id="tO" title="성 고르기 · 한꺼번에 출격">⚔️<small>작전</small></button><button id="tN" title="건설 · 연구 · 장수 · 정책 · 군략">🏛<small>나라</small><u></u></button><button id="tZ" title="보급·증축·징병·건설·연구를 알아서">⚙️<small>자동</small></button></div><div id="opp"></div><div hidden><button id="t2" title="자동 보급 (최전방 제외 활발 보급)">🔁<small>보급</small></button><button id="t3" title="주변 일괄 출격">📣<small>일괄</small></button><button id="tm" title="영역 다중 선택">⬚<small>선택</small></button><button id="t4" title="모든 거점 자동 관리 (증축·징병·건설·연구)">⚙️<small>자동</small></button><button id="t8" title="군략 지원 · 골드 소모 컨텐츠">⚡<small>군략</small></button><button id="t10" title="장수 영입·배치">🎖<small>장수</small></button><button id="t6" title="수도 건설 (60종 건물 · 5개 예약)">🏛<small>수도</small></button><button id="t9" title="국가 연구">🔬<small>연구</small></button><button id="t7" title="국가 정책">⚖️<small>정책</small></button><button id="t0" style="display:none" title="화질 (자동/높음/보통/낮음/절전)">🎨<small>화질</small></button><button id="t5" style="display:none" title="효과음">🔊<small>소리</small></button><button id="t12" title="설정">🔧<small>설정</small></button></div><div id="tut"></div></div></div>
 <div id="panel"><div class="i" id="pi"></div><button id="bT"></button><button id="bUp" style="display:none;background:linear-gradient(180deg,#2563eb,#1d4ed8)"></button><button id="bCmd" style="display:none;background:linear-gradient(180deg,#7c3aed,#5b21b6)">📌 명령</button><button id="bCap" hidden style="background:linear-gradient(180deg,#0d9488,#0f766e)">🏛 수도</button><button id="bRet" style="display:none;background:linear-gradient(#b91c1c,#7f1d1d)">↩️ 전체 회군</button><button id="bDg" style="display:none;background:linear-gradient(#dc2626,#991b1b)"></button><button id="bA" style="display:none;background:linear-gradient(#2563eb,#1d4ed8)">🏰 전체</button><button id="bC" style="display:none;background:#6b4426">❌ 해제</button></div>
 </div>
 <div id="ov"></div>
@@ -331,7 +335,7 @@ function newGame(){
  edges.forEach(mkHz);
  gold=Array(k+1).fill(50);gold[17]=0;gold[0]=Math.max(0,gold[0]+PX('gold')+(KS.lamp?120:0)+(KS.isekai?60:0)+(FAC[cfg.fac].stGold||0)+df.stGoldAdd);for(let i=1;i<=k;i++){const fi=facId[i];if(fi>=0&&FAC[fi].stGold)gold[i]+=FAC[fi].stGold}if(KS.isekai){const rl=N.filter(n=>n.relic&&n.owner===-1).sort((a,b)=>dist(a,st[0])-dist(b,st[0]))[0];if(rl){rl.owner=0;rl.troops=55;rl.lv=Math.max(rl.lv,5)}}if(KS.hero&&st[0]){st[0].lv=Math.min(MAXL,st[0].lv+1);st[0].troops+=25}rev=Array(k+1).fill(1);ais=[];
  const off=Math.random()*8|0;for(let i=1;i<=k;i++)ais[i]={tr:(i-1+off)%8,t:2+Math.random()*3};
- TRU=[];REL=[];DCD=[];brk=null;envT=110;HIST=[];EVL=[];hsA=0;bigT=0;pick=null;for(let i=1;i<=k;i++)REL[i]=(FAC[facId[i]]&&FAC[facId[i]].rival?-18:0)+(ais[i].tr===0?-12:ais[i].tr===3?14:0);hrInit();
+ TRU=[];REL=[];DCD=[];brk=null;envT=110;HIST=[];EVL=[];hsA=0;bigT=0;pick=null;for(let i=1;i<=k;i++)REL[i]=(FAC[facId[i]]&&FAC[facId[i]].rival?-18:0)+(ais[i].tr===0?-12:ais[i].tr===3?14:0);hrInit();ST=stNew();
  assignRegions();resize();calc();renderBG();cam.z=Math.max(minZ,.78);cam.x=st[0].x;cam.y=st[0].y;clampCam()}
 const mkG=(f,t,q,p)=>{const n0=p[0],d=dist(f,n0)||1,fo=fac(f.owner);return {o:f.owner===-2?17:f.owner,path:p,to:n0,fin:t,pf:f,org:f,hist:[f],trail:[{x:f.x,y:f.y}],phase:Math.random()*6.28,dep:0,emerge:0,chgT:(fo.blitz||(f.owner===0&&(KS.gale||P('ambush')>0)))?4:0,rallyT:0,gen:f.bld==='general',sup:fr(f.owner,t.owner)?1:0,tier:clamp(tr(f)+(f.owner>=0&&capOf[f.owner]?Math.floor((capOf[f.owner].lv-1)/5):0)+(trt(f.owner)===6?1:0)+(fo.tier||0)+(bf[f.owner]&&bf[f.owner].acad?1:0),0,9),x:f.x,y:f.y,n:q,mx:q,d:q,dx:(n0.x-f.x)/d,dy:(n0.y-f.y)/d,R:10,f:0,sg:0}};
 function send(f,t,r){if(f.owner===-1||((f.owner===0)!==(t.owner===0)&&f.owner>=0&&t.owner>=0&&tru(f.owner,t.owner)))return false;const p=route(f,t);if(!p)return false;const q=Math.floor(f.troops*r);if(q<2)return false;f.troops-=q;if(f.owner===0)sfx('send',f.x,f.y);const g=mkG(f,t,q,p);gr.push(g);if(f._hl&&r>=.4||hrMan&&f._hl)hrGo(g,f,t);return true}
@@ -391,6 +395,7 @@ function checkEnd(){stat.peak=Math.max(stat.peak,N.filter(n=>n.owner===0).length
  for(let o=1;o<=cfg.ai;o++){if(dead[o])continue;if(has(o)){alive++;continue}
   if(rev[o]>0){const c=N.filter(n=>n.owner===-1&&n.kind==='castle');if(c.length){rev[o]--;const n=c[Math.random()*c.length|0];n.owner=o;n.lv=4;n.troops=70;n.prot=5;fx.push({x:n.x,y:n.y,t:0,c:COL[o],life:.9});calc();msg='🔥 '+NM[o]+' 세력 부활!';msgT=3;alive++;continue}}
   dead[o]=1;evLog('☠️ '+NM[o]+' 멸망',o)}
+ if(alive&&ST&&$('ov').style.display==='none'){let all=1;for(let o=1;o<=cfg.ai;o++)if(!dead[o]&&!ST.al[o])all=0;if(all)stFinal()}
  if(!alive){
   if(N.every(n=>n.owner===0)){end(true);return}
   if(!unifyPrompted){unifyPrompted=true;promptTotalConquest();return}
@@ -401,7 +406,7 @@ let meta={pts:0,up:{},best:0,wins:0,heroSeal:0,unifySeal:0},stat={cap:0,peak:0},
 try{const s=localStorage.getItem('cc_meta');if(s)meta=Object.assign(meta,JSON.parse(s))}catch(e){}
 const saveMeta=()=>{try{localStorage.setItem('cc_meta',JSON.stringify(meta))}catch(e){}},P=k=>(meta.up&&meta.up[k])||0;
 function ptCalc(w){const df=curDiff(),mult=df.ptMult*(1+PX('xp')),tp=Math.min(10,Math.floor(gt/45)),cp=Math.min(12,Math.floor((stat.cap||0)*.45)),pp=Math.min(4,Math.floor((stat.peak||0)*.2)),wp=w?(4+(cfg.ai>=8?1:0)+(df.winBonus||0)):0;return{t:gt,cap:stat.cap||0,peak:stat.peak||0,tp,cp,pp,wp,mult,p:Math.min(30,Math.round((tp+cp+pp+wp)*mult)),paid:stat.paid||0}}
-function award(w){checkSeals();const r=ptCalc(w),p=r.p,pay=Math.max(0,p-r.paid);lastRes=r;stat.paid=Math.max(p,r.paid);meta.pts+=pay;meta.earned=(meta.earned||0)+pay;meta.best=Math.max(meta.best,p);if(w&&!stat.won){stat.won=1;meta.wins=(meta.wins||0)+1}saveMeta();return pay}
+function award(w){checkSeals();const r=ptCalc(w),p=r.p,pay=Math.max(0,p-r.paid);r.story=ST?[ST.org,ST.ends.slice()]:null;lastRes=r;stat.paid=Math.max(p,r.paid);meta.pts+=pay;meta.earned=(meta.earned||0)+pay;meta.best=Math.max(meta.best,p);if(w&&!stat.won){stat.won=1;meta.wins=(meta.wins||0)+1}saveMeta();return pay}
 function end(w){dropSave();run=false;lastPts=award(w);menu(w?'🏆 승리!':'💀 패배',w?'모든 적을 물리치고 땅을 차지했어요!':'성을 모두 잃었어요. 다시 도전해 보세요!')}
 function think(o){const a=ais[o],mine=N.filter(n=>n.owner===o);if(!mine.length)return;allyHelp(o);const co=AB[o]>0;for(const n of mine)if(gr.some(g=>g.sg&&g.to===n&&!fr(o,g.o)))for(const m of n.adj)if(m.owner===o&&m.troops>35)send(m,n,.4);const tt=a.tr,fo=fac(o),cN={};for(const n of N)if(n.owner>0)cN[n.owner]=(cN[n.owner]||0)+1;
  const capN=capOf[o];if(capN&&capN.owner===o&&capN.lv<MAXL&&gold[o]>=cost(capN.lv,o)*1.4&&(tt===2||Math.random()<.45)){gold[o]-=cost(capN.lv,o);capN.lv++;calc()}
@@ -409,7 +414,7 @@ function think(o){const a=ais[o],mine=N.filter(n=>n.owner===o);if(!mine.length)r
  for(const s of mine){if(s.troops<14)continue;const pv=reach(s),sent=s.troops*ra,tierS=clamp(tr(s)+(capN?Math.floor((capN.lv-1)/3):0)+(tt===6?1:0)+(fo.tier||0),0,9),ua=U[tierS][1]*(1+.07*tierS);
   for(const t of N){if(fr(o,t.owner)||t.prot>2||!pv.has(t)||tru(o,t.owner))continue;const d=dist(s,t)/MS,dfE=Math.pow(defm(t),.84);
    const need=t.troops*dfE/(atkM*ua)+3+(t.owner>=0?d*MS/80*(.6+.28*t.lv):0);if(sent<need)continue;
-   let sc=regBonus(o,t)+(ldrOn&&t.owner===allyLd?(co?38+(t===coTgt?30:0):14):0)+(t.relic?(t.relic==='grand'?68:t.relic==='wonder'?90:t.relic==='dragon'?58:34):t.kind!=='castle'?22:0)+(t.owner<0?(tt===1?24:t.bar?-8:12):(t.owner===0?(tt===0||fo.rival?16:8):8))+t.lv*2-d/18-need/4+Math.random()*6-(gt<900&&cN[t.owner]<=3?(4-cN[t.owner])*13:0);
+   let sc=regBonus(o,t)+(ldrOn&&t.owner===allyLd?(co?38+(t===coTgt?30:0):14):0)+(t.relic?(t.relic==='grand'?68:t.relic==='wonder'?90:t.relic==='dragon'?58:34):t.kind!=='castle'?22:0)+(t.owner<0?(tt===1?24:t.bar?-8:12):(t.owner===0?(tt===0||fo.rival?16:8):8))+t.lv*2-d/18-need/4+Math.random()*6-(gt<900&&cN[t.owner]<=3?(4-cN[t.owner])*13:0)+(ST?(ST.hate[o]>gt&&t.owner===0?22:0)+(ST.foe>0&&ST.foe===t.owner&&ST.un[o]?24:0):0);
    if(tt===7)sc+=30-30*t.troops/(cap(t)+1);if(sc>bs){bs=sc;best=[s,t]}}}
  if(best)send(best[0],best[1],ra);
  else if(gr.filter(g=>g.o===o&&g.sup).length<2){const f=mine.filter(n=>n.troops>cap(n)*.88).sort((p,q)=>q.troops-p.troops)[0];if(f){const t=f.adj.filter(m=>fr(o,m.owner)&&m.troops<cap(m)*.75).sort((p,q)=>p.troops/cap(p)-q.troops/cap(q))[0];if(t)send(f,t,.5)}}}
@@ -424,7 +429,8 @@ function autoSend(){autoBar();let activeSup=gr.filter(g=>g.o===0&&g.sup).length;
    const inc=gr.filter(g=>g.o===0&&g.to===m).reduce((a,g)=>a+g.n,0);if(m.troops+inc>=cap(m)*.95)continue;
    const sc=dm*100+(m.troops+inc)/cap(m);if(sc<bs){bs=sc;b=m}}
   if(b&&send(n,b,.7)){activeSup++;sentCnt++}}}
-function update(dt){gt+=dt;shake=Math.max(0,shake-dt*30);const df=curDiff(),mp=curMap(),am=df.am*(1+Math.min(.9,gt/1500))*(gt<300?.8+gt/1500:1);msgT=Math.max(0,msgT-dt);
+function update(dt){updG(dt);if(run)stTick(dt)}
+function updG(dt){gt+=dt;shake=Math.max(0,shake-dt*30);const df=curDiff(),mp=curMap(),am=df.am*(1+Math.min(.9,gt/1500))*(gt<300?.8+gt/1500:1);msgT=Math.max(0,msgT-dt);
  if((altick-=dt)<=0){altick=4;alliance()}
  if((barT-=dt)<=0){barT=(200+Math.random()*80)*df.barMult*(mp.barMult||1);addBar()}
  if((supT-=dt)<=0){supT=45;supply()}
@@ -1057,7 +1063,7 @@ function calcReg(){rb=[];for(let o=0;o<=17;o++)rb[o]={prod:0,gold:0,atk:0,def:0,
  for(const r of regs){const m=N.filter(n=>n.reg===r.id),prev=r.own;r.own=-1;if(m.length){const o=m[0].owner;if(o>=0&&m.every(n=>n.owner===o)){r.own=o;rb[o][r.bk]+=r.bv*(o===0?1+PX('rg'):1)}}
   if(r.own!==prev&&r.own>=0){msg='🗺 '+r.name+' 지역 점령! '+(r.own?NM[r.own]:'나')+': '+r.txt;msgT=4;sfx('cap');if(r.own===0)stat.reg=(stat.reg||0)+1}
   if(r.own===0)mine++}
- for(let o=0;o<=17;o++){for(const k in SEA[season])rb[o][k]+=SEA[season][k];const p=POL[pol[o]];if(p)for(const k in p[3])rb[o][k]+=p[3][k]*(o===0?(KS.mage?2:1)*(1+PX('plp')):1);const fc=FAC[facId[o]];if(fc)for(const k in fc.rb)rb[o][k]+=fc.rb[k];abApply(o);applyB(o);applyTG(o)}
+ for(let o=0;o<=17;o++){for(const k in SEA[season])rb[o][k]+=SEA[season][k];const p=POL[pol[o]];if(p)for(const k in p[3])rb[o][k]+=p[3][k]*(o===0?(KS.mage?2:1)*(1+PX('plp')):1);const fc=FAC[facId[o]];if(fc)for(const k in fc.rb)rb[o][k]+=fc.rb[k];abApply(o);applyB(o);applyTG(o);stApply(o)}
  if(mine>=3)stat.reg3=1}
 function regBonus(o,t){const r=regs[t.reg];if(!r)return 0;const m=N.filter(n=>n.reg===r.id),c=m.filter(n=>n.owner===o).length;return c>=m.length*.6&&c<m.length?18+(m.length-c<=2?15:0):c>0?5:0}
 function drawReg(){x.textAlign='center';x.textBaseline='middle';for(const r of regs){const own=r.own>=0;x.font='bold 40px sans-serif';x.lineWidth=4;x.strokeStyle='rgba(20,12,4,.32)';x.fillStyle=own?COL[r.own]+'99':'rgba(255,250,235,.36)';x.strokeText(r.name,r.x,r.y);x.fillText(r.name,r.x,r.y);x.font='bold 18px sans-serif';x.fillStyle=own?'rgba(255,255,255,.88)':'rgba(255,248,225,.48)';x.fillText((own?'🏆 ':'')+r.txt,r.x,r.y+28)}x.textBaseline='alphabetic'}
@@ -2186,12 +2192,621 @@ function ownRing(n,h,Y){const p=.5+.5*Math.sin(TT*2.6);x.strokeStyle='rgba(59,13
 /* ================= 포기 · 결과 ================= */
 let lastRes=null;
 const mmss=t=>Math.floor(t/60)+'분 '+Math.floor(t%60)+'초';
-function resHTML(r){return '<div class="res"><span>⏱ 버틴 시간 '+mmss(r.t)+'<b>+'+r.tp+'</b></span><span>🏰 점령 '+r.cap+'회<b>+'+r.cp+'</b></span><span>👑 최대 성 '+r.peak+'개<b>+'+r.pp+'</b></span>'+(r.wp?'<span>🏆 승리<b>+'+r.wp+'</b></span>':'')+'<span>난이도·특성 배율<b>x'+r.mult.toFixed(2)+'</b></span><span class="sum">합계'+(r.p>=30?' (한 판 최대)':'')+'<b>⭐ '+r.p+'</b></span>'+(r.paid?'<span>이미 받은 포인트<b>-'+r.paid+'</b></span>':'')+'</div>'}
+function resHTML(r){return '<div class="res"><span>⏱ 버틴 시간 '+mmss(r.t)+'<b>+'+r.tp+'</b></span><span>🏰 점령 '+r.cap+'회<b>+'+r.cp+'</b></span><span>👑 최대 성 '+r.peak+'개<b>+'+r.pp+'</b></span>'+(r.wp?'<span>🏆 승리<b>+'+r.wp+'</b></span>':'')+'<span>난이도·특성 배율<b>x'+r.mult.toFixed(2)+'</b></span><span class="sum">합계'+(r.p>=30?' (한 판 최대)':'')+'<b>⭐ '+r.p+'</b></span>'+(r.paid?'<span>이미 받은 포인트<b>-'+r.paid+'</b></span>':'')+(r.story&&r.story[1].length?'<span class="sum" style="display:block;text-align:left;font-size:13px">📖 '+r.story[0].replace(/_/g,' ')+'의 이야기<br><small style="color:#f3e5c8;font-weight:500">'+r.story[1].map(k=>'「'+ENDS[k][0]+'」').join(' → ')+'</small></span>':'')+'</div>'}
 function giveUp(){const r=ptCalc(false),pay=Math.max(0,r.p-r.paid),ov=openOv();ov.innerHTML='<h1>🏳️ 이 전쟁을 포기할까요?</h1><p>지금까지의 성과로 포인트를 받고 끝냅니다. 이 판은 이어할 수 없어요.</p>'+resHTML(r)+'<p style="font-size:20px;color:#fde047;font-weight:900">받을 포인트 ⭐ '+pay+'</p><div class="lst"><button id="guN" class="okb">⚔️ 계속 싸우기</button><button id="guY" style="background:linear-gradient(180deg,#b91c1c,#7f1d1d);font-weight:800">🏳️ 포기하고 ⭐ '+pay+' 받기</button></div>';$('guN').onclick=closeOv;$('guY').onclick=()=>{tutGo(-1);opShow(0);dropSave();mobEv=null;lastPts=award(false);run=false;menu('🏳️ 전쟁 포기','다음 전쟁에서 천하를 노려 보세요!')}}
 /* 위험한 성 찾아가기 */
 let dngI=0;
 function dngList(){const m=new Map();for(const g of gr)if(hostile(g)){const t=g.sg?g.to:g.fin;m.set(t,(m.get(t)||0)+g.n)}return[...m].sort((a,b)=>(b[0].underSiege?1e6:0)+b[1]/(b[0].troops+1)-(a[0].underSiege?1e6:0)-a[1]/(a[0].troops+1))}
 function dngGo(){const l=dngList();if(!l.length)return;const n=l[dngI++%l.length][0];camT={x:n.x,y:n.y,z:Math.max(cam.z,.8)};sel=n}
+const ORG=[
+['👑','몰락한_왕족','org:몰락한_왕족 j+8 r:*+8 b:gold+5/0','쫓겨난 왕가의 마지막 핏줄. 옛 신하들이 아직 당신의 이름을 기억합니다.'],
+['🗡️','변방의_장수','org:변방의_장수 k+8 b:atk+5/0 T+40','십 년을 국경에서 싸웠습니다. 당신을 따르는 노병들이 모여듭니다.'],
+['💰','거상의_자식','org:거상의_자식 s+6 g+220 b:gold+4/0','천하의 길목마다 아버지의 창고가 있습니다. 전쟁도 결국은 장사입니다.'],
+['🏹','의적','org:의적 j+5 k+4 b:spd+8/0 g+80','부자의 곳간을 털어 굶는 이들을 먹였습니다. 이제 천하를 훔칠 차례입니다.'],
+['📜','떠돌이_책사','org:떠돌이_책사 s+12 h:4','일곱 나라에서 쫓겨난 천재. 이번에는 스스로 주인이 되기로 했습니다.'],
+['🌾','농민_대표','org:농민_대표 j+8 b:prod+6/0','흙을 아는 사람만이 백성을 압니다. 낫을 든 이들이 당신 뒤에 섭니다.'],
+['⚒️','대장장이','org:대장장이 b:atk+3/0 b:def+3/0 w+1','당신이 벼린 칼은 부러지지 않습니다. 당신의 나라도 그럴 것입니다.'],
+['🔮','점성술사','org:점성술사 s+8 rel b:cap+5/0','별은 이미 답을 알고 있습니다. 당신은 그 뜻을 땅 위에 옮길 뿐입니다.'],
+['⛵','수군_제독','org:수군_제독 b:spd+6/0 b:gold+4/0 T+20','물길을 아는 자가 천하의 핏줄을 쥡니다.'],
+['🐺','용병대장','org:용병대장 k+10 T+80 r:*-5','의리보다 은화. 하지만 부하만은 버린 적이 없습니다.'],
+['🙏','떠도는_승려','org:떠도는_승려 j+12 b:def+5/0 r:*+5','창을 내려놓았던 손으로 다시 깃발을 듭니다. 살생을 끝내기 위해서입니다.'],
+['🏺','도굴꾼','org:도굴꾼 s+5 g+140 rel k+3','옛 왕들의 무덤에서 배운 것이 하나 있습니다. 영원한 나라는 없다는 것.'],
+['🎭','광대','org:광대 s+6 j+4 r:*+12','웃는 얼굴 뒤에 칼을 숨기고, 모든 궁궐의 비밀을 들었습니다.'],
+['🦅','사냥꾼','org:사냥꾼 b:spd+5/0 b:atk+3/0 s+4','짐승을 쫓듯 적을 쫓습니다. 기다림도 사냥의 일부입니다.']];
+const ARC={
+union:{n:'반왕연합',i:'🔥',min:3,b:{A:'strong',B:'near',C:'weak'},g:{lead:'연합의 맹주로서 폭군 {A}을 무너뜨리기',join:'연합군과 함께 폭군 {A} 토벌',tyr:'폭군 {A}의 편에서 살아남기',watch:'싸움을 지켜보다 때를 노리기'},s:{
+start:['🔥','폭군의 칙령','{A}이 스스로 왕을 칭하고 모든 나라에 무릎 꿇을 것을 명했습니다. 거부한 마을이 불타고 있습니다. {B}과 {C}의 사자가 몰래 당신을 찾아왔습니다. "함께 일어서시겠습니까?"',[
+ ['🚩 반왕연합을 세우고 맹주가 된다','j+8 g-60 foe:A un:BC war:A e:A:prod+12/0 goal:lead >lead1/75','세 나라의 깃발이 한 단 위에 섰습니다. 당신이 피로 맹세문에 이름을 쓰자 천하가 술렁입니다.'],
+ ['✍️ 연합에 이름만 올린다','j+3 foe:A al:B/0 war:A g+80 goal:join >join1/75','맹주는 {B}이 맡았습니다. 당신은 뒷줄에 섰지만 그만큼 자유롭습니다.'],
+ ['🐍 폭군 {A}과 손을 잡는다','k+10 al:A/0 r:B-40 r:C-40 g+180 goal:tyr >tyr1/80','당신은 사자들의 목록을 {A}에게 넘겼습니다. 금 궤짝과 함께 서늘한 웃음이 돌아왔습니다.'],
+ ['⛰️ 산 위에서 호랑이 싸움을 본다','s+8 tr:A/150 foe:A goal:watch >watch1/90','당신은 병을 핑계로 문을 닫았습니다. 밖에서는 북소리가 울리기 시작합니다.']]],
+lead1:['🍚','굶주린 연합군','군량이 바닥났습니다. {C}의 병사들이 말을 잡아먹기 시작했다고 합니다. 모두 맹주인 당신만 바라봅니다.',[
+ ['🌾 내 창고를 연다','j+7 g-150 x:B+18 x:C+18 >lead2/80','솥에서 김이 오르자 병사들이 당신의 이름을 외칩니다.'],
+ ['🗡️ 적의 군량을 빼앗아 온다','k+5 ?60(x:A-12,g+120|t-8) >lead2/80','야습이 성공했습니다. {A}의 곳간이 텅 비었습니다.|매복이 있었습니다. 빈 수레만 끌고 돌아왔습니다.'],
+ ['🤷 각자 해결하라고 한다','r:B-20 r:C-20 >lead2b/70','침묵이 흐릅니다. 누군가 술잔을 바닥에 엎었습니다.']]],
+lead2:['⚔️','선봉은 누구인가','결전이 다가옵니다. 가장 먼저 성벽에 오를 자가 가장 많이 죽고, 가장 많이 얻습니다.',[
+ ['🦁 내가 선봉에 선다','k+6 b:atk+12/240 hx >lead3/300?few:A','당신의 깃발이 맨 앞에 섭니다. 병사들의 눈빛이 달라졌습니다.'],
+ ['🎖 {B}에게 영광을 양보한다','j+6 r:B+25 x:B+20 >lead3/300?few:A','{B}의 군주가 깊이 고개를 숙입니다. 이 빚은 잊히지 않을 것입니다.'],
+ ['🎭 거짓 퇴각으로 끌어낸다','s+8 ?65(x:A-20|e:A:atk+8/180) >lead3/300?few:A','{A}의 정예가 골짜기로 쫓아왔고, 돌아간 자는 적었습니다.|{A}은 속지 않았습니다. 오히려 기세가 올랐습니다.','s:15']]],
+lead2b:['💔','금이 간 맹세','{B}의 진영에서 짐을 싸는 소리가 들립니다. {A}이 비밀리에 금을 보냈다는 소문도 있습니다.',[
+ ['🙇 직접 찾아가 설득한다','j+5 r:B+30 g-80 >lead2/60','당신이 홀로 말을 타고 온 것을 보고 {B}의 군주는 말없이 짐을 풀었습니다.'],
+ ['⚖️ 배신자로 몰아 군법으로 다스린다','k+10 d:B1 war:B >lead3/260?few:A','연합은 하나의 목을 잃고 하나의 공포를 얻었습니다.'],
+ ['👋 떠나는 자를 막지 않는다','ub:B s+3 >lead3/300?few:A','{B}의 깃발이 멀어집니다. 남은 자들이 더 가까이 모입니다.']]],
+lead3:['🏳️','폭군의 편지','{A}이 피 묻은 편지를 보냈습니다. "성 하나와 금을 줄 테니 여기서 끝내자." 연합의 장수들이 당신을 바라봅니다.',[
+ ['🔥 끝까지 간다','j+8 k+4 b:atk+10/0 x:A-25 end:u_glory','편지는 불태워졌습니다. 그날 밤 {A}의 성문을 연 것은 {A}의 백성들이었습니다.'],
+ ['🤝 화친을 받아들인다','s+6 d:A1 g+250 tr:A/240 r:B-10 end:u_peace','전쟁은 끝났지만 누구도 환호하지 않았습니다. 그래도 많은 이가 살아 돌아갔습니다.'],
+ ['🐍 연합을 버리고 천하를 둘로 나눈다','k+15 ub:B ub:C al:A/300 d:C1 end:u_split','어제의 맹주가 오늘의 공범이 되었습니다. 역사는 이 밤을 오래 기억할 것입니다.','k:18']]],
+join1:['📯','뒷줄의 병사들','맹주 {B}이 당신에게 가장 위험한 고개를 맡겼습니다. 불공평하지만 거절하면 겁쟁이가 됩니다.',[
+ ['🛡️ 묵묵히 지킨다','j+6 b:def+12/240 t-5 >join2/90','사흘 밤낮을 버텼습니다. 이제 아무도 당신을 뒷줄이라 부르지 않습니다.'],
+ ['🗣️ 군량과 보상을 요구한다','s+5 g+160 r:B-10 >join2/90','{B}은 쓴웃음을 지으며 금을 내놓았습니다.'],
+ ['🌙 고개를 몰래 비워 둔다','k+6 x:B-15 r:B-25 >join2b/80','{A}의 기병이 빈 고개를 지나 {B}의 진영을 덮쳤습니다. 당신은 놀란 척했습니다.']]],
+join2:['👑','맹주의 자격','{B}이 부상을 입자 장수들이 당신에게 맹주 자리를 권합니다.',[
+ ['🚩 맹주가 된다','j+4 k+4 b:atk+10/300 r:*+5 >lead3/220?few:A','이름 없던 깃발이 가장 높은 곳에 걸렸습니다.'],
+ ['🙇 {B}을 끝까지 받든다','j+12 al:B/0 r:B+40 h:4 end:u_loyal','당신의 이름은 맹세문 맨 끝에 있었지만, 사람들은 그 이름부터 읽었습니다.'],
+ ['💰 자리를 비싸게 판다','s+8 g+300 end:u_broker','맹주 자리는 경매가 되었고, 당신은 가장 많은 금과 가장 적은 친구를 얻었습니다.']]],
+join2b:['🔍','들통난 밤','{B}의 첩자가 그날 밤의 진실을 알아냈습니다. 증거는 당신 병사의 증언입니다.',[
+ ['🙇 죄를 고백하고 배상한다','j+8 g-200 r:B+20 >join2/70','무릎 꿇은 당신을 {B}은 오래 바라보다 술을 따랐습니다.'],
+ ['🗡️ 먼저 친다','k+12 war:B d:B1 end:u_knife','연합은 폭군이 아니라 당신의 손에 끝났습니다.'],
+ ['🎭 누명을 {C}에게 씌운다','s+6 ?55(r:C-30,r:B+15|war:B,r:C-40) end:u_mask','완벽한 거짓말이었습니다. 단 한 사람, 당신만 진실을 압니다.|아무도 믿지 않았습니다. 가면이 벗겨진 광대에게는 돌이 날아옵니다.']]],
+tyr1:['🐅','호랑이의 식탁','{A}이 연회에서 묻습니다. "{C}의 땅을 네게 주마. 네 손으로 가져오겠느냐?"',[
+ ['⚔️ 기꺼이 받든다','k+8 d:C1 x:C-20 r:*-10 >tyr2/110','{C}의 성문이 열렸습니다. {A}이 박수를 쳤습니다. 당신을 향한 것인지는 모르겠습니다.'],
+ ['🤫 {C}에 미리 알려 준다','j+8 r:C+40 g-40 >tyr3/100','빈 성을 점령한 당신에게 {A}은 고개를 갸웃했습니다.'],
+ ['🍶 술에 취한 척한다','s+7 r:A-10 >tyr2/110','당신은 상 밑으로 쓰러졌고 {A}은 크게 웃었습니다. 웃음은 눈까지 닿지 않았습니다.']]],
+tyr2:['🩸','다음 사냥감','{A}의 책사가 귀띔합니다. "주군께서 이제 당신의 병력을 세고 계십니다."',[
+ ['🗡️ 먼저 폭군을 벤다','j+6 k+10 ub:A x:A-35 war:A d:A1 end:u_tyrkill','연회장의 등불이 꺼졌다 켜졌을 때, 상석은 비어 있었습니다.','own:4'],
+ ['🙇 더 깊이 고개를 숙인다','k+4 g-150 al:A/0 b:prod+10/0 end:u_right','당신은 천하에서 두 번째로 강한 사람이 되었습니다. 첫 번째가 살아 있는 한.'],
+ ['🏃 밤을 틈타 떠난다','s+8 ub:A tr:A/120 b:spd+15/240 end:u_flee','새벽에 {A}이 발견한 것은 빈 막사와 정중한 편지 한 장뿐이었습니다.']]],
+tyr3:['🕯️','비밀 편지','{C}과 {B}이 답장을 보냈습니다. "당신이 안에서 문을 열면 우리가 밖에서 치겠소."',[
+ ['🚪 성문을 연다','j+10 ub:A foe:A un:BC x:A-30 war:A end:u_inside','삼십 년 뒤 아이들은 "안에서 문을 연 자"의 노래를 부르며 줄넘기를 했습니다.'],
+ ['📩 편지를 {A}에게 바친다','k+10 g+260 r:B-50 r:C-50 e:A:atk+10/0 end:u_right','편지는 금으로, 금은 침묵으로 바뀌었습니다.']]],
+watch1:['🦅','피 흘리는 두 마리 호랑이','{A}과 연합군이 모두 지쳤습니다. 지금 움직이면 천하의 저울이 당신 손에 놓입니다.',[
+ ['⚔️ 지친 {A}을 친다','k+6 x:A-25 b:atk+15/180 end:u_fisher','어부는 그물을 던질 때를 알았습니다.'],
+ ['🗡️ 지친 연합군을 친다','k+10 x:B-25 x:C-25 war:B d:C1 end:u_vulture','역사는 승자가 씁니다. 그래서 이 장면은 짧게 적혔습니다.'],
+ ['🕊️ 중재에 나선다','j+8 s+6 r:*+25 tr:A/200 g+150 end:u_media','세 군주가 당신의 천막에서 술을 나눴습니다. 칼은 문밖에 두었습니다.','s:12']]]}},
+edict:{n:'천자의 밀조',i:'📜',b:{A:'strong',B:'near'},g:{hide:'숨은 천자를 지키기',use:'천자의 이름으로 천하를 호령하기',sell:'천자를 넘긴 대가를 치르기'},s:{
+start:['📜','피로 쓴 옷깃','한밤중에 넝마를 걸친 소년이 끌려왔습니다. 옷깃 속에 피로 쓴 글이 있습니다. "짐을 구하라." 소년은 사라진 천자입니다.',[
+ ['🙇 천자를 몰래 모신다','j+10 g-60 goal:hide >hide1/80','소년은 처음으로 따뜻한 죽을 먹고 울었습니다.'],
+ ['👑 천자를 앞세워 호령한다','k+8 r:*-10 b:gold+12/0 b:atk+5/0 goal:use >use1/80','칙서에 도장이 찍힐 때마다 금과 병사가 모입니다. 소년의 손은 늘 떨립니다.'],
+ ['💰 {A}에게 넘긴다','s+4 k+4 g+350 r:A+40 e:A:gold+15/0 goal:sell >sell1/90','수레가 떠날 때 소년은 돌아보지 않았습니다.']]],
+hide1:['🕵️','문 앞의 검은 옷','{A}의 추적자들이 마을을 뒤집니다. 아이 하나를 찾는다고 합니다.',[
+ ['⚔️ 추적자를 막아선다','j+6 k+3 r:A-25 t-6 b:def+8/200 >hide2/90','칼끝이 문턱을 넘지 못했습니다.'],
+ ['🎭 가짜 천자를 내세운다','s+10 ?70(g+100,r:A+10|war:A) >hide2/90','광대의 아들이 훌륭한 천자를 연기했습니다.|추적자가 소년의 손을 보고 웃었습니다. "천자의 손에 굳은살이 있군."'],
+ ['🏃 산속으로 옮긴다','b:prod-8/120 j+4 >hide2/90','깊은 산사의 종소리가 소년을 숨겨 주었습니다.']]],
+hide2:['👦','소년의 질문','"그대는 왜 나를 돕소? 나는 아무것도 줄 것이 없는데." 소년이 처음으로 당신의 눈을 바라봅니다.',[
+ ['👑 "폐하께 천하를 돌려드리겠습니다"','j+15 r:*+15 h:5 b:def+8/0 end:e_restore','소년은 옥좌로 돌아갔고, 첫 조서에 당신의 이름을 적었습니다.'],
+ ['🌾 "평범하게 사셔도 됩니다"','j+10 b:prod+12/0 end:e_farmer','훗날 어느 마을에 유난히 글씨를 잘 쓰는 농부가 살았다고 합니다.'],
+ ['🗝️ "옥좌를 제게 물려주십시오"','k+8 s+6 b:atk+8/0 b:gold+8/0 r:*-15 end:e_abdicate','소년은 오래 생각한 뒤 홀을 내밀었습니다. 눈물은 없었습니다.','s:18']]],
+use1:['🖋️','떨리는 붓','천자가 칙서에 도장 찍기를 거부합니다. "더는 짐의 이름으로 사람을 죽이지 마시오."',[
+ ['😤 억지로 손을 잡아 찍는다','k+12 b:atk+8/0 r:*-12 >use2/90','도장은 비뚤게 찍혔지만 효력은 같았습니다.'],
+ ['🙏 뜻을 따른다','j+12 r:*+15 b:gold-5/0 >hide2/70','당신이 붓을 내려놓자 소년이 처음 웃었습니다.'],
+ ['🧠 "그럼 살리는 칙서를 쓰시지요"','s+8 j+4 c+1 b:prod+8/0 >hide2/80','굶는 고을에 조세를 면하는 칙서가 내려갔고, 성문이 스스로 열렸습니다.']]],
+use2:['🗡️','궁중의 독잔','천자의 신하들이 당신을 죽이려다 발각되었습니다. 소년도 알고 있었습니다.',[
+ ['🩸 모두 처형한다','k+15 b:atk+6/0 b:gold+8/0 c-1 end:e_puppet','궁은 조용해졌습니다. 너무나 조용해졌습니다.'],
+ ['🕊️ 용서하고 놓아준다','j+15 r:*+20 h:4 end:e_pardon','그들은 문을 나서다 돌아와 당신 앞에 엎드렸습니다.'],
+ ['🚪 천자와 함께 궁을 떠난다','j+6 s+4 b:spd+10/0 end:e_farmer','옥좌는 비었고, 비로소 아무도 그 때문에 죽지 않았습니다.']]],
+sell1:['🥀','돌아온 소식','{A}이 천자를 앞세워 세력을 키우고 있습니다. 당신에게도 무릎을 꿇으라는 칙서가 왔습니다. 당신이 판 그 소년의 도장이 찍혀 있습니다.',[
+ ['⚔️ 되찾으러 간다','j+8 war:A foe:A b:atk+12/300 >sell2/260?few:A','늦었지만 틀리지는 않은 길입니다.'],
+ ['🙇 칙서를 받든다','g-120 r:A+30 b:prod+8/0 end:e_kneel','당신은 자신이 판 물건 앞에 절했습니다.'],
+ ['🔥 칙서를 불태운다','k+10 r:*-8 war:A b:atk+10/0 end:e_burn','재가 된 칙서 위로 새 깃발이 올랐습니다. 이제 당신의 말이 곧 칙서입니다.']]],
+sell2:['🏯','다시 만난 소년','무너진 성 안에서 소년을 찾았습니다. 그는 이제 소년이 아닙니다. "값은 잘 받았소?"',[
+ ['🙇 용서를 빈다','j+15 al:B/300 r:*+10 end:e_restore','그는 오래 침묵하다 당신의 손을 잡았습니다.'],
+ ['👑 이번엔 놓치지 않는다','k+10 b:gold+12/0 b:atk+5/0 end:e_puppet','같은 새장, 다른 주인.']]]}},
+seal:{n:'사라진 옥새',i:'🟩',b:{A:'near',B:'strong'},g:{hold:'옥새의 무게를 견디기',secret:'옥새의 비밀을 풀기'},s:{
+start:['🟩','우물 속의 빛','{cap} 우물에서 푸른 빛이 새어 나왔습니다. 진흙 속에서 나온 것은 백 년 전 사라진 전국옥새입니다.',[
+ ['👑 천명이 내게 왔다고 선포한다','k+10 r:*-20 b:atk+6/0 b:prod+6/0 goal:hold >hold1/75','백성은 환호하고 이웃은 이를 갑니다.'],
+ ['🤐 아무도 모르게 숨긴다','s+8 goal:secret >sec1/80','우물은 메워졌고, 본 사람은 셋뿐입니다.'],
+ ['🎁 {B}에게 바친다','j+3 r:B+50 al:B/420 g+200 >gift1/110','{B}이 당신을 의형제라 불렀습니다. 옥새를 쥔 손이 떨리고 있었습니다.'],
+ ['🌊 강물에 던져 버린다','j+12 r:*+15 b:def+6/0 end:s_river','물결이 세 번 일고 잠잠해졌습니다. 아무도 가지지 못한 것은 아무도 빼앗을 수 없습니다.']]],
+hold1:['📯','도전자들','"가짜 천자를 벌하라!" {A}과 {B}이 동시에 군사를 일으켰습니다.',[
+ ['⚔️ 둘 다 상대한다','k+8 war:A war:B b:atk+12/300 b:def+12/300 >hold2/240?own:12','당신은 옥새를 허리에 차고 성벽에 올랐습니다.'],
+ ['🎭 둘을 이간질한다','s+8 ?60(x:A-15,x:B-15,tr:A/150|war:A) >hold2/200','"옥새는 이미 상대에게 팔렸다"는 소문이 두 군영을 불태웠습니다.|소문은 하루 만에 들통났습니다.'],
+ ['💰 옥새를 경매에 부친다','s+6 g+450 r:A-10 end:s_auction','세상에서 가장 비싼 돌이 팔렸습니다. 산 사람은 한 달 뒤 죽었습니다.']]],
+hold2:['🪞','돌의 목소리','밤마다 옥새가 속삭입니다. "더 가져라." 거울 속 얼굴이 낯섭니다.',[
+ ['👑 속삭임을 따른다','k+15 b:atk+12/0 b:def-6/0 r:*-20 end:s_mad','당신은 천하를 원했고, 천하는 당신을 두려워했습니다.'],
+ ['🔨 옥새를 깨뜨린다','j+15 b:prod+8/0 b:def+8/0 r:*+20 end:s_break','돌은 평범한 소리를 내며 깨졌습니다. 당신은 오랜만에 깊이 잤습니다.'],
+ ['📦 다음 세대에 맡긴다','s+8 b:gold+10/0 end:s_box','상자에는 글이 붙었습니다. "네가 필요 없다고 느낄 때 열어라."']]],
+sec1:['🔍','옥새에 새겨진 지도','옥새 바닥의 문양은 글자가 아니라 지도였습니다. 옛 황제의 보고가 어딘가에 있습니다.',[
+ ['⛏️ 발굴대를 보낸다','g-80 ?65(g+420,rel|g+60,t-5) >sec2/90','먼지 쌓인 문이 열리자 금빛이 쏟아졌습니다.|함정이었습니다. 문 뒤에는 해골뿐이었습니다.'],
+ ['📚 학자들에게 풀게 한다','s+10 b:gold+8/0 b:prod+4/0 >sec2/90','지도는 보물이 아니라 잊힌 수로를 가리켰습니다. 물길이 곧 보물이었습니다.'],
+ ['🗺️ 가짜 지도를 뿌린다','s+8 x:A-12 x:B-12 g+100 >sec2/90','이웃 나라 병사들이 열심히 남의 산을 파고 있습니다.']]],
+sec2:['👁️','세 번째 목격자','옥새를 본 세 사람 중 하나가 사라졌습니다. {A}의 성으로 가는 길이라고 합니다.',[
+ ['🏇 쫓아가 막는다','k+6 b:spd+12/200 end:s_shadow','비밀은 지켜졌습니다. 치른 값은 당신만 압니다.'],
+ ['📣 스스로 세상에 밝힌다','j+8 r:*-8 b:atk+8/0 c+1 >hold2/100','숨기던 것을 꺼내 들자 오히려 두려움이 사라졌습니다.'],
+ ['🎁 {A}에게 옥새를 나눠 갖자 한다','s+8 al:A/0 end:s_half','반쪽짜리 옥새 둘. 누구도 혼자서는 황제가 될 수 없게 되었습니다.']]],
+gift1:['🐉','황제가 된 의형','{B}이 황제를 칭했습니다. 의형제인 당신에게 첫 번째 제후의 자리를 내립니다.',[
+ ['🙇 제후가 된다','b:prod+10/0 b:gold+5/0 al:B/0 end:s_duke','절은 깊었고, 땅은 넓었습니다.'],
+ ['⚔️ "황제는 둘일 수 없다"','k+10 war:B foe:B x:B-15 b:atk+10/0 end:s_rival','의형제의 잔이 바닥에서 깨졌습니다.'],
+ ['📜 헌법을 요구한다','j+8 s+8 r:B-5 b:gold+10/0 b:def+5/0 end:s_law','황제의 손을 묶는 종이 한 장. 그것이 옥새보다 무거웠습니다.','s:20']]]}},
+rebel:{n:'황건의 깃발',i:'🟡',b:{A:'near',B:'rand'},g:{crush:'난을 진압하기',lead:'농민군과 함께 새 세상 만들기',feed:'굶주림의 뿌리를 뽑기'},s:{
+start:['🟡','누런 두건','흉년이 삼 년째입니다. 머리에 누런 천을 두른 농민들이 창고를 부수고 {K}으로 몰려옵니다. 그들의 눈에는 분노보다 배고픔이 큽니다.',[
+ ['🗡️ 진압한다','k+8 t-6 bar+1 g+120 goal:crush >crush1/80','들판이 조용해졌습니다. 까마귀만 시끄럽습니다.'],
+ ['🌾 창고를 열어 먹인다','j+12 g-120 b:prod+8/0 goal:feed >feed1/80','창 대신 밥그릇을 받은 사람들이 주저앉아 울었습니다.'],
+ ['🟡 누런 두건을 함께 두른다','j+5 k+5 t+18 r:*-15 goal:lead >lead1/80','당신이 두건을 매자 함성이 산을 울렸습니다. 다른 군주들은 치를 떨었습니다.'],
+ ['🤫 {A} 쪽으로 물길을 돌린다','s+6 k+3 x:A-20 r:A-15 >crush1/90','난민의 강은 국경을 넘어 {A}의 문제가 되었습니다.']]],
+crush1:['👻','돌아온 두건','진압된 줄 알았던 난이 다시 번집니다. 이번 우두머리는 당신의 병사였던 자입니다.',[
+ ['⚔️ 더 크게 짓밟는다','k+12 t-8 b:prod-6/0 b:atk+8/0 end:r_iron','아무도 다시는 일어나지 않았습니다. 아무도 노래하지 않았습니다.'],
+ ['🤝 그를 만나러 간다','j+10 h:4 b:prod+5/0 end:r_talk','둘은 옛 전우로 만나 새벽까지 이야기했습니다. 아침에 난은 끝나 있었습니다.'],
+ ['💰 현상금을 건다','s+4 g-150 ?60(g+60|c-1) end:r_bounty','배신은 언제나 가장 싼 무기입니다.|현상금은 오히려 그를 영웅으로 만들었습니다.']]],
+feed1:['🌧️','단비와 세금','비가 왔습니다. 대신들은 밀린 세금을 거두자 하고, 농민들은 씨앗을 달라 합니다.',[
+ ['🌱 씨앗을 나눠 준다','j+8 g-100 b:prod+12/0 c+1 >feed2/90','가을 들판이 황금빛으로 물들었습니다. 이웃 고을이 당신의 깃발을 달았습니다.'],
+ ['⚖️ 세금을 절반만 거둔다','s+5 g+120 b:gold+5/0 >feed2/90','모두가 조금씩 불만이었고, 그래서 공평했습니다.'],
+ ['💰 전부 거둔다','k+5 g+300 b:prod-8/200 >crush1/90','곳간은 찼고 마을은 비었습니다.']]],
+feed2:['🏫','글을 배우는 농부들','배부른 농민들이 이제 글을 배우고 싶다 합니다. 대신들은 위험하다 합니다.',[
+ ['📚 학교를 세운다','j+8 s+10 g-120 b:gold+10/0 end:r_school','십 년 뒤 가장 뛰어난 재상은 누런 두건을 두르던 집의 딸이었습니다.'],
+ ['🛡️ 군사 훈련을 시킨다','k+4 b:def+10/0 t+10 end:r_militia','쟁기를 든 손이 창도 들었습니다. 지킬 것이 생긴 사람은 강합니다.']]],
+lead1:['🔥','성난 물결','농민군이 {A}의 귀족들을 모두 죽이자고 외칩니다. 당신의 한마디에 수천의 목이 달려 있습니다.',[
+ ['🩸 "모조리 쓸어버려라"','k+12 x:A-25 war:A r:*-15 b:atk+8/0 >lead2/100','불길이 사흘을 갔습니다.'],
+ ['✋ "우리는 도적이 아니다"','j+12 c+1 b:def+6/0 >lead2/100','칼을 거둔 군대를 보고 닫혔던 성문이 열렸습니다.'],
+ ['💰 몸값을 받고 풀어 준다','s+6 g+260 r:A+5 >lead2/100','목숨값으로 겨울을 날 곡식을 샀습니다.']]],
+lead2:['☀️','새 세상의 아침','난은 이제 나라가 되었습니다. 사람들이 묻습니다. "우리의 왕은 누구입니까?"',[
+ ['👑 "내가 왕이다"','k+8 b:atk+8/0 b:gold+6/0 c-1 end:r_king','두건은 왕관이 되었습니다. 색은 같았지만 무게는 달랐습니다.'],
+ ['🌾 "왕은 없다"','j+20 b:prod+15/0 b:atk-4/0 end:r_none','왕좌는 장작이 되어 그 겨울 마을을 데웠습니다.','j:15'],
+ ['🗳️ "너희가 뽑아라"','j+8 s+8 r:*-8 b:gold+8/0 b:prod+6/0 end:r_vote','그들은 당신을 뽑았습니다. 이번에는 누구도 두려워하지 않으면서.']]]}},
+oath:{n:'도원의 맹세',i:'🌸',b:{A:'foe',B:'near'},g:{seek:'의형제와 함께 이름을 떨치기'},s:{
+start:['🌸','복숭아밭의 세 사람','돗자리 장수, 푸줏간 주인, 떠돌이 무사가 복숭아밭에서 술을 마시다 당신을 불렀습니다. "나라를 구할 사람을 찾고 있소. 당신이오?"',[
+ ['🍶 함께 잔을 든다','j+10 h:guanyu h:4 goal:seek >s1/90','"한날한시에 태어나지 못했으나 한날한시에 죽기를." 꽃잎이 잔에 떨어졌습니다.'],
+ ['📝 실력부터 시험한다','s+6 h:5 goal:seek >s1/90','한 사람이 바위를 들고, 한 사람이 글을 짓고, 한 사람은 웃기만 했습니다.'],
+ ['💼 장수로 고용한다','k+4 g-120 h:zhangfei hx >s2/100','계약서에 손도장이 찍혔습니다. 의형제의 맹세보다 간단했습니다.']]],
+s1:['🐴','붉은 말과 옛 주인','{A}이 의형제에게 천하의 명마와 금을 보냈습니다. 편지에는 "내게 오라"고 쓰여 있습니다.',[
+ ['🤝 "가고 싶으면 가라"','j+10 hx b:spd+10/0 >s3/100','의형제는 말만 받고 금은 돌려보냈습니다. "형님께 가장 빨리 돌아올 수 있겠군요."'],
+ ['🔒 성문을 잠근다','k+6 b:def+8/200 r:A-15 >s2/90','의형제는 웃으며 말했습니다. "문이 없어도 나가지 않았을 것이오."'],
+ ['💰 더 큰 선물을 준다','g-180 hx hx >s3/90','선물은 부하들에게 모두 나눠졌습니다.']]],
+s2:['🍷','식어 가는 술','의형제가 술에 취해 부하를 때렸습니다. 맞은 자는 {B} 출신입니다. 군영이 술렁입니다.',[
+ ['⚖️ 군법대로 벌한다','s+6 j+3 b:def+8/0 r:B+15 >s3/90','매를 맞은 의형제는 부하 앞에 무릎을 꿇었습니다.'],
+ ['🤫 덮어 준다','k+3 c-1 hx >s3/90','그날 밤 몇 사람이 말없이 군영을 떠났습니다.'],
+ ['🍶 셋이 함께 술을 끊는다','j+8 b:atk+6/0 b:prod+4/0 >s3/90','빈 술독이 군영 앞에 늘어섰습니다. 가장 괴로워한 건 당신이었습니다.']]],
+s3:['💔','의형제의 원수','{A}이 의형제의 고향을 불태웠습니다. 그가 갑옷을 입고 문 앞에 섰습니다. "형님, 보내 주시오."',[
+ ['⚔️ 전군이 함께 간다','j+8 k+6 war:A b:atk+15/300 x:A-15 end:o_storm','울음 대신 북이 울렸습니다. 복수의 군대는 비를 맞으며 나아갔습니다.'],
+ ['🧊 "참아야 한다"','s+10 b:gold+8/0 b:def+8/0 end:o_wait','그는 칼을 땅에 꽂고 밤새 울었습니다. 십 년 뒤 그 칼은 가장 좋은 때에 뽑혔습니다.'],
+ ['🕊️ {A}에게 사과를 받아 낸다','j+8 s+4 tr:A/240 r:A+20 g+120 end:o_letter','사과는 서툴렀지만 진심이었습니다. 불탄 마을에 새 우물이 생겼습니다.','j:18']]]}},
+debt:{n:'대상인의 장부',i:'📒',b:{A:'near',B:'strong'},g:{pay:'빚을 갚거나 떼먹기',own:'상단을 손에 넣기'},s:{
+start:['📒','장부를 든 손님','천하의 돈줄을 쥔 대상인이 찾아왔습니다. "전쟁은 금으로 합니다. 얼마가 필요하십니까? 이자는 조금만."',[
+ ['💰 크게 빌린다','g+500 b:gold-8/300 goal:pay >pay1/170','금화를 세는 데 하루가 걸렸습니다. 상인은 장부에 단 한 줄을 적었습니다.'],
+ ['🤝 동업을 제안한다','s+8 g-100 b:gold+10/0 goal:own >own1/90','상인이 처음으로 찻잔을 내려놓고 웃었습니다.'],
+ ['🗡️ 짐을 모두 빼앗는다','k+10 g+350 r:*-10 b:gold-6/0 >rob1/90','수레 열두 대가 당신의 것이 되었습니다. 상인은 웃으며 걸어 나갔습니다.'],
+ ['🙅 돌려보낸다','j+3 b:prod+4/0 end:d_clean','상인은 문밖에서 중얼거렸습니다. "빚이 없는 군주라. 무섭군."']]],
+pay1:['⏳','빚 갚는 날','대상인이 다시 왔습니다. 이번에는 무장한 호위 오십 명과 함께입니다.',[
+ ['💰 약속대로 갚는다','j+8 g-420 b:gold+12/0 r:*+8 end:d_honor','상인이 장부의 줄을 지웠습니다. "이제 천하 어디서든 당신의 이름이 돈입니다."'],
+ ['🏰 성 하나를 넘긴다','c-1 b:gold+6/0 end:d_castle','성문의 깃발이 저울 무늬로 바뀌었습니다.'],
+ ['🗡️ 떼먹는다','k+10 bar+1 b:gold-10/0 b:atk+6/0 end:d_wolf','장부는 불탔지만 기억은 타지 않습니다.'],
+ ['🎲 두 배냐 무냐','s+5 ?50(b:gold+12/0,j+3|g-600,b:gold-6/0) end:d_dice','주사위 둘이 모두 여섯이었습니다. 상인이 크게 웃으며 장부를 찢었습니다.|주사위는 냉정했습니다. 상인도 그랬습니다.']]],
+own1:['🐫','사막을 건너는 길','상단이 새 길을 열자고 합니다. {A}의 땅을 지나야 합니다.',[
+ ['🕊️ 통행료를 낸다','r:A+25 g-60 b:gold+8/0 tr:A/200 >own2/100','낙타 방울 소리가 두 나라를 이었습니다.'],
+ ['🥷 몰래 지나간다','s+6 ?65(g+300|r:A-30,g-60) >own2/100','비단은 밤에 국경을 넘었습니다.|횃불이 켜졌고, 비단은 {A}의 깃발이 되었습니다.'],
+ ['⚔️ 길을 정복한다','k+8 war:A b:atk+12/240 b:spd+8/240 >own2/120','상인들이 처음으로 투자금에 창을 포함했습니다.']]],
+own2:['🏦','상단의 주인','늙은 대상인이 쓰러졌습니다. 후계자가 없습니다. 장부가 당신 앞에 놓였습니다.',[
+ ['📒 장부를 물려받는다','s+8 b:gold+18/0 end:d_tycoon','왕관보다 가볍고, 왕관보다 강한 책 한 권.'],
+ ['🔥 모든 빚을 탕감한다','j+18 r:*+25 c+1 b:prod+6/0 end:d_free','장부가 타는 냄새를 사람들은 평생 기억했습니다.'],
+ ['🎓 상단을 직원들에게 나눈다','j+8 s+8 b:gold+10/0 b:prod+6/0 end:d_share','그날부터 저울 무늬는 신뢰의 표시가 되었습니다.']]],
+rob1:['🥷','저울의 암살자','밤마다 병사가 사라집니다. 문에는 저울 표시가 남습니다.',[
+ ['💰 세 배로 갚고 사과한다','j+6 g-400 b:gold+6/0 end:d_sorry','저울은 다시 평평해졌습니다.'],
+ ['🔥 상단을 끝장낸다','k+10 g+200 b:gold-8/0 b:atk+8/0 end:d_wolf','이제 당신에게 물건을 파는 사람은 없습니다. 바치는 사람만 있습니다.'],
+ ['🕵️ 암살자를 고용한다','s+8 g-200 x:A-15 x:B-15 end:d_blade','같은 칼, 다른 고객. 저울 표시가 이웃 나라에 나타나기 시작했습니다.']]]}},
+heir:{n:'후계자의 칼',i:'🗡️',b:{A:'near',B:'rand'},g:{elder:'맏이와 함께 나라를 지키기',young:'둘째의 야망을 시험하기'},s:{
+start:['👬','두 아들','맏이는 어질고 둘째는 강합니다. 신하들이 둘로 갈라져 서로 눈을 마주치지 않습니다. 이제 후계를 정해야 합니다.',[
+ ['🕊️ 맏이를 세운다','j+8 b:prod+8/0 goal:elder >el1/85','맏이는 절하고 둘째는 웃었습니다. 웃음이 조금 늦었습니다.'],
+ ['⚔️ 둘째를 세운다','k+8 b:atk+8/0 goal:young >yo1/85','둘째가 칼을 받아 들자 군영이 환호했습니다. 맏이는 조용히 책을 덮었습니다.'],
+ ['🎯 공을 세운 자에게 준다','s+6 k+3 b:atk+12/180 >yo1/110','두 아들이 같은 날 다른 문으로 출정했습니다.'],
+ ['👧 딸을 세운다','s+10 b:gold+8/0 r:*-5 >da1/85','대전이 얼어붙었습니다. 막내딸만 놀라지 않았습니다.']]],
+el1:['🌑','둘째의 군대','둘째가 {K}에서 군사를 일으켰습니다. "약한 형이 나라를 망칠 것이다!"',[
+ ['⚔️ 직접 진압한다','k+6 t-8 b:def+8/0 end:h_scar','당신은 아들의 투구를 안고 돌아왔습니다. 투구는 비어 있지 않았습니다.'],
+ ['🫂 홀로 만나러 간다','j+15 hx b:atk+5/0 b:prod+5/0 end:h_embrace','당신이 갑옷도 없이 걸어오자 둘째가 말에서 뛰어내렸습니다.'],
+ ['🗺️ 변방의 땅을 떼어 준다','s+6 c-1 al:A/300 end:h_split','한 지붕 아래 두 왕보다, 두 지붕 아래 두 형제가 낫습니다.']]],
+yo1:['📖','사라진 맏이','맏이가 {A}으로 떠났다는 편지를 남겼습니다. "아우의 짐이 되고 싶지 않습니다."',[
+ ['🏇 쫓아가 데려온다','j+8 b:spd+8/0 >yo2/80','국경의 강가에서 당신은 아들의 말고삐를 잡았습니다.'],
+ ['🕵️ 첩자로 활용한다','s+10 x:A-15 r:A-10 >yo2/90','맏이의 편지에는 안부와 함께 성벽의 높이가 적혀 왔습니다.'],
+ ['✂️ 호적에서 지운다','k+10 b:atk+6/0 r:A+15 >yo2/90','이름이 있던 자리에 구멍이 뚫렸습니다.']]],
+yo2:['🌩️','왕관을 재촉하는 아들','둘째가 묻습니다. "아버님은 언제 쉬실 생각입니까?" 그의 뒤에 갑옷 소리가 납니다.',[
+ ['👑 왕관을 던져 준다','j+5 b:atk+12/0 b:gold-5/0 end:h_retire','왕관은 생각보다 무거웠나 봅니다. 아들이 처음으로 비틀거렸습니다.'],
+ ['⚔️ 칼을 뽑는다','k+12 t-6 b:atk+6/0 b:def+6/0 end:h_lion','늙은 사자는 아직 사자였습니다.'],
+ ['🍵 차를 권한다','s+10 j+4 b:def+8/0 b:prod+5/0 end:h_tea','차가 식을 때까지 두 사람은 옛이야기를 했습니다. 갑옷 소리가 하나둘 멀어졌습니다.']]],
+da1:['💍','혼담','{A}이 혼인을 청했습니다. 신하들은 이 기회에 공주를 보내자 합니다.',[
+ ['💒 딸에게 직접 정하게 한다','j+8 s+6 ?60(al:A/0,r:A+30|r:A-15,b:atk+8/0) >da2/90','딸은 {A}의 왕자와 바둑을 두고 와서 말했습니다. "쓸 만해요. 동맹만 하죠."|딸은 청혼서를 접어 종이배를 만들었습니다.'],
+ ['🏹 거절하고 총사령관에 앉힌다','k+6 b:atk+10/0 r:A-20 >da2/90','공주의 첫 명령은 화장대를 치우고 지도를 놓으라는 것이었습니다.'],
+ ['📜 혼인시킨다','al:A/0 g+250 b:gold-5/0 end:h_wed','가마가 떠날 때 딸은 울지 않았습니다. 울고 있던 것은 당신이었습니다.']]],
+da2:['👸','여왕의 첫날','딸이 왕좌 앞에 섰습니다. "아버님, 저는 이 의자를 바꾸고 싶어요."',[
+ ['🪑 의자를 바꾸게 한다','j+8 s+8 b:gold+10/0 b:prod+8/0 end:h_queen','새 의자는 낮고 넓어서, 누구나 옆에 앉을 수 있었습니다.'],
+ ['⚔️ 지켜야 할 전통을 가르친다','b:def+10/0 b:atk+5/0 end:h_iron','그녀는 전통을 배웠고, 그중 절반을 버렸으며, 나머지 절반을 목숨처럼 지켰습니다.']]]}},
+north:{n:'북방의 늑대들',i:'🐺',b:{A:'near',B:'strong'},g:{wall:'북방의 침입을 막아 내기',wolf:'늑대 부족의 친구 되기'},s:{
+start:['🐺','지평선의 먼지','북방 부족이 말 삼만을 몰고 내려옵니다. 젊은 족장이 화살에 편지를 매어 쏘았습니다. "겨울이 길다. 싸울까, 먹을까?"',[
+ ['🏯 장벽을 쌓고 막는다','w+2 b:def+12/300 bar+1 goal:wall >wa1/90','돌 하나에 땀 한 말. 성벽이 하루가 다르게 높아집니다.'],
+ ['🍖 잔치에 초대한다','j+8 g-100 s+3 goal:wolf >wo1/85','양 삼백 마리가 구워졌고, 족장은 뼈까지 핥았습니다.'],
+ ['🐎 그들을 용병으로 산다','k+6 g-150 t+15 b:spd+10/0 r:*-10 >wo1/110','늑대들이 당신의 깃발 아래 달립니다. 이웃들은 문을 걸어 잠갔습니다.'],
+ ['➡️ {B} 쪽 길을 알려 준다','s+5 k+5 x:B-25 r:B-20 >wa1/120','먼지구름이 방향을 틀었습니다. {B}의 봉화가 밤새 타올랐습니다.']]],
+wa1:['❄️','얼어붙은 성벽','눈보라 속에서 족장의 어린 딸이 성벽 아래 쓰러져 있습니다. 함정일 수도 있습니다.',[
+ ['🧣 안으로 데려온다','j+12 g-30 >wo2/80','아이는 사흘 만에 눈을 뜨고 당신을 "성벽 아저씨"라 불렀습니다.'],
+ ['🎣 인질로 삼는다','k+8 g+280 b:def+8/0 bar+1 end:n_chain','늑대는 새끼 때문에 멈췄습니다. 그리고 결코 잊지 않았습니다.'],
+ ['🚫 문을 열지 않는다','s+3 b:def+10/0 bar+1 end:n_wall','아침에 눈밭은 깨끗했습니다. 당신은 그해 겨울 내내 잠을 설쳤습니다.']]],
+wo1:['🔥','모닥불 앞의 결투','젊은 족장이 웃옷을 벗습니다. "우리는 싸워 본 사람만 형제로 부른다."',[
+ ['💪 맨손으로 상대한다','k+8 ?60(hx,b:atk+10/0|t-4,j+3) >wo2/90','코피를 닦으며 족장이 껄껄 웃었습니다. "형제!"|당신은 세 번 넘어졌고 네 번 일어났습니다. 그것으로 충분했습니다.'],
+ ['🎖 장수를 내보낸다','hx b:atk+6/0 >wo2/90','두 용사가 새벽까지 엉켜 싸우다 나란히 잠들었습니다.','hero'],
+ ['♟️ 바둑으로 겨루자 한다','s+10 b:gold+6/0 >wo2/90','족장은 바둑돌을 세 번 씹어 보고 나서야 규칙을 배웠습니다. 그리고 무섭게 늘었습니다.']]],
+wo2:['🌾','풀과 씨앗','족장이 묻습니다. "너희는 땅을 갈고 우리는 땅을 달린다. 같은 땅에서 살 수 있나?"',[
+ ['🤝 함께 사는 법을 만든다','j+12 s+4 b:prod+8/0 b:spd+8/0 c+1 end:n_field','여름엔 말이 풀을 먹고, 가을엔 그 땅에 보리가 자랐습니다.'],
+ ['🐎 함께 천하를 달리자 한다','k+12 b:spd+15/0 b:atk+8/0 r:*-15 end:n_horde','지평선 끝까지 말발굽 소리가 이어졌습니다.'],
+ ['🎁 선물을 주고 돌려보낸다','g-120 r:*+10 b:def+6/0 s+4 end:n_gift','족장은 떠나며 화살 하나를 꺾어 주었습니다. "이것을 보이면 언제든 온다."']]]}},
+star:{n:'세 개의 예언',i:'🌠',b:{A:'strong',B:'weak'},g:{fire:'"불이 옥좌를 삼키리라"',water:'"물이 적을 데려가리라"',friend:'"벗이 칼을 들리라"'},s:{
+start:['🌠','떨어진 별','별이 {K} 들판에 떨어졌습니다. 눈먼 점쟁이가 구덩이에서 걸어 나와 말합니다. "세 가지 앞날을 보았소. 하나만 들려주겠소."',[
+ ['🔥 불의 예언을 듣는다','goal:fire b:atk+6/0 >fi1/80','"불이 옥좌를 삼키리라. 누구의 옥좌인지는 별도 모르오."'],
+ ['🌊 물의 예언을 듣는다','goal:water b:def+6/0 >wt1/80','"물이 적을 데려가리라. 그러나 물은 편을 가리지 않소."'],
+ ['🗡️ 벗의 예언을 듣는다','goal:friend b:gold+6/0 >fr1/80','"가장 가까운 벗이 칼을 들리라." 방 안의 모두가 서로를 바라보았습니다.'],
+ ['🙉 귀를 막는다','j+4 k+4 b:prod+8/0 end:t_deaf','점쟁이가 처음으로 놀란 얼굴을 했습니다. "그런 답은 별에 없었는데."']]],
+fi1:['🔥','궁궐의 연기','한밤중 궁궐에 불이 났습니다. 예언이 이루어지는 걸까요?',[
+ ['🏃 불 속으로 뛰어든다','j+10 ?75(h:4,b:def+5/0|T+30,b:prod-5/200) >fi2/90','당신이 업고 나온 사람은 이름 없는 시종이었습니다. 그는 평생 당신을 지켰습니다.|옥좌를 구했지만 창고를 잃었습니다.'],
+ ['🔥 차라리 옥좌를 태운다','k+6 s+4 b:atk+8/0 b:gold-3/0 >fi2/90','"예언은 이루어졌다! 이제 두려울 것이 없다!" 병사들이 함성을 질렀습니다.'],
+ ['🕵️ 방화범을 찾는다','s+8 x:A-10 r:A-15 >fi2/90','기름 항아리에 {A}의 도장이 있었습니다.']]],
+fi2:['🌋','불을 다루는 법','장인이 새 무기를 가져왔습니다. 물로도 꺼지지 않는 불입니다. 손이 떨리고 있습니다.',[
+ ['🔥 {A}의 수도에 쓴다','k+15 x:A-35 r:*-20 b:atk+8/0 end:t_inferno','사흘 동안 밤이 오지 않았습니다. 불은 옥좌를 삼켰습니다. {A}의 옥좌를.'],
+ ['🏮 등대와 대장간에 쓴다','j+8 s+8 b:gold+10/0 b:prod+6/0 end:t_lantern','꺼지지 않는 불은 길 잃은 배를 부르고 겨울 아이들을 데웠습니다.'],
+ ['🕳️ 제조법을 묻는다','j+12 b:def+10/0 end:t_buried','장인은 그제야 울었습니다.']]],
+wt1:['🌊','불어나는 강','강물이 심상치 않습니다. 둑을 터뜨리면 {A}의 들판이 잠깁니다. 그곳에는 마을도 있습니다.',[
+ ['💥 둑을 터뜨린다','k+12 x:A-30 r:*-15 >wt2/90','물은 적을 데려갔습니다. 적만 데려간 것은 아니었습니다.'],
+ ['🧱 둑을 높인다','j+10 g-120 r:A+25 b:prod+8/0 >wt2/90','{A}의 농부들이 강 건너에서 손을 흔들었습니다.'],
+ ['📨 {A}에게 알리고 값을 받는다','s+10 g+280 tr:A/200 >wt2/90','홍수도 팔 수 있다는 걸 그날 처음 알았습니다.']]],
+wt2:['🐉','강바닥의 비석','물이 빠지자 강바닥에서 옛 비석이 드러났습니다. "다음에 이 글을 보는 자, 천하를 잃거나 얻으리라."',[
+ ['👑 "얻는다"에 건다','k+6 ?55(b:atk+12/0,c+1|t-12) end:t_dragon','비석이 우는 소리를 냈습니다. 용의 울음 같았습니다.|비석이 쓰러져 병영을 덮쳤습니다.'],
+ ['📖 탁본을 떠서 나눠 준다','s+8 j+5 b:gold+10/0 r:*+10 end:t_print','모두가 읽은 예언은 더 이상 예언이 아니라 시가 되었습니다.'],
+ ['🌊 다시 물에 잠근다','j+6 b:def+8/0 b:prod+5/0 end:t_drown','강은 비밀을 돌려받고 조용해졌습니다.']]],
+fr1:['🍶','독이 든 잔','잔치에서 오랜 벗이 건넨 술잔이 은수저를 검게 만들었습니다. 벗은 울고 있습니다.',[
+ ['🍶 그래도 마신다','j+15 ?70(hx,b:def+8/0|T+20,b:atk-5/240) >fr2/90','당신이 잔을 들자 벗이 달려들어 엎었습니다. 해독제가 그의 품에 있었습니다.|며칠을 앓았습니다. 벗이 밤새 이마를 닦았습니다.'],
+ ['⛓️ 옥에 가둔다','k+8 b:def+6/0 >fr2/90','옥문이 닫힐 때 그는 "고맙다"고 했습니다.'],
+ ['❓ 왜냐고 묻는다','s+8 x:A-10 >fr2/80','{A}이 그의 가족을 잡고 있었습니다.']]],
+fr2:['👨‍👩‍👧','벗의 가족','벗의 가족이 {A}의 성에 갇혀 있습니다.',[
+ ['⚔️ 구하러 간다','j+12 war:A x:A-15 b:atk+10/300 h:4 end:t_rescue','새벽에 돌아온 당신의 등에 아이 하나가 업혀 있었습니다.'],
+ ['💰 몸값을 치른다','j+6 g-250 r:A+15 b:prod+6/0 end:t_ransom','금은 다시 벌 수 있습니다.'],
+ ['🧊 모른 척한다','k+10 s+4 b:gold+8/0 end:t_cold','예언은 틀렸습니다. 칼을 든 것은 벗이 아니라 당신이었습니다.']]]}},
+revenge:{n:'원수의 이름',i:'🩸',b:{A:'foe',B:'near'},g:{hunt:'원수 {A}에게 복수하기',truth:'그날의 진실 밝히기'},s:{
+start:['🩸','아버지의 투구','늙은 병사가 부서진 투구를 가져왔습니다. "선대께서는 병으로 돌아가신 게 아닙니다. {A}의 화살이었습니다."',[
+ ['🗡️ 피로 맹세한다','k+10 war:A b:atk+10/0 goal:hunt >hu1/90?few:A','당신은 투구에 고인 빗물을 마셨습니다. 쇠 맛이 났습니다.'],
+ ['🔍 증거를 먼저 찾는다','s+8 goal:truth >tr1/80','늙은 병사의 눈이 잠깐 흔들렸습니다.'],
+ ['🕊️ 묻어 두겠다고 한다','j+12 r:A+30 b:prod+8/0 >tr1/110','투구는 사당에 놓였습니다. 향이 오래 탔습니다.']]],
+hu1:['🏹','외나무다리','{A}의 군주가 사냥 중 홀로 떨어졌습니다. 당신의 활이 닿는 거리입니다.',[
+ ['🏹 쏜다','k+12 ?65(x:A-30,d:A1|r:*-15) >hu2/100','화살은 바람을 알았습니다. {A}이 뿌리째 흔들립니다.|빗나간 화살이 나무에 꽂혔습니다. 화살에는 당신의 문장이 있습니다.'],
+ ['📣 이름을 부르고 정면으로 붙는다','j+6 k+6 hx b:atk+8/0 >hu2/100','두 사람은 해가 질 때까지 겨루고 서로의 칼을 부러뜨렸습니다.'],
+ ['🚶 등을 돌린다','j+12 r:A+40 >tr2/80','당신이 떠난 자리에 그가 오래 서 있었습니다.']]],
+hu2:['👧','원수의 딸','함락된 성에서 {A} 군주의 어린 딸을 찾았습니다. 아이가 부서진 투구를 안고 당신을 노려봅니다. 당신이 그날 그랬듯이.',[
+ ['🗡️ 뿌리를 뽑는다','k+18 x:A-20 r:*-25 b:atk+10/0 end:v_end','복수는 끝났습니다. 당신은 축배를 들었지만 맛이 없었습니다.'],
+ ['🫂 "여기서 끝내자"','j+18 al:A/0 r:*+15 end:v_stop','아이는 울지 않았습니다. 대신 투구를 당신 발치에 내려놓았습니다.'],
+ ['🎓 내 자식처럼 키운다','j+8 s+6 h:5 b:def+6/0 end:v_child','십 년 뒤 그녀는 당신의 가장 뛰어난 장수가 되었습니다. 투구는 아직 갖고 있습니다.']]],
+tr1:['🕯️','두 개의 화살촉','의원의 기록이 나왔습니다. 선대의 몸에서 나온 화살촉은 둘. 하나는 {A}, 하나는 {B}의 것입니다.',[
+ ['⚔️ 둘 다 원수다','k+10 war:A war:B b:atk+14/0 >hu2/160?few:A','복수의 목록이 길어졌습니다.'],
+ ['🎭 둘을 서로 싸우게 한다','s+12 x:A-18 x:B-18 >tr2/90','편지 두 통이면 충분했습니다.'],
+ ['🧓 늙은 병사를 추궁한다','s+6 j+3 >tr2/70','그는 무릎을 꿇었습니다. "사실은… 제가 성문을 열었습니다."']]],
+tr2:['🌅','진실의 값','그날의 진실이 모두 드러났습니다. 선대는 항복하려는 성을 불태우려 했고, 그를 막은 것은 자신의 병사들이었습니다.',[
+ ['📖 세상에 그대로 밝힌다','j+18 r:*+25 b:def+8/0 b:prod+5/0 end:v_truth','부끄러운 역사를 읽은 백성들은 이상하게도 당신을 더 믿었습니다.'],
+ ['🔥 기록을 태운다','k+6 s+6 b:atk+8/0 b:gold+5/0 end:v_ash','선대는 영웅으로 남았습니다. 재를 아는 사람은 당신뿐입니다.']]]}},
+vassal:{n:'무릎의 무게',i:'🙇',b:{A:'strong',B:'near'},g:{serve:'강국 {A}의 그늘에서 힘 기르기',free:'홀로 서는 나라 만들기'},s:{
+start:['📯','황금 가마','{A}의 사신이 황금 가마를 타고 왔습니다. "신하가 되면 지켜 주고, 아니면 밟고 지나가겠다."',[
+ ['🙇 신하가 된다','s+6 al:A/0 g-80 b:gold-6/0 b:prod+8/0 goal:serve >se1/100','무릎은 흙이 묻었지만 목은 붙어 있습니다.'],
+ ['✊ 가마를 돌려보낸다','k+4 j+4 war:A b:def+12/0 goal:free >fr1/90','가마에는 흙 한 줌과 물 한 그릇이 실렸습니다. "가져갈 수 있으면 가져가라."'],
+ ['🎭 신하인 척하며 칼을 간다','s+10 tr:A/300 b:atk+8/0 goal:serve >se1/90','절을 세 번 하는 동안 당신은 경비병의 수를 세었습니다.']]],
+se1:['📦','늘어나는 조공','{A}이 조공을 두 배로 올렸습니다. 이번에는 장정 오백 명도 요구합니다.',[
+ ['📦 모두 바친다','g-160 t-6 r:A+30 b:def+6/0 >se2/90','떠나는 장정들의 뒷모습을 당신은 끝까지 지켜보았습니다.'],
+ ['🧮 숫자를 속인다','s+8 g-60 ?65(t+5|r:A-30) >se2/90','장부는 예술이었습니다.|{A}의 회계관은 더 훌륭한 예술가였습니다.'],
+ ['✊ 더는 못 참겠다','k+8 ub:A war:A b:atk+15/0 t+8 >fr1/80','조공 수레에 불이 붙었습니다.']]],
+se2:['🌉','제국의 황혼','{A}이 흔들립니다. 오랜 신하인 당신에게 도움을 청합니다. 그들의 등이 비어 있습니다.',[
+ ['🛡️ 끝까지 지킨다','j+15 al:A/0 h:5 b:prod+8/0 end:a_loyal','무너지는 성에서 마지막까지 남은 깃발은 당신의 것이었습니다.'],
+ ['🗡️ 그동안의 값을 받는다','k+12 ub:A d:A2 x:A-25 war:A end:a_collect','영수증은 필요 없었습니다.'],
+ ['📜 대등한 동맹을 맺는다','s+10 al:A/0 b:gold+12/0 end:a_equal','같은 높이의 의자 두 개가 놓이기까지 십 년이 걸렸습니다.','s:15']]],
+fr1:['🌙','홀로 선 밤','이웃들은 {A}이 두려워 등을 돌렸습니다. 성벽에는 당신의 병사들뿐입니다. 한 늙은 농부가 낫을 들고 올라왔습니다.',[
+ ['🔥 모든 백성에게 무기를 준다','j+5 k+5 t+15 b:gold-5/200 >fr2/100','성벽이 사람으로 채워졌습니다. 돌보다 단단해 보였습니다.'],
+ ['🤝 {B}에게 함께 서자 청한다','j+6 g-100 al:B/420 r:B+20 >fr2/100','{B}의 군주가 밤길을 달려왔습니다. "다음은 우리 차례일 테니."'],
+ ['🦊 {A}의 내분을 부추긴다','s+10 x:A-20 e:A:prod-10/240 >fr2/100','황금 가마를 탔던 사신이 이제 옥에 갇혔습니다.']]],
+fr2:['🌄','작은 나라의 아침','{A}이 물러났습니다. 다른 작은 나라들이 당신을 찾아옵니다. "우리도 가르쳐 주시오."',[
+ ['🚩 작은 나라들의 울타리가 된다','j+15 al:B/0 r:*+25 b:def+10/0 end:a_shield','큰 나라가 되는 대신, 큰 나무가 되기로 했습니다.'],
+ ['👑 이제 내가 가마를 보낸다','k+14 g+350 b:atk+10/0 r:*-20 end:a_circle','황금 가마가 새 주인을 태우고 길을 떠났습니다.'],
+ ['🏔️ 아무도 들이지 않는다','s+6 b:def+12/0 b:prod+6/0 end:a_alone','당신의 나라는 지도에서 가장 작고 가장 단단한 점이 되었습니다.']]]}},
+plague:{n:'검은 안개',i:'🌫️',b:{A:'near',B:'rand'},g:{cure:'역병의 치료법 찾기',close:'성문을 걸고 버티기'},s:{
+start:['🌫️','기침 소리','검은 안개가 지나간 마을마다 기침 소리만 남습니다. {K}에서도 첫 환자가 나왔습니다.',[
+ ['🚪 성문을 모두 닫는다','s+4 b:gold-10/180 b:def+8/180 goal:close >cl1/85','거리에는 바람만 다닙니다.'],
+ ['🌿 의원을 모아 치료법을 찾는다','j+8 g-140 h:huatuo goal:cure >cu1/85','약초 달이는 냄새가 안개보다 진해졌습니다.'],
+ ['🔥 병든 마을을 태운다','k+12 t-8 b:prod+5/0 r:*-15 >cl1/90','안개는 멈췄습니다. 연기가 대신했습니다.'],
+ ['➡️ 환자들을 {A}으로 보낸다','k+8 s+3 x:A-20 war:A >cl1/100','수레는 밤에 국경을 넘었습니다.']]],
+cu1:['🧪','마지막 재료','약에 필요한 풀이 {A}의 산에만 납니다. 시간이 없습니다.',[
+ ['🙏 무릎 꿇고 부탁한다','j+8 r:A+25 tr:A/200 g-60 >cu2/80','{A}의 군주가 말했습니다. "병에는 국경이 없지."'],
+ ['🥷 몰래 캐 온다','s+8 ?70(b:prod+6/0|r:A-30,t-4) >cu2/80','풀 한 바구니가 새벽안개를 뚫고 도착했습니다.|바구니는 왔지만 사람은 오지 못했습니다.'],
+ ['⚔️ 산을 빼앗는다','k+8 war:A b:atk+15/200 >cu2/110','약초를 위해 전쟁을 한 군주는 당신이 처음일 것입니다.']]],
+cu2:['💊','약은 누구의 것인가','약이 완성됐습니다. 온 천하가 이것을 원합니다.',[
+ ['🌍 처방을 온 천하에 알린다','j+20 r:*+35 b:prod+8/0 end:p_gift','처방문 끝에는 이름 대신 "베껴 쓰시오"라고 적혀 있었습니다.'],
+ ['💰 비싸게 판다','s+8 g+600 b:gold+8/0 r:*-12 end:p_sell','금고가 찼습니다. 밤마다 문 두드리는 소리가 납니다.'],
+ ['🤝 동맹의 조건으로 건다','s+10 al:A/0 al:B/300 end:p_deal','목숨값으로 맺은 동맹은 의외로 오래갑니다.']]],
+cl1:['🪟','창문을 두드리는 손','닫힌 성문 밖에 피난민이 모였습니다. 아이들도 있습니다. 의원은 고개를 젓습니다.',[
+ ['🚪 문을 연다','j+15 ?65(t+15,b:prod+8/0|t-15) end:p_open','다행히 병자는 적었고, 살아난 이들은 가장 충직한 백성이 되었습니다.|안개가 들어왔습니다. 그래도 후회한다고 말한 사람은 없었습니다.'],
+ ['🧺 음식을 성벽 아래로 내린다','j+6 s+4 g-80 b:prod+5/0 end:p_basket','바구니는 매일 내려갔고, 어느 날 들꽃이 담겨 올라왔습니다.'],
+ ['🚫 돌아서게 한다','k+6 b:def+8/0 b:gold+5/0 end:p_shut','성은 무사했습니다. 창문은 그해 내내 닫혀 있었습니다.']]]}},
+dragon:{n:'용의 알',i:'🥚',b:{A:'strong',B:'near'},g:{raise:'용을 키우기',free:'용의 뜻을 헤아리기'},s:{
+start:['🥚','따뜻한 바위','광부들이 산속에서 심장처럼 뛰는 바위를 캐 왔습니다. 노인들은 용의 알이라 합니다. {A}이 벌써 냄새를 맡았습니다.',[
+ ['🔥 품어서 깨운다','k+5 b:gold-6/200 goal:raise >ra1/100','대장간 한가운데 알이 놓였습니다. 망치 소리에 맞춰 알도 뜁니다.'],
+ ['⛰️ 산으로 돌려보낸다','j+12 b:prod+8/0 goal:free >fe1/90','돌아오는 길에 비가 멈췄습니다.'],
+ ['💰 {A}에게 판다','g+480 e:A:atk+10/0 r:A+20 >se1/110','수레가 떠난 자리에 풀이 까맣게 탔습니다.']]],
+ra1:['🐲','첫 울음','알이 깨졌습니다. 강아지만 한 용이 당신의 손가락을 물고 놓지 않습니다. 하루에 소 한 마리를 먹습니다.',[
+ ['🥩 먹이고 또 먹인다','g-200 b:atk+12/0 >ra2/100','용은 자랐습니다. 외양간은 비었습니다.'],
+ ['⚔️ 싸움을 가르친다','k+8 b:atk+8/0 b:def+4/0 >ra2/90','허수아비 백 개가 재가 되었습니다.'],
+ ['📖 말을 가르친다','s+10 j+4 >ra2/90','용의 첫마디는 "배고파"였고, 두 번째는 "왜?"였습니다.']]],
+ra2:['🐉','날개','용이 날개를 폈습니다. 이제 쇠사슬로도 묶을 수 없습니다. 용이 묻습니다. "나는 너의 것인가?"',[
+ ['⛓️ "그렇다"','k+15 b:atk+18/0 b:prod-6/0 r:*-20 end:g_chain','용은 복종했습니다. 다만 다시는 말을 하지 않았습니다.'],
+ ['🕊️ "너는 너의 것이다"','j+18 b:def+10/0 b:spd+8/0 rel end:g_free','용은 하늘을 세 바퀴 돌고 사라졌습니다. 가끔 가뭄 끝에 비가 올 때면 사람들은 하늘을 봅니다.'],
+ ['🤝 "우리는 벗이다"','j+8 s+8 b:atk+8/0 b:def+8/0 end:g_friend','그날부터 당신의 깃발에는 용이 아니라 용과 사람이 함께 그려졌습니다.','s:15']]],
+fe1:['🏔️','산의 주인','산꼭대기에서 어미 용이 당신을 내려다봅니다. 목소리가 머릿속에 울립니다. "무엇을 원하느냐?"',[
+ ['🛡️ "내 백성의 안전"','j+10 b:def+15/0 end:g_guard','그 뒤로 어떤 군대도 당신의 산을 넘지 못했습니다.'],
+ ['🔥 "내 적의 멸망"','k+12 x:A-35 r:*-15 end:g_wrath','하늘이 붉어졌습니다. 어미 용은 그 뒤로 산에 돌아오지 않았습니다.'],
+ ['🙏 "아무것도"','j+15 s+5 b:prod+10/0 b:gold+6/0 end:g_none','용이 웃는 소리는 천둥과 비슷합니다. 그해는 대풍이었습니다.','j:12']]],
+se1:['☄️','하늘을 덮은 그림자','{A}의 용이 당신의 들판을 지나갑니다. 용의 눈이 당신을 알아봅니다.',[
+ ['🏹 쇠뇌로 쏜다','k+8 x:A-20 war:A b:atk+8/0 end:g_slayer','용이 떨어지는 소리는 산이 무너지는 소리였습니다.'],
+ ['🎵 노래를 불러 준다','j+8 s+8 ?60(ub:A,x:A-25,b:def+8/0|t-10) end:g_song','용은 {A}의 사슬을 끊고 노래를 따라왔습니다.|용은 노래를 끝까지 듣고 나서 불을 뿜었습니다.'],
+ ['🙇 {A}에게 엎드린다','g-150 al:A/300 end:g_bow','그림자가 지나갈 때까지 아무도 고개를 들지 않았습니다.']]]}},
+spy:{n:'그림자 속의 이름',i:'🕵️',b:{A:'near',B:'strong'},g:{hunt:'내부의 첩자를 찾기',net:'첩보망으로 천하를 움직이기'},s:{
+start:['🕵️','없어진 지도','작전 지도가 사라졌습니다. 밤새 방에 있던 사람은 셋. 재상, 호위대장, 그리고 요리사입니다.',[
+ ['⚖️ 재상을 의심한다','s+4 goal:hunt >mi1/80','재상은 붓을 내려놓고 조용히 관모를 벗었습니다.'],
+ ['🗡️ 호위대장을 의심한다','k+3 goal:hunt >gu1/80','호위대장이 칼을 풀어 당신 앞에 놓았습니다.'],
+ ['🍲 요리사를 의심한다','s+4 goal:hunt >co1/80','요리사가 국자를 떨어뜨렸습니다.'],
+ ['🎭 가짜 지도를 흘려 둔다','s+10 x:A-15 goal:net >ne1/85','사흘 뒤 {A}의 군대가 늪으로 행군했습니다.']]],
+mi1:['📜','재상의 서랍','서랍에서 {A}과 주고받은 편지가 나왔습니다. 읽어 보니 전쟁을 막으려는 글입니다.',[
+ ['🤝 그의 뜻을 잇는다','j+10 tr:A/300 r:A+30 b:gold+8/0 end:k_peace','칼 대신 편지가 국경을 지켰습니다.'],
+ ['⚖️ 그래도 반역은 반역이다','k+8 b:gold-6/0 b:atk+10/0 end:k_law','그가 떠난 뒤 서류가 산처럼 쌓였습니다. 아무도 그것을 읽지 못했습니다.'],
+ ['🔍 진짜 범인을 계속 찾는다','s+6 >co1/70','재상이 말했습니다. "요즘 국이 짜지 않으셨습니까?"']]],
+gu1:['⚔️','부러진 칼','호위대장은 말이 없습니다. 그의 등에는 당신을 막아서며 생긴 흉터가 일곱 개입니다.',[
+ ['🙇 의심한 것을 사과한다','j+12 hx b:def+10/0 >co1/80','그는 여전히 말이 없었지만, 칼을 다시 차는 손이 조금 떨렸습니다.'],
+ ['🚪 멀리 보낸다','s+2 b:def-6/0 end:k_alone','한 달 뒤 자객이 들었을 때, 당신 앞에는 아무도 없었습니다. 간신히 살았습니다.'],
+ ['🗡️ 고문한다','k+12 b:def-5/0 b:atk+8/0 end:k_fear','그는 끝내 아무 말도 하지 않았습니다. 범인은 다른 사람이었습니다.']]],
+co1:['🍲','짠 국의 비밀','요리사가 털어놓습니다. "{A}에 딸이 있습니다. 하지만 지도는 가짜를 보냈습니다. 전하의 국이 좋아서요."',[
+ ['🕵️ 이중 첩자로 삼는다','s+12 x:A-18 g+150 >ne1/80','그날부터 국의 간이 곧 암호가 되었습니다.'],
+ ['👧 딸을 데려와 준다','j+14 r:A-10 b:prod+8/0 h:4 end:k_soup','딸은 어머니보다 요리를 못했지만 칼을 훨씬 잘 썼습니다.'],
+ ['⛓️ 옥에 가둔다','k+5 b:prod-4/0 end:k_bland','당신은 다시는 맛있는 국을 먹지 못했습니다.']]],
+ne1:['🕸️','거미줄','이제 모든 궁궐에 당신의 귀가 있습니다. 두 가지 비밀이 도착했습니다. {B} 군주의 병, 그리고 {A}의 비밀 금고.',[
+ ['💰 금고를 턴다','s+6 g+450 e:A:gold-15/0 end:k_vault','금고에는 금 대신 자리가 있다는 쪽지만 남았습니다.'],
+ ['🩺 병을 소문낸다','k+8 x:B-25 d:B1 end:k_whisper','소문은 병보다 빨리 왕을 죽였습니다.'],
+ ['🤐 아무것도 하지 않고 안다고만 알린다','s+14 r:*+10 tr:A/300 tr:B/300 b:gold+10/0 end:k_web','가장 무서운 칼은 뽑지 않은 칼입니다.','s:18']]]}},
+pearl:{n:'바다 건너온 공주',i:'🧜',b:{A:'near',B:'strong'},g:{host:'이국의 손님을 돕기'},s:{
+start:['⛵','부서진 배','폭풍 뒤 해안에 이국의 배가 떠밀려 왔습니다. 말이 통하지 않는 공주가 푸른 진주를 내밉니다. 멀리 추격선이 보입니다.',[
+ ['🏰 성으로 모신다','j+10 goal:host >pa1/85','공주는 성벽을 만져 보고 처음으로 웃었습니다.'],
+ ['💎 진주만 받고 보낸다','k+4 g+380 >pa3/100','진주는 밤마다 희미하게 울었습니다.'],
+ ['⚔️ 추격선과 함께 싸운다','k+5 j+5 hx b:atk+8/0 goal:host >pa1/90','낯선 돛이 불타며 가라앉았습니다.']]],
+pa1:['🗣️','배우는 말','공주가 말을 배웠습니다. "내 나라, 불의 배 만든다. 원하면 가르친다. 대신 나를 집에 데려다줘."',[
+ ['⛵ 함대를 만든다','g-200 s+6 b:spd+10/0 b:gold+6/0 >pa2/100','항구에 처음 보는 돛이 올랐습니다.'],
+ ['🔥 불의 배부터 가르쳐 달라 한다','k+6 b:atk+12/0 >pa2b/90','공주는 가르쳐 주었습니다. 눈은 내내 바다를 보고 있었습니다.'],
+ ['🏠 "여기가 당신의 집이오"','j+4 b:prod+8/0 >pa2b/90','공주는 고개를 끄덕였지만 짐은 풀지 않았습니다.']]],
+pa2:['🌅','수평선 너머','함대가 준비됐습니다. 공주가 묻습니다. "같이 갈래?"',[
+ ['🌊 함께 떠나 본다','s+10 rel g+350 b:gold+10/0 end:o_voyage','돌아온 배에는 이름 모를 씨앗과 지도에 없던 섬들이 실려 있었습니다.'],
+ ['👋 배웅한다','j+15 b:spd+6/0 b:gold+10/0 r:*+10 end:o_bye','해마다 같은 날 푸른 진주 하나가 파도에 실려 왔습니다.']]],
+pa2b:['🌙','사라진 밤','공주가 작은 배로 달아났습니다. 파도가 높습니다.',[
+ ['🚣 직접 노를 젓는다','j+14 b:def+6/0 b:spd+6/0 end:o_row','새벽에 두 사람은 흠뻑 젖어 돌아왔습니다. 그리고 진짜 배를 함께 만들기 시작했습니다.'],
+ ['🔭 바라만 본다','s+4 b:atk+6/0 end:o_shore','작은 돛은 수평선에서 점이 되었다가 사라졌습니다.'],
+ ['⛓️ 잡아 온다','k+12 b:atk+10/0 r:*-15 end:o_cage','새장은 금이었습니다. 새는 노래하지 않았습니다.']]],
+pa3:['👻','우는 진주','진주를 가진 뒤로 병사들이 같은 꿈을 꿉니다. 바다 밑에서 누군가 부르는 꿈입니다.',[
+ ['🌊 바다에 돌려준다','j+12 b:prod+8/0 c+1 end:o_return','그날 밤 모두가 푹 잤습니다. 해안에는 물고기가 산처럼 밀려왔습니다.'],
+ ['👑 왕관에 박는다','k+10 b:atk+10/0 b:prod-4/0 end:o_crown','왕관은 아름다웠습니다. 당신은 물이 무서워졌습니다.'],
+ ['🎁 {B}에게 선물한다','s+8 x:B-20 r:B+20 end:o_curse','얼마 뒤 {B}의 군주가 잠을 이루지 못한다는 소문이 들렸습니다.']]]}}
+};
+const ENDS={u_glory:['맹주의 영광','폭군을 끝까지 무너뜨렸다'],u_peace:['피 묻은 화친','폭군과 화친하고 전쟁을 멈췄다'],u_split:['둘로 나눈 천하','연합을 버리고 폭군과 손잡았다'],u_loyal:['맨 끝의 이름','맹주를 끝까지 받들었다'],u_broker:['맹주 경매','맹주 자리를 팔았다'],u_knife:['등 뒤의 칼','연합을 안에서 무너뜨렸다'],u_mask:['가면','누명으로 살아남으려 했다'],u_tyrkill:['폭군을 벤 칼','폭군의 식탁에서 폭군을 베었다'],u_right:['두 번째로 강한 자','폭군의 오른팔이 되었다'],u_flee:['정중한 편지','폭군의 곁을 떠났다'],u_inside:['안에서 문을 연 자','폭군의 성문을 안에서 열었다'],u_fisher:['어부지리','지친 폭군을 쳤다'],u_vulture:['짧게 적힌 역사','지친 연합군을 쳤다'],u_media:['문밖의 칼','전쟁을 중재했다'],
+e_restore:['돌아온 옥좌','천자에게 천하를 돌려주었다'],e_farmer:['글씨 잘 쓰는 농부','천자를 평범하게 살게 했다'],e_abdicate:['물려받은 홀','천자에게 양위를 받았다'],e_puppet:['조용한 궁','천자를 꼭두각시로 삼았다'],e_pardon:['돌아온 신하들','독잔을 용서했다'],e_kneel:['판 물건 앞의 절','넘긴 천자에게 절했다'],e_burn:['내 말이 칙서다','칙서를 불태웠다'],e_share:['함께 쓴 역사','동맹과 천하를 나누었다'],e_betray:['마지막 배신','동맹을 버리고 홀로 섰다'],
+s_river:['강이 삼킨 천명','옥새를 강에 버렸다'],s_auction:['세상에서 가장 비싼 돌','옥새를 팔았다'],s_mad:['돌의 속삭임','옥새의 욕망에 삼켜졌다'],s_break:['깊은 잠','옥새를 깨뜨렸다'],s_box:['열지 않은 상자','옥새를 후대에 맡겼다'],s_shadow:['세 번째 목격자','비밀을 끝까지 지켰다'],s_half:['반쪽 옥새','옥새를 둘로 나눴다'],s_duke:['첫 번째 제후','황제의 제후가 되었다'],s_rival:['깨진 잔','황제가 된 의형과 갈라섰다'],s_law:['옥새보다 무거운 종이','황제의 손을 법으로 묶었다'],
+r_iron:['노래가 사라진 들판','난을 끝까지 짓밟았다'],r_talk:['새벽의 대화','난의 우두머리와 화해했다'],r_bounty:['가장 싼 무기','현상금을 걸었다'],r_school:['글을 배운 농부들','농민에게 학교를 세워 주었다'],r_militia:['쟁기와 창','농민을 병사로 길렀다'],r_king:['두건의 왕','농민군의 왕이 되었다'],r_none:['장작이 된 왕좌','왕이 없는 나라를 세웠다'],r_vote:['뽑힌 왕','백성에게 왕을 뽑게 했다'],
+o_storm:['비 속의 행군','의형제의 복수에 함께했다'],o_wait:['땅에 꽂은 칼','십 년을 기다렸다'],o_letter:['새 우물','원수에게 사과를 받아 냈다'],
+d_clean:['빚 없는 군주','돈을 빌리지 않았다'],d_honor:['이름이 곧 돈','약속대로 빚을 갚았다'],d_castle:['저울 깃발','성으로 빚을 갚았다'],d_wolf:['타지 않는 기억','빚을 떼먹었다'],d_dice:['주사위 둘','빚을 도박에 걸었다'],d_tycoon:['왕관보다 강한 책','상단의 주인이 되었다'],d_free:['장부 타는 냄새','모든 빚을 없애 주었다'],d_share:['신뢰의 저울','상단을 직원에게 나눴다'],d_sorry:['평평해진 저울','빼앗은 것을 세 배로 갚았다'],d_blade:['같은 칼, 다른 고객','암살자를 고용했다'],
+h_scar:['비어 있지 않은 투구','아들의 난을 진압했다'],h_embrace:['말에서 뛰어내린 아들','아들을 끌어안았다'],h_split:['두 지붕','나라를 형제에게 나눴다'],h_retire:['무거운 왕관','왕관을 물려주었다'],h_lion:['늙은 사자','아들의 칼을 꺾었다'],h_tea:['식은 차','차 한 잔으로 반란을 막았다'],h_wed:['떠나는 가마','딸을 혼인시켰다'],h_queen:['낮고 넓은 의자','딸이 여왕이 되었다'],h_iron:['절반의 전통','강철의 여왕이 태어났다'],
+n_chain:['잊지 않는 늑대','족장의 딸을 인질로 삼았다'],n_wall:['깨끗한 눈밭','문을 열지 않았다'],n_field:['말과 보리','유목민과 함께 살게 되었다'],n_horde:['지평선의 말발굽','늑대들과 천하를 달렸다'],n_gift:['꺾인 화살','북방과 우정을 맺었다'],
+t_deaf:['별에 없는 답','예언을 듣지 않았다'],t_inferno:['밤이 오지 않은 사흘','꺼지지 않는 불을 썼다'],t_lantern:['꺼지지 않는 등불','불로 사람을 살렸다'],t_buried:['묻힌 제조법','무서운 무기를 묻었다'],t_dragon:['비석의 울음','예언에 운명을 걸었다'],t_print:['시가 된 예언','예언을 모두와 나눴다'],t_drown:['강이 돌려받은 비밀','비석을 다시 잠갔다'],t_rescue:['등에 업힌 아이','벗의 가족을 구했다'],t_ransom:['다시 벌 수 있는 것','벗을 위해 몸값을 치렀다'],t_cold:['틀린 예언','벗을 외면했다'],
+v_end:['맛없는 축배','복수를 끝냈다'],v_stop:['발치의 투구','복수의 고리를 끊었다'],v_child:['원수의 딸','원수의 딸을 키웠다'],v_truth:['부끄러운 역사','진실을 밝혔다'],v_ash:['재를 아는 사람','진실을 태웠다'],
+a_loyal:['마지막 깃발','무너지는 제국을 지켰다'],a_collect:['필요 없는 영수증','제국의 등을 쳤다'],a_equal:['같은 높이의 의자','대등한 동맹을 맺었다'],a_shield:['큰 나무','작은 나라들을 지켰다'],a_circle:['황금 가마의 새 주인','스스로 제국이 되었다'],a_alone:['가장 단단한 점','홀로 서는 나라를 만들었다'],
+p_gift:['베껴 쓰시오','치료법을 모두와 나눴다'],p_sell:['문 두드리는 소리','약을 비싸게 팔았다'],p_deal:['목숨값 동맹','약으로 동맹을 맺었다'],p_open:['열린 성문','피난민을 받아들였다'],p_basket:['바구니의 들꽃','성벽 아래로 음식을 내렸다'],p_shut:['닫힌 창문','피난민을 돌려보냈다'],
+g_chain:['말 없는 용','용을 사슬로 묶었다'],g_free:['하늘 세 바퀴','용을 놓아주었다'],g_friend:['용과 사람의 깃발','용의 벗이 되었다'],g_guard:['넘지 못하는 산','용에게 안전을 빌었다'],g_wrath:['붉은 하늘','용에게 멸망을 빌었다'],g_none:['용의 웃음','용에게 아무것도 바라지 않았다'],g_slayer:['용이 떨어진 날','용을 쏘아 떨어뜨렸다'],g_song:['노래를 따라온 용','용에게 노래를 불러 주었다'],g_bow:['지나가는 그림자','용 앞에 엎드렸다'],
+k_peace:['국경을 지킨 편지','재상의 평화를 이었다'],k_law:['읽지 못한 서류','재상을 벌했다'],k_alone:['빈 등 뒤','호위대장을 내쳤다'],k_fear:['끝내 하지 않은 말','충신을 고문했다'],k_soup:['어머니의 국','요리사의 딸을 데려왔다'],k_bland:['싱거운 나날','요리사를 가뒀다'],k_vault:['빈자리 쪽지','비밀 금고를 털었다'],k_whisper:['병보다 빠른 소문','소문으로 왕을 무너뜨렸다'],k_web:['뽑지 않은 칼','첩보망으로 평화를 만들었다'],
+o_voyage:['지도에 없던 섬','공주와 바다를 건넜다'],o_bye:['해마다 오는 진주','공주를 배웅했다'],o_row:['함께 만든 배','밤바다로 노를 저었다'],o_shore:['점이 된 돛','떠나는 돛을 바라보았다'],o_cage:['금 새장','공주를 가뒀다'],o_return:['푹 잔 밤','진주를 바다에 돌려주었다'],o_crown:['물이 무서운 왕','진주를 왕관에 박았다'],o_curse:['잠 못 드는 선물','저주받은 진주를 선물했다']};
+const EXPIRE=['⏳','동맹의 끝자락','{A}과 맺은 동맹의 기한이 다 되었습니다. 사신이 조용히 답을 기다립니다.',[
+ ['🤝 동맹을 이어 간다','g-100 al:A/300 j+4','새 맹세문에 두 도장이 나란히 찍혔습니다.'],
+ ['🕊️ 좋게 헤어진다','ub:A tr:A/150','서로의 등을 보이지 않고 천천히 물러났습니다.'],
+ ['🗡️ 끝나는 날 기습한다','k+12 ub:A x:A-20 war:A b:atk+12/150 r:*-8','맹세문의 먹이 마르기도 전에 북이 울렸습니다.']]];
+const EVT=[
+// 백성
+{n:'길 잃은 아이',i:'🧒',t:'순찰병이 길 잃은 아이를 데려왔습니다. 옷감이 귀족의 것입니다.',c:[['🏠 부모를 찾아 준다','j+5 ?60(g+220|g+30)','아이의 아버지는 큰 상단의 주인이었습니다.|부모는 가난했지만 감자 한 자루를 놓고 갔습니다.'],['🎖 병영에서 키운다','k+3 hx','아이는 가장 먼저 일어나 북을 칩니다.'],['💰 몸값을 요구한다','k+6 g+260 r:*-5','돈은 왔습니다. 아이는 떠나며 당신을 오래 쳐다보았습니다.']]},
+{n:'메뚜기 떼',i:'🦗',q:'sea:2',t:'하늘이 어두워졌습니다. 구름이 아니라 메뚜기입니다.',c:[['🔥 밭을 태워 막는다','b:prod-8/120 s+3','불길 앞에서 메뚜기 떼가 방향을 틀었습니다.'],['🍳 잡아서 먹자','s+6 t+6','의외로 고소했습니다. 병사들은 아직도 그 맛을 이야기합니다.'],['🙏 하늘에 빈다','j+3 ?40(b:prod+8/180|t-6)','거짓말처럼 비가 쏟아졌습니다.|메뚜기는 신앙심이 없었습니다.']]},
+{n:'대풍년',i:'🌾',q:'sea:2',t:'들판이 황금빛입니다. 창고가 모자랄 지경입니다.',c:[['🎉 잔치를 연다','j+6 b:prod+10/180 r:*+4','사흘 동안 노래가 끊이지 않았습니다.'],['📦 군량으로 쌓는다','t+12','병영의 솥이 넘칩니다.'],['💰 이웃에 판다','s+4 g+260','이웃의 흉년이 당신의 풍년이 되었습니다.']]},
+{n:'우물의 독',i:'☠️',t:'{K}의 우물에서 이상한 맛이 납니다. 누군가 독을 탔습니다.',b:{A:'near'},c:[['🔍 범인을 쫓는다','s+5 ?60(x:A-10,g+80|t-4)','{A}의 첩자였습니다. 그의 가방에서 지도도 나왔습니다.|발자국은 강가에서 끊겼습니다.'],['🚱 우물을 메우고 새로 판다','g-60 b:prod+5/240','새 우물의 물은 더 달았습니다.'],['😈 같은 짓을 돌려준다','k+8 x:A-15 r:A-25','밤이 지나고 두 나라 모두 우물을 두려워하게 되었습니다.']]},
+{n:'세금 상소',i:'📨',q:'own:5',t:'백성 대표 열두 명이 궁 앞에 엎드려 있습니다. 세금이 너무 무겁다고 합니다.',c:[['✂️ 세금을 깎는다','j+7 b:gold-5/200 b:prod+10/200','백성들이 돌아가는 길에 노래를 불렀습니다.'],['🪖 돌려보낸다','k+4 b:gold+6/200','대표들은 돌아갔습니다. 발자국이 깊었습니다.'],['📊 장부를 함께 본다','s+8 b:gold+6/300','장부에서 도둑 셋이 나왔습니다. 세금은 그대로, 불만은 사라졌습니다.']]},
+{n:'쌍둥이의 재판',i:'⚖️',t:'쌍둥이 형제가 같은 땅문서를 들고 왔습니다. 둘 다 진짜라고 합니다.',c:[['✂️ 땅을 반으로 나눈다','s+3 g+40','공평했지만 아무도 웃지 않았습니다.'],['🎭 "땅을 나라에 바쳐라" 하고 반응을 본다','s+8 b:gold+5/240','한 명은 화를 냈고 한 명은 "차라리 형에게 주십시오"라 했습니다. 주인은 뒤의 사람이었습니다.'],['🤝 함께 농사짓게 한다','j+6 b:prod+6/240','십 년 뒤 그 땅은 고을에서 가장 기름진 밭이 되었습니다.']]},
+{n:'떠돌이 악단',i:'🎶',t:'악단이 성문 앞에서 연주를 시작했습니다. 병사들의 발이 저절로 움직입니다.',c:[['🪙 후하게 상을 준다','g-40 j+4 b:atk+6/180','그 노래는 군가가 되었습니다.'],['🕵️ 첩자로 쓴다','s+6 g+60 r:*-2','노래하는 사람에게는 모두가 비밀을 말합니다.'],['🔇 쫓아낸다','k+2 b:def+4/120','조용해졌습니다. 너무 조용합니다.']]},
+{n:'늙은 병사의 부탁',i:'👴',t:'사십 년을 복무한 병사가 마지막 전투에 나가게 해 달라고 합니다.',c:[['⚔️ 선봉에 세운다','j+5 hx b:atk+6/160','그는 웃으며 돌아왔고, 그날 밤 잠든 채 떠났습니다.'],['🏡 집과 땅을 준다','j+8 g-70 b:prod+4/0','그는 울면서 투구를 벗었습니다. 젊은 병사들이 그것을 보았습니다.'],['📚 신병을 가르치게 한다','s+5 b:def+6/240','그의 호통 소리에 신병들이 하루 만에 늙었습니다.']]},
+{n:'도박장',i:'🎲',t:'{K}에 몰래 생긴 도박장이 들켰습니다. 주인이 땀을 흘립니다.',c:[['🎲 한 판 해 본다','?48(g+320|g-160)','주사위가 당신을 사랑했습니다.|주사위는 누구도 사랑하지 않습니다.'],['📜 세금을 매기고 허락한다','s+5 b:gold+7/300','악덕도 장부에 적히면 산업이 됩니다.'],['🔨 부순다','j+4 g+90','판돈은 고아원으로 갔습니다.']]},
+{n:'글을 모르는 시인',i:'🖌️',t:'글을 모르는 나무꾼의 노래가 온 나라에 퍼졌습니다. 가사가 당신을 놀리는 내용입니다.',c:[['😂 궁에 불러 함께 부른다','j+9 r:*+4','당신이 후렴을 따라 부르자 온 나라가 웃었습니다.'],['✏️ 가사를 고쳐 부르게 한다','s+4 b:atk+5/180','새 가사는 재미가 없어서 아무도 부르지 않았습니다. 그래도 병사들은 불렀습니다.'],['⛓️ 혀를 묶는다','k+8 b:prod-5/150','노래는 멈췄지만 휘파람은 막을 수 없었습니다.']]},
+{n:'얼어붙은 겨울',i:'🥶',q:'sea:3',t:'땔감이 떨어졌습니다. 궁궐의 기둥은 아주 잘 마른 나무입니다.',c:[['🪓 궁궐을 헐어 나눈다','j+12 b:gold-5/200 b:prod+10/200','당신은 천막에서 겨울을 났습니다. 그해 도망친 병사는 한 명도 없었습니다.'],['🌲 이웃의 숲을 벤다','k+5 r:*-6 t+6','국경의 숲이 하룻밤 새 사라졌습니다.'],['🧥 견디게 한다','k+3 t-7','봄은 왔습니다. 모두에게는 아니었습니다.']]},
+{n:'꽃놀이',i:'🌸',q:'sea:0',t:'온 산에 꽃이 피었습니다. 병사들이 창 대신 도시락을 들고 있습니다.',c:[['🌸 하루 쉰다','j+5 b:atk+7/200 b:prod-5/60','꽃잎이 투구에 내려앉았습니다.'],['⚔️ 방심한 적을 노린다','k+6 b:spd+15/120 b:atk+8/120','적들도 도시락을 먹고 있었습니다.'],['🍶 이웃 군주를 초대한다','j+4 r:*+8','꽃 아래에서는 모두가 조금 덜 미웠습니다.']]},
+{n:'한여름의 가뭄',i:'☀️',q:'sea:1',t:'강바닥이 갈라졌습니다. 기우제를 지내자는 말과 물길을 파자는 말이 부딪칩니다.',c:[['⛏️ 물길을 판다','g-90 s+6 b:prod+10/300','물은 하늘이 아니라 땅에서 왔습니다.'],['🥁 기우제를 지낸다','j+3 ?45(b:prod+15/200|b:prod-5/100)','먹구름이 몰려왔습니다. 제사장이 가장 놀랐습니다.|하늘은 파랗기만 했습니다.'],['💧 이웃의 물을 빼앗는다','k+6 b:prod+8/200 r:*-8','둑이 무너지는 소리는 전쟁의 소리와 닮았습니다.']]},
+{n:'노래하는 광부들',i:'⛏️',t:'광산에서 이상한 소리가 난다고 합니다. 광부들은 땅이 숨을 쉰다고 합니다.',c:[['⛏️ 더 깊이 판다','?55(g+380|t-5,g+40)','벽 너머는 온통 은이었습니다.|갱도가 무너졌습니다.'],['🚪 막고 물러난다','j+5 b:def+5/0','다음 날 산이 한 번 크게 기지개를 켰습니다. 아무도 다치지 않았습니다.'],['🔬 학자를 보낸다','s+7 g-40 b:gold+7/300','소리의 정체는 지하수였습니다. 새 물레방아가 돌기 시작했습니다.']]},
+{n:'혼인 잔치',i:'💒',q:'own:3',t:'서로 원수이던 두 마을의 젊은이가 혼인합니다. 주례를 부탁받았습니다.',c:[['💍 주례를 선다','j+6 b:prod+7/240','두 마을 사이의 울타리가 땔감이 되었습니다.'],['🎁 선물만 보낸다','g-30 r:*+3','선물은 크고 얼굴은 작았습니다.'],['🪖 새신랑을 징집한다','k+7 t+8','신부가 신랑의 창을 깎아 주었습니다. 말은 없었습니다.']]},
+{n:'거대한 물고기',i:'🐋',t:'강에 배보다 큰 물고기가 나타났습니다. 어부들이 겁에 질렸습니다.',c:[['🎣 잡는다','k+4 ?60(t+14|t-3)','온 도시가 사흘을 먹었습니다.|그물과 배와 자존심을 잃었습니다.'],['🙏 신으로 모신다','j+4 b:gold+6/300','순례자들이 몰려왔습니다. 물고기는 관심이 없어 보입니다.'],['🎵 피리를 불어 준다','s+4 b:spd+8/240','물고기가 배를 밀어 주기 시작했습니다. 정말입니다.']]},
+{n:'천재 소년',i:'🧮',t:'아홉 살 아이가 군량 계산의 오류를 찾아냈습니다. 관리들이 얼굴을 붉힙니다.',c:[['🎓 학당에 보낸다','s+8 g-40 b:gold+5/0','삼 년 뒤 그 아이는 새 곱셈을 발명했습니다.'],['🏛 바로 관직을 준다','s+4 k+2 b:gold+12/200','의자가 높아서 발이 닿지 않았습니다.'],['🍬 사탕을 준다','j+3 b:prod+3/0','아이는 사탕의 개수도 세었습니다.']]},
+{n:'묘한 식당',i:'🍜',t:'국수 한 그릇에 병사들이 줄을 섭니다. 먹고 나면 힘이 난다고 합니다.',c:[['🍜 군대 식당으로 삼는다','g-80 b:prod+6/0','비법은 뼈를 이틀 고는 것이었습니다.'],['🔍 재료를 조사한다','s+5 ?70(b:atk+6/240|j-3)','산삼 뿌리가 들어 있었습니다.|그냥 정성이었습니다. 주인이 상처받았습니다.'],['🥢 한 그릇 먹고 간다','j+3 T+25','당신은 두 그릇을 먹었습니다.']]},
+{n:'벽에 적힌 글',i:'🖍️',q:'k:12',t:'밤사이 성벽에 글이 적혔습니다. "왕은 무섭지만, 배고픔은 더 무섭다."',c:[['🍚 글 아래에 솥을 건다','j+9 g-90 b:prod+8/240','다음 날 글이 바뀌었습니다. "왕은 생각보다 덜 무섭다."'],['🧽 지우고 범인을 찾는다','k+6 b:def+5/200','범인은 못 찾았고 글은 더 늘었습니다.'],['✍️ 답글을 쓴다','s+7 j+3','성벽은 그 뒤로 도시에서 가장 인기 있는 게시판이 되었습니다.']]},
+{n:'기적의 치료사',i:'💊',t:'만병통치약을 파는 노인이 나타났습니다. 줄이 성 밖까지 이어집니다.',c:[['💊 시험해 본다','?35(t+15|t-5,s+3)','진짜였습니다. 아무도 믿지 않았지만.|설사약이었습니다.'],['🎓 의원에게 검증시킨다','s+6 b:prod+4/240','절반은 가짜, 절반은 잊힌 처방이었습니다.'],['👢 쫓아낸다','k+2 g+50','노인은 떠나며 병 하나를 흘렸습니다. 꽤 비싸게 팔렸습니다.']]},
+{n:'밤의 그림자',i:'🦹',t:'부자들의 집만 터는 의적이 나타났습니다. 훔친 금은 가난한 집 지붕에 떨어집니다.',c:[['🤝 몰래 만난다','j+5 h:4','복면 아래 얼굴은 생각보다 어렸습니다.'],['🪤 덫을 놓는다','s+4 ?60(g+260|j-2)','훔친 금이 산더미였습니다.|덫에는 정중한 감사 편지가 있었습니다.'],['🙈 못 본 척한다','j+4 b:prod+6/200 b:gold-3/200','부자들의 상소는 난로에서 잘 탔습니다.']]},
+// 군영
+{n:'탈영병',i:'🏃',t:'탈영병 셋이 잡혔습니다. 고향의 어머니가 위독하다고 합니다.',c:[['🐴 말을 내준다','j+8 b:prod+5/240','셋은 돌아왔습니다. 동생 넷을 데리고.'],['⚖️ 군법대로 처리한다','k+6 b:def+7/240','군영은 조용해졌습니다.'],['🔨 노역으로 대신한다','s+4 w+1','그들이 쌓은 벽에는 어머니의 이름이 새겨져 있습니다.']]},
+{n:'두 장수의 다툼',i:'😤',q:'hero',t:'장수들이 작전을 두고 칼을 뽑을 기세입니다.',c:[['🍶 함께 술을 마시게 한다','j+4 hx','아침에 둘은 서로 업고 나왔습니다.'],['⚔️ 겨루게 한다','k+5 hx b:atk+5/200','둘 다 졌고 둘 다 이겼습니다.'],['♟️ 모의전으로 결론 낸다','s+7 b:atk+4/240 b:def+4/240','제3의 작전이 나왔습니다. 둘 다 자기 생각이라 우겼습니다.']]},
+{n:'이상한 무기',i:'🛠️',t:'괴짜 발명가가 스스로 움직이는 나무소를 가져왔습니다.',c:[['🐂 군량을 나르게 한다','g-80 s+5 b:spd+8/0','나무소는 먹지도 자지도 불평하지도 않습니다.'],['💥 폭약을 싣는다','k+6 b:atk+12/200','적들은 이제 진짜 소도 무서워합니다.'],['🧒 아이들 장난감으로 준다','j+5 b:prod+5/200','발명가가 처음으로 울었습니다. 기뻐서였습니다.']]},
+{n:'꿈속의 장군',i:'💤',t:'죽은 옛 장군이 꿈에 나와 지도 한 곳을 가리켰습니다.',c:[['🗺️ 그곳을 판다','?55(rel,g+100|g-30)','옛 신전의 문이 나타났습니다.|돌멩이뿐이었습니다. 장군의 유머 감각일까요.'],['🛡️ 그곳에 진을 친다','b:def+10/200','다음 날 적의 정찰대가 그 길로 왔습니다.'],['🍖 야식을 줄인다','s+3 b:prod+3/200','꿈은 사라졌습니다. 배고픔은 남았습니다.']]},
+{n:'갑옷 상인',i:'🥋',q:'rich:150',t:'상인이 "화살이 뚫지 못하는 갑옷"을 보여 줍니다. 가격은 비쌉니다.',c:[['🏹 직접 입고 쏴 보라 한다','s+8 g+60 b:def+3/0','상인은 갑옷을 두고 달아났습니다. 쓸 만한 부분도 있었습니다.'],['💰 믿고 산다','g-150 ?60(b:def+10/0|b:def+2/0)','진짜였습니다.|반쯤은 진짜였습니다.'],['🗡️ 빼앗는다','k+7 b:def+6/0 r:*-4','그 뒤로 상인들은 당신의 성을 돌아갑니다.']]},
+{n:'신병들의 노래',i:'🎤',t:'신병들이 밤마다 고향 노래를 부릅니다. 고참들까지 눈물을 훔칩니다.',c:[['🎵 함께 부른다','j+6 b:prod+6/200','가장 음정이 틀린 것은 당신이었습니다.'],['📯 군가로 바꾸게 한다','k+4 b:atk+7/200','슬픈 노래가 빨라지면 용감한 노래가 됩니다.'],['✉️ 편지를 쓰게 한다','s+3 j+4 g-30 t+7','답장을 받은 병사들은 다른 사람이 되었습니다.']]},
+{n:'버려진 투석기',i:'🪨',t:'옛 전쟁터에서 거대한 투석기가 발견되었습니다. 아직 움직입니다.',c:[['🔧 고쳐서 쓴다','g-100 b:atk+10/300','첫 발은 구름을 맞혔고 두 번째는 정확했습니다.'],['📐 설계도를 그린다','s+8 b:atk+4/0','옛사람들의 계산은 놀랍도록 정확했습니다.'],['🪵 땔감으로 쓴다','b:prod+7/180','전쟁이 밥이 되었습니다.']]},
+{n:'적의 도전장',i:'✉️',q:'hero',b:{A:'near'},t:'{A}의 장수가 일대일 결투를 청했습니다. 내기는 금 궤짝 하나.',c:[['⚔️ 받아들인다','k+5 ?58(g+300,hx|g-120)','{H}의 칼이 석양에 빛났습니다.|{H}이 졌습니다. 하지만 웃으며 돌아왔습니다.'],['🎭 광대를 내보낸다','s+7 r:A-10 b:atk+6/160','적장은 이겼지만 아무도 그 이야기를 하지 않습니다.'],['📨 정중히 거절한다','j+2 r:A+8','답장의 글씨가 아름다워 적장이 액자에 걸었다고 합니다.']]},
+{n:'북소리',i:'🥁',q:'war',t:'적이 몰려옵니다! 병사들의 손이 떨립니다. 무슨 말을 하시겠습니까?',w:2,c:[['🔥 "오늘 죽을 자는 없다!"','j+4 b:def+15/120 b:atk+8/120','함성이 북소리를 삼켰습니다.'],['💰 "막아 내면 금을 나눠 주겠다!"','g-100 b:def+20/120','용기에도 가격은 있습니다.'],['😈 "물러서는 자는 내가 벤다"','k+8 b:def+12/160 t-3','아무도 물러서지 않았습니다. 뒤가 더 무서웠으니까요.']]},
+{n:'포위된 우물',i:'🪣',q:'war',t:'포위된 {K}에서 전갈이 왔습니다. "물이 사흘 치 남았습니다."',c:[['🚿 비밀 수로를 뚫는다','s+6 g-80 b:def+15/160','흙 묻은 손들이 물을 받았습니다.'],['⚔️ 결사대를 보낸다','k+5 T+60 b:atk+10/120','횃불을 든 백 명이 성문을 나섰습니다.'],['🏳️ 성을 비우고 물러난다','j+4 c-1 t+12','성은 잃었지만 사람은 잃지 않았습니다.']]},
+{n:'명마의 발굽',i:'🐎',t:'바람처럼 달리는 야생마가 병영 근처를 맴돕니다.',c:[['🪢 길들인다','k+4 ?60(b:spd+10/0|t-2)','세 번 떨어지고 네 번째에 하나가 되었습니다.|말은 울타리와 함께 사라졌습니다.'],['🥕 먹이만 놓아둔다','j+5 b:spd+5/0','한 달 뒤 말이 스스로 찾아왔습니다. 무리를 이끌고.'],['🎨 그림으로 남긴다','s+4 r:*+4','그 그림은 훗날 성 하나 값에 팔렸습니다.']]},
+{n:'젊은 군사',i:'🧠',q:'own:6',t:'누더기를 걸친 젊은이가 세 번째 찾아왔습니다. "세 번이나 문전박대라니, 보통은 반대 아닙니까?"',c:[['🙇 맨발로 나가 맞는다','j+5 s+5 h:5','그는 지도를 펼치고 해가 질 때까지 말을 멈추지 않았습니다.'],['📝 시험을 낸다','s+7 b:atk+5/0','시험지가 비어 있었습니다. 뒷면에는 새 진법이 그려져 있었습니다.'],['🚪 네 번째에 만나기로 한다','k+3 g+60','네 번째는 없었습니다. 그는 {A}으로 갔습니다.']],b:{A:'near'}},
+// 외교
+{n:'국경의 양',i:'🐑',b:{A:'near'},t:'{A}의 양 삼십 마리가 국경을 넘어왔습니다. 양치기가 울고 있습니다.',c:[['🐑 돌려보낸다','j+4 r:A+18','다음 날 치즈 한 수레가 도착했습니다.'],['🍖 잔치를 벌인다','k+5 t+6 r:A-15','맛있었습니다. 외교적으로는 아니었습니다.'],['📜 공동 목초지를 만든다','s+6 r:A+12 b:prod+6/240','양들은 국경이 뭔지 모릅니다. 이제 양치기들도 신경 쓰지 않습니다.']]},
+{n:'이웃 왕의 병문안',i:'🤒',b:{A:'near'},t:'{A}의 군주가 앓아누웠습니다. 지금 그의 국경은 느슨합니다.',c:[['🍵 약과 함께 문병을 간다','j+8 g-50 r:A+30 tr:A/180','"적에게 받은 약이 가장 쓰고 가장 잘 듣는군."'],['⚔️ 이때다','k+10 x:A-15 b:atk+12/160 r:A-30','병상의 군주가 갑옷을 가져오라 외쳤다고 합니다.'],['📨 후계자와 접촉한다','s+7 r:A+10 g+120','후계자는 아버지보다 셈이 빨랐습니다.']]},
+{n:'사신의 실수',i:'🙊',b:{A:'rand'},t:'당신의 사신이 {A} 군주의 이름을 틀리게 불렀습니다. 온 궁정이 얼어붙었다고 합니다.',c:[['🎁 선물과 사과','g-70 r:A+15','이름은 이제 천 번 연습했습니다.'],['😂 농담으로 넘긴다','s+4 ?50(r:A+25|r:A-20)','군주가 배를 잡고 웃었습니다. 새 별명이 마음에 들었답니다.|아무도 웃지 않았습니다.'],['😤 "그게 뭐 어때서"','k+5 r:A-20 b:atk+5/160','국경의 병사들이 조금 더 바빠졌습니다.']]},
+{n:'비밀 동맹 제안',i:'🤫',q:'gt:120',b:{A:'pal',B:'strong'},w:1.6,t:'{A}의 밀사가 찾아왔습니다. "{B}이 너무 커졌습니다. 둘이 힘을 합칩시다."',c:[['🤝 손을 잡는다','j+4 al:A/300 war:B r:A+20','두 개의 반쪽짜리 옥패가 맞춰졌습니다.'],['📨 {B}에게 일러바친다','k+8 g+240 r:B+30 r:A-40','밀사는 돌아가지 못했습니다.'],['🌫️ 확답을 미룬다','s+5 r:A+5 r:B+5','가장 비싼 대답은 "생각해 보겠소"입니다.']]},
+{n:'삼자 회담',i:'🍵',q:'ai:3 gt:180',b:{A:'near',B:'strong'},t:'{A}과 {B}이 당신의 땅에서 회담을 열고 싶어 합니다.',c:[['🏛 성대하게 연다','g-120 j+5 s+3 r:A+20 r:B+20 tr:A/150','차 맛이 전쟁을 석 달 늦췄습니다.'],['👂 벽에 귀를 숨긴다','s+9 x:A-8 x:B-8 g+100','두 나라의 약점을 모두 알게 되었습니다.'],['🗡️ 둘 다 붙잡는다','k+15 g+400 war:A war:B','초대장의 역사가 끝난 날입니다.','k:15']]},
+{n:'망명한 왕자',i:'🤴',b:{A:'near'},t:'{A}의 왕자가 숙부를 피해 망명해 왔습니다. {A}은 당장 돌려보내라 합니다.',c:[['🛡️ 보호한다','j+8 r:A-25 h:4','왕자의 호위 무사가 당신 앞에 칼을 놓았습니다.'],['📦 돌려보낸다','k+4 g+200 r:A+20','왕자는 말없이 수레에 올랐습니다.'],['👑 왕자를 앞세워 {A}을 흔든다','s+6 k+4 x:A-15 d:A1 r:A-40','"진짜 왕이 돌아온다!" 성문 하나가 안에서 열렸습니다.','s:15']]},
+{n:'결혼 동맹',i:'💐',q:'gt:150',b:{A:'pal'},t:'{A}이 혼인으로 두 나라를 묶자고 합니다. 신랑은 코가 매우 큽니다.',c:[['💒 받아들인다','al:A/420 g+150 r:A+30','코가 큰 사람은 마음도 넓었습니다.'],['🙅 정중히 사양한다','r:A-8 s+3 b:gold+4/200','"코 때문은 아닙니다"라고 세 번 강조했습니다.'],['🎭 다른 사람을 보낸다','s+5 ?50(al:A/300,g+100|r:A-35)','둘은 진짜로 사랑에 빠졌습니다. 진실은 아무도 묻지 않습니다.|신부가 코를 골았습니다. 공주는 코를 골지 않습니다.']]},
+{n:'동맹의 부탁',i:'🆘',q:'ally',b:{A:'ally'},w:1.5,t:'동맹 {A}이 급히 병사를 청합니다. 그들의 성이 불타고 있습니다.',c:[['🪖 병력을 보낸다','j+7 t-7 x:A+20 r:A+25','당신의 깃발을 보고 {A}의 병사들이 울었다고 합니다.'],['💰 돈으로 돕는다','g-120 r:A+15 x:A+10','용병의 북소리가 {A}의 새벽을 깨웠습니다.'],['🙉 못 들은 척한다','k+5 r:A-30 s+2','바람 소리가 컸다고 둘러댔습니다.']]},
+{n:'동맹의 의심',i:'👀',q:'ally gt:240',b:{A:'ally'},t:'{A}이 당신의 국경 병력을 보고 묻습니다. "저 창끝은 누구를 향한 것입니까?"',c:[['🚪 병영을 열어 보인다','j+6 r:A+25 b:def-4/120','의심은 악수로 끝났습니다.'],['🎁 인질을 교환한다','s+4 r:A+20 g-40 b:def+5/0','두 나라의 아이들은 금세 친구가 되었습니다.'],['🗡️ "눈치가 빠르군"','k+12 ub:A d:A1 war:A','동맹의 깃발이 땅에 떨어지기도 전에 성문이 부서졌습니다.']]},
+{n:'함께 사냥',i:'🦌',q:'ally',b:{A:'ally'},t:'{A}의 군주와 사냥을 나갔습니다. 커다란 멧돼지가 그에게 달려듭니다.',c:[['🏹 구한다','j+8 r:A+35 hx','"이 목숨은 이제 반은 그대 것이오."'],['😱 비명을 지른다','s+2 r:A+10','멧돼지가 당신 비명에 놀라 달아났습니다.'],['🤔 잠시 망설인다','k+8 x:A-15 e:A:atk-5/0','그는 살았지만 그 순간을 보았습니다. 아무 말도 하지 않았습니다.']]},
+{n:'위조된 편지',i:'📩',b:{A:'near',B:'rand'},q:'ai:2',t:'{A}이 {B}에게 보내는 침공 계획서를 주웠습니다. 그런데 글씨가 너무 반듯합니다.',c:[['🔍 진위를 가린다','s+8 r:A+10 r:B+10','이민족의 이간책이었습니다. 두 나라가 고마워합니다.'],['📣 그대로 퍼뜨린다','k+4 s+3 x:A-10 x:B-10','진실이 아니어도 전쟁은 시작됩니다.'],['🔥 태운다','j+3 b:def+5/160','어떤 불은 전쟁을 막습니다.']]},
+{n:'바둑 외교',i:'⚫',b:{A:'strong'},t:'{A}의 군주가 국경의 섬 하나를 걸고 바둑을 두자고 합니다.',c:[['♟️ 정면 승부','s+4 ?52(c+1,r:A+10|g-150,r:A+5)','한 수 차이였습니다.|반 집 차이였습니다. 백 년쯤 분할 것 같습니다.'],['🤏 일부러 진다','s+6 r:A+30 g-50','그는 사흘 내내 기분이 좋았습니다. 국경도 조용했습니다.'],['🪑 판을 엎는다','k+8 r:A-25 b:atk+7/200','돌들이 사방으로 튀었습니다. 역사에 남을 무례였습니다.']]},
+{n:'노예선',i:'⛓️',t:'강에서 노예를 실은 배를 붙잡았습니다. 주인은 유력한 상인입니다.',c:[['🔓 모두 풀어 준다','j+12 t+10 r:*+5 b:gold-3/200','풀려난 이들 중 절반이 당신의 깃발 아래 남았습니다.'],['💰 뇌물을 받고 보낸다','k+8 g+300','배가 지나갈 때 노 젓는 소리가 유난히 컸습니다.'],['⚖️ 상인을 재판한다','j+6 s+4 g+120','판결문은 짧았습니다. "사람은 물건이 아니다."']]},
+// 신비
+{n:'말하는 까마귀',i:'🐦‍⬛',t:'까마귀 한 마리가 옥좌에 앉아 말합니다. "하나를 주면 하나를 주지."',c:[['💰 금을 준다','g-120 ?60(g+400|s+5)','까마귀가 반짝이는 것을 산더미로 물어 왔습니다. 어디서인지는 묻지 않기로 했습니다.|까마귀는 "고맙다"고 했습니다. 그게 전부였습니다.'],['🗝️ 비밀을 준다','s+8 b:atk+5/240 b:def+5/240','까마귀는 듣고 나서 한동안 말이 없었습니다.'],['🍞 빵을 준다','j+5 b:prod+5/0','"빵이라니. 백 년 만이군."']]},
+{n:'안개 속의 다리',i:'🌁',t:'없던 다리가 안개 속에 나타났습니다. 건너편에서 웃음소리가 들립니다.',c:[['🚶 건넌다','?50(rel,h:4|t-6,s+4)','건너편은 백 년 전의 시장이었습니다.|돌아와 보니 사흘이 지나 있었습니다.'],['🪨 돌을 던져 본다','s+4 g+40','건너편에서 돌이 돌아왔습니다. 금화였습니다.'],['🙅 돌아간다','j+2 b:def+5/160','아침이 되자 다리는 없었습니다.']]},
+{n:'거울 속의 왕',i:'🪞',q:'gt:150',t:'오래된 거울 속 당신이 다른 옷을 입고 있습니다. 그가 묻습니다. "바꿀까?"',c:[['🔄 바꾼다','?50(b:atk+10/0,b:def-5/0|b:gold+10/0,b:atk-5/0)','신하들은 당신이 조금 달라졌다고 합니다. 더 무서워졌다고.|신하들은 당신이 조금 달라졌다고 합니다. 셈이 빨라졌다고.'],['🗣️ 조언을 구한다','s+9 b:gold+5/0','"너는 왼쪽을 너무 믿어."'],['🔨 깨뜨린다','k+5 b:def+6/0','조각마다 당신이 웃고 있었습니다.']]},
+{n:'잠든 거인',i:'🗿',t:'언덕이라 믿었던 것이 거인의 등이었습니다. 코를 골고 있습니다.',c:[['🤫 조용히 이불을 덮어 준다','j+7 b:def+8/0','거인이 잠결에 웃었습니다. 성벽이 조금 따뜻해졌습니다.'],['📣 깨운다','k+6 ?45(b:atk+15/300|t-10)','거인은 당신의 적을 향해 하품을 했습니다.|거인은 잠투정이 심했습니다.'],['🏘️ 그 위에 마을을 짓는다','s+5 b:prod+7/0','가끔 마을 전체가 뒤척입니다. 다들 익숙해졌습니다.']]},
+{n:'시간을 파는 상인',i:'⏳',q:'rich:200',t:'모래시계를 든 상인이 속삭입니다. "한 시간에 금 이백. 쓰시겠소, 파시겠소?"',c:[['⏳ 산다','g-200 L+3','눈을 감았다 뜨니 성벽이 자라 있었습니다.'],['💰 판다','g+350 b:prod-6/200','하루가 조금 짧아졌습니다.'],['🎁 하나 선물해 달라 한다','s+4 ?40(L+2|s+3)','상인이 어깨를 으쓱하고 모래 한 줌을 주었습니다.|"시간은 선물할 수 없소. 쓸 수만 있지."']]},
+{n:'구슬 우는 소년',i:'🔮',t:'눈물이 구슬이 되는 소년이 잡혀 왔습니다. 장수들의 눈이 번뜩입니다.',c:[['🤗 웃게 해 준다','j+10 b:prod+6/0','소년이 웃자 꽃이 피었습니다. 이쪽이 훨씬 쓸모 있었습니다.'],['😢 울게 한다','k+12 g+500 b:prod-5/0','구슬은 아름다웠습니다. 당신은 그것을 오래 보지 못했습니다.'],['🚪 보내 준다','j+5 s+3 g+60','떠나는 소년이 기쁨의 눈물 하나를 두고 갔습니다.']]},
+{n:'예언의 거북',i:'🐢',t:'등껍질에 글이 새겨진 거북이 올라왔습니다. 글자가 매일 바뀝니다.',c:[['📖 오늘의 글을 읽는다','?50(b:atk+8/240,g+80|b:def+8/240,T+30)','"오늘은 공격이 좋다."|"오늘은 집에 있어라."'],['🐢 물로 돌려보낸다','j+5 b:prod+5/200','거북이 뒤돌아 눈을 깜빡였습니다.'],['✍️ 내가 글을 새긴다','k+7 b:atk+6/200 r:*-4','"왕이 이긴다." 거북은 못마땅해 보였습니다.']]},
+{n:'고양이 왕국',i:'🐈',t:'고양이 수백 마리가 {K}을 점령했습니다. 쥐는 사라졌고 생선도 사라졌습니다.',c:[['👑 고양이 대사를 임명한다','j+4 s+3 b:prod+7/240','대사는 회의 내내 잤습니다. 가장 유능한 대사였습니다.'],['🐟 생선으로 유인한다','g-50 b:spd+7/200','고양이들이 군대의 길잡이가 되었습니다.'],['🐕 개를 푼다','k+3 t-2 b:def+4/200','개들은 하루 만에 고양이의 부하가 되었습니다.']]},
+{n:'별똥별 쇠',i:'☄️',t:'하늘에서 떨어진 쇳덩이가 아직 뜨겁습니다. 대장장이가 군침을 삼킵니다.',c:[['⚔️ 칼을 만든다','b:atk+6/0','칼은 밤에 푸르게 빛납니다.'],['🛡️ 방패를 만든다','b:def+6/0','방패를 두드리면 종소리가 납니다.'],['🌾 쟁기를 만든다','j+6 b:prod+7/0','하늘이 준 쇠가 땅을 갈았습니다.'],['💰 {A}에게 판다','g+320 e:A:atk+5/0 r:A+10','비싸게 팔았습니다. 조금 불안합니다.']],b:{A:'strong'}},
+{n:'천 년 된 술',i:'🏺',t:'지하실에서 천 년 된 술 한 병이 나왔습니다.',c:[['🍶 병사들과 나눈다','j+7 b:atk+7/240','한 방울씩이었지만 모두가 취했다고 우겼습니다.'],['🎁 {A}에게 보낸다','r:A+35 tr:A/120','답례로 만 년 된 농담이 왔습니다.'],['🍷 혼자 마신다','k+4 ?50(s+10|b:gold-5/120)','천 년의 지혜가 목을 타고 넘어갔습니다.|식초였습니다.']],b:{A:'near'}},
+{n:'그림 속의 마을',i:'🖼️',t:'벽화 속 마을에 불이 켜졌습니다. 그림 속 사람들이 손을 흔듭니다.',c:[['👋 손을 흔든다','j+4 b:gold+5/240','다음 날 벽화 아래 작은 빵이 놓여 있었습니다.'],['🎨 성벽을 그려 준다','s+5 w+1','그림 속 마을이 안전해지자 당신의 성벽도 단단해졌습니다.'],['🚪 문을 그려 넣는다','s+3 ?50(h:4|t-3)','누군가 문을 열고 나왔습니다. 갑옷을 입고 있었습니다.|문이 열렸고 바람이 몹시 셌습니다.']]},
+// 모험·보물
+{n:'난파한 보물선',i:'🚢',t:'강바닥에 보물선이 가라앉아 있습니다. 물살이 거셉니다.',c:[['🤿 잠수부를 보낸다','?60(g+360|t-4)','금화가 진흙보다 많았습니다.|강은 보물을 쉽게 내주지 않습니다.'],['🏗️ 물길을 돌린다','g-100 s+5 g+380','사흘 만에 강바닥이 드러났습니다.'],['🕯️ 뱃사람들을 추모한다','j+7 b:spd+6/240','그날부터 강물이 배를 밀어 주는 것 같습니다.']]},
+{n:'봉인된 문',i:'🚪',t:'산속에서 쇠사슬로 봉인된 문을 찾았습니다. 안에서 두드리는 소리가 납니다.',c:[['🔓 연다','k+4 ?50(rel,g+200|bar+1,t-5)','갇혀 있던 것은 보물을 지키던 늙은 문지기였습니다.|열지 말았어야 했습니다.'],['🗣️ 말을 건다','s+6 g+120','"누구요?" "그쪽은?" 대화는 사흘 이어졌고 보물의 위치를 들었습니다.'],['⛓️ 사슬을 하나 더 건다','j+3 b:def+6/200','두드리는 소리가 한숨으로 바뀌었습니다.']]},
+{n:'지도 조각',i:'🧩',t:'해적의 지도 반쪽을 얻었습니다. 나머지 반쪽은 {A}에 있다고 합니다.',b:{A:'near'},c:[['🤝 {A}과 나눠 갖자 한다','j+4 r:A+15 g+200','보물은 반씩, 우정은 덤이었습니다.'],['🥷 나머지를 훔친다','s+5 ?60(g+420|r:A-25)','지도의 두 조각이 딱 맞았습니다.|훔친 것은 식단표였습니다.'],['🔥 태운다','k+2 b:atk+4/160','"보물은 싸워서 얻는 것이다." 병사들이 조금 아쉬워했습니다.']]},
+{n:'버려진 요새',i:'🏚️',q:'own:3',t:'지도에 없는 요새를 찾았습니다. 솥이 아직 따뜻합니다.',c:[['🏰 점령한다','k+3 c+1','주인들은 뒷산에서 구경하고 있었습니다. 곧 내려와 항복했습니다.'],['🎣 매복한다','s+6 g+180 t+4','돌아온 도적들이 저녁 식사 자리에서 붙잡혔습니다.'],['🍲 솥을 채워 놓고 떠난다','j+8 t+8','며칠 뒤 요새 사람들이 당신의 성문을 두드렸습니다.']]},
+{n:'황금 사과',i:'🍎',t:'과수원에 황금 사과 하나가 열렸습니다. 모두가 탐을 냅니다.',c:[['🍎 가장 용감한 병사에게','k+4 b:atk+7/240','사과는 써서 먹을 수 없었습니다. 명예는 달았습니다.'],['🌱 씨를 심는다','s+6 j+2 b:gold+6/0','이듬해 황금빛 싹이 텄습니다.'],['✂️ 똑같이 나눈다','j+8 b:prod+5/240','한 사람당 쌀알만큼. 그래도 모두 웃었습니다.']]},
+{n:'이상한 경매',i:'🔨',q:'rich:180',t:'암시장에서 천으로 덮인 상자가 경매에 나왔습니다. 안에서 숨소리가 납니다.',c:[['💰 낙찰받는다','g-180 ?65(h:5|b:spd+8/0)','상자 속에는 묶인 장수가 있었습니다. "늦었군."|상자 속에는 아주 빠른 말이 접혀 있었습니다.'],['🕵️ 경매장을 덮친다','k+5 g+220','장물이 산더미였습니다.'],['👂 숨소리에 맞춰 두드린다','s+7 g-40 h:4','세 번 두드리자 세 번 답이 왔습니다. 뒷문으로 함께 빠져나왔습니다.']]},
+{n:'떠돌이 화가',i:'🧑‍🎨',t:'화가가 당신의 초상을 그리고 싶다 합니다. 아주 솔직하게.',c:[['🖼️ 있는 그대로','j+6 r:*+5','주름까지 그렸습니다. 백성들은 그 그림을 좋아했습니다.'],['💪 훨씬 멋있게','k+5 b:atk+5/200','그림 속 당신은 용을 타고 있습니다. 적들이 겁을 먹었습니다.'],['🗺️ 초상 대신 국경을','s+7 b:def+6/240','풍경화는 사실 정밀한 군사 지도였습니다.']]},
+{n:'도둑맞은 왕관',i:'👑',t:'왕관이 사라졌습니다. 시종이 떨며 말합니다. "까치였습니다."',c:[['🌳 나무에 오른다','k+2 ?65(g+240|t-1,j+3)','둥지에는 왕관 말고도 반지 열두 개가 있었습니다.|떨어졌습니다. 백성들이 박수를 쳤습니다.'],['🎩 나무 왕관을 쓴다','j+8 b:gold+4/0','가볍고 좋았습니다. 왕관을 만들던 금으로 우물을 팠습니다.'],['🐦 까치를 신하로 임명한다','s+6 g+80','그 뒤로 이웃 나라의 반짝이는 것들이 자꾸 사라진다고 합니다.']]},
+// 위기
+{n:'성문의 불꽃',i:'🔥',q:'own:4',t:'{K}에 불이 났습니다! 창고와 민가, 하나만 구할 수 있습니다.',c:[['🏠 민가를 구한다','j+9 g-100 b:prod+7/240','잿더미 앞에서 사람들이 당신의 손을 잡았습니다.'],['📦 창고를 구한다','k+4 g+150 b:prod-6/150','곡식은 남았고 울음소리도 남았습니다.'],['⛲ 둘 다 해 본다','s+3 ?45(j+6,g+120|t-7)','인간 띠가 강까지 이어졌습니다. 기적이었습니다.|욕심이었습니다.']]},
+{n:'배신의 냄새',i:'🐀',q:'own:6',t:'{K}의 태수가 적과 내통한다는 밀고가 들어왔습니다. 증거는 없습니다.',c:[['🍵 불러서 차를 마신다','j+5 s+4 ?70(b:def+7/240|c-1)','그는 모든 것을 털어놓고 충성을 맹세했습니다.|그는 차를 다 마시고 돌아가 성문을 닫았습니다.'],['⛓️ 즉시 체포한다','k+7 b:def+5/160 b:gold-3/160','그가 결백했는지는 이제 아무도 모릅니다.'],['🎭 거짓 정보를 흘려 본다','s+9 g+160','적이 헛걸음을 했습니다. 덤으로 군량도 두고 갔습니다.']]},
+{n:'지진',i:'🌋',t:'땅이 흔들렸습니다. 성벽에 금이 갔습니다.',c:[['🧱 모두 달려들어 고친다','b:gold-6/120 w+1','금 간 자리가 가장 단단해졌습니다.'],['🏘️ 백성의 집부터 고친다','j+8 g-60 b:prod+7/240','성벽은 백성들이 알아서 고쳤습니다.'],['🕳️ 갈라진 틈을 조사한다','s+4 ?55(rel|s+3)','틈 속에 옛 도시가 있었습니다.|틈 속에는 틈이 있었습니다.']]},
+{n:'빈 곳간',i:'🕸️',q:'poor:80',t:'금고 바닥이 보입니다. 재무관이 거미 한 마리를 가리킵니다. "저것이 전부입니다."',w:2,c:[['💍 왕실 보물을 판다','j+4 g+260','왕관이 솥으로, 솥이 밥으로 바뀌었습니다.'],['📜 전쟁 채권을 판다','s+6 g+340 b:gold-6/200','종이가 금이 되는 마법. 언젠가 다시 종이가 됩니다.'],['🗡️ 부자들을 "방문"한다','k+8 g+300 r:*-3','부자들은 매우 협조적이었습니다.']]},
+{n:'무너진 사기',i:'😞',q:'few:3 gt:150',t:'성이 얼마 남지 않았습니다. 병사들이 고개를 떨구고 있습니다.',w:3,c:[['🔥 마지막 연설을 한다','j+6 b:atk+15/240 b:def+15/240 t+10','"우리는 작다. 그러나 작은 불씨가 산을 태운다."'],['🌙 밤에 의병을 모은다','k+3 T+120','횃불이 산길을 따라 끝없이 이어졌습니다.'],['🤝 이웃에게 도움을 청한다','s+4 al:A/240 r:A+20','자존심은 나라보다 가볍습니다.']],b:{A:'pal'}},
+{n:'승리의 취기',i:'🍾',q:'own:14',t:'연이은 승리에 장수들이 취했습니다. 보초마저 졸고 있습니다.',c:[['🧊 찬물을 끼얹는다','k+4 b:def+8/240','다음 날 모두가 감기에 걸렸고, 모두가 깨어 있었습니다.'],['🎉 하루만 즐긴다','j+5 b:prod+8/200 b:def-5/80','노래가 새벽까지 이어졌습니다.'],['⚔️ 기세를 몰아간다','k+7 b:atk+12/200 t-5','취기는 용기의 사촌입니다.']]},
+{n:'제국의 무게',i:'⚖️',q:'own:20',t:'나라가 커져 먼 성에서는 당신의 얼굴을 모릅니다. 독립을 원하는 곳도 있습니다.',c:[['🗳️ 자치를 허락한다','j+10 b:prod+10/0 b:gold-4/0','느슨하게 쥔 모래가 더 많이 남았습니다.'],['📯 순행을 떠난다','s+4 g-150 b:gold+8/0','백성들이 처음으로 왕의 얼굴을 보았습니다. 생각보다 키가 작다고 수군댔습니다.'],['⛓️ 군정을 편다','k+12 b:atk+8/0 b:prod-5/0','지도는 한 가지 색이 되었습니다.']]},
+{n:'이민족 상인',i:'🧕',t:'이민족 상인이 처음 보는 향신료를 가져왔습니다. 말은 안 통하지만 웃음은 통합니다.',c:[['🌶️ 모두 산다','g-90 b:prod+6/300 b:gold+3/300','요리가 달라지자 전쟁도 조금 달라졌습니다.'],['📚 말을 배운다','s+7 b:gold+5/0','첫 단어는 "친구"였습니다. 두 번째는 "할인"이었습니다.'],['🚫 돌려보낸다','k+2 b:def+4/160','상인이 남긴 향기가 한 달을 갔습니다.']]},
+// 성향별
+{n:'의로운 자의 소문',i:'🕊',q:'j:20',w:1.8,b:{A:'weak'},t:'당신의 인덕이 {A}까지 퍼졌습니다. 그곳 백성들이 몰래 편지를 보냈습니다. "우리도 받아 주십시오."',c:[['🏰 받아들인다','j+5 d:A1 r:A-20','성문이 안에서 열렸습니다. 피 한 방울 흐르지 않았습니다.'],['📨 {A}에게 선정을 권한다','j+8 r:A+30 al:A/300','{A}의 군주가 얼굴을 붉히며 손을 내밀었습니다.'],['🌾 몰래 곡식을 보낸다','j+10 g-90 b:prod+6/0','편지 대신 노래가 돌아왔습니다.']]},
+{n:'성인의 유혹',i:'😇',q:'j:35',t:'백성들이 당신의 사당을 짓고 있습니다. 아직 살아 있는데 말입니다.',c:[['🔨 사당을 학교로 바꾼다','j+8 s+8 b:gold+6/0','아이들이 당신의 동상에 모자를 씌워 놓았습니다.'],['🙏 가만히 둔다','b:def+8/0 k+3','향 연기가 조금 매웠습니다.'],['🎭 허름한 옷으로 참배한다','j+4 h:5','옆에서 기도하던 사람이 당신을 알아보았습니다. 천하의 명장이었습니다.']]},
+{n:'공포의 이름',i:'🔥',q:'k:20',w:1.8,b:{A:'near'},t:'아이들이 울면 어른들이 당신의 이름을 부른다고 합니다. {A}의 성 하나가 겁에 질려 있습니다.',c:[['🐎 그냥 지나간다','k+5 d:A1','당신이 말을 세우기도 전에 성문이 열렸습니다.'],['😈 소문을 더 키운다','k+8 x:A-12 b:atk+6/0 r:*-8','이제 당신은 키가 구 척이고 눈에서 불이 나옵니다.'],['🎁 아이들에게 사탕을 보낸다','j+8 k-5 r:*+10','사탕을 먹은 아이가 말했습니다. "생각보다 안 무서워."']]},
+{n:'패왕의 고독',i:'🌑',q:'k:35',t:'넓은 연회장에 혼자 앉아 있습니다. 모두가 당신의 말에 고개만 끄덕입니다.',c:[['🃏 직언할 광대를 들인다','s+8 j+4 b:gold+6/0','광대의 첫마디는 "수염이 이상합니다"였습니다.'],['🍷 고독을 즐긴다','k+8 b:atk+8/0','사자는 무리에서도 혼자입니다.'],['🚶 병사들 틈에서 밥을 먹는다','j+10 k-5 b:prod+7/0','처음엔 모두 얼었습니다. 세 숟갈째에 누군가 농담을 했습니다.']]},
+{n:'천하의 두뇌',i:'📜',q:'s:20',w:1.8,b:{A:'near',B:'strong'},t:'당신의 지략을 들은 {A}과 {B}이 동시에 조언을 구합니다.',c:[['🎓 둘 다 가르친다','s+5 r:A+20 r:B+20 g+200','같은 답을 다른 말로 두 번 팔았습니다.'],['🎭 둘 다 속인다','s+8 k+4 x:A-15 x:B-15','둘은 서로의 매복 속으로 정중히 걸어 들어갔습니다.'],['🤝 {A}의 스승이 된다','j+4 al:A/420','제자는 스승의 나라를 치지 않습니다.']]},
+{n:'너무 완벽한 계획',i:'🧩',q:'s:35',t:'모든 것이 계산대로입니다. 단 하나, 당신의 책상에 놓인 모르는 편지만 빼고. "다음 수는 읽었소."',c:[['♟️ 다음다음 수를 둔다','s+10 b:atk+6/0 b:def+6/0','답장이 왔습니다. "졌소. 제자로 받아 주시오."'],['🎲 주사위로 결정한다','k+5 ?60(b:atk+12/240|t-5)','계산할 수 없는 것이 가장 강합니다.|계산할 수 없는 것은 대개 나쁩니다.'],['☕ 차를 한 잔 더 마신다','j+3 b:prod+6/0','편지는 당신이 어젯밤 쓴 것이었습니다.']]},
+// 출신별
+{n:'옛 신하의 눈물',i:'🏯',q:'org:몰락한_왕족',w:3,t:'옛 궁궐의 늙은 신하가 찾아왔습니다. 삼십 년간 숨겨 둔 상자를 들고.',c:[['📦 상자를 연다','g+350 b:gold+5/0','왕실의 마지막 금과 함께 어린 시절 당신의 그림이 있었습니다.'],['🤗 신하를 안아 준다','j+10 h:5','그의 뒤에 늙은 근위병들이 서 있었습니다.']]},
+{n:'옛 부하들',i:'🗡️',q:'org:변방의_장수',w:3,t:'변방에서 함께 싸운 부하들이 도적이 되어 있었습니다. 그들이 당신을 알아봅니다.',c:[['⚔️ 다시 부른다','k+4 T+100 hx','"대장, 왜 이렇게 늦었습니까."'],['🏡 땅을 주고 쉬게 한다','j+10 g-80 b:prod+6/0','그들은 칼로 고랑을 팠습니다. 서툴렀습니다.']]},
+{n:'아버지의 거래',i:'💰',q:'org:거상의_자식',w:3,t:'아버지가 평생 숨긴 거래 장부를 찾았습니다. 무기를 양쪽 모두에 팔았습니다.',c:[['📖 거래를 이어받는다','k+5 b:gold+12/0 r:*-5','피는 금보다 진하지만, 금은 피보다 빨리 마릅니다.'],['🔥 끊는다','j+12 b:gold-3/0 b:def+8/0 r:*+10','장부가 타는 동안 당신은 아버지를 조금 이해했습니다.']]},
+{n:'굶주린 산채',i:'🏹',q:'org:의적',w:3,t:'옛 산채의 동료들이 묻습니다. "이제 네가 부자인데, 우린 누구를 털지?"',c:[['🪙 "나를 털어라"','j+14 g-150 h:4 b:spd+6/0','그들은 웃으며 딱 필요한 만큼만 가져갔습니다.'],['🛡️ 나라의 별동대로 삼는다','s+4 b:atk+6/0 b:spd+6/0','도둑이 도둑을 가장 잘 잡습니다.']]},
+{n:'일곱 번째 나라',i:'📜',q:'org:떠돌이_책사',w:3,b:{A:'strong'},t:'당신을 내쫓았던 {A}이 사과 편지를 보냈습니다. 맞춤법이 세 군데 틀렸습니다.',c:[['✏️ 고쳐서 돌려보낸다','s+8 r:A-10 b:gold+6/0','온 천하가 그 편지를 읽고 웃었습니다.'],['🤝 사과를 받는다','j+8 al:A/300','다시 만난 군주는 많이 늙어 있었습니다.']]},
+{n:'첫 수확',i:'🌾',q:'org:농민_대표',w:3,t:'고향 사람들이 첫 수확을 지고 왔습니다. "왕도 밥은 먹어야지."',c:[['🍚 함께 먹는다','j+8 b:prod+8/0','어떤 잔치보다 맛있었습니다.'],['🌱 온 나라의 씨앗으로 쓴다','s+6 c+1 b:prod+5/0','그 씨앗은 가는 곳마다 잘 자랐습니다.']]},
+// 연쇄
+{n:'이상한 씨앗',i:'🌱',t:'거지가 밥 한 그릇 값으로 씨앗 하나를 주었습니다. "잘 키우시오."',c:[['🌱 정성껏 심는다','j+4 f:seed','싹이 트자마자 당신 쪽으로 기울었습니다.'],['🐦 새에게 준다','j+2 b:spd+4/160','새가 노래로 값을 치렀습니다.'],['🗑️ 버린다','k+1 g+20','버린 자리에 동전이 있었습니다.']]},
+{n:'하늘에 닿은 나무',i:'🌳',q:'fl:seed',w:3,t:'그 씨앗이 구름을 뚫고 자랐습니다. 꼭대기에서 무언가 반짝입니다.',c:[['🧗 올라간다','k+4 ?65(g+450,rel|T+40)','구름 위에는 성이 있었습니다. 주인은 외출 중이었습니다.|반쯤 올라가다 내려왔습니다. 경치는 좋았습니다.'],['🏠 나무 아래에 마을을 짓는다','j+6 b:prod+10/0','그늘이 고을 하나를 덮었습니다.'],['🪓 베어서 배를 만든다','k+3 b:spd+12/0','백 척의 배가 나무 한 그루에서 나왔습니다.']]},
+{n:'빚진 용병',i:'💂',t:'한 용병이 노름빚에 쫓기고 있습니다. "갚아 주시면 평생 잊지 않겠소."',c:[['💰 갚아 준다','g-80 j+4 f:merc','그는 영수증 대신 칼집을 맡기고 떠났습니다.'],['🎲 빚쟁이들과 내기한다','s+5 ?55(g+100,f:merc|g-60)','당신이 이기자 용병이 더 놀랐습니다.|주사위가 당신에게 화가 나 있습니다.'],['🚪 모른 척한다','k+2','뛰어가는 발소리가 멀어졌습니다.']]},
+{n:'돌아온 칼집',i:'⚔️',q:'fl:merc gt:200',w:4,t:'그 용병이 돌아왔습니다. 이제 그의 뒤에는 천 명이 서 있습니다. "이자를 쳐서 갚으러 왔소."',c:[['🤝 함께 싸운다','k+3 t+15 h:5','칼집이 주인을 찾았습니다.'],['💰 금으로 받는다','g+480','"멋없는 사람이군." 그는 웃으며 금을 쏟았습니다.'],['🍶 술 한잔으로 끝낸다','j+10 b:atk+8/0','빚은 사라지고 벗이 남았습니다.']]},
+{n:'구해 준 여우',i:'🦊',t:'덫에 걸린 흰 여우가 사람처럼 당신을 바라봅니다.',c:[['🪤 풀어 준다','j+5 f:fox','여우는 세 번 뒤돌아보고 사라졌습니다.'],['🧣 목도리로 만든다','k+5 g+120 f:foxk','따뜻했습니다. 밤마다 목이 조금 조였습니다.'],['🏠 키운다','s+3 b:gold+4/200','여우는 회의마다 참석합니다. 재무관보다 낫다는 평이 있습니다.']]},
+{n:'여우의 은혜',i:'👘',q:'fl:fox',w:4,t:'흰 옷의 여인이 찾아와 절합니다. 그림자에 꼬리가 있습니다.',c:[['🙇 은혜를 받는다','h:diaochan b:gold+5/0','"세 번 뒤돌아본 것을 기억하십니까?"'],['❓ 소원 대신 충고를 구한다','s+12 b:def+6/0','"가장 친절한 사람을 조심하세요." 그녀가 친절하게 말했습니다.'],['🌲 숲에서 살게 해 준다','j+10 b:prod+7/0','그 숲에서는 사냥꾼들이 늘 길을 잃습니다.']]},
+{n:'여우의 원한',i:'👹',q:'fl:foxk',w:4,t:'밤마다 병영에서 여자 우는 소리가 납니다. 목도리가 점점 무거워집니다.',c:[['🔥 태우고 제사를 지낸다','j+8 g-80 b:prod+4/0','울음이 그쳤습니다. 재가 여우 모양으로 날아갔습니다.'],['⚔️ 귀신과 싸운다','k+8 ?50(b:atk+10/0|t-10)','귀신이 당신을 보고 달아났습니다.|이길 수 없는 적도 있습니다.'],['🎁 {A}에게 선물한다','s+8 x:A-20','{A}의 군주가 요즘 잠을 못 잔다고 합니다.']],b:{A:'strong'}},
+{n:'약속의 우물',i:'🪙',t:'소원을 들어준다는 우물에 "거짓말하면 돌려받는다"고 적혀 있습니다.',c:[['🪙 "백성이 배부르길"','j+6 b:prod+8/200 f:well','동전이 떨어지는 소리가 아주 오래 들렸습니다.'],['🪙 "내가 천하를 갖길"','k+6 b:atk+8/200 f:well','우물이 잠깐 웃은 것 같습니다.'],['🪙 "아무 소원도 없다"','s+4 ?50(g+200|g-20)','우물이 한참 고민하더니 동전을 돌려주었습니다. 이자까지.|"거짓말." 우물이 말했습니다.']]},
+{n:'우물의 물음',i:'🕳️',q:'fl:well gt:260',w:3,t:'그 우물이 다시 나타났습니다. 이번에는 성 한가운데에. "소원은 이루어졌는가?"',c:[['✅ "그렇다"','?60(b:gold+8/0,g+200|t-8)','"정직하군." 물이 금빛으로 변했습니다.|"아직 멀었다." 우물이 사라지며 물이 넘쳤습니다.'],['🔨 "내가 이룰 것이다"','k+4 j+4 b:atk+6/0 b:prod+4/0','"그 대답을 기다렸다."'],['🙏 "소원을 돌려주겠다"','j+10 c+1','가난한 고을에 우물이 하나 생겼습니다.']]},
+{n:'떠난 책사의 편지',i:'💌',q:'s:10 gt:240',t:'이름 없는 책사가 적의 진형도를 보냈습니다. 대가는 단 하나, "이유를 묻지 말 것."',b:{A:'strong'},c:[['📐 그대로 쓴다','x:A-15 b:atk+10/200','{A}의 약점이 손바닥처럼 보였습니다.'],['❓ 이유를 묻는다','s+6 ?50(h:5|s+2)','다음 날 책사가 직접 나타났습니다. "그걸 묻는 분을 찾고 있었습니다."|답은 오지 않았습니다.'],['📨 {A}에게 돌려준다','j+8 r:A+35 tr:A/200','{A}의 군주가 당신의 편지를 두 번 읽었습니다.']]},
+// 지도별
+{n:'강 위의 등불',i:'🏮',q:'map:redcliffs',w:2.5,t:'안개 낀 강에 짚을 실은 배 스무 척이 있습니다. 바람이 바뀌고 있습니다.',b:{A:'strong'},c:[['🔥 불을 붙여 띄운다','k+8 x:A-25','강이 붉게 물들었습니다. 바람은 당신의 편이었습니다.'],['🏹 화살을 받아 온다','s+10 b:atk+10/300','돌아온 배는 고슴도치 같았습니다. 화살 십만 개.'],['🎣 고기를 잡는다','j+3 t+6','안개 속의 어부들은 전쟁을 모릅니다.']]},
+{n:'신기루',i:'🏜️',q:'map:silkroad',w:2.5,t:'사막 한가운데 화려한 도시가 보입니다. 어제는 없었습니다.',c:[['🐫 찾아간다','?45(rel,g+300|t-6)','모래 밑에 진짜 도시가 있었습니다.|걸을수록 멀어졌습니다.'],['🎨 지도에 그려 넣는다','s+7 b:gold+6/300','상인들이 그 도시를 찾으러 당신의 시장에 모여듭니다.'],['💧 물을 아낀다','j+3 b:def+6/200','다음 날 길 잃은 상단을 구했습니다.']]},
+{n:'얼음 속의 병사',i:'🧊',q:'map:frostland',w:2.5,t:'빙하 속에 옛 갑옷을 입은 병사가 서 있습니다. 눈을 뜨고 있습니다.',c:[['🔥 녹인다','?60(h:5|T+30)','"전쟁은… 끝났소?" 당신은 대답하지 못했습니다.|갑옷만 남았습니다. 훌륭한 갑옷이었습니다.'],['🕯️ 예를 갖춘다','j+7 b:def+8/0','그날 밤 눈보라가 성을 비껴갔습니다.'],['🔨 갑옷을 떼어 낸다','k+7 b:def+5/0 g+120','얼음 속 눈이 잠깐 움직인 것 같습니다.']]},
+{n:'섬을 등에 진 거북',i:'🏝️',q:'map:archipelago',w:2.5,t:'섬 하나가 움직이고 있습니다. 자세히 보니 거대한 거북입니다.',c:[['🏰 등에 성을 짓는다','s+4 c+1 b:spd+5/0','움직이는 성은 지도를 만드는 이들을 울렸습니다.'],['🥬 해초를 먹인다','j+6 b:gold+6/300','거북이 지나간 길마다 물고기가 가득했습니다.'],['🎯 잡는다','k+8 g+300 b:prod-4/200','거북의 등딱지는 비쌌습니다. 바다가 며칠 울었습니다.']]},
+{n:'화산의 목소리',i:'🌋',q:'map:caldera',w:2.5,t:'화산이 말을 합니다. "뜨겁다. 덮개를 치워 다오."',c:[['⛏️ 분화구를 넓힌다','j+5 g-60 b:atk+8/0','화산이 시원하게 트림했습니다. 좋은 쇠가 쏟아졌습니다.'],['🪨 더 단단히 막는다','k+5 ?50(b:def+8/0|t-8)','화산이 투덜대며 잠들었습니다.|막지 말았어야 했습니다.'],['♨️ 온천을 만든다','s+8 b:prod+8/0','적군까지 몰래 목욕하러 옵니다.']]},
+{n:'장성의 벽돌',i:'🧱',q:'map:continent',w:2,t:'옛 장성의 벽돌에서 글이 나왔습니다. "아버지, 배고파요. — 쌓은 사람"',c:[['📖 비석을 세운다','j+10 b:def+5/0','전쟁 중에도 그 앞에는 꽃이 있습니다.'],['🧱 성벽을 고친다','w+1 s+2','옛 벽돌은 새 벽돌보다 단단했습니다.'],['🍚 일꾼들에게 밥을 더 준다','j+6 g-50 b:prod+7/240','새 벽돌에 새 글이 적혔습니다. "아버지, 배불러요."']]}
+];
+/* ================= 이야기: 출신 · 큰 이야기 · 사건 · 결말 ================= */
+let ST=null;const stNew=()=>({v:{},w:[],b:[],al:{},un:{},hate:{},j:0,k:0,s:0,log:[],ends:[],seen:{},fl:{},arc:null,goal:'',cool:0,side:45,ev:null,pp:0,foe:-1,arcs:0,org:null,open:0});
+let stFreq=1;try{const v=localStorage.getItem('cc_story');if(v!==null)stFreq=+v}catch(e){}
+const RBK={atk:['⚔️','공격'],def:['🛡️','방어'],prod:['🌾','생산'],gold:['💰','수입'],spd:['🐎','이동'],cap:['🏯','병력 한계']},VT={j:['🕊','의(義)','방어','def'],k:['🔥','패(覇)','공격','atk'],s:['📜','지(智)','수입','gold']};
+const stS=()=>1+gt/320,stG=n=>Math.round(n*stS()/10)*10,liveAI=()=>{const l=[];for(let o=1;o<=cfg.ai;o++)if(!dead[o]&&N.some(n=>n.owner===o))l.push(o);return l};
+const rnd1=l=>l[Math.random()*l.length|0],mine0=()=>N.filter(n=>n.owner===0),dur=s=>+s?(+s>=60?Math.round(s/60*10)/10+'분':s+'초'):'끝까지';
+/* 등장 세력 정하기 */
+function stPick(kind,not){let l=liveAI().filter(o=>!not.includes(o));if(!l.length)l=liveAI();if(!l.length)return -1;const c0=capOf[0]||mine0()[0],nr=o=>{let b=1e9;for(const n of N)if(n.owner===o&&c0)b=Math.min(b,dist(n,c0));return b};
+ if(kind==='strong')return l.sort((a,b)=>scr(b)-scr(a)||pwr(b)-pwr(a))[0];if(kind==='weak')return l.sort((a,b)=>scr(a)-scr(b)||pwr(a)-pwr(b))[0];if(kind==='near')return l.sort((a,b)=>nr(a)-nr(b))[0];if(kind==='far')return l.sort((a,b)=>nr(b)-nr(a))[0];
+ if(kind==='foe')return l.sort((a,b)=>relOf(a)-relOf(b)||nr(a)-nr(b))[0];if(kind==='pal')return l.sort((a,b)=>relOf(b)-relOf(a)||nr(a)-nr(b))[0];if(kind==='ally'){const a=l.filter(o=>ST.al[o]);return a.length?rnd1(a):-1}return rnd1(l)}
+function stBind(b,old){const v=old||{},u=[];for(const k in b||{}){if(v[k]>0&&!dead[v[k]]&&N.some(n=>n.owner===v[k])){u.push(v[k]);continue}v[k]=stPick(b[k],u);u.push(v[k])}return v}
+function stTx(t,v){return t.replace(/\{(\w+)\}(이|가|은|는|을|를|과|와|으로|로)?/g,(m,k,p)=>{let w;if(k==='me')w=FAC[facId[0]].n;else if(k==='cap')w=(capOf[0]&&capOf[0].name)||'수도';else if(k==='K'){w=v.Kn||(v.Kn=(rnd1(mine0())||{}).name||'변방의 성')}else if(k==='H'){const h=hOf(0)[0];w=v.Hn||(v.Hn=h?hD(h).n:'젊은 부장')}else w=v[k]>0?NM[v[k]]:'이웃 나라';if(!p)return w;const P={이:['이','가'],가:['이','가'],은:['은','는'],는:['은','는'],을:['을','를'],를:['을','를'],과:['과','와'],와:['과','와'],으로:['으로','로'],로:['으로','로']}[p];const c=(w.charCodeAt(w.length-1)-44032)%28;return (p==='으로'||p==='로')&&c===8?w+'로':jo(w,P[0],P[1])})}
+/* 효과 문자열 해석 */
+const stTok=s=>{const o=[];let d=0,c='';for(const ch of s||''){if(ch==='(')d++;if(ch===')')d--;if((ch===' '&&!d)){if(c)o.push(c);c=''}else c+=ch}if(c)o.push(c);return o};
+const RXE=/^(\w+)([+-])(\d+)\/(\d+)$/;
+function stBuf(o,s){const m=RXE.exec(s);ST.b.push({o,k:m[1],v:(m[2]==='-'?-1:1)*m[3]/100,t:+m[4]?gt+ +m[4]:1e9})}
+const stGood=t=>/^([gtTLwjksp]|lv|c)\+|^(h|al|tr|d|un|rel|seal|hx)/.test(t)||/^b:\w+\+/.test(t)||/^x:\w-|^e:\w:\w+-|^r:.\+/.test(t);
+/* 고르기 전에 보여 주는 설명 */
+function stPv(t,v){const n=k=>v[k]>0?NM[v[k]]:'?',c=t[0],a=/([+-])(\d+)/.exec(t),sg=a?a[1]:'',q=a?+a[2]:0,B=s=>{const m=RXE.exec(s),r=RBK[m[1]];return r[0]+' '+r[1]+' '+m[2]+m[3]+'% ('+dur(m[4])+')'};
+ if(/^g[+-]/.test(t))return'💰 '+sg+fmt(stG(q));if(/^t[+-]/.test(t))return'🪖 모든 성 병력 '+sg+q+'%';if(/^T\+/.test(t))return'🏛 수도 병력 +'+stG(q);if(/^lv/.test(t))return'🏛 수도 Lv '+sg+q;if(/^L\+/.test(t))return'🏰 성 '+q+'곳 Lv +1';if(/^w\+/.test(t))return'🧱 전방 성벽 +'+q;
+ if(/^b:/.test(t))return B(t.slice(2));if(/^e:/.test(t))return n(t[2])+' '+B(t.slice(4));if(/^r:/.test(t))return(t[2]==='*'?'모든 나라':n(t[2]))+' 관계 '+sg+q;if(/^tr:/.test(t))return'🕊 '+n(t[3])+' 휴전 '+dur(t.split('/')[1]);if(/^al:/.test(t))return'🤝 '+n(t[3])+' 동맹 ('+dur(t.split('/')[1])+')';if(/^ub:/.test(t))return'💔 '+jo(n(t[3]),'과','와')+' 결별';if(/^un:/.test(t))return'🤝 연합: '+[...t.slice(3)].map(n).filter((q,i,l)=>l.indexOf(q)===i).join('·');
+ if(/^war:/.test(t))return'💢 '+jo(n(t[4]),'이','가')+' 나를 노림';if(/^foe:/.test(t))return'🎯 '+n(t[4])+': 천하의 공적';if(/^h:/.test(t))return'🎖 '+(HRD[t.slice(2)]?HRD[t.slice(2)].n+' 합류':'★'+t.slice(2)+' 장수 합류');if(t==='hx')return'🎖 내 장수 경험치';if(/^c[+-]/.test(t))return sg==='+'?'🏰 중립 성 '+q+'곳 귀순':'🔥 내 성 '+q+'곳 이탈';if(/^d:/.test(t))return'🏰 '+n(t[2])+' 성 '+t[3]+'곳 투항';if(/^bar/.test(t))return'☠️ 이민족 성 출현';if(t==='rel')return'🏺 유적 출현';if(/^x:/.test(t))return n(t[2])+' 병력 '+sg+q+'%';if(/^xg:/.test(t))return n(t[3])+'에 💰'+fmt(stG(q));if(/^p\+/.test(t))return'⭐ +'+q;if(t==='seal')return'🎖️ 영웅패 +1';if(/^[jks][+-]/.test(t))return VT[c][0]+' '+VT[c][1][0]+' '+sg+q;
+ if(t[0]==='?'){const m=/^\?(\d+)\((.*)\|(.*)\)$/.exec(t),f=s=>s.split(',').filter(Boolean).map(q=>stPv(q,v)).filter(Boolean).join(', ')||'변화 없음';return'🎲 '+m[1]+'%: '+f(m[2])+' / 실패: '+f(m[3])}return''}
+function stTake(n,o,k){n.owner=o;n.bar=false;n.cmd=null;n.prot=Math.max(n.prot||0,k||6);n.occ=n.occ0=20;n.bld=null;n.blds=null;n.spec=null;n.ht=0;for(const g of gr)if(g.sg&&g.to===n&&fr(g.o,o)){g.sg=0}fx.push({x:n.x,y:n.y,t:0,c:o<0?'#fff':COL[o],life:1,k:'sw',r:44})}
+const stAlly=(a,b,on)=>{(al[a]=al[a]||[])[b]=on;(al[b]=al[b]||[])[a]=on;if(on)for(const[p,q]of[[a,b],[b,a]])for(const g of gr)if(g.o===p&&g.fin&&g.fin.owner===q&&g.hist&&g.hist.length)retreat(g)};
+function stUnally(o){delete ST.al[o];delete ST.un[o];stAlly(0,o,false);TRU[o]=0}
+/* 실제 적용. 돌려주는 값: 결과 목록 */
+function stDo(t,v,out){const F=k=>v[k],a=/([+-])(\d+)/.exec(t),sg=a&&a[1]==='-'?-1:1,q=a?+a[2]:0,M=mine0(),cp=capOf[0]&&capOf[0].owner===0?capOf[0]:M[0],say=s=>out.push([stGood(t),s]),P=()=>stPv(t,v);
+ if(t[0]==='?'){const m=/^\?(\d+)\((.*)\|(.*)\)$/.exec(t),ok=Math.random()*100<+m[1]+Math.min(15,ST.s*.3);v.ok=ok;for(const s of(ok?m[2]:m[3]).split(','))if(s)stDo(s,v,out);return}
+ if(/^g[+-]/.test(t)){gold[0]=Math.max(0,gold[0]+sg*stG(q));say(P())}
+ else if(/^t[+-]/.test(t)){for(const n of M)n.troops=Math.max(3,Math.min(cap(n)*1.2,n.troops+cap(n)*q/100*sg*(sg<0?n.troops/cap(n):1)));say(P())}
+ else if(/^T\+/.test(t)){if(cp)cp.troops+=stG(q);say(P())}
+ else if(/^lv/.test(t)){if(cp)cp.lv=clamp(cp.lv+sg*q,1,MAXL);say(P())}
+ else if(/^L\+/.test(t)){for(const n of M.filter(n=>n.lv<MAXL).sort(()=>Math.random()-.5).slice(0,q))n.lv++;say(P())}
+ else if(/^w\+/.test(t)){for(const n of M)if(M.length<3||touchesEnemy(n,0))n.wall=Math.min(5,(n.wall||0)+q);say(P())}
+ else if(/^b:/.test(t)){stBuf(0,t.slice(2));say(P())}
+ else if(/^e:/.test(t)){if(F(t[2])>0){stBuf(F(t[2]),t.slice(4));say(P())}}
+ else if(/^r:/.test(t)){if(t[2]==='*')for(const o of liveAI())addRel(o,sg*q);else if(F(t[2])>0)addRel(F(t[2]),sg*q);say(P())}
+ else if(/^tr:/.test(t)){const o=F(t[3]);if(o>0&&!ST.al[o]){truceOn(o,+t.split('/')[1]);say(P())}}
+ else if(/^al:/.test(t)){const o=F(t[3]),d=+t.split('/')[1];if(o>0){ST.al[o]=d?gt+d:1e9;stAlly(0,o,true);TRU[o]=0;addRel(o,30);evLog('🤝 '+jo(NM[o],'과','와')+' 동맹',o);say(P())}}
+ else if(/^ub:/.test(t)){const o=F(t[3]);if(o>0){stUnally(o);say(P())}}
+ else if(/^un:/.test(t)){const l=[...new Set([...t.slice(3)].map(F).filter(o=>o>0&&o!==ST.foe))];for(const o of l){ST.al[o]=1e9;ST.un[o]=1;TRU[o]=0;stAlly(0,o,true);addRel(o,30);for(const p of l)if(p!==o)stAlly(o,p,true)}say(P())}
+ else if(/^war:/.test(t)){const o=F(t[4]);if(o>0){if(ST.al[o])stUnally(o);TRU[o]=0;addRel(o,-50);ST.hate[o]=gt+200;say(P())}}
+ else if(/^foe:/.test(t)){ST.foe=F(t[4]);say(P())}
+ else if(/^h:/.test(t)){const id=t.slice(2);let h=HO.find(h=>h.id===id&&h.o<0);if(!h){const T=HRD[id]?HRD[id].t:+id,l=HO.filter(h=>h.o<0&&!hD(h).sp.startsWith('m'));h=rnd1(l.filter(h=>hD(h).t===T))||l.sort((a,b)=>Math.abs(hD(a).t-T)-Math.abs(hD(b).t-T))[0]}if(h&&hOf(0).length<HMAX){h.o=0;h.n=hrHome(0);h.md='atk';h.lv=Math.max(h.lv,1+Math.floor(gt/300));hrCalc();evLog('🎖 '+hD(h).n+' 합류',0);out.push([1,'🎖 '+hTag(h)+' 합류! (★'+hD(h).t+')'])}else{const c=stG(200);gold[0]+=c;out.push([1,'💰 +'+fmt(c)+' (장수 자리가 없어 재물로)'])}}
+ else if(t==='hx'){for(const h of hOf(0))hrXp(h,hNeed(h)*1.2);say(P())}
+ else if(/^c\+/.test(t)){let k=0;for(let i=0;i<q;i++){const n=N.filter(n=>n.owner===-1&&!n.relic&&!n.underSiege).sort((a,b)=>(b.adj.some(m=>m.owner===0)-a.adj.some(m=>m.owner===0))||(cp?dist(a,cp)-dist(b,cp):0))[0];if(n){stTake(n,0,8);n.troops+=20;stat.cap++;k++;out.push([1,'🏰 '+(n.name||'중립 성')+' 귀순!'])}}if(!k){gold[0]+=stG(180);out.push([1,'💰 +'+fmt(stG(180))])}}
+ else if(/^c-/.test(t)){const l=M.filter(n=>n!==cp&&!n._hl&&!n.relic).sort((a,b)=>a.troops-b.troops);if(M.length>=4&&l.length){for(const n of l.slice(0,q)){stTake(n,-1,0);out.push([0,'🔥 '+(n.name||'성')+' 이탈'])}}else{for(const n of M)n.troops*=.88;out.push([0,'🪖 모든 성 병력 -12%'])}}
+ else if(/^d:/.test(t)){const o=F(t[2]);let k=0;for(let i=0;i<+t[3];i++){const n=N.filter(n=>n.owner===o&&n!==capOf[o]&&!n._hl).sort((a,b)=>(b.adj.some(m=>m.owner===0)-a.adj.some(m=>m.owner===0))||(cp?dist(a,cp)-dist(b,cp):0))[0];if(n&&N.filter(m=>m.owner===o).length>1){stTake(n,0,10);n.troops=Math.max(25,n.troops*.7);stat.cap++;k++;out.push([1,'🏰 '+NM[o]+'의 '+(n.name||'성')+' 투항!'])}}if(!k){T0:{gold[0]+=stG(220);out.push([1,'💰 +'+fmt(stG(220))])}}}
+ else if(/^bar/.test(t)){for(let i=0;i<Math.max(1,q);i++)addBar();say(P())}
+ else if(t==='rel'){addRelic();say(P())}
+ else if(/^x:/.test(t)){const o=F(t[2]);if(o>0){for(const n of N)if(n.owner===o)n.troops=Math.max(3,Math.min(cap(n)*1.3,n.troops*(1+sg*q/100)));say(P())}}
+ else if(/^xg:/.test(t)){const o=F(t[3]);if(o>0)gold[o]+=stG(q)}
+ else if(/^p\+/.test(t)){const k=Math.min(q,12-ST.pp);if(k>0){ST.pp+=k;meta.pts+=k;meta.earned=(meta.earned||0)+k;saveMeta();out.push([1,'⭐ 특성 포인트 +'+k])}}
+ else if(t==='seal'){meta.heroSeal=(meta.heroSeal||0)+1;stat.gotHeroSeal=(stat.gotHeroSeal||0)+1;saveMeta();say(P())}
+ else if(/^[jks][+-]/.test(t)){ST[t[0]]=clamp(ST[t[0]]+sg*q,0,100);say(P())}
+ else if(/^org:/.test(t))ST.org=t.slice(4);
+ else if(/^f:/.test(t))ST.fl[t.slice(2)]=1;
+ else if(t[0]==='>'){const m=/^>(\w+)(?:\/(\d+))?(?:\?(\w+):(\w+))?$/.exec(t);ST.w.push({n:m[1],at:m[3]?1e9:gt+(+m[2]||70),c:m[3]?[m[3],m[4]]:null,mx:m[3]&&m[2]?gt+ +m[2]:0})}
+ else if(/^goal:/.test(t))ST.goal=stTx(ST.arc?ARC[ST.arc].g[t.slice(5)]:'',v);
+ else if(/^end:/.test(t))stEnd(t.slice(4),out)}
+function stEnd(id,out){ST.w=ST.w.filter(w=>w.keep);ST.goal='';ST.ends.push(id);const S=meta.story=meta.story||{},nw=!S[id];S[id]=(S[id]||0)+1;ST.arcD=ST.arc;ST.arc=null;ST.nextArc=gt+110+Math.random()*60;evLog('📖 결말: '+ENDS[id][0],0);out.push([1,'📖 결말 「'+ENDS[id][0]+'」']);const R=stPick('strong',Object.keys(ST.al).map(Number));if(R>0&&!ST.al[R]){stBuf(R,'prod+6/0');stBuf(R,'atk+3/0');out.push([0,'🌏 '+NM[R]+'도 힘을 기릅니다 (생산 +6% · 공격 +3%)'])}if(nw)out.push([1,'✨ 새로운 결말 발견! 도감 '+Object.keys(S).filter(k=>ENDS[k]).length+'/'+Object.keys(ENDS).length]);stDo('p+'+(nw?3:1),{},out)}
+function stApply(o){if(!ST||!rb[o])return;const q={};for(const b of ST.b)if(b.o===o&&b.t>gt&&rb[o][b.k]!==undefined)q[b.k]=(q[b.k]||0)+b.v;for(const k in q)rb[o][k]+=clamp(q[k],-.3,.45);if(o===0)for(const k in VT){const v=ST[k],u=v>=40?.1:v>=18?.05:0;if(u)rb[0][VT[k][3]]+=u}}
+/* 조건 */
+function stCan(c,v){if(!c)return'';for(const q of c.split(' ')){const[k,a]=q.split(':');if(VT[k]&&ST[k]<+a)return VT[k][0]+' '+VT[k][1]+' '+a+' 필요 (지금 '+ST[k]+')';if(k==='own'&&mine0().length<+a)return'🏰 성 '+a+'개 필요';if(k==='hero'&&!hOf(0).length)return'🎖 장수가 필요해요';if(k==='fl'&&!ST.fl[a])return'🔒 지난 선택에 따라 열리는 길';if(k==='rel'&&relOf(v.A)<+a)return'🤝 '+NM[v.A]+' 관계 '+a+' 필요'}return''}
+const stCost=(fx)=>stTok(fx).reduce((a,t)=>/^g-/.test(t)?a+stG(+t.slice(2)):a,0);
+/* ---- 화면 ---- */
+function stShow(ev,v,opt){opt=opt||{};const ov=openOv();natK='';ST.open=1;v=v||{};delete v.Kn;delete v.Hn;const[ic,ti,tx,ch]=ev,art=opt.arc?ARC[opt.arc]:null;
+ ov.innerHTML='<div class="stc"><div class="sth"><i>'+ic+'</i><small>'+(opt.tag||(art?art.i+' '+art.n:'📜 사건'))+'</small><h2>'+stTx(ti,v)+'</h2></div><div class="stt">'+stTx(tx,v)+'</div><div class="stb" id="stb"></div></div>';const B=$('stb');
+ ch.forEach((c,i)=>{const why=stCan(c[3],v),co=stCost(c[1]),poor=co>gold[0],b=document.createElement('button');b.disabled=!!why||poor;const pv=stTok(c[1]).map(t=>[stGood(t)?'gd':t[0]==='?'?'rk':'bd',stPv(t,v)]).filter(q=>q[1]);b.innerHTML='<b>'+stTx(c[0],v)+'</b>'+(why?'<em class="lk">🔒 '+why+'</em>':'<span>'+(pv.length?pv.map(q=>'<em class="'+q[0]+'">'+q[1]+'</em>').join(''):'<em>조용히 지나갑니다</em>')+(poor?'<em class="lk">💰 '+fmt(co-gold[0])+' 부족</em>':'')+'</span>');
+  b.onclick=()=>{ac();const out=[];v.ok=true;evLog('📖 '+stTx(ti,v)+' → '+stTx(c[0],v),0);ST.log.push({t:gt|0,a:opt.arc||'',ti:stTx(ti,v),c:stTx(c[0],v)});if(ST.log.length>60)ST.log.shift();for(const t of stTok(c[1]))stDo(t,v,out);calc();hrCalc();const rt=(c[2]||'').split('|');sfx(v.ok===false?'lost':'cap');stRes(ic,stTx(v.ok===false&&rt[1]?rt[1]:rt[0],v),out,opt)};B.append(b)});ov.scrollTop=0}
+function stRes(ic,t,out,opt){const ov=$('ov');ov.innerHTML='<div class="stc"><div class="sth"><i>'+ic+'</i></div><div class="stt">'+(t||'당신의 결정이 천하에 퍼져 나갑니다.')+'</div><div class="sto">'+out.filter(o=>o[1]).map(o=>'<em class="'+(o[0]?'gd':'bd')+'">'+o[1]+'</em>').join('')+'</div><button class="okb" id="stk">'+(opt.nx?'다음':'▶ 계속')+'</button></div>';$('stk').onclick=()=>{ST.open=0;ST.cool=gt+(opt.nx?0:14);if(opt.nx)opt.nx();else closeOv()}}
+/* 출신 → 큰 이야기 */
+function stOpen(){const l=ORG.slice().sort(()=>Math.random()-.5).slice(0,3);stShow(['🏯','당신은 누구입니까?','난세가 열렸습니다. {me}의 깃발을 들기 전, 당신은 어떤 삶을 살았습니까? 출신은 이번 판 내내 영향을 줍니다.',l.map(o=>[o[0]+' '+o[1].replace(/_/g,' '),o[2],o[3]])],{},{tag:'난세의 서막',nx:()=>stArc(1)})}
+function stArc(first){const n=liveAI().length;if(!n){closeOv();return}const last=meta.arcL=meta.arcL||[],l=Object.keys(ARC).filter(k=>(ARC[k].min||1)<=n&&!ST.seen['#'+k]);if(!l.length){ST.nextArc=1e9;if(first)closeOv();return}const fresh=l.filter(k=>!last.includes(k)),k=rnd1(fresh.length?fresh:l);ST.arc=k;ST.arcs++;ST.seen['#'+k]=1;last.push(k);while(last.length>Math.min(6,Object.keys(ARC).length/2))last.shift();saveMeta();ST.v=stBind(ARC[k].b,{});ST.w=[];stNode('start')}
+function stNode(id){const A=ARC[ST.arc];if(!A||!A.s[id]){ST.w=[];closeOv();return}stBind(A.b,ST.v);stShow(A.s[id],ST.v,{arc:ST.arc})}
+function stEv(e){const v=stBind(e.b,{});stShow([e.i,e.n,e.t,e.c],v,{})}
+/* 사건 뽑기 */
+function stRoll(){const own=mine0().length,L=liveAI().length,al1=Object.keys(ST.al).length,mt=meta.evS=meta.evS||{};const l=EVT.filter(e=>{if(ST.seen[e.n])return false;for(const q of(e.q||'').split(' ')){if(!q)continue;const[k,a]=q.split(':');if(k==='own'&&own<+a||k==='few'&&own>+a||k==='gt'&&gt<+a||k==='map'&&curMap().id!==a||k==='sea'&&season!==+a||k==='ai'&&L<+a||k==='ally'&&!al1||k==='hero'&&!hOf(0).length||k==='rich'&&gold[0]<stG(+a)||k==='poor'&&gold[0]>stG(+a)||VT[k]&&ST[k]<+a||k==='fl'&&!ST.fl[a]||k==='org'&&ST.org!==a||k==='war'&&!dngList().length)return false}return true});if(!l.length)return null;const w=l.map(e=>(e.w||1)*(e.q&&/fl:|org:|ally|war/.test(e.q)?2.5:1)/(1+(mt[e.n]||0)*.8));let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<l.length;i++)if((r-=w[i])<=0)return l[i];return l[0]}
+function stCond(w){const[k,a]=w.c;if(k==='dead')return dead[ST.v[a]]||!N.some(n=>n.owner===ST.v[a]);if(k==='few')return N.filter(n=>n.owner===ST.v[a]).length<=2;if(k==='own')return mine0().length>=+a;return false}
+let stA=0;
+function stTick(dt){if(!ST||(stA+=dt)<.5)return;stA=0;let ch=false;if(ST.open&&$('ov').style.display==='none')ST.open=0;ST.b=ST.b.filter(b=>{if(b.t>gt)return true;ch=true;return false});
+ for(const o of Object.keys(ST.al).map(Number)){if(dead[o]){delete ST.al[o];delete ST.un[o];continue}if(ST.al[o]<=gt&&$('ov').style.display==='none'&&!ST.open){ST.al[o]=gt+30;stShow(EXPIRE,{A:o},{tag:'🤝 동맹 만료'});return}}
+ if(ch)calc();const free1=!ST.open&&$('ov').style.display==='none'&&tut<0&&!pick&&!drag;if(!free1||!stFreq)return;
+ if(!ST.org){if(gt>.6)stOpen();return}
+ if(ST.ev&&(ST.ev.t-=.5)<=0)ST.ev=null;if(gt<ST.cool)return;
+ for(const w of ST.w)if(w.at<=gt||w.c&&(stCond(w)||w.mx&&w.mx<=gt)){ST.w=[];stNode(w.n);return}
+ if(!ST.arc&&ST.nextArc&&gt>ST.nextArc&&ST.arcs<4){stArc();return}
+ if(!ST.ev&&(ST.side-=.5)<=0){ST.side=(stFreq>1?38:62)+Math.random()*34;const e=stRoll();if(e){ST.seen[e.n]=1;meta.evS[e.n]=(meta.evS[e.n]||0)+1;ST.ev={n:e.n,t:45};sfx('up')}}}
+/* 동맹만 남았을 때 */
+function stFinal(){if(ST.fin||ST.open)return;ST.fin=1;const l=liveAI();stShow(['👑','천하의 갈림길','적은 모두 사라지고 이제 '+l.map(o=>NM[o]).join('·')+'만 남았습니다. 함께 피 흘린 동맹이 당신의 결정을 기다립니다.',[['🤝 함께 천하를 다스린다 (승리)','j+20 end:e_share','함께 싸운 이들과 천하를 나누었습니다. 백성들은 이 날을 오래도록 노래합니다.'],['⚔️ 천하의 주인은 하나다','k+25 end:e_betray','동맹의 깃발이 내려갔습니다. 이제 옛 벗과 마지막 전쟁을 벌입니다.']]],{},{tag:'마지막 선택',nx:()=>{closeOv();if(ST.ends[ST.ends.length-1]==='e_share')end(true);else for(const o of l){stUnally(o);addRel(o,-60);for(const p of l)if(p!==o)stAlly(o,p,true)}calc()}})}
+/* 이야기 책 */
+function stBook(){const ov=openOv(),S=meta.story||{},K=Object.keys(ENDS);let h='<h1>📖 이야기</h1><div class="lst" style="max-height:66vh">';
+ if(ST&&run){h+='<div class="mcard"><b>나의 성향</b><br>'+Object.keys(VT).map(k=>VT[k][0]+' '+VT[k][1]+' <b>'+ST[k]+'</b>'+(ST[k]>=18?' <small style="color:#86efac">'+VT[k][2]+' +'+(ST[k]>=40?10:5)+'%</small>':'')).join(' · ')+'<br><small style="opacity:.8">18이 되면 보너스가 붙고, 높을수록 특별한 선택지가 열려요</small></div>';
+  if(ST.org)h+='<div class="mcard"><b>출신</b> '+ST.org.replace(/_/g,' ')+(ST.goal?'<br><b>지금 이야기</b> '+(ST.arc?ARC[ST.arc].i+ARC[ST.arc].n:'')+' — '+ST.goal:'')+'</div>';const bf0=ST.b.filter(b=>b.o===0);if(bf0.length)h+='<div class="mcard"><b>이야기 효과</b><br>'+bf0.map(b=>RBK[b.k][0]+' '+RBK[b.k][1]+' '+(b.v>0?'+':'')+Math.round(b.v*100)+'% <small>('+(b.t>1e8?'끝까지':Math.ceil(b.t-gt)+'초')+')</small>').join(' · ')+'</div>';
+  if(ST.log.length)h+='<p style="color:#fbbf24;font-weight:800">지나온 선택</p>'+ST.log.slice().reverse().map(l=>'<div class="mcard" style="padding:7px 10px;font-size:13px"><small style="opacity:.7">'+Math.floor(l.t/60)+':'+String(l.t%60).padStart(2,'0')+'</small> '+l.ti+'<br><b style="color:#fde68a">→ '+l.c+'</b></div>').join('')}
+ h+='<p style="color:#fbbf24;font-weight:800">결말 도감 '+K.filter(k=>S[k]).length+' / '+K.length+'</p><div class="edx">'+K.map(k=>'<div class="'+(S[k]?'on':'')+'"><b>'+(S[k]?ENDS[k][0]:'???')+'</b><small>'+(S[k]?ENDS[k][1]:'아직 보지 못한 결말')+'</small></div>').join('')+'</div></div><button class="okb" id="sbk">'+(run?'▶ 필드 복귀':'◀ 돌아가기')+'</button>';ov.innerHTML=h;$('sbk').onclick=()=>run?closeOv():menu('🏰 성 땅따먹기')}
 /* ---- 정확한 손실 집계 + 전사자 ---- */
 let CORP=[];
 function lossTick(o,was,now,dt,X,Y,col,nm,cc,spr){const l=was-now;if(l>0){o.ls=(o.ls||0)+l;o.cs=(o.cs||0)+l;o.rt=(o.rt||0)*(1-dt*1.6)+l*1.6}else o.rt=(o.rt||0)*(1-dt*1.6);
@@ -2249,6 +2864,7 @@ function fightFx(a,b,dt){if(!a.foe||fx.length>=GQ[gqL].f||a.bx<VB[0]-40||a.bx>VB
 let AB=[],coCool=[],coBase=[];
 const alliesOf=o=>{const r=[];for(let p=0;p<=cfg.ai;p++)if(p!==o&&al[o]&&al[o][p])r.push(p);return r};
 function endPact(a,b,why){breakAlliance(a,b,true);for(const[p,q]of[[a,b],[b,a]])for(const g of gr)if(g.o===p&&g.fin&&g.fin.owner===q&&!g.sg&&g.hist&&g.hist.length)retreat(g);if(why){msg='📜 '+NM[a]+' · '+NM[b]+' 동맹 해제 — '+why;msgT=4}}
+const aiAl=o=>alliesOf(o).filter(p=>p>0&&o>0);
 function alliance(){const s=[],cnt=[];for(let o=0;o<=cfg.ai;o++){s[o]=scr(o);cnt[o]=0}for(const n of N)if(n.owner>=0)cnt[n.owner]++;
  const live=s.map((v,o)=>o).filter(o=>s[o]>0),prs=()=>Object.keys(aexpPair).map(k=>k.split('_').map(Number)).filter(q=>q[0]<q[1]);let ch=false;
  if(live.length<3){ldrOn=false;for(const[a,b]of prs()){endPact(a,b,'최후의 결전');ch=true}AB=[];if(ch)calc();return}
@@ -2262,18 +2878,18 @@ function alliance(){const s=[],cnt=[];for(let o=0;o<=cfg.ai;o++){s[o]=scr(o);cnt
   if(aexpPair[a+'_'+b]<=gt){if(weak(a)&&weak(b)&&ldrOn){aexpPair[a+'_'+b]=aexpPair[b+'_'+a]=gt+120;msg='🤝 '+NM[a]+' · '+NM[b]+' 동맹 연장 (+2분)';msgT=3}else{endPact(a,b,'기간 만료');ch=true}}}
  // 2) 결성: 약한 세력끼리 최대 3~4국 연합
  const lim=s[ld]>=tot*.34&&live.length>=6?3:live.length>=5?2:1,cen=o=>{const m=N.filter(n=>n.owner===o);return{x:m.reduce((q,n)=>q+n.x,0)/m.length,y:m.reduce((q,n)=>q+n.y,0)/m.length}},near=(a,b)=>N.some(n=>n.owner===a&&n.adj.some(m=>m.owner===b));
- const inP=live.filter(o=>alliesOf(o).length).length,wk=gt<35?[]:live.filter(o=>o>0&&o!==ld&&(weak(o)||(ldrOn&&s[o]<s[ld]*.68))&&!(coCool[o]>gt)).sort((a,b)=>s[a]-s[b]);let made=0;
- for(const a of wk){if(made>=Math.max(1,Math.ceil(live.length/4))||inP+made*2>=live.length-1)break;const A=alliesOf(a);if(A.length>=lim)continue;const ca=cen(a),A1=[a,...A];
-  const b=wk.filter(q=>!A1.includes(q)&&alliesOf(q).length===0).sort((p,q)=>(near(a,p)?0:1)-(near(a,q)?0:1)||dist(cen(p),ca)-dist(cen(q),ca))[0];if(b===undefined)continue;
+ const inP=live.filter(o=>aiAl(o).length).length,wk=gt<35?[]:live.filter(o=>o>0&&o!==ld&&(weak(o)||(ldrOn&&s[o]<s[ld]*.68))&&!(coCool[o]>gt)).sort((a,b)=>s[a]-s[b]);let made=0;
+ for(const a of wk){if(made>=Math.max(1,Math.ceil(live.length/4))||inP+made*2>=live.length-1)break;const A=aiAl(a);if(A.length>=lim)continue;const ca=cen(a),A1=[a,...A];
+  const b=wk.filter(q=>!A1.includes(q)&&aiAl(q).length===0).sort((p,q)=>(near(a,p)?0:1)-(near(a,q)?0:1)||dist(cen(p),ca)-dist(cen(q),ca))[0];if(b===undefined)continue;
   const dur=Math.round(180+Math.random()*120);for(const m of A1){(al[m]=al[m]||[])[b]=true;(al[b]=al[b]||[])[m]=true;const k1=m<b?m+'_'+b:b+'_'+m;pactT[k1]=gt;aexpPair[m+'_'+b]=aexpPair[b+'_'+m]=gt+dur;aexp[m]=Math.max(aexp[m]||0,gt+dur);aexp[b]=Math.max(aexp[b]||0,gt+dur)}
   made++;ch=true;for(const o of[a,b]){if(o===a&&A.length)continue;coBase[o]=s[o];const k=clamp(1-s[o]/s[ld],0,1);gold[o]+=Math.round((110+gt*.12)*(1+k));for(const n of N.filter(n=>n.owner===o).sort((p,q)=>(touchesEnemy(q,o)-touchesEnemy(p,o))||q.lv-p.lv).slice(0,3)){const v=Math.round((26+n.lv*7+era*10)*(1+k)*(n.underSiege?.3:1));n.troops+=v;fx.push({x:n.x,y:n.y-20,t:0,c:'#8dffc8',life:1.5,k:'tx',tx:'의병 +'+v,sz:12,vx:.001,vy:-16})}}
   msg='🤝 '+[...A1,b].map(o=>NM[o]).join('·')+(A1.length>1?' 대연합 결성!':' 구국 동맹!')+' 의병 지원 · 공/방/생산 강화';msgT=4.5}
  // 3) 연합 보너스: 선두와 격차가 클수록 강함, 회복할수록 줄어듦
- const old=AB.join();AB=[];for(const o of live)if(o>0&&alliesOf(o).length)AB[o]=Math.round(clamp(1.1-s[o]/s[ld],.1,1)*(1+clamp((s[ld]/tot-.24)*3,0,1))*10)/10;
+ const old=AB.join();AB=[];for(const o of live)if(o>0&&aiAl(o).length)AB[o]=Math.round(clamp(1.1-s[o]/s[ld],.1,1)*(1+clamp((s[ld]/tot-.24)*3,0,1))*10)/10;
  // 4) 정기 의병: 연합이 유지되는 동안 최전방 성에 병력 지원, 공동 목표(선두의 약한 성) 지정
  coT=(coT||0)-1;if(coT<=0){coT=6;for(const o of live){const k=AB[o];if(!k)continue;const m=N.filter(n=>n.owner===o&&!n.underSiege&&touchesEnemy(n,o)).sort((p,q)=>p.troops/cap(p)-q.troops/cap(q))[0];if(m){const v=Math.round((14+era*8+m.lv*5)*(.5+k));m.troops+=v;fx.push({x:m.x,y:m.y-20,t:0,c:'#8dffc8',life:1.4,k:'tx',tx:'의병 +'+v,sz:12,vx:.001,vy:-16})}}
   coTgt=null;let bs=1e9;for(const n of N)if(n.owner===ld&&n.prot<=0){const nb=new Set(n.adj.filter(m=>AB[m.owner]>0).map(m=>m.owner));if(!nb.size)continue;const q=n.troops*defm(n)/(nb.size*nb.size)-(isCapN(n)?-200:0);if(q<bs){bs=q;coTgt=n}}
-  if(coTgt)for(const o of live){if(!AB[o])continue;for(const m of coTgt.adj)if(m.owner===o&&m.troops>cap(m)*.45&&!m.underSiege&&m.troops*alliesOf(o).length+m.troops>coTgt.troops*.8){send(m,coTgt,.6);break}}}if(ch||AB.join()!==old)calc()}
+  if(coTgt)for(const o of live){if(!AB[o])continue;for(const m of coTgt.adj)if(m.owner===o&&m.troops>cap(m)*.45&&!m.underSiege&&m.troops*aiAl(o).length+m.troops>coTgt.troops*.8){send(m,coTgt,.6);break}}}if(ch||AB.join()!==old)calc()}
 let pactT={},coT=6,coTgt=null;
 /* 연합군은 선두 세력을 상대할 때 추가 공격력 */
 const coV=g=>{const k=AB[g.o];if(!k)return 1;const t=g.f&&g.foe?g.foe.o:g.to?g.to.owner:-1;return t===allyLd?1+.18*k:1};
@@ -2301,9 +2917,9 @@ function flushL(){const Z=cam.z,R=[],hit2=(a,b,w,h)=>R.some(r=>a<r[0]+r[2]&&a+w>
  for(const q of LQ){const g=q.g;if(!g||!g.f||!g.foe||!g.foe.f||g.foe.n<=.5||g.foe.foe!==g||g._pd===TT)continue;const e=g.foe;g._pd=e._pd=TT;if(far&&g.o!==0&&e.o!==0&&g.n+e.n<500)continue;const[l,r]=g.o===0||(e.o!==0&&Math.cos(g.ba)>0)?[g,e]:[e,g];R.push(duel(R,sx(g.bx),sy(g.by)-(30+56*Z),l.n,r.n,COL[l.o],COL[r.o],l.rt||0,r.rt||0))}
  for(const q of LQ){if(q.fx)continue;if(q.n){const n=q.n,own=n.owner===0,c=n.bar?'#c4553b':n.owner<0?'#c9bfa9':COL[n.owner];
    if(n.underSiege&&n.siegeAtk>0&&!(far&&!own&&n.siegeCol!==COL[0]&&n.siegeAtk+n.troops<700)){let ra=0;for(const g of gr)if(g.sg&&g.to===n)ra+=g.rt||0;R.push(duel(R,q.X,q.T-S-19,n.siegeAtk,n.troops,n.siegeCol||'#ef4444',c,ra,n.rt||0))}
-   else{const P=own?S+1:S,t=nz(n.troops);x.font=NF(P);if(far&&Z<.27&&n.owner===-1&&!n.relic)continue;const w=x.measureText(t).width+16,h=P+(own&&Z>=.55?8.5:5),Y=q.T-h;if(far&&!own&&!isCapN(n)&&hit2(q.X-w/2+2,Y+2,w-4,h-4))continue;const tz=n.owner>0&&tru(0,n.owner),L=pill(q.X,Y,w,h,own?'#fff':n.owner<0&&!n.bar?'rgba(255,255,255,.2)':tz?'#fff':c,own?1.8:1.6,own?'#1c5fe0':n.owner<0&&!n.bar?'rgba(74,66,54,.82)':dk(c,.3,.94));x.textAlign='center';x.fillStyle='#fff';x.fillText(t,px1(q.X),px1(Y+P*.92+.5));
+   else{const P=own?S+1:S,t=nz(n.troops);x.font=NF(P);if(far&&Z<.27&&n.owner===-1&&!n.relic)continue;const w=x.measureText(t).width+16,h=P+(own&&Z>=.55?8.5:5),Y=q.T-h;if(far&&!own&&!isCapN(n)&&hit2(q.X-w/2+2,Y+2,w-4,h-4))continue;const tz=n.owner>0&&tru(0,n.owner),ly=n.owner>0&&fr(0,n.owner),L=pill(q.X,Y,w,h,own?'#fff':n.owner<0&&!n.bar?'rgba(255,255,255,.2)':tz||ly?'#fff':c,own?1.8:1.6,own?'#1c5fe0':ly?'#12805a':n.owner<0&&!n.bar?'rgba(74,66,54,.82)':dk(c,.3,.94));x.textAlign='center';x.fillStyle='#fff';x.fillText(t,px1(q.X),px1(Y+P*.92+.5));
     if(own&&Z>=.55){const f=clamp(n.troops/Math.max(1,cap(n)),0,1);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(L+5,px1(Y+h-5),w-10,2.5);x.fillStyle=f>.97?'#ffd34d':f>.4?'#5ed27a':'#ff8a5c';x.fillRect(L+5,px1(Y+h-5),(w-10)*f,2.5)}R.push([L,Y,w,h])}}
-  else if(q.g._pd!==TT&&!q.g.sg){const g=q.g,P=S-.3,t=nz(g.n);if(far&&g.o!==0&&(g.n<100||hit2(q.X-15,q.T-P-5,30,P+5)))continue;x.font=NF(P);const ho=hostile(g),w=x.measureText(t).width+20,h=P+5,Y=free(R,q.X-w/2,q.T-h,w,h),L=pill(q.X,Y,w,h,g.o===0||ho?'#fff':COL[g.o],1.6,g.o===0?'#1c5fe0':ho?'#c81e1e':dk(COL[g.o],.3,.94));x.fillStyle=g.o===0?'#9cc7ff':COL[g.o];x.beginPath();x.roundRect(L+3.5,px1(Y)+3.5,3.5,h-7,1.5);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(t,px1(q.X+3),px1(Y+P*.92+.3));R.push([L,Y,w,h]);
+  else if(q.g._pd!==TT&&!q.g.sg){const g=q.g,P=S-.3,t=nz(g.n);if(far&&g.o!==0&&(g.n<100||hit2(q.X-15,q.T-P-5,30,P+5)))continue;x.font=NF(P);const ho=hostile(g),w=x.measureText(t).width+20,h=P+5,Y=free(R,q.X-w/2,q.T-h,w,h),L=pill(q.X,Y,w,h,g.o===0||ho?'#fff':COL[g.o],1.6,g.o===0?'#1c5fe0':ho?'#c81e1e':g.o>0&&fr(0,g.o)?'#12805a':dk(COL[g.o],.3,.94));x.fillStyle=g.o===0?'#9cc7ff':COL[g.o];x.beginPath();x.roundRect(L+3.5,px1(Y)+3.5,3.5,h-7,1.5);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(t,px1(q.X+3),px1(Y+P*.92+.3));R.push([L,Y,w,h]);
    if(!g._hl&&Z>=.95&&g.n>=8){x.font=NF(P*.78,700);const u=U[g.tier][0],uw=x.measureText(u).width;if(!hit2(q.X-uw/2,Y-P,uw,P*.8)){ink(u,px1(q.X),px1(Y-3.5),isH0(g.o)?'#ffe28a':'#fff1c9',2.6)}}}}
  for(const q of LQ)if(q.g&&q.g._hl&&Z>=.42){const h=q.g._hl[0],P=clamp(10+Z*2,11,14),fy=q.g._pd===TT||q.g.sg;x.font=NF(P,800);x.textAlign='center';if(fy&&hit2(q.X-34,q.T-S-9-P,68,P))continue;ink(hTag(h)+' Lv.'+h.lv+(q.g._hl.length>1?' +'+(q.g._hl.length-1):''),px1(q.X),px1(q.T-S-9),HCOL[hD(h).t],3)}
  // 이름표: 겹치면 생략
@@ -2467,13 +3083,13 @@ function stratMenu(fromCaravan){if(!run)return;const ov=$('ov');paused=true;ov.s
   sfx('cap');ov.style.display='none';paused=false;$('bP').textContent='⏸';msg='🎁 보물 상자 결과: '+res;msgT=3.5});
  $('stc2').onclick=()=>{ov.style.display='none';paused=false;$('bP').textContent='⏸'}}
 $('t8').onclick=()=>natOpen('s');
-$('mEv').onclick=openMobEv;
+$('mEv').onclick=openMobEv;$('sEv').onclick=()=>{if(!run||!ST||!ST.ev)return;const e=EVT.find(q=>q.n===ST.ev.n);ST.ev=null;if(e)stEv(e)};
 let stW=false;function standingsMenu(re){if(!run)return;const ov=$('ov'),was=re===1?stW:paused;stW=was;ov.style.justifyContent='';paused=true;ov.style.display='flex';
  const rows=[];for(let o=0;o<=cfg.ai;o++){const cnt=N.filter(n=>n.owner===o).length;if(!cnt&&dead[o])continue;const st=stats(o);rows.push({o,cnt,sc:scr(o),tp:Math.round(st.tp+st.mv),inc:st.inc,pr:st.pr})}
  rows.sort((a,b)=>b.sc-a.sc);
  const mp0=curMap(),df0=curDiff();ov.innerHTML=`<h1>📊 천하 판세 & 외교</h1><p>${mp0.i} <b>${mp0.n}</b> · <b style='color:${df0.col}'>${df0.n}</b> 난이도 · ${Math.floor(gt/60)}분 ${Math.floor(gt%60)}초 · ${era}시대 · ${SEAI[season]} ${SEAN[season]}<br><span style='font-size:11.5px;opacity:.88'>${df0.pen}</span></p><div id='stlist' style='display:flex;flex-direction:column;gap:6px;width:100%;max-width:460px;max-height:54vh;overflow-y:auto'></div><button id='stc'>닫기</button>`;
  rows.forEach((r,idx)=>{const f=FAC[facId[r.o]]||{},isHeg=hegem===r.o;
-  const allies=[];for(let p=0;p<=cfg.ai;p++)if(p!==r.o&&al[r.o]&&al[r.o][p]){const remS=Math.max(0,Math.ceil((aexpPair[r.o+'_'+p]||aexp[r.o]||0)-gt));allies.push(NM[p]+'('+Math.floor(remS/60)+':'+String(remS%60).padStart(2,'0')+')')}
+  const allies=[];for(let p=0;p<=cfg.ai;p++)if(p!==r.o&&al[r.o]&&al[r.o][p]){const sA=ST&&(r.o===0?ST.al[p]:p===0?ST.al[r.o]:ST.un[r.o]&&ST.un[p]?1e9:0),remS=Math.max(0,Math.ceil((sA||aexpPair[r.o+'_'+p]||aexp[r.o]||0)-gt));allies.push(NM[p]+(remS>1e7?'(끝까지)':'('+Math.floor(remS/60)+':'+String(remS%60).padStart(2,'0')+')'))}
   const allyTag=allies.length?`<span style='color:#6ee7b7;font-size:11px;font-weight:700'>🤝동맹: ${allies.join(', ')}${AB[r.o]?' · 연합 공격 +'+Math.round((.08+.14*AB[r.o])*100)+'% 방어 +'+Math.round((.07+.13*AB[r.o])*100)+'% 생산 +'+Math.round((.18+.45*AB[r.o])*100)+'% 수입 +'+Math.round((.12+.28*AB[r.o])*100)+'%':''}</span> `:'';
   const d=document.createElement('div');d.className='mcard';d.style.borderLeft='5px solid '+COL[r.o];
   d.innerHTML=`<div style='display:flex;justify-content:space-between;align-items:center'><b>${idx+1}위 · ${f.i||''} ${r.o===0?FAC[facId[0]].n+' (나)':NM[r.o]}</b><span>${isHeg?'👑패권국 ':''}🏰 <b>${r.cnt}</b>성</span></div><div style='font-size:12px;opacity:.88;margin-top:3px'>🪖 병력 ${fmt(r.tp)} · 💹 +${r.inc.toFixed(1)}/s · ⚔️ +${r.pr.toFixed(1)}/s ${r.o>0&&ais[r.o]?'· 성향: '+TR[ais[r.o].tr][0]:''}</div>${allyTag?'<div style="margin-top:3px;line-height:1.35">'+allyTag+'</div>':''}`;
@@ -2500,13 +3116,13 @@ $('bRet').onclick=()=>{if(run)recallAll()};
 $('bA').onclick=()=>{if(run)selectAllMine()};
 $('bC').onclick=()=>{if(pick){pick=null;msg='취소했어요';msgT=1.5;return}multiSel=[];dragChain=[];msg='선택이 해제되었어요';msgT=1.5};
 addEventListener('keydown',e=>{if(!run||$('ov').style.display==='flex')return;if(e.code==='Space'){e.preventDefault();$('bP').click()}else if(e.key==='1'){speed=1;$('bS').textContent='1x'}else if(e.key==='2'){speed=2;$('bS').textContent='2x'}else if(e.key==='3'){speed=3;$('bS').textContent='3x'}else if(e.key==='q'||e.key==='Q'){ratio=.25;$('bR').textContent='25%'}else if(e.key==='w'||e.key==='W'){ratio=.5;$('bR').textContent='50%'}else if(e.key==='e'||e.key==='E'){ratio=.75;$('bR').textContent='75%'}else if(e.key==='r'||e.key==='R'){ratio=1;$('bR').textContent='100%'}else if(e.key==='a'||e.key==='A'){e.preventDefault();selectAllMine()}else if(e.key==='Escape'){multiSel=[];dragChain=[];sel=null}else if(e.key==='b'||e.key==='B'){natOpen('b')}else if(e.key==='t'||e.key==='T'){$('bT').click()}else if(e.key==='z'||e.key==='Z'){recallAll()}});
-function ui(){sideUI();tutTick();natUI();$('bCmd').style.display='none';$('bDg').style.display='none';$('t10').classList.toggle('hi',hOf(0).length<2&&gold[0]>450);$('bC').style.display='none';$('bA').style.display='none';const hasMarch=gr.some(g=>g.o===0&&!g.sg&&g.hist&&g.hist.length);$('bRet').style.display=hasMarch&&!sel&&multiSel.length<2?'':'none';const m=N.filter(n=>n.owner===0);$('g').textContent='💰 '+fmt(gold[0]);$('c').textContent='🏰 '+m.length+'/'+N.length;
+function ui(){sideUI();tutTick();natUI();{const e=ST&&ST.ev&&!pick?ST.ev:null,b=$('sEv');b.style.display=e?'':'none';if(e){const E=EVT.find(q=>q.n===e.n);b.textContent=E.i+' 사건: '+E.n+' ('+Math.ceil(e.t)+'s)'}}$('bCmd').style.display='none';$('bDg').style.display='none';$('t10').classList.toggle('hi',hOf(0).length<2&&gold[0]>450);$('bC').style.display='none';$('bA').style.display='none';const hasMarch=gr.some(g=>g.o===0&&!g.sg&&g.hist&&g.hist.length);$('bRet').style.display=hasMarch&&!sel&&multiSel.length<2?'':'none';const m=N.filter(n=>n.owner===0);$('g').textContent='💰 '+fmt(gold[0]);$('c').textContent='🏰 '+m.length+'/'+N.length;
  const ownSpecialKeys=Object.keys(bf[0]||{}).filter(k=>(RL[k]||KI[k])&&bf[0][k]>0);
- $('r').textContent=ownSpecialKeys.map(k=>(RL[k]||KI[k])[0]+(bf[0][k]>1?bf[0][k]:'')).join('')+(hegem===0?'👑':'')+(al[0]&&aexp[0]>gt?'🤝':'')+(pm[0]>1.05?'📈':'')+(fort[0]>1?'🛡':'');
+ $('r').textContent=ownSpecialKeys.map(k=>(RL[k]||KI[k])[0]+(bf[0][k]>1?bf[0][k]:'')).join('')+(hegem===0?'👑':'')+(ST&&Object.keys(ST.al).length?'🤝':'')+(pm[0]>1.05?'📈':'')+(fort[0]>1?'🛡':'');
  $('r').textContent+=SEAI[season]+(pol[0]?POL[pol[0]][0]:'');$('r').textContent+=regs.filter(r=>r.own===0).length?('🗺'+regs.filter(r=>r.own===0).length):'';$('r').textContent+=ev?(ev.ic?ev.ic:ev.k==='storm'?'🌪':ev.k==='harvest'?'🌾':'⛏'):'';const st=stats(0),supCnt=gr.filter(g=>g.o===0&&g.sup).length,capQ0=capOf[0]&&capOf[0].owner===0&&capOf[0].bldQ&&capOf[0].bldQ[0],tQ0=techQ[0]&&techQ[0][0];
  const capHud=capQ0?('<span style="color:'+(capQ0.paid?'#5eead4':'#fde047')+'">🏛'+BD[capQ0.k][1]+' '+(capQ0.paid?Math.ceil(capQ0.rem)+'s':'자금대기('+fmt(bCost(capOf[0],0,0))+'💰)')+'('+capOf[0].bldQ.length+'/5)</span>'):'';
  const techHud=rs[0]?('<span style="color:#7dd3fc">🔬 '+TN[rs[0].k][1]+' '+rs[0].t+'s'+(techQ[0]&&techQ[0].length?'(+'+techQ[0].length+')':'')+'</span>'):(tQ0?('<span style="color:#fde047">🔬 '+TN[tQ0.k][1]+' 자금대기('+fmt(tCost((tech[0]&&tech[0][tQ0.k])||0,0))+'💰)</span>'):'');
- $H('sd').v='<span>💹 +'+st.inc.toFixed(1)+'/s</span><span>⚔️ +'+st.pr.toFixed(1)+'/s</span><span>🪖 '+fmt(st.tp+st.mv)+' (성 '+fmt(st.tp)+' · 이동 '+fmt(st.mv)+')</span>'+capHud+(auto?'<span style="color:#93c5fd">🔁보급 '+supCnt+'/'+MAX_SUP_PLAYER+'</span>':'')+techHud+(mis?'<span style="color:#fde047">📜 '+mis.t+' ('+Math.max(0,Math.ceil(mis.d-(gt-mis.t0)))+'s)</span>':'');
+ $H('sd').v='<span>💹 +'+st.inc.toFixed(1)+'/s</span><span>⚔️ +'+st.pr.toFixed(1)+'/s</span><span>🪖 '+fmt(st.tp+st.mv)+' (성 '+fmt(st.tp)+' · 이동 '+fmt(st.mv)+')</span>'+capHud+(auto?'<span style="color:#93c5fd">🔁보급 '+supCnt+'/'+MAX_SUP_PLAYER+'</span>':'')+techHud+(mis?'<span style="color:#fde047">📜 '+mis.t+' ('+Math.max(0,Math.ceil(mis.d-(gt-mis.t0)))+'s)</span>':'')+(ST&&ST.goal?'<span style="color:#f0abfc">📖 '+ST.goal+'</span>':'');
  $('t2').className=auto?'on':'';$('t3').className=mass?'on':'';$('tm').className=boxMode?'on':'';$('t4').className=autoUp?'on':'';
  $('t7').className=polPend?'hi':'';$('t9').className=(!rs[0]&&gold[0]>=tCost(0))?'hi':'';
  const cap0=capOf[0],qLen0=cap0&&cap0.bldQ?cap0.bldQ.length:0,canCap=cap0&&cap0.owner===0&&((qLen0<MAX_BLD_Q&&(cap0.blds?cap0.blds.length:0)+qLen0<slots(cap0)&&gold[0]>=bCost(cap0,0,qLen0))||(cap0.lv<MAXL&&gold[0]>=cost(cap0.lv,0)));const sc0=stratCosts(),minStrat=Math.min(sc0.cFire,sc0.cMob,sc0.cFort,sc0.cGen,sc0.cBox);$('t6').className=canCap?'hi':'';$('t8').className=gold[0]>=minStrat?'hi':'';
@@ -2677,7 +3293,7 @@ function jnTgt(o){const ok=n=>n.owner>0&&n.owner!==o&&!fr(o,n.owner)&&n.prot<=0&
 function dipAct(o,k){const say=(t,s)=>{msg=t;msgT=4;sfx(s?'cap':'hit')};if(k==='trib'){const c=tribC();if(gold[0]<c)return;gold[0]-=c;gold[o]+=c;addRel(o,24);say('🎁 '+NM[o]+'에 조공! 관계가 좋아졌어요 ('+relN(relOf(o))+')',1)}
  else if(k==='tru'){if(DCD[o]>gt||tru(0,o))return;DCD[o]=gt+45;if(Math.random()<truP(o)){truceOn(o,150);addRel(o,8);say('🕊 '+jo(NM[o],'이','가')+' 휴전을 받아들였어요! (2분 30초)',1)}else{addRel(o,-3);say('😤 '+jo(NM[o],'이','가')+' 휴전을 거절했어요. 조공으로 관계를 풀어 보세요')}}
  else{const c=jnC(),t=jnTgt(o);if(!t||gold[0]<c||DCD[o]>gt)return;DCD[o]=gt+60;if(Math.random()<jnP(o)){gold[0]-=c;gold[o]+=c;let k2=0;for(const m of t.adj.filter(m=>m.owner===o).sort((a,b)=>b.troops-a.troops).slice(0,3))if(send(m,t,.75))k2++;addRel(o,6);addRel(t.owner,-10);camT={x:t.x,y:t.y,z:Math.max(cam.z,.8)};sel=t;say('⚔️ '+jo(NM[o],'이','가')+' '+(t.name||NM[t.owner]+'의 성')+' 공격에 나섰어요! 함께 치세요',1);evLog('⚔️ '+jo(NM[o],'과','와')+' 공동 공격: '+NM[t.owner],o)}else{addRel(o,-2);say('🙅 '+jo(NM[o],'이','가')+' 공동 공격을 거절했어요')}}}
-function dipBtns(o){const w=document.createElement('div');w.className='hx';w.style.marginTop='6px';const add=(t,k,dis)=>{const b=document.createElement('button');b.innerHTML=t;b.disabled=dis;b.onclick=()=>{dipAct(o,k);if(k==='join')closeOv();else standingsMenu(1)};w.append(b)},cd=DCD[o]>gt?Math.ceil(DCD[o]-gt):0;add(tru(0,o)?'🕊 휴전 '+Math.ceil(TRU[o]-gt)+'초':cd?'🕊 '+cd+'초 뒤':'🕊 휴전 '+Math.round(truP(o)*100)+'%','tru',tru(0,o)||cd>0);add('🎁 조공 '+tribC()+'💰','trib',gold[0]<tribC());const t=jnTgt(o);add(t?'⚔️ 공동공격 '+Math.round(jnP(o)*100)+'%<br><small>→ '+NM[t.owner]+' '+(t.name||'')+' · '+jnC()+'💰</small>':'⚔️ 대상 없음','join',!t||cd>0||gold[0]<jnC());return w}
+function dipBtns(o){const w=document.createElement('div');w.className='hx';w.style.marginTop='6px';if(ST&&ST.al[o]){let k=0;const b=document.createElement('button');b.innerHTML='💔 동맹 깨기';b.onclick=()=>{if(!k){k=1;b.innerHTML='⚠️ 한 번 더 누르면 배신';return}stUnally(o);addRel(o,-60);for(const q of liveAI())if(q!==o)addRel(q,-10);ST.k=Math.min(100,ST.k+8);evLog('💔 '+jo(NM[o],'과','와')+'의 동맹을 깼다',0);calc();standingsMenu(1)};w.append(b);return w}const add=(t,k,dis)=>{const b=document.createElement('button');b.innerHTML=t;b.disabled=dis;b.onclick=()=>{dipAct(o,k);if(k==='join')closeOv();else standingsMenu(1)};w.append(b)},cd=DCD[o]>gt?Math.ceil(DCD[o]-gt):0;add(tru(0,o)?'🕊 휴전 '+Math.ceil(TRU[o]-gt)+'초':cd?'🕊 '+cd+'초 뒤':'🕊 휴전 '+Math.round(truP(o)*100)+'%','tru',tru(0,o)||cd>0);add('🎁 조공 '+tribC()+'💰','trib',gold[0]<tribC());const t=jnTgt(o);add(t?'⚔️ 공동공격 '+Math.round(jnP(o)*100)+'%<br><small>→ '+NM[t.owner]+' '+(t.name||'')+' · '+jnC()+'💰</small>':'⚔️ 대상 없음','join',!t||cd>0||gold[0]<jnC());return w}
 function dipTick(dt){for(let o=1;o<=cfg.ai;o++){if(REL[o])REL[o]*=1-dt*.0012;if(TRU[o]&&TRU[o]<=gt){TRU[o]=0;if(!dead[o]){msg='🕊 '+jo(NM[o],'과','와')+'의 휴전이 끝났어요';msgT=3}}}
  if((envT-=dt)<=0){envT=90+Math.random()*60;if(mobEv)return;const l=[];for(let o=1;o<=cfg.ai;o++)if(!dead[o]&&!tru(0,o)&&relOf(o)>-45&&pwr(o)<pwr(0)*1.25&&N.some(n=>n.owner===o&&n.adj.some(m=>m.owner===0)))l.push(o);if(l.length){const o=l[Math.random()*l.length|0],g=Math.round((60+gt*.25)/10)*10;mobEv={k:'envoy',o,g,t:32,lbl:'🕊 '+NM[o]+' 사절: 휴전 제안 (+'+g+'💰)'}}}}
 function envoyMenu(c){const ov=openOv();ov.innerHTML=`<h1>🕊 사절 도착</h1><p><b style="color:${COL[c.o]}">${NM[c.o]}</b>에서 2분 30초 휴전을 청하며 <b>${c.g}💰</b>를 바쳤어요.</p><div class="lst"><button class="okb" id="ey">🤝 받아들이기 (+${c.g}💰)</button><button id="en">✋ 돌려보내기</button></div>`;$('ey').onclick=()=>{gold[0]+=c.g;gold[c.o]=Math.max(0,gold[c.o]-c.g);truceOn(c.o,150);addRel(c.o,12);closeOv();msg='🕊 '+jo(NM[c.o],'과','와')+' 휴전했어요';msgT=3};$('en').onclick=()=>{addRel(c.o,-6);closeOv()}}
@@ -2727,6 +3343,7 @@ const tutNeed=()=>{try{return!localStorage.getItem('cc_tut')}catch(e){return fal
 function setMenu(){const ov=openOv(),r=ptCalc(false);ov.innerHTML='<h1>☰ 메뉴</h1><div class="lst" id="stm" style="max-height:none"><div id="stg"></div></div>';const L=$('stm'),G=$('stg'),mk=(p,t,f,c)=>{const b=document.createElement('button');b.className=c||'mcard';b.innerHTML=t;b.onclick=f;p.append(b)},tg=(i,n,v,on,f)=>mk(G,i+' <b>'+n+'</b><small>'+v+'</small>',()=>{f();setMenu()},'mcard'+(on?' on':''));
  tg('🔁','자동 보급',auto?'켜짐':'꺼짐',auto,()=>$('t2').onclick());tg('⚙️','자동 관리',autoUp?'켜짐':'꺼짐',autoUp,()=>$('t4').onclick());tg(mute?'🔇':'🔊','소리',mute?'꺼짐':'켜짐',!mute,()=>$('t5').onclick());tg('📋','전황판',sideOn?'펼친 화면에서 보임':'숨김',sideOn,()=>{sideOn=!sideOn;try{localStorage.setItem('cc_side',sideOn?'1':'0')}catch(e){}sideUI()});
  tg('🎨','화질',gqM==='auto'?'자동 (60프레임)':gqM==='a120'?'자동 (120프레임)':GQ[gqL].n,false,()=>$('t0').onclick());mk(G,'📖 <b>안내</b><small>처음부터 다시 보기</small>',()=>{closeOv();tutD={};tutGo(0)});
+ tg('📜','이야기 사건',['끔','보통','자주'][stFreq],stFreq>0,()=>{stFreq=(stFreq+1)%3;try{localStorage.setItem('cc_story',stFreq)}catch(e){}});mk(G,'📖 <b>이야기 책</b><small>선택 · 성향 · 결말 도감</small>',stBook);
  mk(L,'📈 <b>전쟁 돌아보기</b> — 성·병력 그래프와 주요 사건',()=>recap(setMenu));
  mk(L,'🏠 <b>저장하고 처음 화면으로</b> — 나중에 이어하기',()=>{award(false);saveGame();run=false;lastPts=0;lastRes=null;menu('🏰 성 땅따먹기')});
  {let k=0;mk(L,'🔄 <b>새 맵으로 다시 시작</b> — 지금까지 포인트는 적립',e=>{if(!k){k=1;e.currentTarget.innerHTML='⚠️ <b>한 번 더 누르면 새 맵으로 시작합니다</b>';return}closeOv();rsT=TT+3;$('bX').onclick()})}
@@ -2752,7 +3369,7 @@ $('bCmd').onclick=cmdMenu;
 const SAVE='cc_save1';let svT=0;
 function saveGame(){if(!run||!N.length||N.every(n=>n.owner!==0))return false;const nm=new Map(N.map((n,i)=>[n,i])),gm0=new Map(gr.map((g,i)=>[g,i]));
  const enc=(v,top)=>{if(typeof v==='number')return isFinite(v)?Math.round(v*1e3)/1e3:0;if(v===null||v===undefined||typeof v!=='object')return typeof v==='function'?undefined:v;if(!top){if(nm.has(v))return{$n:nm.get(v)};if(gm0.has(v))return{$g:gm0.get(v)};if(v.adj||v.hist)return null}if(Array.isArray(v))return Array.from(v,q=>{const r=enc(q);return r===undefined?null:r});if(Object.getPrototypeOf(v)!==Object.prototype)return undefined;const o={};for(const k in v){if(k[0]==='_'||k==='aimG'||k==='trail')continue;const r=enc(v[k]);if(r!==undefined)o[k]=r}if(v.trail)o.trail=v.trail.slice(0,40).map(p=>({x:Math.round(p.x),y:Math.round(p.y)}));return o};
- const A={gold,ais,al,aexp,aexpPair,rev,dead,capOf,morale,ev,evT,dom,bt2,th,seed,gt,barT,supT,altick,ldrOn,mass,auto,islands,unifyPrompted,stat,items,bldT,regs,misT,era,hegem,pol,polPend,season,shr,wOwn,wHold,facId,tech,techQ,rs,autoUp,AB,coCool,coBase,pactT,coT,coTgt,allyLd,cfg,W,H,Q,MS,ratio,speed,mobEvT,HO,tav,TRU,REL,DCD,HIST,EVL,envT},o={v:1,at:Date.now(),N:N.map(n=>enc(n,1)),gr:gr.map(g=>enc(g,1)),edges:edges.map(e=>enc(e)),NM:NM.slice(),gens:Array.from(gens,l=>(l||[]).map(g=>GEN.indexOf(g))),cam:{x:cam.x,y:cam.y,z:cam.z},S:enc(A,1)};
+ const A={gold,ais,al,aexp,aexpPair,rev,dead,capOf,morale,ev,evT,dom,bt2,th,seed,gt,barT,supT,altick,ldrOn,mass,auto,islands,unifyPrompted,stat,items,bldT,regs,misT,era,hegem,pol,polPend,season,shr,wOwn,wHold,facId,tech,techQ,rs,autoUp,AB,coCool,coBase,pactT,coT,coTgt,allyLd,cfg,W,H,Q,MS,ratio,speed,mobEvT,HO,tav,TRU,REL,DCD,HIST,EVL,envT,ST},o={v:1,at:Date.now(),N:N.map(n=>enc(n,1)),gr:gr.map(g=>enc(g,1)),edges:edges.map(e=>enc(e)),NM:NM.slice(),gens:Array.from(gens,l=>(l||[]).map(g=>GEN.indexOf(g))),cam:{x:cam.x,y:cam.y,z:cam.z},S:enc(A,1)};
  try{localStorage.setItem(SAVE,JSON.stringify(o));return true}catch(e){return false}}
 const dropSave=()=>{try{localStorage.removeItem(SAVE)}catch(e){}};
 function peekSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.v===1&&o.N&&o.N.length?o:null}catch(e){return null}}
@@ -2762,7 +3379,7 @@ function loadGame(){const o=peekSave();if(!o)return false;try{
  Object.assign(cfg,S.cfg);newGameReset();
  ({gold,ais,al,aexp,aexpPair,rev,dead,capOf,morale,ev,evT,dom,bt2,th,seed,gt,barT,supT,altick,ldrOn,mass,auto,islands,unifyPrompted,stat,items,bldT,regs,misT,era,hegem,pol,polPend,season,shr,wOwn,wHold,facId,tech,techQ,rs,autoUp,AB,coCool,coBase,pactT,coT,coTgt,allyLd,W,H,Q,ratio,speed,mobEvT}=S);MS=S.MS||1;
  N=n1;gr=g1.filter(g=>g.to&&g.path);edges=dec(o.edges);o.NM.forEach((q,i)=>{NM[i]=q});gens=o.gens.map(l=>l.map(i=>GEN[i]).filter(Boolean));
- HO=S.HO||[];tav=S.tav||{l:[],t:0};TRU=S.TRU||[];REL=S.REL||[];DCD=S.DCD||[];HIST=S.HIST||[];EVL=S.EVL||[];envT=S.envT||90;pick=null;tutGo(-1);if(HO.length)hrCalc();else hrInit();
+ HO=S.HO||[];tav=S.tav||{l:[],t:0};TRU=S.TRU||[];REL=S.REL||[];DCD=S.DCD||[];HIST=S.HIST||[];EVL=S.EVL||[];envT=S.envT||90;ST=S.ST||Object.assign(stNew(),{org:'이름없는_영웅',nextArc:gt+15});ST.open=0;ST.ev=null;pick=null;tutGo(-1);if(HO.length)hrCalc();else hrInit();
  lastPts=0;resize();calc();renderBG();Object.assign(cam,o.cam);clampCam();$('bR').textContent=Math.round(ratio*100)+'%';$('bS').textContent=speed+'x';return true}catch(e){console.error('load',e);dropSave();return false}}
 function newGameReset(){fx=[];CORP=[];projs=[];clashes=[];battleBars=[];cars=[];sel=drag=null;multiSel=[];dragChain=[];boxSel=null;msg='';msgT=0;mis=null;mobEv=null;draftPend=false;ax=0;facM=[];admT=-999;WARN=[];camT=null}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){saveGame();if(!paused){paused=true;$('bP').textContent='▶'}}});
@@ -2774,7 +3391,7 @@ function body(t){const raw=t-last,dt=Math.min(.05,raw/1000||0);last=t;TT=t/1000;
 if(run){const cr=$('cw').getBoundingClientRect();if(cr.width>50&&cr.height>50&&(Math.abs(cr.width-cw)>2||Math.abs(cr.height-ch)>2))resize()}
  if(pan&&!pan.mv&&!pan.n&&!boxSel&&t-pan.t0>320){boxSel={sx:pan.sx,sy:pan.sy,ex:pan.sx,ey:pan.sy,add:false,n:null};pan=null;if(navigator.vibrate)navigator.vibrate(15)}
  if(drag&&dragS){const m=44;let vx=0,vy=0;if(dragS.x<m)vx=-1;else if(dragS.x>cw-m)vx=1;if(dragS.y<m)vy=-1;else if(dragS.y>ch-m)vy=1;if(vx||vy){cam.x+=vx*420*dt/cam.z;cam.y+=vy*420*dt/cam.z;clampCam();ptrw=toW(dragS.x,dragS.y)}}
- if(run&&!paused)for(let i=0;i<speed;i++)update(dt);
+ if(run&&!paused)for(let i=0;i<speed&&run&&!paused;i++)update(dt);
  if(run){draw();if(t-pt2>150){ui();pt2=t}}
  else if($('mcv')&&$('ov').style.display==='flex'){drawMenuArena(TT)}}
 let facTab=0,mArrows=[],mSparks=[];
@@ -2904,7 +3521,7 @@ function menu(title,m){const ov=$('ov'),oldS=$('gbr')?ov.scrollTop:0;ov.style.di
  const cats=[['전체 군웅',()=>true],['👑 주인공·라이벌',f=>f.heroOnly||f.rival],['⚔️ 무장·정복',f=>!f.heroOnly&&!f.rival&&((f.rb&&f.rb.atk>0)||f.blitz||f.loot>1.25||f.tier>0)],['🛡️ 수성·책략',f=>!f.heroOnly&&!f.rival&&((f.rb&&f.rb.def>0)||f.au||f.rsp||f.hl)],['💰 상단·비기',f=>!f.heroOnly&&!f.rival&&((f.rb&&f.rb.gold>0)||f.gc||f.dragonBlood||f.ambush)]];
  const sealGainTxt=(stat.gotHeroSeal?' · 🎖️영웅패 +'+stat.gotHeroSeal:'')+(stat.gotUnifySeal?' · 👑삼국통일패 +1':'');
  const dispTitle=title==='🏰 성 땅따먹기'?'삼국지 땅따먹기 · 천하삼분':title;
- ov.innerHTML=`<div class="tk-banner"><canvas id="mcv"></canvas><div class="tk-head-body"><div class="tk-sub">🐉 천하삼분 · 영웅들의 난세 🐉</div><h1>${dispTitle}</h1>${m&&lastRes?`<p style="color:#fde047;font-weight:900;font-size:17px;margin-bottom:4px">⭐ 획득 포인트 +${lastPts}${sealGainTxt}</p>`+resHTML(lastRes):''}<p>${m||'천하의 깃발 아래 명성을 떨치고 모든 성을 정복하여 대륙을 통일하십시오!'}</p><div class="tk-stats"><span>🏆 천하통일 <b>${meta.wins||0}</b>회</span><span>⭐ 최고 <b>${Math.round(meta.best||0)}</b>점</span><span>🎖️ 영웅패 <b>${meta.heroSeal||0}</b>개</span><span>👑 삼국통일패 <b>${meta.unifySeal||0}</b>개</span></div></div></div><div id="cont" style="width:100%;max-width:640px"></div><div class="sec-lbl">🗺️ 천하 전장 선택</div><div class="map-grid" id="rm"></div><div class="scroll-box" id="md"></div><div class="sec-lbl">⚔️ 제후 세력 수 & 난이도</div><div class="row" id="ra"></div><div class="row" id="rd"></div><div class="scroll-box" id="dd"></div><div class="sec-lbl" id="flb">🚩 내 세력·군주 선택</div><div class="row" id="ftabs"></div><div id="fd"></div><div class="fac-grid" id="rf"></div><button id="shopb">🧬 수련 성좌 (⭐${Math.round(meta.pts)} · 🎖️${meta.heroSeal||0} · 👑${meta.unifySeal||0})</button><div id="gbr"><button id="glo">${FAC[cfg.fac].i} ${FAC[cfg.fac].n}<small>군주 바꾸기</small></button><button id="go">${m?'⚔️ 다시 출진':'⚔️ 출진'}</button></div>`;
+ ov.innerHTML=`<div class="tk-banner"><canvas id="mcv"></canvas><div class="tk-head-body"><div class="tk-sub">🐉 천하삼분 · 영웅들의 난세 🐉</div><h1>${dispTitle}</h1>${m&&lastRes?`<p style="color:#fde047;font-weight:900;font-size:17px;margin-bottom:4px">⭐ 획득 포인트 +${lastPts}${sealGainTxt}</p>`+resHTML(lastRes):''}<p>${m||'천하의 깃발 아래 명성을 떨치고 모든 성을 정복하여 대륙을 통일하십시오!'}</p><div class="tk-stats"><span>🏆 천하통일 <b>${meta.wins||0}</b>회</span><span>⭐ 최고 <b>${Math.round(meta.best||0)}</b>점</span><span>🎖️ 영웅패 <b>${meta.heroSeal||0}</b>개</span><span>👑 삼국통일패 <b>${meta.unifySeal||0}</b>개</span></div></div></div><div id="cont" style="width:100%;max-width:640px"></div><div class="sec-lbl">🗺️ 천하 전장 선택</div><div class="map-grid" id="rm"></div><div class="scroll-box" id="md"></div><div class="sec-lbl">⚔️ 제후 세력 수 & 난이도</div><div class="row" id="ra"></div><div class="row" id="rd"></div><div class="scroll-box" id="dd"></div><div class="sec-lbl" id="flb">🚩 내 세력·군주 선택</div><div class="row" id="ftabs"></div><div id="fd"></div><div class="fac-grid" id="rf"></div><button id="stbk">📖 결말 도감 ${Object.keys(meta.story||{}).filter(k=>ENDS[k]).length} / ${Object.keys(ENDS).length}</button><button id="shopb">🧬 수련 성좌 (⭐${Math.round(meta.pts)} · 🎖️${meta.heroSeal||0} · 👑${meta.unifySeal||0})</button><div id="gbr"><button id="glo">${FAC[cfg.fac].i} ${FAC[cfg.fac].n}<small>군주 바꾸기</small></button><button id="go">${m?'⚔️ 다시 출진':'⚔️ 출진'}</button></div>`;
  {const sv=run?null:peekSave();if(sv){const c=sv.S.cfg,mp=MAPS[c.map]||MAPS[0],b=document.createElement('button');b.id='goC';b.style.cssText='width:100%;background:linear-gradient(180deg,#0f9f8f,#0f5f58);border:2px solid #5eead4;padding:11px 14px;font-weight:800;font-size:15px';b.innerHTML='▶️ 이어하기<br><small style="font-weight:600;opacity:.92">'+mp.i+' '+mp.n+' · 제후 '+c.ai+'국 · '+Math.floor(sv.S.gt/60)+'분 진행 · 내 성 '+sv.N.filter(n=>n.owner===0).length+'개</small>';b.onclick=()=>{ac();try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}if(loadGame()){ov.style.display='none';run=true;paused=false;$('bP').textContent='⏸';msg='▶️ 저장된 전장에서 이어서 시작!';msgT=2.5}else menu(title,m)};$('cont').appendChild(b)}}
  if(!run&&HIST.length>2&&title!=='🏰 성 땅따먹기'){const b=document.createElement('button');b.style.cssText='width:100%;margin-top:6px;background:linear-gradient(180deg,#2563eb,#1e3a8a);font-weight:800;padding:11px';b.textContent='📈 이번 전쟁 돌아보기 (그래프)';b.onclick=()=>recap(()=>menu(title,m));$('cont').append(b)}
  MAPS.forEach((mp,i)=>{const b=document.createElement('button');b.className='map-card'+(cfg.map===i?' on':'');b.innerHTML=`<div class="mc-top"><span>${mp.i} ${mp.n}</span><span class="mc-tag">${mp.tag}</span></div><div class="mc-han">${MAP_SUB[mp.id]||'천하 전장'}</div>`;b.onclick=()=>{cfg.map=i;menu(title,m)};$('rm').appendChild(b)});
@@ -2919,7 +3536,7 @@ function menu(title,m){const ov=$('ov'),oldS=$('gbr')?ov.scrollTop:0;ov.style.di
   b.innerHTML=`<div class="fc-head"><span>${f.i} ${f.n}</span>${badge}</div><div class="fc-sub">${shortD}</div>`;
   b.onclick=()=>{cfg.fac=i;menu(title,m)};$('rf').appendChild(b)});
  {const cf=FAC[cfg.fac];const roleTag=cf.heroOnly?'<span style="color:#fde047;font-weight:800">[주인공 세력]</span> ':cf.rival?'<span style="color:#fda4af;font-weight:800">[숙명의 라이벌]</span> ':'';$('fd').innerHTML=`<div style="margin-bottom:3px;font-size:13.5px"><b style="color:#ffd34d">${cf.i} ${cf.n}</b> ${roleTag}</div><div style="font-size:12px;color:#f3e5c8">${cf.d}</div>`}
- ov.scrollTop=oldS;$('glo').onclick=()=>$('flb').scrollIntoView({behavior:'smooth',block:'start'});$('shopb').onclick=()=>shop(title,m);$('go').onclick=()=>{ac();try{navigator.wakeLock&&navigator.wakeLock.request('screen')}catch(e){}lastPts=0;lastRes=null;ov.style.display='none';resize();newGame();run=true;paused=false;$('bP').textContent='⏸';if(tutNeed()){tutD={};tutGo(0)}else tutGo(-1)};
+ ov.scrollTop=oldS;$('glo').onclick=()=>$('flb').scrollIntoView({behavior:'smooth',block:'start'});$('shopb').onclick=()=>shop(title,m);$('stbk').onclick=stBook;$('go').onclick=()=>{ac();try{navigator.wakeLock&&navigator.wakeLock.request('screen')}catch(e){}lastPts=0;lastRes=null;ov.style.display='none';resize();newGame();run=true;paused=false;$('bP').textContent='⏸';if(tutNeed()){tutD={};tutGo(0)}else tutGo(-1)};
  requestAnimationFrame(()=>drawMenuArena(TT))}
 resize();menu('🏰 성 땅따먹기');(()=>{const e=document.createElement('span');e.id='sd';e.style.cssText='flex-basis:100%;font-size:12px;font-weight:600';$('hud').appendChild(e)})();requestAnimationFrame(loop);
 </script><script defer src="../../assets/hub/friends.js"></script>
