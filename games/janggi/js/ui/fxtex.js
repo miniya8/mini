@@ -10,12 +10,13 @@ MJ.FxTex = (function () {
   const cols = new Map();
   function rgb(c) { let v = cols.get(c); if (!v) { v = key(c).map(x => Math.min(255, Math.round(x / 36) * 36)); v.k = v.join(); if (cols.size > 200) cols.clear(); cols.set(c, v); } return v; }
   function get(name, col) {
-    if (!atlas) { load(); return null; } const q = rgb(col), k = name + q.k; let c = cache.get(k); if (c) return c;
+    if (!atlas) { load(); return null; } const q = rgb(col), k = name + q.k; let c = cache.get(k); if (c) { cache.delete(k); cache.set(k, c); return c; }
     if (!src) { const s = document.createElement('canvas'); s.width = 512; s.height = 384; src = s.getContext('2d', { willReadFrequently: true }); src.drawImage(atlas, 0, 0); }
     const i = AT[name], im = src.getImageData((i % 4) * N, ((i / 4) | 0) * N, N, N), d = im.data, solid = name === 'puff' || name === 'smoke';
     for (let p = 0; p < d.length; p += 4) { if (!d[p + 3]) continue; const v = d[p] / 255; for (let j = 0; j < 3; j++) d[p + j] = solid ? q[j] * (0.35 + v * 0.75) : v < 0.55 ? q[j] * (0.6 + v * 0.72) : q[j] + (255 - q[j]) * (v - 0.55) / 0.45; }
-    c = document.createElement('canvas'); c.width = c.height = N; c.getContext('2d').putImageData(im, 0, 0); if (cache.size > 90) cache.delete(cache.keys().next().value); cache.set(k, c); return c;
+    c = document.createElement('canvas'); c.width = c.height = N; c.getContext('2d').putImageData(im, 0, 0); if (cache.size > 130) cache.delete(cache.keys().next().value); cache.set(k, c); if (MJ.Warm) MJ.Warm.note('x', name, col); return c;
   }
+  MJ.Warm.reg('x', (n, c) => (get(n, c) ? true : null));
   /* 앞뒤 두 점을 잇는 불똥 꼬리 한 줄 (trace 는 세로 그림) */
   function streak(g, im, x0, y0, x1, y1, w) { const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy); if (l < 0.6) return; const c = dy / l, s = -dx / l; g.save(); g.transform(c, s, -s, c, (x0 + x1) / 2, (y0 + y1) / 2); g.drawImage(im, 40, 0, 48, 128, -w / 2, -l * 0.62, w, l * 1.24); g.restore(); }
   /* 빛으로 더할지: 빛 층이 있는 대국 판에서만 (다른 판은 예전처럼 덮어 그림) */

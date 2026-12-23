@@ -27,19 +27,21 @@ MJ.Ground = (function () {
 
   /* ---------- 바탕 그림 ---------- */
   const N = 256, CELL = { pool: [0, 1], goo: [2, 3], ink: [4, 5], burn: [6, 7], frost: [8, 9], dirt: [10, 10], vein: [11, 11] };
-  let atlas = null, asked = false, src = null; const tex = new Map();
-  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_ground.webp?v=476'); MJ.FxTex.load(); }
+  let atlas = null, asked = false, src = null, pics = null; const PIC = { 'card♠': 0, 'card♥': 1, 'card♦': 2, 'card♣': 3, turf: 4, turf1: 5 }; const tex = new Map();
+  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_ground.webp?v=476'); const i2 = new Image(); i2.onload = () => { pics = i2; ['♠', '♥', '♦', '♣'].forEach(k => sm.delete('card' + k)); sm.delete('turf'); sm.delete('turf1'); }; MJ.Preload.src(i2, 'assets/images/ui/fx_items.webp?v=478'); MJ.FxTex.load(); }
   const hex = c => { const n = parseInt(c.slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
   function base(name, v, col) {
     if (!atlas) { load(); return null; } const i = CELL[name][v & 1], k = i + col; let c = tex.get(k); if (c) { tex.delete(k); tex.set(k, c); return c; }
     if (!src) { const s = document.createElement('canvas'); s.width = 1024; s.height = 768; src = s.getContext('2d', { willReadFrequently: true }); src.drawImage(atlas, 0, 0); }
     const im = src.getImageData((i % 4) * N, ((i / 4) | 0) * N, N, N), d = im.data, q = hex(col); for (let p = 0; p < d.length; p += 4) if (d[p + 3]) { const w = d[p] / 255; for (let j = 0; j < 3; j++) d[p + j] = w < 0.5 ? q[j] * (0.35 + 1.3 * w) : q[j] + (255 - q[j]) * (w - 0.5) * 2; }
-    c = document.createElement('canvas'); c.width = c.height = N; c.getContext('2d').putImageData(im, 0, 0); if (tex.size > 20) tex.delete(tex.keys().next().value); tex.set(k, c); return c;
+    c = document.createElement('canvas'); c.width = c.height = N; c.getContext('2d').putImageData(im, 0, 0); if (tex.size > 32) tex.delete(tex.keys().next().value); tex.set(k, c); MJ.Warm.note('g', name, v & 1, col); return c;
   }
+  MJ.Warm.reg('g', (n, v, c) => (base(n, +v, c) ? true : null));
   /* 작은 소품: 한 번만 그려 둠 */
   const sm = new Map();
   function item(name, col) {
-    const k = name + col; let c = sm.get(k); if (c) return c; c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.translate(32, 32); g.lineJoin = 'round'; if (sm.size > 60) sm.clear(); sm.set(k, c);
+    const k = name + col; let c = sm.get(k); if (c) return c; c = document.createElement('canvas'); if (pics && k in PIC) { c.width = c.height = 96; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(pics, PIC[k] * 128, 0, 128, 128, 0, 0, 96, 96); sm.set(k, c); return c; }   // v4.78 진짜 카드·풀 그림
+    c.width = c.height = 64; const g = c.getContext('2d'); g.translate(32, 32); g.lineJoin = 'round'; if (sm.size > 60) sm.clear(); sm.set(k, c);
     const sh = f => { g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 4; g.shadowOffsetY = 2; f(); g.restore(); };
     if (name === 'bubble') { const r = g.createRadialGradient(-7, -8, 3, 0, 0, 27); r.addColorStop(0, 'rgba(255,255,255,.28)'); r.addColorStop(0.62, 'rgba(190,235,255,.10)'); r.addColorStop(0.86, 'rgba(255,170,240,.38)'); r.addColorStop(0.95, 'rgba(140,240,255,.85)'); r.addColorStop(1, 'rgba(255,255,255,.1)'); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 27, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.ellipse(-10, -13, 7, 3.6, -0.7, 0, TAU); g.fill(); g.beginPath(); g.arc(11, 12, 2.4, 0, TAU); g.fill(); }
     else if (name === 'gear') sh(() => { const r = g.createLinearGradient(-22, -22, 22, 22); r.addColorStop(0, '#ffe9ac'); r.addColorStop(0.5, '#c8902e'); r.addColorStop(1, '#6a4312'); g.fillStyle = r; g.beginPath(); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, R = i % 5 < 2 ? 26 : 20; g.lineTo(Math.cos(a) * R, Math.sin(a) * R); } g.closePath(); g.moveTo(8, 0); g.arc(0, 0, 8, 0, TAU, true); g.fill('evenodd'); g.strokeStyle = 'rgba(70,40,8,.7)'; g.lineWidth = 1.5; g.stroke(); g.strokeStyle = 'rgba(255,240,190,.6)'; g.beginPath(); g.arc(0, 0, 14, 0, TAU); g.stroke(); });
@@ -109,7 +111,7 @@ MJ.Ground = (function () {
     poison(g, e, z, now) { const c = e.c || '#6ad83a'; flat(g, base('goo', e.v, c), e, z * pop(e), e.a * 0.92); glow(g, e.x, e.y, z * 1.1, c, e.a * 0.28); for (let i = 0; i < few(6); i++) { const t = e.age * (0.7 + 0.5 * H(e.s, i)) + H(e.s, i + 9), u = t % 1, p = spot(e, i + (t | 0) * 5, z * 0.55, 19); g.save(); g.globalAlpha = e.a * (u < 0.85 ? 0.85 : (1 - u) * 5); g.fillStyle = 'rgba(220,255,170,.45)'; g.strokeStyle = '#e8ffc8'; g.lineWidth = 1.3; g.beginPath(); g.arc(p[0], p[1], z * 0.09 * u + 1, 0, TAU); g.fill(); g.stroke(); g.restore(); } smokeUp(g, e, z, 3, '#8ad060', 0.5); },
     steam(g, e, z, now) { flat(g, base('pool', e.v, '#a8c4d0'), e, z * 0.75 * pop(e), e.a * 0.65); smokeUp(g, e, z * 1.1, 6, '#f4f6f8', 0.8); },
     dust(g, e, z) { flat(g, base('dirt', 0, e.c || '#b08a5a'), e, z * pop(e), e.a * 0.9); smokeUp(g, e, z, 4, e.c || '#d8c4a4', 0.6 * cl(1.2 - e.u * 1.6, 0, 1)); },
-    turf(g, e, z) { flat(g, base('dirt', 0, '#6a4a2a'), e, z * 0.9 * pop(e), e.a * 0.9); scatter(g, e, z * 0.95, 8, (x, y, i, a, r) => spr(g, item('turf', ''), x, y, z * (0.16 + 0.07 * H(e.s, i)), a, (H(e.s, i + 4) - 0.5) * 1.2)); },
+    turf(g, e, z) { flat(g, base('dirt', 0, '#6a4a2a'), e, z * 0.9 * pop(e), e.a * 0.9); scatter(g, e, z * 0.95, 8, (x, y, i, a, r) => spr(g, item('turf', i & 1 ? '1' : ''), x, y, z * (0.2 + 0.08 * H(e.s, i)), a, (H(e.s, i + 4) - 0.5) * 1.2)); },
     quake(g, e, z, now) { MJ.GFX5.crack(g, e.x, e.y, z * 2.5 * pop(e), e.v, e.rot, e.a * 0.85, cl(1 - e.age / 2.2, 0, 1), e.c || '#ffb060'); flat(g, base('dirt', 0, '#8a7458'), e, z * 0.85 * pop(e), e.a * 0.75); smokeUp(g, e, z, 4, '#c8b8a0', 0.6 * cl(1.1 - e.u * 1.8, 0, 1)); },
     gear(g, e, z, now) { flat(g, base('burn', e.v, '#2a2018'), e, z * 0.8 * pop(e), e.a * 0.6); scatter(g, e, z * 0.85, 8, (x, y, i, a, r) => spr(g, item('gear', ''), x, y, z * (0.13 + 0.12 * H(e.s, i)), a, r + (i % 2 ? 1 : -1) * now / 900)); rise(g, e, z, 4, '#ffd070', now, 0.9); smokeUp(g, e, z, 2, '#f0ece4', 0.5); },
     heart(g, e, z, now) { const c = e.c || '#ff5a8a'; glow(g, e.x, e.y, z * 1.2, c, e.a * 0.3); scatter(g, e, z * 0.95, 8, (x, y, i, a, r) => spr(g, item('heart', i % 2 ? c : '#ffa0c4'), x, y, z * (0.13 + 0.06 * H(e.s, i)), a, (H(e.s, i) - 0.5) * 1.2)); for (let i = 0; i < few(5); i++) { const u = (e.age * 0.4 + H(e.s, i + 30)) % 1, p = spot(e, i, z * 0.7, 61); spr(g, item('heart', c), p[0] + Math.sin(u * 6 + i) * z * 0.1, p[1] - u * z * 1.1, z * 0.12, Math.sin(u * Math.PI) * e.a, Math.sin(u * 6) * 0.3); } },

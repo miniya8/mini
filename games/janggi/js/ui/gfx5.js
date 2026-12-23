@@ -16,7 +16,7 @@ MJ.GFX5 = (function () {
   /* ---------- 그림 묶음: [x, y, 칸 너비, 칸 높이, 칸 수, 줄 수] ---------- */
   const AT = { slash0: [0, 0, 192, 192, 8, 1], slash1: [0, 192, 192, 192, 8, 1], ring: [0, 384, 192, 192, 8, 1], deep: [0, 576, 192, 192, 4, 1], hot: [768, 576, 192, 192, 4, 1], water: [0, 768, 128, 160, 8, 2], ice: [0, 1088, 160, 160, 8, 1], bolt: [0, 1248, 256, 64, 6, 1],
     petal: [1024, 768, 64, 64, 8, 1], feather: [1024, 832, 64, 64, 8, 1], leaf: [1024, 896, 64, 64, 8, 1], stone: [1024, 960, 64, 64, 8, 1], glass: [1024, 1024, 64, 64, 8, 1] };
-  let atlas = null, asked = false; const tints = new Map(), CAP = MJ.LITE && (navigator.deviceMemory || 4) < 8 ? 26 : 48;
+  let atlas = null, asked = false; const tints = new Map(), CAP = MJ.LITE && (navigator.deviceMemory || 4) < 8 ? 30 : 64;
   function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_pack5.webp?v=477'); }
   const cols = new Map();
   function rgb(c) {   // 비슷한 색은 묶음 (색마다 새 그림을 만들지 않게)
@@ -37,7 +37,7 @@ MJ.GFX5 = (function () {
     else {
       const L = new Uint8Array(768), stone = name === 'stone';
       for (let i = 0; i < 256; i++) { const v = i / 255; for (let k = 0; k < 3; k++) { const q = C ? C[k] : [255, 236, 205][k]; L[i * 3 + k] = !C ? (v < 0.3 ? [26, 15, 9][k] * (0.6 + v * 2) : q * v) : stone ? Math.min(255, q * (0.25 + v * 1.05)) : v < 0.5 ? q * (0.22 + v * 1.56) : q + (255 - q) * (v - 0.5) * 2; } }
-      const c = mk(w, h); e = { c, g: c.getContext('2d'), L, done: new Uint8Array(n) }; tints.set(key, e); if (tints.size > CAP) tints.delete(tints.keys().next().value);
+      const c = mk(w, h); e = { c, g: c.getContext('2d'), L, done: new Uint8Array(n) }; tints.set(key, e); if (MJ.Warm) MJ.Warm.note('v', name, col || ''); if (tints.size > CAP) tints.delete(tints.keys().next().value);
     }
     const S = gray(name, w, h).data, B = boxOf(name);
     for (let f = only == null ? 0 : only, end = only == null ? n : only + 1; f < end; f++) {
@@ -47,6 +47,8 @@ MJ.GFX5 = (function () {
     }
     return e.c;
   }
+  const job = (n, c) => { let i = 0, k = AT[n][4] * AT[n][5]; return () => (atlas ? (tint(n, c, i), ++i < k ? 'more' : true) : null); };   // 한 번에 한 칸씩
+  { const J = new Map(); MJ.Warm.reg('v', (n, c) => { if (!AT[n]) return true; const k = n + c; let j = J.get(k); if (!j) J.set(k, j = job(n, c)); const r = j(); if (r === true) J.delete(k); return r; }); }
   const cellOf = (name, col, f) => { const a = AT[name]; f = Math.max(0, Math.min(a[4] * a[5] - 1, f | 0)); const c = tint(name, col, f); return c ? [c, (f % a[4]) * a[2], ((f / a[4]) | 0) * a[3], a[2], a[3], boxOf(name)[f]] : null; };
   const ready = () => !!atlas && on();
 
@@ -173,10 +175,10 @@ MJ.GFX5 = (function () {
   }
   /* 대국 시작 뒤 한가할 때: 두 진영이 쓸 색을 미리 물들임 */
   function prepare(rd) {
-    load(); const jobs = [], L = (rd.state || {}).loadout || MJ.Store.get().loadout || {}, add = (n, c) => jobs.push(() => tint(n, c)); add('deep', ''); add('hot', '#ffa040'); add('ring', '#ffffff'); add('stone', '#d8b480');
+    load(); const jobs = [], L = (rd.state || {}).loadout || MJ.Store.get().loadout || {}, add = (n, c) => jobs.push(job(n, c)); add('deep', ''); add('hot', '#ffa040'); add('ring', '#ffffff'); add('stone', '#d8b480');
     ['cho', 'han'].forEach(s => { const au = (MJ.CONFIG.sides[s] || {}).aura; ['slash0', 'slash1', 'ring', 'bolt'].forEach(n => add(n, au)); const sk = (L.skins || {})[s] || {}; Object.keys(sk).forEach(t => { const e = elOf(sk[t], t); if (e === 'water') { add('water', '#48a8f0'); add('water', '#6cc0fc'); } if (e === 'ice') { add('ice', '#90d8fc'); add('glass', '#b4e6ff'); } }); });
     if (MJ.UnitFX && MJ.UnitFX.colOf) ['cho', 'han'].forEach(s => ['R', 'C', 'H', 'E', 'A', 'P', 'K'].forEach(t => { try { add('ring', MJ.UnitFX.colOf(L, s, t)); } catch (e) {} }));   // v4.68 기물마다 쓰는 색도 미리
-    const go = () => { const f = jobs.shift(); if (!f) return; if (!atlas) { jobs.unshift(f); if (go.n = (go.n || 0) + 1, go.n > 60) return; setTimeout(go, 400); return; } try { f(); } catch (e) {} setTimeout(go, 70); }; setTimeout(go, 2600);
+    jobs.forEach(MJ.Warm.push);
   }
   const busy = rd => { const S = states.get(rd); return !!(S && (S.fx.length || S.bits.length || S.ch.length || (S.dis && S.dis.length))); };
   function reset(rd) { const S = states.get(rd); if (S) { S.fx.length = S.bits.length = S.ch.length = 0; S.dis = []; } }

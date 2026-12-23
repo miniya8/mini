@@ -450,10 +450,10 @@ MJ.Renderer = function (canvas, opt) {
     }
     return c;
   }
-  let backC = null, backR = 0;
+  const backs = new Map();   // v4.78 크기마다 한 장 (한 크기만 기억해서 기물을 그릴 때마다 다시 만들던 것)
   function backImg(R) {
-    if (backC && backR === Math.round(R * hd)) return backC;
-    backR = Math.round(R * hd); const S2 = R * 3; backC = document.createElement('canvas');
+    const key = Math.round(R * hd); let backC = backs.get(key); if (backC) return backC;
+    const S2 = R * 3; backC = document.createElement('canvas'); if (backs.size > 12) backs.clear(); backs.set(key, backC);
     backC.width = backC.height = Math.ceil(S2 * hd);
     const t = backC.getContext('2d'); t.setTransform(hd, 0, 0, hd, 0, 0);
     const gr = t.createRadialGradient(S2 / 2, S2 / 2, R * 0.6, S2 / 2, S2 / 2, R * 1.5);
@@ -1061,6 +1061,7 @@ MJ.Renderer = function (canvas, opt) {
   this.animateMove = function (m, piece, cb) {
     cb = typeof cb === 'function' ? { done: cb } : Object.assign({}, cb);
     ['arrive', 'impact'].forEach(k => { const f = cb[k]; cb[k] = () => { if (MJ.BoardFX) MJ.BoardFX.hit(self, m.to, k === 'impact' ? 'cap' : 'land', piece.s, cell); f && f(); }; });   // v4.44.1 장기판 효과는 실제 도착·타격 순간에
+    if (canvas.id === 'gameCanvas') { const sk = skinFor(piece); MJ.Warm.by(sk && sk.id); }
     hiddenIdx.add(m.to);
     run((function* () {
       const A = actor(piece, m.from);
@@ -1601,6 +1602,7 @@ MJ.Renderer = function (canvas, opt) {
   }
   /* v4.53.1 VS 장면이 판을 완전히 덮는 동안: 판을 몇 장 그려 준비만 해 두고 쉼 (안 보이는 판을 계속 그리느라 시작이 끊기던 것) */
   let held = false, heldN = 0;
+  this.calm = () => held || !(self.big || intro);   // v4.78 미리 준비하기 좋은 때
   this.hold = v => { held = !!v; heldN = 0; };
   this.holdReady = () => heldN >= 3 && !bgDirty;
   function seasonGlow(S, now) {
