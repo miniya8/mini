@@ -8,7 +8,7 @@
   'use strict';
   if (window.SeminiFriends || !document.currentScript) return;
   const DIR = new URL('.', document.currentScript.src).href, SITE = new URL('../../', DIR).href;
-  const BROKERS = window.FESTIVAL_BROKERS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const BROKERS = window.FESTIVAL_BROKERS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'] /* 한 곳이 막혀도 이어지도록 세 곳에 함께 연결 */;
   const T = 'semini-festival/miniya8-mini/live-v1/';
   const CHARS = ['rabbit', 'bear', 'cat', 'dog', 'penguin', 'fox', 'panda', 'tiger', 'dragon', 'pig'];
   // room : 방 번호로 바로 들어가는 주소를 만드는 법 (없으면 게임 화면으로만 이동)
@@ -32,7 +32,7 @@
   const gameUrl = (g, r) => SITE + GAMES[g].path + (r && GAMES[g].room ? GAMES[g].room(r) : '');
 
   const me = { n: '', c: '' };
-  function readMe() { me.n = txt(ls.get('jg_permanent_nickname'), 14) || '손님'; const c = ls.get('semini_hub_char'); let h = 0; for (const x of pid) h = (h * 31 + x.charCodeAt(0)) >>> 0; me.c = CHARS.includes(c) ? c : CHARS[h % CHARS.length]; }
+  function readMe() { me.n = txt(ls.get('jg_permanent_nickname'), 14) || '손님'; const c = ls.get('semini_hub_char') || ls.get('semini_hub_char0'); let h = 0; for (const x of pid) h = (h * 31 + x.charCodeAt(0)) >>> 0; me.c = CHARS.includes(c) ? c : CHARS[h % CHARS.length]; }
   readMe();
 
   /* ---------- 방 번호 알아내기 (게임이 방을 열고 기다리는 중일 때만) ---------- */
@@ -61,6 +61,9 @@
   const beat = () => pub('p/' + pid, { p: pid, s: SID, n: me.n, c: me.c, g: here, r: room, v: document.hidden ? 0 : 1 });
   const profile = away => { if (ls.get('semini_hub_char') || ls.get('jg_nick_is_custom') === 'true') pub('f/' + pid, { p: pid, n: me.n, c: me.c, t: Date.now(), ...away }, true); };
   const online = () => clients.some(c => c.connected);
+  let bootAt = 0, failed = false;
+  const state = () => online() ? 'on' : failed || (bootAt && Date.now() - bootAt > 14000) ? 'off' : 'wait';
+  const retry = () => { bootAt = Date.now(); failed = false; if (clients.length) clients.forEach(c => { if (!c.connected) try { c.reconnect(); } catch (e) {} }); else boot(); emit(); setTimeout(emit, 14200); };
   function list() {
     const out = {}, now = Date.now();
     Object.values(known).forEach(k => { if (k.n !== me.n && now - k.t < 30 * 864e5 && (!out[k.n] || out[k.n].t < k.t)) out[k.n] = k.u > now ? { n: k.n, c: k.c, t: k.t, on: true, g: 'pinball', r: '', v: 1 } : { n: k.n, c: k.c, t: k.t, on: false }; });
@@ -85,7 +88,8 @@
     live.forEach((l, k) => { if (now - l.at > 42000) { live.delete(k); ch = true; } }); if (ch) emit();
   }, 3000);
   setInterval(() => { if (!document.hidden) beat(); }, 15000);
-  document.addEventListener('visibilitychange', beat);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && clients.length && !online()) retry(); else beat(); }); // 폰을 켰을 때 끊겨 있으면 바로 다시 연결
+  window.addEventListener('online', () => { if (bootAt && !online()) retry(); });
   window.addEventListener('pagehide', () => { if (!stay) pub('p/' + pid, { p: pid, s: SID, bye: 1 }); });
   window.addEventListener('storage', () => { const a = me.n + me.c; readMe(); if (a !== me.n + me.c) { beat(); emit(); } });
   if (here !== 'hub' && GAMES[here].room) setInterval(() => {
@@ -103,6 +107,7 @@
   }
   function onCall(o) {
     const n = txt(o.n, 14); if (o.p === pid || n === me.n || !GAMES[o.g] || !n || (o.to && o.to !== me.n)) return;
+    if (root && root.getElementById('a').firstChild) { banner(`${n}님도 ${GAMES[o.g].short} 한판을 신청했어요`); return; }
     const G = GAMES[o.g], reply = ok => pub('a', { i: o.i, p: pid, n: me.n, c: me.c, ok: ok ? 1 : 0 });
     horn(); try { navigator.vibrate && navigator.vibrate([120, 60, 120, 60, 260]); } catch (e) {}
     alertBox({
@@ -128,7 +133,22 @@
   }
   function go(u) { const same = u.split('#')[0] === location.href.split('#')[0]; location.href = u; if (same) setTimeout(() => location.reload(), 50); }
   function tryHost() { const h = ss.get('semini_friend_host'); if (!h || h.g !== here || Date.now() - h.t > 6e5) return; const made = openRoom(); banner(made ? `${h.to.join(', ')}님과 할 방을 여는 중이에요` : here === 'score' ? '점수방을 열면 친구에게 바로 알려줘요' : '방을 만들면 친구에게 바로 알려줘요', 7000); }
+  if (here === 'janggi') window.addEventListener('load', () => { // 커스텀 장기 닉네임이 처음 이름 그대로면 메인에서 정한 닉네임으로 맞춤
+    try { const P = MJ.Store.get().profile; if (/^장기왕\d{4}$/.test(P.nick) && ls.get('jg_nick_is_custom') === 'true' && me.n !== '손님') { P.nick = me.n.slice(0, 12); MJ.Store.save(); MJ.UI.refreshMenu(); } } catch (e) {}
+  });
   if (here !== 'hub') { const h = ss.get('semini_friend_host'); if (h && h.g === here) { if (GAMES[here].room) setTimeout(tryHost, here === 'janggi' ? 3500 : 2500); else ss.set('semini_friend_host', null); } }
+
+  /* ---------- 콕 찌르기 (쉬는 친구에게 남겨 두면 다음에 들어왔을 때 보임) + 한마디 외치기 ---------- */
+  const SAY = ['안녕!', '한판 할 사람?', 'ㅋㅋㅋㅋ', '축하해!', '잠깐만!', '또 봐!'], says = {};
+  let pokes = [], pokeT = 0;
+  function said(n, t) { says[n] = { t, at: Date.now() }; emit(); setTimeout(emit, 5100); if (API.onsay) API.onsay(n, t); }
+  function say(k) { if (!SAY[k]) return; pub('e', { i: rid(), p: pid, n: me.n, k }); said(me.n, SAY[k]); return online(); }
+  function poke(name) { const i = rid(); let hit = 0; Object.entries(known).forEach(([p, v]) => { if (v.n === name) { hit++; pub('k/' + p + '/' + pid, { i, n: me.n, c: me.c, t: Date.now() }, true); } }); return online() && hit > 0; }
+  function onPoke(o, clear) {
+    if (here !== 'hub') return; // 게임 중에는 그대로 두었다가 메인 화면에서 알려줌
+    const n = txt(o.n, 14); clear(); if (!n || !once('k' + o.i) || typeof o.t !== 'number' || Date.now() - o.t > 14 * 864e5 || pokes.some(x => x.n === n)) return;
+    pokes.push({ n, c: o.c, t: o.t }); clearTimeout(pokeT); pokeT = setTimeout(() => { const L = pokes; pokes = []; if (API.onpoke) API.onpoke(L); }, 1500);
+  }
 
   /* ---------- 알림 창 (게임 화면과 섞이지 않게 따로 그림) ---------- */
   let root = null, boxTimer = 0;
@@ -141,7 +161,7 @@
       *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
       .veil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,4,30,.66);pointer-events:auto;font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
       .box{position:relative;width:min(100%,360px);margin-top:70px;padding:78px 20px 20px;border-radius:24px;border:5px solid transparent;text-align:center;color:#fff6d8;background:radial-gradient(110% 130% at 50% 0,#c01238,#5c0520 72%) padding-box,linear-gradient(180deg,#fff0b8,#f3bd4e 22%,#a8620f 52%,#e9ab3b 74%,#7c4207) border-box;box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 70px rgba(255,170,60,.45);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-      .box img{position:absolute;left:50%;top:-88px;width:124px;margin-left:-62px;animation:hop .7s ease-in-out infinite alternate;filter:drop-shadow(0 8px 8px rgba(0,0,0,.5))}
+      .box img{position:absolute;left:50%;top:-92px;width:98px;margin-left:-49px;animation:hop .7s ease-in-out infinite alternate;filter:drop-shadow(0 8px 8px rgba(0,0,0,.5))}
       h3{margin:0;font-size:25px;font-weight:400;line-height:1.25;text-shadow:0 2px 0 #4a0010;word-break:keep-all}
       p{margin:6px 0 0;font-size:18px;color:#ffd43b}.q{color:#fff;font-size:17px}.nt{font-size:14px;color:#ffd9c8}
       .row{display:flex;gap:9px;margin-top:18px}button{flex:1;min-height:52px;padding:10px 8px 7px;border-radius:14px;border:2px solid #fff0b8;font:inherit;font-size:18px;cursor:pointer;color:#ffe9d8;background:#3d0418}
@@ -180,6 +200,7 @@
   /* ---------- 서버 연결 ---------- */
   const once = i => { if (typeof i !== 'string' || seenId.has(i)) return false; seenId.add(i); if (seenId.size > 400) seenId.clear(); return true; };
   function connect() {
+    if (clients.length) return;
     BROKERS.forEach(url => {
       let c; try { c = mqtt.connect(url, { clientId: 'semini_' + rid(), clean: true, connectTimeout: 7000, reconnectPeriod: 8000, keepalive: 25, will: { topic: T + 'p/' + pid, payload: JSON.stringify({ p: pid, s: SID, bye: 1 }), qos: 0, retain: false } }); } catch (e) { return; }
       clients.push(c);
@@ -187,20 +208,23 @@
       c.on('close', emit); c.on('error', () => {});
       c.on('message', (topic, buf) => {
         if (!topic.startsWith(T) || !buf.length || buf.length > 700) return; let o; try { o = JSON.parse(buf.toString()); } catch (e) { return; } if (!o || typeof o !== 'object') return;
-        const k = topic.slice(T.length).split('/')[0];
+        const part = topic.slice(T.length).split('/'), k = part[0];
         if (k === 'p') onPresence(o); else if (k === 'f') onProfile(o); else if (k === 'q') { if (o.p !== pid) setTimeout(beat, Math.random() * 600); }
         else if (k === 'c') { if (once('c' + o.i)) onCall(o); } else if (k === 'a') { if (once('a' + o.i + o.p)) onAnswer(o); } else if (k === 'o') onOpen(o);
+        else if (k === 'k') { if (part[1] === pid) onPoke(o, () => c.publish(topic, '', { qos: 1, retain: true })); }
+        else if (k === 'e') { if (o.p !== pid && once('e' + o.i) && SAY[o.k]) { const n = txt(o.n, 14); if (n) said(n, SAY[o.k]); } }
         else if (k === 'x') { if (o.p !== pid && once('x' + o.i)) API.oncheer && API.oncheer(o); }
       });
       hooks.forEach(f => f(c));
     });
   }
   function boot() {
+    bootAt = Date.now(); setTimeout(emit, 14200);
     if (window.mqtt && window.mqtt.connect) return connect();
-    const s = document.createElement('script'); s.src = DIR + 'mqtt.min.js'; s.onload = connect; s.onerror = emit; document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = DIR + 'mqtt.min.js'; s.onload = connect; s.onerror = () => { s.remove(); failed = true; emit(); }; document.head.appendChild(s);
   }
   const API = window.SeminiFriends = {
-    GAMES, CHARS, me, pic, list, call, online, gameUrl, go, banner,
+    GAMES, CHARS, SAY, SITE, me, pic, list, call, online, state, retry, say, poke, alertBox, says, onsay: null, onpoke: null, gameUrl, go, banner,
     on(f) { subs.push(f); }, hook(f) { hooks.push(f); clients.forEach(f); },
     update() { readMe(); beat(); profile(); emit(); },
     leaveFor(g) { stay = 1; pub('p/' + pid, { p: pid, s: SID, n: me.n, c: me.c, g, v: 1, stay: 1200 }); profile({ u: Date.now() + 12e5 }); }, // 다른 사이트로 가는 게임(핀볼)은 20분 동안 하는 중으로 표시
