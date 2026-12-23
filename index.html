@@ -1449,7 +1449,7 @@
         let lastCall = 0;
         function challenge(to) {
           const inp = el('input'); inp.maxLength = 30; inp.placeholder = '한마디 덧붙이기 (안 써도 돼요)'; const g = el('div', 'game-pick');
-          Object.entries(F.GAMES).forEach(([k, G]) => {
+          Object.entries(F.GAMES).forEach(([k, G]) => { if (G.solo) return;
             const b = el('button', '', G.name); if (G.room) b.append(el('small', '', '방까지 자동 연결'));
             b.onclick = () => {
               if (Date.now() - lastCall < 5000) { showToast('조금만 있다가 다시 신청해주세요'); return; }
