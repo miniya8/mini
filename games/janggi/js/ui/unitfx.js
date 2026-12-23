@@ -108,7 +108,7 @@ MJ.UnitFX = (function () {
 /* 장기판 둘레 소품: 입체로 계산해 둔 그림(env_props.webp, 30종)을 판 바깥 빈 곳에 '배경 그림을 만들 때 한 번만' 그려 넣음.
    매번 그리는 것은 등불·김·반짝임 몇 개뿐 (배경 효과 층에서 초당 약 20번) → 대국 속도에 거의 영향 없음 */
 MJ.EnvProps = (function () {
-  const N = 256, W0 = 6; let im = null, asked = false; const posOf = new WeakMap();
+  const N = 320, W0 = 6; let im = null, asked = false; const posOf = new WeakMap();
   const P = { cup: 0, lantern: 1, pine: 2, rock: 3, candle: 4, incense: 5, drum: 6, ink: 7, crystal: 8, snowpine: 9, lotus: 10, chest: 11, gear: 12, holo: 13, mush: 14, bamboo: 15, blossom: 16, maple: 17, lamp: 18, lava: 19, coral: 20, dish: 21, balls: 22, ammon: 23, books: 24, jars: 25, pencils: 26, stick: 27, cloud: 28, fire: 29 };
   /* 판마다: 왼쪽 위 · 오른쪽 위 · 왼쪽 아래 · 오른쪽 아래 · (자리가 넓으면) 가운데 위 · 가운데 아래 · 옆 */
   const SET = {
@@ -121,7 +121,7 @@ MJ.EnvProps = (function () {
     sketchbook: 'pencils cup books pencils ink pencils books', arcade: 'stick holo balls stick lamp cup stick', billiard: 'balls cup candle balls books cup lamp', fossil: 'ammon rock books ammon fire rock lantern',
   };
   const on = () => MJ.Store.get().settings.envProps !== false;
-  function load() { if (asked) return; asked = true; const i = new Image(); i.onload = () => { im = i; try { const r = MJ.Game.rd(); if (r) r.invalidate(); } catch (e) {} }; MJ.Preload.src(i, 'assets/images/ui/env_props.webp?v=463'); }
+  function load() { if (asked) return; asked = true; const i = new Image(); i.onload = () => { im = i; try { const r = MJ.Game.rd(); if (r) r.invalidate(); } catch (e) {} }; MJ.Preload.src(i, 'assets/images/ui/env_props.webp?v=477'); }
   /* renderer buildBg 가 부름. box = 격자 바깥 네 줄의 위치 */
   function bake(rd, b, W, H, cell, id) {
     posOf.delete(rd); if (!on()) return; load(); if (!im) return;
@@ -139,12 +139,13 @@ MJ.EnvProps = (function () {
     out.sort((p, q) => p.y - q.y).forEach(p => { b.drawImage(im, (p.k % W0) * N, ((p.k / W0) | 0) * N, N, N, p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }); b.restore(); posOf.set(rd, out);
   }
   /* 살아 있는 부분만 조금 */
-  const LIVE = { 1: ['#ffb84a', 0, -0.03, 0.34], 4: ['#ffb040', 0.0, -0.2, 0.42], 18: ['#ff7a3a', 0, -0.06, 0.5], 29: ['#ff9030', 0, -0.17, 0.55], 19: ['#ff5a10', 0, 0.04, 0.45], 13: ['#38e0ff', 0, -0.05, 0.42], 8: ['#7ad0ff', 0, -0.05, 0.36], 27: ['#c070ff', 0, 0, 0.3] };
+  const LIVE = { 1: ['#ffb84a', 0, 0.02, 0.3], 4: ['#ffc060', 0.03, -0.3, 0.42], 18: ['#ff9a3a', 0, 0.1, 0.34], 29: ['#ff9030', 0, 0.06, 0.6], 19: ['#ff5a10', 0, 0.04, 0.45], 13: ['#38e0ff', 0, -0.05, 0.42], 8: ['#7ad0ff', 0, -0.05, 0.36] };
   function amb(rd, g, now, cell) {
     const A = posOf.get(rd); if (!A || !A.length || MJ.Perf.level() > 1) return; const t = now / 1000; g.save();
     for (let i = 0; i < A.length; i++) {
       const p = A[i], q = LIVE[p.k], s = p.s;
       if (q) { const fl = p.k === 4 || p.k === 29 || p.k === 1 ? 0.72 + 0.16 * Math.sin(t * 9 + i * 2) + 0.12 * Math.sin(t * 23 + i) : 0.7 + 0.3 * Math.sin(t * 1.7 + i * 1.3), r = s * q[3] * (0.92 + fl * 0.1); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.42 * fl; g.drawImage(MJ.glowSprite(q[0]), p.x + q[1] * s - r, p.y + q[2] * s - r, r * 2, r * 2); }
+      if (p.k === 29) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.95; for (let j = 0; j < 3; j++) MJ.GFX4.drawFlame(g, null, j * 0.31, now, p.x + [-0.09, 0.09, 0][j] * s, p.y + [0.09, 0.09, 0.13][j] * s, s * [0.11, 0.1, 0.15][j]); }   // v4.77 돌화덕에 진짜 불
       if (p.k === 0 || p.k === 5) { g.globalCompositeOperation = 'source-over'; for (let j = 0; j < 3; j++) { const u = (t * 0.32 + j / 3 + i * 0.21) % 1, r = s * (0.05 + u * 0.09); g.globalAlpha = Math.sin(u * Math.PI) * 0.3; g.drawImage(MJ.glowSprite('#ffffff'), p.x - s * 0.02 + Math.sin(u * 5 + j * 2) * s * 0.035 - r, p.y - s * (p.k ? 0.22 : 0.1) - u * s * 0.32 - r, r * 2, r * 2); } }
       else if (p.k === 8 || p.k === 11 || p.k === 10) { const u = (t * 0.45 + i * 0.37) % 1, a = Math.sin(Math.min(1, u * 2.2) * Math.PI); if (a > 0.05) { const h = Math.floor(t * 0.45 + i * 0.37) * 2.4, x = p.x + Math.cos(h) * s * 0.16, y = p.y + Math.sin(h) * s * 0.13, l = s * 0.09 * a; g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1, s * 0.012); g.beginPath(); g.moveTo(x - l, y); g.lineTo(x + l, y); g.moveTo(x, y - l); g.lineTo(x, y + l); g.stroke(); } }
     } g.restore();

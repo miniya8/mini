@@ -17,7 +17,7 @@ MJ.GFX5 = (function () {
   const AT = { slash0: [0, 0, 192, 192, 8, 1], slash1: [0, 192, 192, 192, 8, 1], ring: [0, 384, 192, 192, 8, 1], deep: [0, 576, 192, 192, 4, 1], hot: [768, 576, 192, 192, 4, 1], water: [0, 768, 128, 160, 8, 2], ice: [0, 1088, 160, 160, 8, 1], bolt: [0, 1248, 256, 64, 6, 1],
     petal: [1024, 768, 64, 64, 8, 1], feather: [1024, 832, 64, 64, 8, 1], leaf: [1024, 896, 64, 64, 8, 1], stone: [1024, 960, 64, 64, 8, 1], glass: [1024, 1024, 64, 64, 8, 1] };
   let atlas = null, asked = false; const tints = new Map(), CAP = MJ.LITE && (navigator.deviceMemory || 4) < 8 ? 26 : 48;
-  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_pack5.webp?v=475'); }
+  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_pack5.webp?v=477'); }
   const cols = new Map();
   function rgb(c) {   // 비슷한 색은 묶음 (색마다 새 그림을 만들지 않게)
     let v = cols.get(c); if (v) return v; let a; if (c && c[0] === '#') { const h = c.length < 7 ? c.slice(1).replace(/./g, '$&$&') : c.slice(1, 7), n = parseInt(h, 16); a = [n >> 16 & 255, n >> 8 & 255, n & 255]; } else { const m = /(\d+)\D+(\d+)\D+(\d+)/.exec(c || ''); a = m ? [+m[1], +m[2], +m[3]] : [255, 220, 150]; }

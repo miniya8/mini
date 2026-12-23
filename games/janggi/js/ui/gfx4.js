@@ -16,12 +16,12 @@ MJ.GFX4 = (function () {
   const lru = (m, n) => { if (m.size > n) m.delete(m.keys().next().value); };
 
   /* ---------- 구운 그림 ---------- */
-  const A = { boom: { src: 'fx_boom', w: 160, h: 160, cols: 8, n: 32, im: null }, smoke: { src: 'fx_smoke', w: 112, h: 112, cols: 8, n: 32, im: null }, flame: { src: 'fx_flame', w: 64, h: 96, cols: 8, n: 16, im: null } };
+  const A = { boom: { src: 'fx_boom', w: 160, h: 160, cols: 8, n: 32, im: null }, smoke: { src: 'fx_smoke', w: 112, h: 112, cols: 8, n: 32, im: null }, flame: { src: 'fx_flame', w: 128, h: 192, cols: 8, n: 16, im: null } };
   let asked = false;
   function load() {
     if (asked) return; asked = true;
     Object.values(A).forEach(a => { const im = new Image(); im.onload = () => { if (!window.createImageBitmap) { a.im = im; return; } if (a.src !== 'fx_flame') setTimeout(() => { try { a.bb = MJ.Cells.scan(im, a.w, a.h, a.cols, 8); } catch (e) {} }, a.src === 'fx_boom' ? 900 : 500);   // v4.70
-      createImageBitmap(im).then(b => { a.im = b; }, () => { a.im = im; }); }; MJ.Preload.src(im, 'assets/images/ui/' + a.src + '.webp?v=457'); });
+      createImageBitmap(im).then(b => { a.im = b; }, () => { a.im = im; }); }; MJ.Preload.src(im, 'assets/images/ui/' + a.src + '.webp?v=477'); });
   }
   /* 색 입힌 연기: 12칸 띠로 만들어 둠 (색·모양마다 한 번) */
   const SN = 12, SP = 80, smokes = new Map();
@@ -56,7 +56,7 @@ MJ.GFX4 = (function () {
     const go = () => { const j = jobs.shift(); if (!j) return; try { j(); } catch (e) {} setTimeout(go, 90); }; setTimeout(go, 3500);
   }
   const warm = c => { const n = parseInt(c.slice(1, 7), 16), r = n >> 16, b = n & 255, g = (n >> 8) & 255; return r > 200 && b < 110 && g < 215; };
-  function drawFlame(g, col, ph, now, x, y, s) { const im = A.flame.im; if (!im) return false; const t = col && col[0] === '#' && !warm(col) ? tinted(A.flame, col, 2) : im, f = ((now / 55 + ph * 16) | 0) & 15; g.drawImage(t, (f & 7) * 64, (f >> 3) * 96, 64, 96, x - s, y - s * 2.1, s * 2, s * 3); return true; }
+  function drawFlame(g, col, ph, now, x, y, s) { const im = A.flame.im; if (!im) return false; const t = col && col[0] === '#' && !warm(col) ? tinted(A.flame, col, 2) : im, f = ((now / 55 + ph * 16) | 0) & 15; g.drawImage(t, (f & 7) * 128, (f >> 3) * 192, 128, 192, x - s * 1.15, y - s * 2.1, s * 2.3, s * 3); return true; }
 
   /* ---------- 1) 타격 → 폭발·연기 ---------- */
   const FIRE = new Set([undefined, 'flame', 'gears', 'ball', 'cards', 'notes']);

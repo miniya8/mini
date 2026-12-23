@@ -5,7 +5,7 @@
  * ========================================================= */
 MJ.FxTex = (function () {
   const N = 128, AT = { star: 0, flare: 1, trace: 2, puff: 3, arc0: 4, arc1: 5, scorch: 6, twirl: 7, flame: 8, spark: 9, light: 10, smoke: 11 }; let atlas = null, asked = false, src = null; const cache = new Map();
-  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_tex.webp?v=475'); }
+  function load() { if (asked) return; asked = true; const im = new Image(); im.onload = () => { atlas = im; }; MJ.Preload.src(im, 'assets/images/ui/fx_tex.webp?v=477'); }
   const key = c => { const m = /^#([0-9a-f]{3,8})/i.exec(c || ''); if (m) { const h = m[1].length < 6 ? m[1].slice(0, 3).replace(/./g, '$&$&') : m[1].slice(0, 6), n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; } const q = /(\d+)\D+(\d+)\D+(\d+)/.exec(c || ''); return q ? [+q[1], +q[2], +q[3]] : [255, 215, 130]; };
   const cols = new Map();
   function rgb(c) { let v = cols.get(c); if (!v) { v = key(c).map(x => Math.min(255, Math.round(x / 36) * 36)); v.k = v.join(); if (cols.size > 200) cols.clear(); cols.set(c, v); } return v; }
