@@ -1,0 +1,139 @@
+/* battle.js — 전투 진행: 시작, 공격 해결, 필드 스킬, 턴 */
+'use strict';
+/* ---------- 시작 ---------- */
+function startBattle(S, picks, resume, plan) {
+  for (const k in LK) delete LK[k]; Art.clear(); FX.length = FT.length = 0; FV.clear();
+  if (resume) { B = { ...resume, S }; }
+  else {
+    B = { S, sid: S.id, tower: S.tower || 0, map: [...S.map], units: [], uid: 1, turn: 1, side: 0, wx: S.wx, wind: pick([[1, 0], [-1, 0], [0, -1], [0, 1]]), fires: {}, traps: [], t0: Date.now(), visited: {}, loot: { gold: 0 }, killed: [], lv0: {}, reinDone: [] };
+    picks.forEach((id, i) => { const a = S.al[i]; if (a) { B.units.push(heroUnit(id, a[0], a[1])); B.lv0[id] = G.chars[id].lv; } });
+    for (const g of S.guest || []) { if (picks.includes(g[0])) continue; const p = freeNear(g[2], g[3]); if (p) B.units.push(npcUnit([g[0], g[1], ...p, 'a', g[5], g[6]], 0, S)); }
+    /* 동맹군: 스스로 판단해 싸우는 우군 */ for (const g of S.army || []) { if (!LETTER[g[0]] && (picks.includes(g[0]) || S.en.some(e => e[0] === g[0]))) continue; const p = freeNear(g[2], g[3]); if (p) B.units.push(npcUnit([g[0], g[1], ...p, 'a', g[5], g[6], 1], 0, S)); }
+    for (const e of S.en) { const p = freeNear(e[2], e[3]); if (p) B.units.push(npcUnit([e[0], e[1], ...p, e[4], e[5], e[6]], 1, S)); }
+    /* 요충지 근처의 창병·궁병·골렘은 자리를 지킨다 */ if (['boss', 'bosses', 'seize', 'collect', 'gates', 'reach', 'all'].includes(S.win.t)) { const K_ = [...B.units.filter(u => u.side && u.boss), ...(S.win.pts || []).map(([x, y]) => ({ x, y })), ...(S.win.x !== undefined ? [S.win] : [])]; for (const u of B.units) if (u.side && !u.boss && u.ai !== 'a' && u.ai !== 'f' && (u.ai === 'd' || u.role === 'guard' || u.role === 'snipe') && K_.some(k => dist(k, u) <= 4)) { u.ai = 'g'; u.post = [u.x, u.y]; } }
+    if (plan && plan.go) plan.go(B);
+    if (G.form === 'arrow') B.units.filter(u => !u.side).forEach(u => u.buffs.spd = 2);
+  }
+  if (!resume) Gim.start();
+  B.canvas = paintMap(B.map, S.th, S.n * 7 + S.id.length + S.id.charCodeAt(S.id.length - 1), S.lm, regOf(S)); B.mode = 'busy'; B.W = B.map[0].length; B.H = B.map.length; B.over = 0; fitCam(1); const h = B.units.find(u => u.id === G.me); if (h) focus(h, 1); document.body.className = 'battle'; UI.hud();
+}
+/* 지형이 바뀌면 지도를 다시 그린다 */
+function repaint() { B.canvas = paintMap(B.map, B.S.th, B.S.n * 7 + B.S.id.length + B.S.id.charCodeAt(B.S.id.length - 1), B.S.lm, regOf(B.S)); }
+function freeNear(x, y) { for (let r = 0; r < 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.abs(dx) + Math.abs(dy) === r) { const t = ter(x + dx, y + dy); if (t && t.mv[0] < 99 && !unitAt(x + dx, y + dy)) return [x + dx, y + dy]; } return null; }
+async function walk(u, path) {
+  const s0 = [u.x, u.y]; u.act = 'run'; if (path.length && u.k === 'cav') Snd.sfx('trot', .35);
+  for (const [x, y] of path) { if (x !== u.x) u.flip = x < u.x; const x0 = u.px, y0 = u.py, d = (B.auto || u.side ? 85 : 100) / G.opt.spd; const t0 = performance.now(); await new Promise(r => { const f = t => { const k = clamp((t - t0) / d, 0, 1); u.px = lerp(x0, x, k); u.py = lerp(y0, y, k); k < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); }); const X0 = u.x, Y0 = u.y; u.x = x; u.y = y; u.px = x; u.py = y; const ti = B.traps.findIndex(t => t.x === x && t.y === y && t.side !== u.side); if (ti >= 0) { B.traps.splice(ti, 1); fieldFx.boom(x, y); Snd.sfx('rock'); hurtHp(u, u.mhp * .14); u.n = Math.max(0, u.n - 2); u.buffs.root = 2; u.trapped = 1; break; } if (await Path.step(u, X0, Y0)) break; }
+  u.act = 'idle'; return Math.abs(s0[0] - u.x) + Math.abs(s0[1] - u.y);
+}
+/* ---------- 이펙트 ---------- */
+function fx(n, x, y, s = 1, d = 0) { FX.push({ n, x, y, s, t: -d, dur: .6 }); }
+function text(u, s, col, big) { FT.push({ x: u.px ?? u.x, y: u.py ?? u.y, s, col, t: 0, big }); }
+/* 피해 적용: 병사 k명이 쓰러지고 장수는 g 만큼 다친다 */
+function hurt(u, v, crit) { const d = split(u, v, 1); let g = Math.min(u.hp, d.g); if (u.buffs.undying && g >= u.hp) { g = u.hp - 1; delete u.buffs.undying; text(u, '불굴!', '#fff0b0', 1); } u.hp -= g; u.n -= d.k; text(u, String(g), crit ? '#ffd23a' : '#fff', crit); if (d.k) text(u, `병사 -${d.k}`, '#ffb0a0'); u.shake = 1; u.flash = 1; if (u.hp <= 0) u.dying = performance.now(); return { g, k: d.k }; }
+function hurtHp(u, n) { n = Math.min(u.hp, Math.max(0, Math.round(n))); u.hp -= n; text(u, String(n), '#d8a0ff'); u.shake = .6; if (u.hp <= 0) u.dying = performance.now(); }
+function healU(u, n, tf = 0) { const h = Math.min(u.mhp - u.hp, Math.round(n)); u.hp += h; const k = Math.min(u.nm - u.n, Math.max(tf ? 1 : 0, Math.round(n * .3 / u.th + u.nm * tf))); u.n += k; if (h) text(u, '+' + h, '#7dff9a'); if (k) text(u, `병사 +${k}`, '#b8ffb0'); return h / u.mhp + k / u.nm * .6; }
+function addSt(u, k, t) { if (BAD.includes(k)) { if (u.id === 'changgwoni' && !u.side && G.me === 'changgwoni' && ['conf', 'taunt'].includes(k)) { text(u, '고집!', '#ffe9a0'); return 0; } if (has(u, 'iron')) { text(u, '면역', '#cfe'); return 0; } if (u.boss && ['conf', 'stun', 'root'].includes(k) && chance(55)) { text(u, '저항', '#cfe'); return 0; } } u.buffs[k] = Math.max(u.buffs[k] || 0, t); text(u, ST[k][0], ST[k][1]); return 1; }
+
+/* ---------- 전투 해결 ---------- */
+/* 한 번의 타격을 계산해 바로 적용하고, 연출용 기록을 남긴다. k = 쓰러진 병사, g = 장수 피해 */
+function strike(a, d, sk, o = {}) { const hit = chance(hitP(a, d, sk)), crit = hit && chance(critP(a, d, sk)); let k = 0, g = 0, dr = 0; if (hit) { const q = split(d, dmg(a, d, sk, o) * rnd(.93, 1.07) * (crit ? 1.6 : 1), 1); k = q.k; g = Math.min(d.hp, q.g); if (d.buffs.undying && g >= d.hp) { g = d.hp - 1; delete d.buffs.undying; text(d, '불굴!', '#fff0b0', 1); } d.n -= k; d.hp -= g; d.hitT = B.turn; if (d.buffs.thorn && a.hp > 1) { const t = Math.min(a.hp - 1, Math.round((g + k * d.th) * .25)); a.hp -= t; text(a, `가시 ${t}`, '#a8d84a'); } } const n = Math.round(g + k * d.th); if (n && (sk.drain || has(a, 'life'))) { dr = Math.min(a.mhp - a.hp, Math.round(n * ((sk.drain || 0) + (has(a, 'life') ? .15 : 0)))); a.hp += dr; } return { by: a, to: d, n, k, g, hit, crit, dr, kill: d.hp <= 0, ...o, sk }; }
+const addBond = (id, n) => G.bond[id] = (G.bond[id] || 0) + n * (G.me === 'semini' ? 1.6 : 1);
+function chooseAssist(a, d) { const c = mates(a).filter(m => m !== a && !m.buffs.stun && !m.buffs.conf && inRng(m, dist(m, d))).map(m => ({ m, p: Math.min(80, (a.side ? 8 : 16) + (a.side ? 0 : Math.min(10, G.bond[m.id] || 0) * 4 + (G.form === 'star' ? 20 : 0)) + (has(m, 'assist') || has(a, 'assist') ? 25 : 0)) })).filter(q => chance(q.p)); return c.length ? c[0].m : null; }
+async function doAttack(a, d, sid, o = {}) {
+  const sk = sid ? SK[sid] : {}; if (sid) { a.mp -= mpOf(a, sk); } const snap = new Map([a, d].map(u => [u, { hp: u.hp, n: u.n }])); if (d.x !== a.x) a.flip = d.x < a.x; if (a.x !== d.x) d.flip = a.x < d.x; const S = [], alive = () => a.hp > 0 && d.hp > 0;
+  const cc = canCounter(a, d, sk); if (cc && has(d, 'first') && chance(35)) S.push(strike(d, a, {}, { counter: 1, first: 1 }));
+  if (alive()) for (let i = 0; i < (sk.hits || 1) && alive(); i++) S.push(strike(a, d, sk, { ran: o.ran || 0 })); if (alive()) { const m = chooseAssist(a, d); if (m) { S.push(strike(m, d, {}, { assist: 1 })); m.assists++; if (!a.side && G) { addBond(m.id, .34); addBond(a.id, .2); } } }
+  if (alive() && cc) S.push(strike(d, a, {}, { counter: 1 })); const ratio = has(a, 'chase') ? 1.2 : 1.5; if (alive() && !sid && a.st.agi >= d.st.agi * ratio) S.push(strike(a, d, {}, { chase: 1 })); else if (alive() && cc && d.st.agi >= a.st.agi * (has(d, 'chase') ? 1.2 : 1.5)) S.push(strike(d, a, {}, { counter: 1, chase: 1 }));
+  a.buffs.stealth && delete a.buffs.stealth;
+  /* 장면 전환은 내 부대가 싸울 때만. 동맹군과 적의 싸움은 필드에서 빠르게 */ if (G.opt.duel && !B.fast && !a.ally && !d.ally && !(G.opt.mine && a.side)) { await Duel.play(a, d, S, sk, snap); } else { for (const s of S) { fx(s.sk.fx || 'light4', s.to.x, s.to.y, .9); Snd.sfx(s.crit ? 'slash1' : 'clash' + (1 + Math.random() * 4 | 0), .5); text(s.to, s.hit ? `${s.g}${s.k ? ' · 병사 -' + s.k : ''}` : '빗나감', s.crit ? '#ffd23a' : '#fff', s.crit); s.to.shake = 1; await sleep(260 / G.opt.spd); } }
+  for (const s of S) { s.by.dmg += s.n; if (s.by.hero && s.k) G.chars[s.by.id].tr.kills += s.k; }
+  const main = S.filter(s => s.by === a && !s.counter), landed = main.some(s => s.hit && s.n); if (sk.st && landed && d.hp > 0 && chance(sk.st[2] * 100)) addSt(d, sk.st[0], sk.st[1]); if (landed && d.hp > 0) { if (has(a, 'venom') && chance(30)) addSt(d, 'poison', 2); if (has(a, 'fear') && chance(30)) addSt(d, 'atkDn', 2); } if (landed && has(a, 'burner') && B.wx !== 'rain' && chance(35) && ter(d.x, d.y).mv[0] < 99 && !'rcghFA'.includes(tch(d.x, d.y))) B.fires[d.x + ',' + d.y] = 3; if (sk.gold && landed && !a.side) { const g = 30 + a.lv * 12; B.loot.gold += g; text(a, '금 +' + g, '#ffd84a'); }
+  if (sk.line && landed) { const dx = Math.sign(d.x - a.x), dy = dx ? 0 : Math.sign(d.y - a.y), v = unitAt(d.x + dx, d.y + dy); if (v && v.side !== a.side) { fx('light1', v.x, v.y); hurt(v, dmg(a, v, sk) * .8); await afterKill(a, v); } }
+  if (sk.push && landed && d.hp > 0) await push(a, d, sk.push);
+  await Path.after(a, d, landed, o.ran || 0, main.reduce((n, s) => n + s.n, 0));
+  for (const s of S) if (s.crit && s.by === a && has(a, 'act2') && !a.extra && a.hp > 0) { a.again = 1; }
+  if (a.hp <= 0) { a.dying = performance.now(); } if (d.hp <= 0) d.dying = performance.now();
+  await reward(a, d, landed); await afterKill(a, d); if (a.hp <= 0) await afterKill(d, a); else if (d.hp > 0 || true) await reward(d, a, S.some(s => s.by === d && s.n), 1);
+}
+async function push(a, d, n) { const dx = Math.sign(d.x - a.x), dy = dx && Math.abs(d.x - a.x) >= Math.abs(d.y - a.y) ? 0 : Math.sign(d.y - a.y), ux = dy ? 0 : dx; const P = []; let x = d.x, y = d.y; for (let i = 0; i < n; i++) { const t = ter(x + ux, y + dy), o = unitAt(x + ux, y + dy); if (!t || t.mv[0] >= 99 || o) { if (i === 0) { hurtHp(d, d.mhp * .06); text(d, '충돌!', '#ffb45a'); if (d.hp <= 0) d.hp = 1; } break; } x += ux; y += dy; P.push([x, y]); } if (P.length) { const f = d.flip; d.shove = 1; await walk(d, P); d.shove = 0; d.flip = f; } }
+async function pull(a, d, n) { for (let i = 0; i < n && dist(a, d) > 1; i++) { const o = D4.map(([p, q]) => [d.x + p, d.y + q]).filter(([x, y]) => ter(x, y) && ter(x, y).mv[0] < 99 && !unitAt(x, y)).sort((p, q) => dist(a, { x: p[0], y: p[1] }) - dist(a, { x: q[0], y: q[1] }))[0]; if (!o || dist(a, { x: o[0], y: o[1] }) >= dist(a, d)) break; d.shove = 1; await walk(d, [o]); d.shove = 0; if (d.hp <= 0) break; } }
+/* 경험치. 회복·보조 스킬은 supportExp 로 따로 넉넉히 준다 */
+const hitExp = (u, t, did) => did ? clamp(11 + (t.lv - u.lv) * 2.2, 3, 34) : 2, killExp = (u, t) => clamp(26 + (t.lv - u.lv) * 3, 8, 60) + (t.boss ? 45 : 0);
+/* 화면에 보이는 실제 경험치: 전장 레벨보다 뒤처지면 더 많이, 앞서면 적게 */
+const expAdj = (u, lv = u.lv) => { const gap = B.S.lv + (G.round - 1) * 30 - lv; return (gap > 0 ? 1 + gap * .3 : gap < -1 ? Math.max(.05, 1 + (gap + 1) * .24) : 1) * (u.id === G.me ? 1.5 : 1) * (SUPPORT.has(u.cl) ? 1.25 : 1); };
+async function reward(u, t, did, half) { if (!u.hero || u.hp <= 0 || !G.chars[u.id]) return; let e = hitExp(u, t, did); if (half) e *= .5; if (t.hp <= 0 && t.side !== u.side) { e += killExp(u, t); G.chars[u.id].kills = (G.chars[u.id].kills || 0) + 1; } if (SUPPORT.has(u.cl)) e *= 1.25; addExp(u, e); if (!half) addMast(u); }
+function supportExp(u, sk, L, amount) { if (!u.hero || u.hp <= 0) return; const c = G.chars[u.id]; let e = sk.tp === 'heal' ? 14 + amount * 42 + (L - 1) * 5 : 15 + (L - 1) * 5; e = Math.min(e, 52) * (SUPPORT.has(u.cl) ? 1.35 : 1); c.heals = (c.heals || 0) + 1; addExp(u, e); addMast(u); }
+function addExp(u, e) {
+  const c = G.chars[u.id], base = B.S.lv + (G.round - 1) * 30, adj = lv => { const gap = base - lv; return gap > 0 ? 1 + gap * .3 : gap < -2 ? Math.max(.05, 1 + (gap + 2) * .2) : 1; };
+  const show = Math.round(e * adj(c.lv) * (c.id === G.me ? 1.6 : 1)), up = gainExp(c, e * adj(c.lv)), tu = gainTroopExp(c, e * 1.1 * adj(c.tr.lv)); text(u, `EXP +${show}`, '#ffe9a0');
+  if (up || tu) { const s = calc(c), dh = s.hp - u.mhp, dn = s.nm - u.nm; u.lv = c.lv; u.tlv = c.tr.lv; u.st = s; u.mhp = s.hp; u.th = s.th; u.ta = s.ta; if (u.hp > 0) u.hp = Math.min(u.mhp, u.hp + Math.max(0, dh) + (up ? Math.round(s.hp * .1) : 0)); u.mmp = s.mp; u.mp = Math.min(s.mp, u.mp + (up ? 6 : 0)); text(u, up ? 'LEVEL UP!' : `병사 Lv.${c.tr.lv}`, '#ffe15a', up); if (up) { fieldFx.levelup(u.x, u.y); Snd.sfx('gem'); } }
+}
+function addMast(u) {
+  const c = G.chars[u.id], k = c.cl, t = c.tr; if ((t.mast[t.id] || 0) < trNeed(t.id)) { t.mast[t.id] = (t.mast[t.id] || 0) + 1; if (t.mast[t.id] >= trNeed(t.id)) UI.toast(`${u.name}의 병사 — ${TR[t.id].n} 숙련 완료!`); }
+  if (mastered(c, k)) return; c.mast[k] = (c.mast[k] || 0) + 1; if (mastered(c, k)) { const p = CL[k].ps; if (c.ps.length < 3 && !c.ps.includes(p) && CH[c.id].ps !== p) { c.ps.push(p); u.ps.push(p); } UI.toast(`${u.name} — ${CL[k].n} 숙련 완료! 패시브 「${PS[p][0]}」 획득`); }
+}
+async function afterKill(a, d) {
+  if (d.hp > 0 || d.gone) return; if (Path.revive(d)) return; d.gone = 1; d.dying = d.dying || performance.now(); Snd.sfx('hurt', .5); a.kills++; if (d.side === 1 && !d.goneBy) B.kc = (B.kc || 0) + 1; if (d.id === 'goblin' && a.side === 0) { const g = 600 + B.S.lv * 160; B.loot.gold += g; UI.toast(`황금 도깨비를 잡았다! 금 ${g.toLocaleString()}`); Snd.sfx('coin'); } if (a.side === 0) { G.stat.kill++; B.loot.gold += Math.round((22 + d.lv * 4) * (d.boss ? 3.5 : 1) * (has(a, 'rich') ? 1.5 : 1) * ({ honggu: 1.2, changgwoni: 1.3 }[G.me] || 1)); } await sleep(320 / G.opt.spd);
+  if (d.side === 1) { B.killed.push(d.id || d.cl); if (!a.side) dropGear(d); } if (has(a, 'drifter') && !a.extra && a.hp > 0) a.again = 1; if (d.boss && d.side) UI.toast(`적장 ${d.name}, 물리쳤다!`); else if (!d.side) UI.toast(`${d.name} 퇴각…`);
+}
+/* 되살릴 수 있는 퇴각한 아군 */
+const fallen = side => B.units.filter(u => u.side === side && u.hp <= 0 && u.hero && u.gone);
+/* 전리품: 장수와 마물은 더 좋은 물건을 떨어뜨린다. 한 전투에 다섯 개까지 */
+function dropGear(d) { const L = B.drops = B.drops || []; if (L.length >= 5) return; const lv = B.S.lv, first = isFirst(B.S) ? 1 : .4, p = (d.boss ? 62 : d.mon ? 9 : 6) * first * (d.call ? 0 : 1) * DIFF[G.diff].loot; if (chance(p)) { const g = rollGear(lv, d.boss ? (B.S.hunt ? 'hunt' : 'boss') : 'drop'); L.push(g); text(d, `◆ ${GRADE[g.q][0]} 장비`, GRADE[g.q][1], g.q >= 2); Snd.sfx('gem', .5); } }
+async function doSkill(a, sid, x, y) { // 필드 스킬
+  const sk = SK[sid], sp = G.opt.spd; a.mp -= mpOf(a, sk); a.act = 'cast'; a.actT = performance.now(); if (x !== a.x) a.flip = x < a.x; const big = sk.mp >= 20 && !B.fast && G.opt.duel; if (big) await Cut.play(a, sk.n); else UI.cut(a, sk.n); fieldFx.cast(a, sk); Snd.sfx(friendly(sk) ? 'heal' : 'magic'); await sleep((big ? 250 : 520) / sp);
+  if (sk.self) { const h = Math.min(a.hp - 1, Math.round(a.mhp * sk.self)); a.hp -= h; text(a, `-${h}`, '#ff8a8a'); }
+  if (sk.act) { // 새 특수 행동
+    if (sk.act === 'summon') { const u = npcUnit([CL[a.cl].k === 'mage' ? 'F' : 'P', -3, x, y, 'a', '허수 병사', a.side ? undefined : 'ally', a.side ? 0 : 1], a.side, B.S); u.st = { ...u.st, mov: 4 }; u.lv = Math.max(1, a.lv - 3); u.hp = u.mhp = Math.round(u.mhp * .6); u.acted = a.side ? 1 : 0; u.decoy = 1; u.boss = 0; B.units.push(u); fieldFx.revive(x, y); }
+    else if (sk.act === 'blink') { fieldFx.buff(a.x, a.y, '#a88aff'); a.x = a.px = x; a.y = a.py = y; fieldFx.revive(x, y); }
+    else if (sk.act === 'swap') { const t = unitAt(x, y); if (t) { const p = [a.x, a.y]; t.x = t.px = p[0]; t.y = t.py = p[1]; a.x = a.px = x; a.y = a.py = y; for (const u of [a, t]) { addSt(u, 'ward', 2); fieldFx.buff(u.x, u.y, '#8af0ff'); } } }
+    else if (sk.act === 'camp') { B.map[y] = B.map[y].slice(0, x) + 'h' + B.map[y].slice(x + 1); repaint(); fieldFx.boom(x, y); }
+    supportExp(a, sk, 1, .2); a.act = 'idle'; await sleep(350 / sp); return;
+  }
+  if (sk.tp === 'act') {
+    if (sid === 'trap') { B.traps.push({ x, y, side: a.side }); fx('smoke', x, y); } else if (sid === 'ambush') { a.buffs.stealth = 3; fx('smoke', a.x, a.y, 1.3); text(a, '매복', '#9fe0a0'); } else if (sid === 'meditate') a.mp = Math.min(a.mmp, a.mp + Math.round(a.mmp * .3)); else if (sid === 'weather') { const o = ['sun', 'rain', 'wind']; B.wx = o[(o.indexOf(B.wx) + 1) % 3]; UI.toast('날씨가 ' + WEATHER[B.wx].n + '(으)로 바뀌었다'); } else if (sid === 'encore') { const t = unitAt(x, y); if (t) { t.acted = 0; t.moved = 0; fieldFx.buff(x, y, '#ff8ac8'); text(t, '다시 행동!', '#ffa0d8', 1); } } else if (sid === 'resurrect') { const t = fallen(a.side).pop(); if (t) { t.hp = Math.round(t.mhp * .5); t.n = Math.round(t.nm * .5); t.gone = 0; t.dying = 0; t.x = t.px = x; t.y = t.py = y; t.buffs = {}; t.acted = 1; fieldFx.revive(x, y); text(t, '부활!', '#ffe9a0', 1); Snd.sfx('gem'); await sleep(500 / sp); } }
+    supportExp(a, sk, 1, sid === 'resurrect' ? 1 : 0); a.act = 'idle'; await sleep(250); return;
+  }
+  const L = targetsIn(a, sk, x, y), A_ = areaOf(a, sk, x, y); await fieldFx.skill(a, sk, sid, x, y, A_);
+  let did = 0, amount = 0; for (const d of L) {
+    if (sk.tp === 'heal') { const hv = (a.st.int * .85 + 22) * sk.mul * .72 * tierPow(a); Path.shield(a, d, hv); amount += healU(d, (a.st.int * .85 + 22) * sk.mul * .72 * tierPow(a) * (has(a, 'healer') ? 1.3 : 1), sk.troop || .1); if (sk.up) addSt(d, sk.up[0], sk.up[1]); if (sk.clean) for (const b of BAD) delete d.buffs[b]; did++; continue; }
+    if (sk.tp === 'buff') { for (const q of [sk.st, sk.st2]) if (q && chance(q[2] * 100)) { addSt(d, q[0], q[1]); if (q[0] === 'taunt') d.tauntBy = a.uid; } if (sk.mpg) { d.mp = Math.min(d.mmp, d.mp + sk.mpg); text(d, '책략 +' + sk.mpg, '#8ac8ff'); amount += .3; } did++; continue; }
+    if (!needOk(sk, d.x, d.y)) { text(d, '효과 없음', '#aab'); continue; } if (!chance(sk.tp === 'mag' ? 97 : hitP(a, d, sk))) { text(d, '빗나감', '#cde'); continue; } did++;
+    if (Path.is(a, 'elem') && Path.react(d, sk)) text(d, '원소 반응!', '#ffb0ff', 1);
+    if (sk.mul) { const cr = chance(critP(a, d, sk) * .6), q = hurt(d, dmg(a, d, sk) * rnd(.94, 1.06) * (cr ? 1.5 : 1), cr); a.dmg += Math.round(q.g + q.k * d.th); if (a.hero) G.chars[a.id].tr.kills += q.k; fieldFx.hit(d.x, d.y, cr); } if (sk.dispel) { for (const b in d.buffs) if (!BAD.includes(b)) delete d.buffs[b]; text(d, '강화 해제', '#c8b0ff'); } if (sk.mpd) { const m = Math.min(d.mp, sk.mpd); d.mp -= m; a.mp = Math.min(a.mmp, a.mp + m); text(a, '책략 +' + m, '#8ac8ff'); } if (d.hp > 0) for (const q of [sk.st, sk.st2]) if (q && chance(q[2] * 100)) addSt(d, q[0], q[1]); if (d.hp > 0 && sk.push) await push(d.x === x && d.y === y ? a : { x, y }, d, sk.push); if (d.hp > 0 && sk.pull) await pull(a, d, sk.pull);
+  }
+  if (a.buffs.stealth) delete a.buffs.stealth; if (sk.burn && B.wx !== 'rain') for (const [p, q] of A_) if (['.', 'f', 'k', 's'].includes(tch(p, q)) && (TER[tch(p, q)].flam || Math.random() < .35)) B.fires[p + ',' + q] = 3;
+  /* 연쇄: 가까운 적에게 튄다 */ if (sk.chain && L[0]) { const hitS = new Set(L); let f = L[0]; for (let i = 0; i < sk.chain; i++) { const n = foes(a).filter(v => !hitS.has(v) && dist(v, f) <= 3).sort((p, q) => dist(p, f) - dist(q, f))[0]; if (!n) break; hitS.add(n); L.push(n); await sleep(140 / sp); FV.bolt((f.x + .5) * T, (f.y + .3) * T, (n.x + .5) * T, (n.y + .3) * T, '#b8a0ff', { w: 1.6 }); Snd.sfx('thunder', .4); const q = hurt(n, dmg(a, n, sk) * .6 * rnd(.94, 1.06)); a.dmg += Math.round(q.g + q.k * n.th); fieldFx.hit(n.x, n.y); f = n; } }
+  Path.skill(a, sk, L); const dead = L.filter(d => d.hp <= 0); if (sk.tp === 'heal' || sk.tp === 'buff') supportExp(a, sk, did, amount); else { await reward(a, dead[0] || L[0] || a, did); if (dead.length > 1 && a.hero) { G.chars[a.id].kills += dead.length - 1; addExp(a, (dead.length - 1) * 25); } } for (const d of dead) await afterKill(a, d); a.act = 'idle'; await sleep(300 / sp);
+}
+/* ---------- 턴 ---------- */
+async function endAct(u) {
+  await Gim.land(u); u.acted = 1; u.moved = 1; u.act = 'idle'; if (u.again && u.hp > 0) { u.again = 0; u.extra = 1; u.acted = 0; u.moved = 0; text(u, '재행동!', '#7fe8ff', 1); fieldFx.buff(u.x, u.y, '#7fe8ff'); Snd.sfx('gem'); }
+  if (u.side === 0 && u.hp > 0 && ter(u.x, u.y).visit && !B.visited[u.x + ',' + u.y]) { B.visited[u.x + ',' + u.y] = 1; fieldFx.buff(u.x, u.y, '#ffe08a'); const g = 100 + B.S.lv * 40, it = pick(['bun', 'wine', 'herb']); B.loot.gold += g; G.use[it] = (G.use[it] || 0) + 1; UI.toast(`${ter(u.x, u.y).n} 방문 — 금 ${g}, ${USE[it].n} 획득`); Snd.sfx('coin'); }
+  if (u.hp > 0 && ter(u.x, u.y).arm && !B.visited[u.x + ',' + u.y]) { B.visited[u.x + ',' + u.y] = 1; addSt(u, 'atkUp', 3); addSt(u, 'focus', 3); fieldFx.buff(u.x, u.y, '#ffb45a'); if (!u.side) UI.toast(`${u.name} — 무기고 확보! 공격과 필살이 오른다`); Snd.sfx('metal'); }
+  if (!u.side) Pat.check(); return checkEnd();
+}
+function checkEnd() {
+  if (B.over) return 1; const S = B.S, h = B.units.find(u => u.id === G.me && u.side === 0), w = S.win; const J = Gim.judge(); if (!h || h.hp <= 0 || J < 0) { B.over = 1; UI.defeat(Gim.why()); return 1; } if (J > 0) { B.over = 1; UI.victory(); return 1; }
+  const en = B.units.filter(u => u.side && u.hp > 0); let win = w.t === 'all' ? !en.length : w.t === 'boss' ? !en.some(u => u.id === w.id) : w.t === 'reach' ? (h.x === w.x && h.y === w.y) || !en.length : w.t === 'survive' ? B.turn > w.n || !en.length : w.t === 'bosses' ? !en.some(u => w.ids.includes(u.id)) : 0; if (win && w.t === 'all' && (S.rein || []).some((r, i) => !B.reinDone.includes(i))) { win = 0; } if (win) { B.over = 1; UI.victory(); return 1; } return 0;
+}
+async function phaseStart(side) {
+  B.side = side; for (const u of B.units) if (u.side === side && u.hp > 0) { u.acted = u.moved = u.extra = 0; u.again = 0; }
+  Tac.phase(side); Path.phase(side);
+  for (const u of [...B.units]) { if (u.side !== side || u.hp <= 0) continue; const t = ter(u.x, u.y); let h = 0; if (t.heal) h += u.mhp * t.heal; if (has(u, 'medic') && u.n < u.nm) { u.n++; text(u, '병사 +1', '#b8ffb0'); } if (has(u, 'hpr')) h += u.mhp * .08; if (u.buffs.regen) h += u.mhp * .12; { const gr = mates(u).filter(m => has(m, 'grace') && dist(m, u) <= 2).length; if (gr) { h += u.mhp * .05; u.mp = Math.min(u.mmp, u.mp + 4); } } if (u.buffs.flow) u.mp = Math.min(u.mmp, u.mp + 8); if (h && (u.hp < u.mhp || (t.heal && u.n < u.nm))) healU(u, h, t.heal ? t.heal * .8 : 0); u.mp = Math.min(u.mmp, u.mp + 3 + Math.round(u.mmp * .04) + (has(u, 'mpr') ? 5 : 0) + (!side && G.form === 'star' ? 4 : 0)); if (u.buffs.poison) { const n = Math.min(u.hp - 1, Math.round(u.mhp * .08)); if (n > 0) hurtHp(u, n); } if (B.fires[u.x + ',' + u.y]) { fx('fire', u.x, u.y, 1.1); const n = Math.min(u.hp - 1, Math.round(u.mhp * .1)); if (n > 0) hurtHp(u, n); if (u.n > 0) u.n--; } }
+}
+/* 아군 차례의 회복과 정리가 끝난 뒤 적장의 다음 기술을 알린다 */
+{ const ps = phaseStart; phaseStart = async side => { await ps(side); if (!side) Pat.ready(); }; }
+function decay(side) { for (const u of B.units) if (u.side === side) for (const k in u.buffs) if (--u.buffs[k] <= 0) delete u.buffs[k]; }
+async function playerPhase(first) { UI.banner(`${B.turn}턴`, '아군의 차례', '#3a66b8'); Snd.bgm(B.units.some(u => u.side && u.hp > 0 && u.boss && (CH[u.id] || {}).boss) && B.turn > 2 ? (B.S.n >= 10 ? 'boss2' : 'boss') : tuneOf(B.S)); Snd.ambient(ambOf(B.S, B.wx)); if (!first) await phaseStart(0); snapshot(); await sleep(700); if (!B || B.over) return; Gim.omen(); B.mode = 'idle'; Keep.put(); UI.hud(); const h = B.units.find(u => u.id === G.me); if (!first && h && !B.auto) focus(h); if (B.auto) autoTurn(); }
+function snapshot() { if (!B || B.over) return; const { canvas, S, ...o } = B; G.susp = { ...o, ver: 3, mode: 'idle', towerF: S.tower || 0 }; save(); }
+async function endTurn() {
+  if (B.mode === 'busy' || B.over) return; Keep.put({ k: 'end' }); B.mode = 'busy'; sel = null; UI.hud(); if (!B.auto && await runCmd()) return; B.mode = 'busy'; decay(0); for (const u of B.units) if (!u.side && u.hp > 0 && u.id !== G.me && u.hero && dist(u, B.units.find(v => v.id === G.me)) === 1) addBond(u.id, .12);
+  for (const u of B.units) if (!u.side && !u.ally) u.acted = 1; if (B.units.some(u => u.ally && u.hp > 0)) { for (const u of B.units) if (u.ally) u.acted = u.moved = 0; UI.banner('동맹군의 차례', '우군이 함께 싸운다', '#2f8a4a'); await sleep(650); await aiPhase(0, 1); if (B.over) return; }
+  UI.banner('적군의 차례', facName(B.S.fac) + ' 움직인다', '#a8322f');  await sleep(750); await phaseStart(1); await Pat.fire(); if (checkEnd()) return; await aiPhase(1); if (B.over) return; decay(1); await Gim.tick(); if (checkEnd()) return; await worldTick(); if (B.over) return; B.turn++; if (checkEnd()) return; await playerPhase();
+}
+async function worldTick() {
+  const f = {}; for (const k in B.fires) { const [x, y] = k.split(',').map(Number); if (B.fires[k] > 1 && B.wx !== 'rain') f[k] = B.fires[k] - 1; if (B.wx !== 'rain') { const a = x + B.wind[0], b = y + B.wind[1], t = ter(a, b); if (t && t.flam && !B.fires[a + ',' + b] && chance(B.wx === 'wind' ? 75 : 35)) f[a + ',' + b] = 3; } } B.fires = f;
+  if (chance(14) && !(B.S.gim || []).some(g => g.k === 'wx')) { const o = B.S.th === 'dark' ? ['snow', 'cloud', 'wind'] : ['sun', 'cloud', 'rain', 'wind']; const w = pick(o); if (w !== B.wx) { B.wx = w; B.wind = pick(D4); UI.toast('날씨 변화 — ' + WEATHER[w].n); } }
+  const R = B.S.rein || []; for (let i = 0; i < R.length; i++) if (!B.reinDone.includes(i) && B.turn + 1 >= R[i].turn) { B.reinDone.push(i); for (const e of R[i].en) { const p = freeNear(e[2], e[3]); if (p) { const u = npcUnit([e[0], e[1], p[0], p[1], e[4]], 1, B.S); B.units.push(u); fx('smoke', p[0], p[1], 1.5); FV.ring((p[0] + .5) * T, (p[1] + .7) * T, 120, '#ff7a5a'); focus(u); } } Snd.sfx('roar'); await sleep(500); await UI.talk(R[i].say); }
+}

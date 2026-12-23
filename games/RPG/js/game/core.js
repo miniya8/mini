@@ -1,0 +1,54 @@
+/* core.js — 게임 상태(G), 능력치 계산, 저장/불러오기 */
+'use strict';
+const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms)), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], chance = p => Math.random() * 100 < p;
+const SAVE = 'semini_hero_v3'; let G = null;
+const isMage = k => k === 'mage' || k === 'dance';
+/* 장수 생성: 시작 병과까지의 앞선 병과를 모두 거친 것으로 친다 */
+function newChar(id, lv) {
+  const C = CH[id], c = { id, lv, exp: 0, cl: C.cl, hist: [], mast: {}, known: [], sk: [], ps: [], alloc: {}, pt: (lv - 1) * 3, eq: { w: 0, a: 0, r: 0 }, reb: 0, kills: 0, heals: 0 }; const q = [HEROES.includes(id) ? 'returnee' : npcClass(id, C.cl, lv)]; while (CL[q[0]].pr.length) q.unshift(CL[q[0]].pr[0]); for (const k of q) enterClass(c, k); if (HEROES.includes(id) && lv > 6) c.tick = 1 + (lv >= 7) + (lv >= 14) + (lv >= 22); newTroop(c, lv); return c;
+}
+function newTroop(c, lv) { const T_ = C_TROOP[c.id] || TR_BASE[CL[c.cl].k] || 'militia', q = [T_]; while (TR[q[0]].pr.length) q.unshift(TR[q[0]].pr[0]); c.tr = { id: T_, lv, exp: 0, hist: q, mast: {}, kills: 0 }; }
+/* 합류할 때 이끌고 오는 병사 */
+const C_TROOP = { semini: 'militia', gwanu: 'heavycav', jangbi: 'guandao', jaun: 'whitehorse', yubi: 'archers', gongmyeong: 'repeatbow', jojo: 'xiliang', hahudon: 'heavycav', jangnyo: 'xiliang', sonchaek: 'swordman', juyu: 'firemage', sonsanghyang: 'archers', yeopo: 'bingzhou', hwangchung: 'longbow', macho: 'xiliang', wiyeon: 'guandao', bangtong: 'acolyte', gangyu: 'longspear', samaui: 'thundermage', heojeo: 'heavyfoot', jeonwi: 'axeman', join: 'heavyfoot', seohwang: 'axeman', janghap: 'guandao', gwakga: 'firemage', hahuyeon: 'lightcav', sonyeon: 'heavycav', songwon: 'heavyfoot', taesaja: 'archers', gamnyeong: 'assassins', hwanggae: 'sappers', yeomong: 'scouts', yukson: 'firemage', choseon: 'ribbons', gongson: 'whitehorse', maenghoek: 'ironmen', chukyung: 'hunter', jingung: 'acolyte', gosun: 'trapcamp', hwata: 'medics' };
+function enterClass(c, k) { c.cl = k; if (!c.hist.includes(k)) c.hist.push(k); for (const s of CL[k].sk) if (!c.known.includes(s)) { c.known.push(s); if (c.sk.length < 8) c.sk.push(s); else { c.sk.shift(); c.sk.push(s); } } }
+const HEROES = ['semini', 'honggu', 'hadori', 'changgwoni'];
+const grOf = id => id === G.me ? Math.max(1.25, CH[id].gr) : CH[id].gr;
+/* 다른 주인공 셋 */
+const rivals = g => HEROES.filter(h => h !== (g || G).me);
+function newGame(diff, me = 'semini') {
+  G = { v: 3, me, diff, chars: {}, inv: [], use: { bun: 3, wine: 1 }, gold: START[me].gold, node: START[me].node, route: '', flags: {}, shard: 0, path: [], visited: [], cleared: [], endings: G && G.endings || [], bond: {}, seen: {}, form: 'fish', gv: 3, tower: 0, uid: 1, round: 1, order: [], opt: G && G.opt || { duel: 1, spd: 1, bgm: 1, sfx: 1 }, stat: { kill: 0, battle: 0 } };
+  recruit(me, 1);
+  for (const k of START[me].with) recruit(k, 1);
+}
+function addItem(id, lv = 0) { const u = G.uid++; G.inv.push({ u, id, lv }); return u; }
+const inv = u => u && G.inv.find(i => i.u === u);
+function recruit(id, lv) { if (G.chars[id]) return; if (G.away && G.away[id]) { const c = G.chars[id] = G.away[id]; delete G.away[id]; if (lv > c.lv && !c.reb) { c.pt += (lv - c.lv) * 3; c.lv = lv; c.tr.lv = Math.max(c.tr.lv, lv); } G.order.push(id); autoAlloc(c); return; } const c = G.chars[id] = newChar(id, Math.max(1, lv)); const e = CH[id].eq || {}; for (const s in e) c.eq[s] = addItem(e[s]); fixGear(c); G.order.push(id); autoAlloc(c); }
+function autoAlloc(c) { const m = isMage(CL[c.cl].k); while (c.pt > 0) { for (const k of m ? ['int', 'int', 'def'] : ['atk', 'atk', 'def']) if (c.pt > 0) { c.alloc[k] = (c.alloc[k] || 0) + 1; c.pt--; } } }
+/* 장비 능력 = 원형 × 등급 × 강화 + 붙은 능력 */
+/* 강화 효과: +5까지 7%, +10까지 4%, +15까지 2.5%, 그 뒤 1%씩 */
+const upMul = n => .07 * Math.min(5, n) + .04 * clamp(n - 5, 0, 5) + .025 * clamp(n - 10, 0, 5) + .01 * Math.max(0, n - 15);
+const itemStat = i => { const o = {}, I = IT[i.id], b = I.b, g = i.q === undefined ? 1 : GRADE[i.q][2]; for (const k in b) o[k] = k === 'mov' ? b[k] : b[k] * g; for (const a of i.af || []) for (const k in AFX[a][1]) o[k] = (o[k] || 0) + AFX[a][1][k] * (1.5 + I.lv * .17) * g; for (const k in o) if (k !== 'mov') o[k] = Math.round(o[k] * (1 + upMul(i.lv))); return o; };
+/* 기본 능력 = 인물 소질 × 병과 성장 × 난이도 보정 */
+function baseStats(s, gr, cl, lv) {
+  const K = CL[cl], g = K.g, dm = diffMul(K.diff), m = (b, i, r) => Math.round((b * (.62 + g[i] * .038) + (lv - 1) * r * gr * g[i] / 10) * dm);
+  return { hp: Math.round(m(s[0], 0, 9.5) * .68), atk: m(s[1], 1, 2.05), def: m(s[2], 2, 1.75), int: m(s[3], 3, 2.05), agi: m(s[4], 4, 1.25), luk: Math.round(s[5] + lv * .35) };
+}
+/* 병사 능력: 1명 = 병력 1. nm 최대 인원, th 한 명의 맷집, ta 공격 배율 */
+const troopStats = (id, lv) => { const t = TR[id]; return { nm: t.nm, th: (6.2 + lv * .72) * t.h, ta: t.a }; };
+function calc(c, over = {}) { // 아군 장수의 최종 능력치
+  const C = CH[c.id], id = over.cl || c.cl, cl = CL[id], s = baseStats(C.boss ? [C.s[0] * .5, ...C.s.slice(1)] : C.s, grOf(c.id), id, c.lv), k = 1 + .15 * c.reb; for (const i in s) s[i] = Math.round(s[i] * k);
+  for (const a in c.alloc) s[a] += c.alloc[a] * (a === 'hp' ? 6 : 1); s.mov = cl.mov; s.rng = cl.rng; s.mp = 0;
+  for (const [q] of SLOTS) { const i = inv(over.eq && over.eq[q] !== undefined ? over.eq[q] : c.eq[q]); if (i && canWear(c, i, id)) { const b = itemStat(i); for (const n in b) s[n] = (s[n] || 0) + b[n]; } }
+  for (const S of gearSet(c, id, over.eq)) for (const n in S.b) s[n] = Math.round((s[n] || 0) * (1 + S.b[n]));
+  s.mp += Math.round(20 + s.int * .45 + c.lv * .8); const ps = passives(c); if (ps.includes('swift')) s.mov++; if (ps.includes('reach') && ['bow', 'siege'].includes(cl.k)) s.rng = [s.rng[0], s.rng[1] + 1]; const t = troopStats(over.tr || c.tr.id, c.tr.lv); return { ...s, ...t, th: t.th * k };
+}
+const passives = c => { const a = [...c.ps]; if (CH[c.id].ps) a.push(CH[c.id].ps); if (G && c.id === G.me) a.push('drifter'); if (CL[c.cl].t >= 3) a.push(CL[c.cl].ps); /* 3단계부터 병과 특성이 바로 발휘된다 */ if (c.tr) a.push(...trPs(c.tr.id)); for (const [q] of SLOTS) { const i = c.eq[q] && inv(c.eq[q]); if (i && canWear(c, i)) a.push(...iPs(i)); } return [...new Set(a)]; };
+const power = c => { const s = calc(c); return Math.round(s.hp * .4 + s.atk * 2 + s.def * 1.6 + s.int * 1.6 + s.agi + c.sk.length * 8 + s.nm * s.th * .4 * s.ta); };
+
+/* ---------- 저장 ---------- */
+function save() { if (!G) return; try { localStorage.setItem(SAVE, JSON.stringify(G)); return 1; } catch (e) { return 0; } }
+function load() { try { const s = localStorage.getItem(SAVE); return s ? migrate(JSON.parse(s)) : null; } catch (e) { return null; } }
+const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))), decode = s => migrate(JSON.parse(decodeURIComponent(escape(atob(s.trim())))));
+/* 기록 형식이 바뀌면 여기서 옮긴다 (v3: 대한민국 이야기) */
+function migrate(g) { if (!g || g.v !== 3) throw Error('다른 판의 기록'); if (!g.gv) { g.gv = 1; const G0 = G; G = g; for (const id in g.chars) fixGear(g.chars[id]); G = G0; if (g.susp) g.susp = null; } if (g.gv < 2) { g.gv = 2; /* 새로 생긴 스킬을 거쳐 온 병과에 맞춰 익힌다 */ for (const id in g.chars) { const c = g.chars[id]; for (const k of c.hist) if (CL[k]) for (const s of CL[k].sk) if (!c.known.includes(s)) { c.known.push(s); if (c.sk.length < 8) c.sk.push(s); } } g.susp = null; }
+  /* gv3: 비기·오의 추가, 전장에 방어 시설이 생겨 하던 전투는 처음부터 */ if (g.gv < 3) { g.gv = 3; for (const id in g.chars) { const c = g.chars[id]; for (const k of c.hist) if (CL[k]) for (const s of CL[k].sk) if (!c.known.includes(s)) { c.known.push(s); if (c.sk.length < 8) c.sk.push(s); else if (SK[s].ult && k === c.cl) c.sk[0] = s; } } g.susp = null; } return g; }

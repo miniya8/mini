@@ -1,0 +1,47 @@
+/* rules.js — 전투 규칙: 이동 범위, 피해, 명중, 스킬 범위 */
+'use strict';
+/* ---------- 이동 ---------- */
+const mvOf = u => Math.max(1, u.st.mov + (u.buffs.spd ? 2 : 0) - (u.buffs.slow ? 2 : 0)) * (u.buffs.root ? 0 : 1);
+function reach(u, mv = mvOf(u)) {
+  const mt = KIND[u.k].mt, best = { [u.x + ',' + u.y]: { c: 0, x: u.x, y: u.y } }, q = [best[u.x + ',' + u.y]], zoc = {}; if (!has(u, 'terrain') && u.k !== 'thief') for (const f of foes(u)) for (const [a, b] of D4) zoc[(f.x + a) + ',' + (f.y + b)] = 1;
+  while (q.length) { q.sort((a, b) => a.c - b.c); const n = q.shift(); if (n.done) continue; n.done = 1; if (zoc[n.x + ',' + n.y] && n.c > 0) continue; for (const [a, b] of D4) { const x = n.x + a, y = n.y + b, t = ter(x, y); if (!t) continue; let m = t.mv[mt]; if (m >= 99) continue; if (has(u, 'terrain')) m = 1; const c = n.c + m; if (c > mv) continue; const o = unitAt(x, y); if (o && o.side !== u.side && !o.buffs.stealth) continue; const k = x + ',' + y; if (!best[k] || best[k].c > c) { best[k] = { c, x, y, from: n }; q.push(best[k]); } } }
+  for (const k in best) { const o = unitAt(best[k].x, best[k].y); if (o && o !== u) best[k].block = 1; } return best;
+}
+const pathTo = (R, x, y) => { const p = []; let n = R[x + ',' + y]; while (n && n.from) { p.unshift([n.x, n.y]); n = n.from; } return p; };
+/* ---------- 피해 공식 ---------- */
+const isMag = u => ['mage', 'dance'].includes(u.k) && u.st.int > u.st.atk;
+const kindTri = (a, d) => KIND[a].beats.includes(d) ? 1 : KIND[d].beats.includes(a) ? -1 : 0;
+/* 상성: 장수끼리 절반 + 병사끼리 절반 → -1 ~ 1 */
+const tri = (a, d) => clamp((kindTri(a.k, d.k) + (a.n > 0 && d.n > 0 ? kindTri(TR[a.tr].k, TR[d.tr].k) : 0) + (has(a, 'anticav') && (d.k === 'cav' || TR[d.tr].k === 'cav') ? 1 : 0)) / 2, -1, 1);
+/* 병사가 줄면 공격력도 준다 */
+const troopMul = u => { const r = u.n / u.nm; return (has(u, 'drillmaster') ? .7 + .3 * r : .52 + .48 * r) * (1 + (u.ta - 1) * r); };
+/* 피해 v 를 병사(k명)와 장수(g)로 나눈다. 병사가 많을수록 장수를 더 많이 감싼다 */
+function split(u, v, roll) { if (roll) v = Path.absorb(u, v); const s = u.n > 0 ? BAL.share0 + BAL.share1 * u.n / u.nm : 0; let k = v * s / u.th; if (roll) k = Math.floor(k) + (Math.random() < k % 1 ? 1 : 0); const g = k >= u.n ? Math.max(v * (1 - s), v - u.n * u.th) : v * (1 - s); return { k: Math.min(k, u.n), g: Math.max(1, Math.round(g)) }; }
+function elMul(sk, x, y) { const t = tch(x, y), T_ = TER[t] || {}; let m = 1; if (sk.el === 'fire') m *= (T_.flam ? 1.45 : 1) * (B.wx === 'wind' ? 1.15 : B.wx === 'snow' ? .75 : 1); if (sk.el === 'thunder') m *= B.wx === 'rain' ? 1.5 : 1; if (sk.el === 'water') m *= B.wx === 'rain' ? 1.2 : 1; if (sk.el === 'wind') m *= B.wx === 'wind' ? 1.4 : 1; return m; }
+const cmdOf = u => u.side ? 2 + (u.lv > 20) : 4 + (CL[u.cl].t >= 4);
+const inCmd = u => !(!u.side && !u.ally && (B.auto || cmdOf_(u))) && B.units.some(c => c !== u && c.hp > 0 && c.side === u.side && (c.id === G.me || (c.side && c.boss)) && dist(c, u) <= cmdOf(c));
+const nearWet = u => [[0, 0], ...D4].some(([x, y]) => (ter(u.x + x, u.y + y) || {}).wet);
+function dmg(a, d, sk = {}, o = {}) {
+  const mag = sk.tp === 'mag' || (!sk.tp && isMag(a)), t = ter(d.x, d.y); let v = mag ? a.st.int * 1.45 - (d.st.int * .5 + d.st.def * .42) : Math.max(a.st.atk, a.st.int * .8) * 1.5 - d.st.def * .95; if (has(a, 'pierce')) v += d.st.def * .16; v += Path.pen(a, d); v = Math.max(v, (mag ? a.st.int : a.st.atk) * .18);
+  v *= sk.mul === undefined ? 1 : sk.mul; v *= 1 + tri(a, d) * .3; if (!mag && has(a, 'power')) v *= 1.12; if (mag && has(a, 'trick')) v *= 1.2; if (sk.el) v *= elMul(sk, d.x, d.y); if (sk.run) v *= 1 + sk.run * (o.ran || 0); if (has(a, 'charger')) v *= 1 + .03 * (o.ran || 0); if (sk.exec) v *= 1 + (1 - d.hp / d.mhp); if ((mag || dist(a, d) > 1) && has(d, 'shieldwall')) v *= .78; v *= troopMul(a); if (sk.duel) v *= clamp(1 + (a.st.atk - d.st.atk) / 160, .8, 1.7);
+  v *= 1 - Tac.def(a, d, t, mag) / 100; v *= Tac.kind(a, d, sk, o, mag) * Path.mul(a, d, sk, o, mag); if (sk.mul) v *= tierPow(a); if (a.buffs.atkUp) v *= 1.3; if (a.buffs.atkDn) v *= .75; if (d.buffs.defUp) v *= .74; if (d.buffs.defDn) v *= 1.28; if (d.buffs.ward) v *= .7; if (d.buffs.mark) v *= 1.2; if (mag && a.buffs.dull) v *= .75;
+  /* 인물 특기 */ if (has(a, 'conquer')) v *= 1 + Math.min(.3, (a.kills || 0) * .06); if (has(a, 'laststand')) v *= 1 + .35 * (1 - a.hp / a.mhp); if (has(d, 'fortress') && t.d >= 10) v *= .8; if (has(a, 'salsu') && nearWet(d)) v *= 1.25; if (has(a, 'hwarang') && d.lv > a.lv) v *= 1.18; if (has(a, 'unite')) v *= 1 + .04 * Math.min(6, B.units.filter(m => m !== a && m.hp > 0 && m.side === a.side && dist(m, a) <= 2).length); if (has(a, 'tide') && nearWet(a)) v *= 1.15; if (has(d, 'tide') && nearWet(d)) v *= .9; if (has(d, 'devotion') && B.units.some(m => m !== d && m.hp > 0 && m.side === d.side && (m.id === G.me || m.boss) && dist(m, d) <= 2)) v *= .82; if (a.buffs.stealth) v *= 1.6; if (has(d, 'tough')) v *= .9; if (has(a, 'ruler')) v *= 1.2; if (has(d, 'ruler')) v *= .8;
+  for (const m of B.units) { if (m.hp <= 0) continue; if (m !== a && m.side === a.side && has(m, 'leader') && dist(m, a) === 1) v *= 1.1; if (m !== d && m.side === d.side && has(m, 'cover') && dist(m, d) === 1) v *= .85; }
+  const F = G.form; if (!a.side) { if (F === 'fish' && !mag) v *= 1.08; if (F === 'crane' && (mag || a.st.rng[1] > 1)) v *= 1.12; const bd = G.bond[a.id] || 0; if (bd && mates(a).some(m => m.id === G.me && m !== a && dist(m, a) <= 2)) v *= 1 + Math.min(bd, 10) * (G.me === 'semini' ? .02 : .013); } else { if (F === 'round') v *= .92; if (F === 'bagua' && mag) v *= .85; }
+  /* 주인공 특기 */ if (!a.side && a.id === G.me) { if (G.me === 'honggu' && (mag || dist(a, d) > 1)) v *= 1.06; if (G.me === 'hadori' && !mag) v *= 1.07; } if (!d.side && d.id === G.me && G.me === 'hadori') v *= .96;
+  /* 지휘 범위: 주인공 4칸 안의 아군은 공격 +12%, 피해 -10%. 자동 전투와 위임 중에는 붙지 않는다 (적은 이름난 대장 곁에서) */ if (inCmd(a)) v *= a.side ? 1.08 : 1.12; if (inCmd(d)) v *= d.side ? .94 : .9;
+  if (mag && B.S.lv >= 9) v *= .82; if (a.side && !d.side) v *= clamp(1 - (B.S.lv - 12) * BAL.soft, BAL.softMin, 1);
+  if (o.counter) v *= has(a, 'counter') ? 1.04 : .8; if (o.assist) v *= .45; return Math.max(1, v);
+}
+function hitP(a, d, sk = {}) { if (sk.tp === 'mag') return 97; let h = 96 + (a.st.agi - d.st.agi) * .35 - ter(d.x, d.y).av * (d.k === 'thief' ? 1.5 : 1) + (ter(a.x, a.y).high && dist(a, d) > 1 ? 8 : 0) - (has(d, 'evade') ? 15 : 0) - (!d.side && G.form === 'bagua' ? 10 : 0) - (B.wx === 'rain' && a.k === 'bow' ? 12 : 0) - (B.wx === 'snow' ? 4 : 0); h += Path.hit(a) - Path.eva(d); if (d.buffs.stun) h = 100; return clamp(h, 35, 100); }
+function critP(a, d, sk = {}) { return clamp(5 + (a.st.luk - d.st.luk * .4) * .35 + (has(a, 'crit') ? 15 : 0) + (sk.crit || 0) + (a.buffs.stealth ? 25 : 0) + (a.buffs.focus ? 25 : 0) + Path.crit(a), 1, 85); }
+const inRng = (u, d, r = u.st.rng) => d >= r[0] && d <= r[1];
+const skRng = (u, s) => s.rng || (s.tp === 'atk' ? u.st.rng : [1, 1]);
+const mpOf = (u, s) => Math.ceil(s.mp * (u.id === G.me && G.me === 'hadori' ? 1.2 : 1) * (has(u, 'save') ? .7 : 1));
+const canCounter = (a, d, sk) => !(sk && sk.noc) && !d.buffs.stun && !d.buffs.conf && inRng(d, dist(a, d)) && !a.buffs.stealth;
+const needOk = (sk, x, y) => { if (sk.el === 'fire' && B.wx === 'rain') return 0; if (!sk.need) return 1; const w = sk.need === 'wet' ? k => TER[k] && TER[k].wet : k => k === 'm'; if (w(tch(x, y))) return 1; return D4.some(([a, b]) => tch(x + a, y + b) && w(tch(x + a, y + b))); };
+function areaOf(u, sk, x, y) { const o = []; if (sk.line && sk.tp === 'aoe') { const dx = Math.sign(x - u.x), dy = dx ? 0 : Math.sign(y - u.y); for (let i = 1; i <= sk.line; i++) o.push([u.x + dx * i, u.y + dy * i]); return o.filter(([a, b]) => ter(a, b)); } const r = sk.ar || 0; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (Math.abs(a) + Math.abs(b) <= r && ter(x + a, y + b)) o.push([x + a, y + b]); return o; }
+const friendly = sk => sk.tp === 'heal' || (sk.tp === 'buff' && !sk.foe);
+function targetsIn(u, sk, x, y) { return areaOf(u, sk, x, y).map(([a, b]) => unitAt(a, b)).filter(v => v && (friendly(sk) ? v.side === u.side : v.side !== u.side) && !(v.buffs.stealth && v.side !== u.side)); }
+function castTiles(u, sk, x0 = u.x, y0 = u.y) { const r = skRng(u, sk), o = []; for (let y = 0; y < B.H; y++) for (let x = 0; x < B.W; x++) { const d = Math.abs(x - x0) + Math.abs(y - y0); if (d < r[0] || d > r[1]) continue; if (sk.line && sk.tp === 'aoe' && x !== x0 && y !== y0) continue; if (!sk.tp || sk.tp === 'atk') { } o.push([x, y]); } return o; }
+

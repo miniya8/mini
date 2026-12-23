@@ -1,0 +1,33 @@
+/* growth.js — 경험치, 숙련, 장수·병사 전직 조건 */
+'use strict';
+const mastNeed = k => 8 + CL[k].t * 5 + (CL[k].hard ? 4 : 0), trNeed = k => 7 + TR[k].t * 4 + (TR[k].hard ? 3 : 0);
+const lineOf = k => { while (CL[k].pr.length) k = CL[k].pr[0]; return k; }, trLine = k => { while (TR[k].pr.length) k = TR[k].pr[0]; return k; };
+const LINES = ['drift', 'foot', 'spear', 'cav', 'bow', 'strat', 'doctor', 'thief', 'dancer', 'engineer'], TRLINES = ['militia', 'pikeman', 'rider', 'hunter', 'acolyte', 'thug', 'porters', 'fans'];
+const mastered = (c, k) => (c.mast[k] || 0) >= mastNeed(k);
+const isHero = id => HEROES.includes(id);
+/* 걸을 수 있는 계열: 일반 인물은 타고난 계열 하나, 주인공은 첫 전직에서 고른 계열 */
+const linesFor = c => { const l = lineOf(c.cl); return l === 'returnee' ? LINES : [l]; };
+/* 조건 목록 [설명, 충족 여부]. 단계가 높고 어려운 길일수록 조건이 늘어난다. tick = 늦게 합류한 주인공의 숙련 면제권 */
+function classReq(c, k) {
+  const K = CL[k], R = [], need = TLV[K.t] + (K.hard && K.t < 6 ? 2 : 0), first = K.t === 1; R.push([`장수 Lv.${need}`, c.lv >= need]); if (first) { R.push(['이세계의 귀환자', c.cl === 'returnee']); return { R, cost: 0, seal: 0 }; }
+  R.push([K.pr.map(p => CL[p].n).join(' 또는 ') + ' 경험', K.pr.some(p => c.hist.includes(p))]); const free = c.tick > 0 && K.t < 6;
+  if (K.t >= 3 && !free) R.push(['앞선 병과 숙련', K.pr.some(p => mastered(c, p))]); if (K.t === 6) R.push(['네 주인공만의 길', isHero(c.id)]);
+  if (K.hard && K.t >= 3 && !free) SUPPORT.has(k) ? R.push([`치유·보조 ${K.t * 8}회 (${c.heals || 0})`, (c.heals || 0) >= K.t * 8]) : R.push([`격파 ${K.t * 6 - 6}부대 (${c.kills || 0})`, (c.kills || 0) >= K.t * 6 - 6]);
+  const seal = free ? 0 : K.t === 6 ? 3 : K.t === 5 ? 2 : K.t === 4 && K.hard ? 1 : 0; if (seal) R.push([`승급패 ${seal}개 (${G.use.seal || 0})`, (G.use.seal || 0) >= seal]);
+  const cost = free ? 0 : Math.round(TCOST[K.t] * (K.hard ? 1.4 : 1) * (G.me === 'changgwoni' ? 1.25 : 1)); if (cost) R.push([`금 ${cost.toLocaleString()}`, G.gold >= cost]); return { R, cost, seal };
+}
+function classOpt(c, k) { if (CL[k].hero && !isHero(c.id)) return { ok: 0, R: [['주인공 전용', 0]], cost: 0 }; if (k === 'returnee' && c.cl !== k) return { ok: 0, seen: 1, R: [['돌아갈 수 없는 첫걸음', 0]], cost: 0 }; if (c.cl !== 'returnee' && lineOf(k) !== lineOf(c.cl)) return { ok: 0, R: [['직업은 바꿀 수 없다. 같은 계열의 갈래만 고를 수 있다', 0]], cost: 0 }; if (k === c.cl) return { ok: 0, cur: 1, R: [], cost: 0 }; if (c.hist.includes(k)) return { ok: 1, seen: 1, R: [['이미 거친 병과라 무료', 1]], cost: 0, seal: 0 }; const q = classReq(c, k); return { ...q, ok: q.R.every(r => r[1]) ? 1 : 0 }; }
+function promote(c, k) { const o = classOpt(c, k); if (!o.ok) return 0; G.gold -= o.cost; if (o.seal) G.use.seal -= o.seal; if (c.tick > 0 && !o.seen) c.tick--; enterClass(c, k); fixGear(c); return 1; }
+/* 병사 전직 */
+function troopReq(c, k) {
+  const K = TR[k], t = c.tr, own = trLine(k) === trLine(t.id), R = [], need = Math.max(TRLV[K.t] + (K.hard ? 2 : 0), own ? 1 : 4); R.push([`병사 Lv.${need}`, t.lv >= need]); if (K.t > 1) R.push([K.pr.map(p => TR[p].n).join(' 또는 ') + ' 경험', K.pr.some(p => t.hist.includes(p))]); if (K.t >= 3) R.push(['앞선 병과 숙련', K.pr.some(p => (t.mast[p] || 0) >= trNeed(p))]); if (K.hard && K.t >= 3) R.push([`적병 ${K.t * 15 - 15}명 격파 (${t.kills || 0})`, (t.kills || 0) >= K.t * 15 - 15]);
+  const seal = K.t >= 5 ? 1 : 0; if (seal) R.push([`승급패 1개 (${G.use.seal || 0})`, (G.use.seal || 0) >= 1]); const cost = Math.round(TRCOST[K.t] * (own ? 1 : 1.5) * (K.hard ? 1.4 : 1)); R.push([`금 ${cost.toLocaleString()}`, G.gold >= cost]); return { R, cost, seal };
+}
+function troopOpt(c, k) { if (k === c.tr.id) return { ok: 0, cur: 1, R: [], cost: 0 }; if (c.tr.hist.includes(k)) return { ok: 1, seen: 1, R: [['이미 거친 병과라 무료', 1]], cost: 0, seal: 0 }; const q = troopReq(c, k); return { ...q, ok: q.R.every(r => r[1]) ? 1 : 0 }; }
+function promoteTroop(c, k) { const o = troopOpt(c, k); if (!o.ok) return 0; G.gold -= o.cost; if (o.seal) G.use.seal -= o.seal; c.tr.id = k; if (!c.tr.hist.includes(k)) c.tr.hist.push(k); return 1; }
+const canUpG = c => Object.keys(CL).some(k => (c.cl === 'returnee' ? CL[k].t === 1 : CL[k].pr.includes(c.cl)) && !c.hist.includes(k) && classOpt(c, k).ok), canUpT = c => Object.keys(TR).some(k => TR[k].pr.includes(c.tr.id) && !c.tr.hist.includes(k) && troopOpt(c, k).ok), canUp = c => canUpG(c) || canUpT(c);
+/* 이 병과에서 갈 수 있는 최종 병과들 */
+const finals = (tbl, k) => { const o = new Set(), f = q => { const n = Object.keys(tbl).filter(x => tbl[x].pr.includes(q) && tbl[x].t < 6); n.length ? n.forEach(f) : o.add(q); }; f(k); return [...o].map(x => tbl[x].n); };
+/* 경험치 */
+function gainExp(c, n) { let up = 0; if (c.id === G.me) n *= 1.6; c.exp += Math.round(n); while (c.exp >= 100 && c.lv < 99) { c.exp -= 100; c.lv++; c.pt += 3; up++; } if (c.lv >= 99) c.exp = 0; return up; }
+function gainTroopExp(c, n) { const t = c.tr; let up = 0; t.exp += Math.round(n); while (t.exp >= 100 && t.lv < 99) { t.exp -= 100; t.lv++; up++; } return up; }

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>세미니 영웅전</title>
+<meta name="claude:search" content="대한민국 대전에 삼국지 무장과 마왕군이 나타난 턴제 전략 시뮬레이션 RPG 게임. 격자 필드에서 SD 장수를 움직이고, 공격하면 병사와 장수가 맞붙는 전투 장면으로 전환된다. 장수와 병사의 전직 나무, 스킬, 계략, 인연, 장비 강화, 선택에 따라 갈라지는 이야기와 멀티 엔딩, 무한전장이 있는 영걸전·랑그릿사풍 한국어 브라우저 게임.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a3262b'/%3E%3Cpath d='M16 4l3 16h-6zM9 20h14v3H9zM14 23h4v5h-4z' fill='%23ffe08a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ui5.css">
+<link rel="stylesheet" href="css/ui6.css">
+</head>
+<body class="title">
+<canvas id="cv"></canvas>
+<div id="scr"></div>
+<div id="hud"></div>
+<div id="dlg" hidden></div>
+<div id="modal" hidden></div>
+<div id="banner" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="boot"><b>세미니 영웅전</b><i><u></u></i><span>대전의 하늘이 갈라지는 중</span></div>
+<script src="js/data/icons.js"></script>
+<script src="js/data/terrain.js"></script>
+<script src="js/data/skills.js"></script>
+<script src="js/data/classes.js"></script>
+<script src="js/data/skills2.js"></script>
+<script src="js/data/ultimates.js"></script>
+<script src="js/data/troops.js"></script>
+<script src="js/data/items.js"></script>
+<script src="js/data/gear.js"></script>
+<script src="js/data/characters.js"></script>
+<script src="js/data/formations.js"></script>
+<script src="js/engine/art.js"></script>
+<script src="js/engine/beasts.js"></script>
+<script src="js/data/looks.js"></script>
+<script src="js/data/warriors.js"></script>
+<script src="js/data/warriors2.js"></script>
+<script src="js/data/monsters.js"></script>
+<script src="js/data/koreans.js"></script>
+<script src="js/data/demons.js"></script>
+<script src="js/data/classlooks.js"></script>
+<script src="js/data/leads.js"></script>
+<script src="js/data/geo.js"></script>
+<script src="js/engine/assets.js"></script>
+<script src="js/engine/fx.js"></script>
+<script src="js/engine/forts.js"></script>
+<script src="js/engine/map.js"></script>
+<script src="js/engine/landmark.js"></script>
+<script src="js/engine/props.js"></script>
+<script src="js/game/core.js"></script>
+<script src="js/game/growth.js"></script>
+<script src="js/story/00-base.js"></script>
+<script src="js/story/00-mapgen.js"></script>
+<script src="js/story/01-semini.js"></script>
+<script src="js/story/02-honggu.js"></script>
+<script src="js/story/03-hadori.js"></script>
+<script src="js/story/04-changgwoni.js"></script>
+<script src="js/story/05-route.js"></script>
+<script src="js/story/06-districts.js"></script>
+<script src="js/story/07-rivals.js"></script>
+<script src="js/story/08-station.js"></script>
+<script src="js/story/09-legions.js"></script>
+<script src="js/story/10-kings.js"></script>
+<script src="js/story/11-finale.js"></script>
+<script src="js/story/12-endings.js"></script>
+<script src="js/story/13-bonds.js"></script>
+<script src="js/story/14-prologue2.js"></script>
+<script src="js/story/15-districts2.js"></script>
+<script src="js/story/16-legions2.js"></script>
+<script src="js/story/17-quests.js"></script>
+<script src="js/story/18-allies.js"></script>
+<script src="js/story/19-hunts.js"></script>
+<script src="js/game/tower.js"></script>
+<script src="js/engine/audio.js"></script>
+<script src="js/game/units.js"></script>
+<script src="js/game/rules.js"></script>
+<script src="js/game/tactics.js"></script>
+<script src="js/game/paths.js"></script>
+<script src="js/game/gimmick.js"></script>
+<script src="js/story/20-concepts.js"></script>
+<script src="js/story/22-kingdoms.js"></script>
+<script src="js/story/23-fourstars.js"></script>
+<script src="js/story/24-ownroads.js"></script>
+<script src="js/story/25-echoes.js"></script>
+<script src="js/story/30-scale.js"></script>
+<script src="js/story/31-forts.js"></script>
+<script src="js/story/32-tune.js"></script>
+<script src="js/game/battle.js"></script>
+<script src="js/game/patterns.js"></script>
+<script src="js/game/command.js"></script>
+<script src="js/game/ai.js"></script>
+<script src="js/game/input.js"></script>
+<script src="js/game/classics.js"></script>
+<script src="js/scene/cut.js"></script>
+<script src="js/scene/field-fx.js"></script>
+<script src="js/scene/atmos.js"></script>
+<script src="js/scene/field.js"></script>
+<script src="js/scene/polish.js"></script>
+<script src="js/scene/duel.js"></script>
+<script src="js/scene/duel-styles.js"></script>
+<script src="js/ui/base.js"></script>
+<script src="js/scene/illust.js"></script>
+<script src="js/scene/comic.js"></script>
+<script src="js/scene/scenes7.js"></script>
+<script src="js/scene/ilgi.js"></script>
+<script src="js/ui/foresee.js"></script>
+<script src="js/ui/battle-hud.js"></script>
+<script src="js/ui/codex.js"></script>
+<script src="js/ui/story-ui.js"></script>
+<script src="js/ui/worldmap.js"></script>
+<script src="js/ui/camp.js"></script>
+<script src="js/ui/town.js"></script>
+<script src="js/ui/unit.js"></script>
+<script src="js/scene/stageset.js"></script>
+<script src="js/game/save.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

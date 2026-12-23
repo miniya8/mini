@@ -1,0 +1,22 @@
+/* polish.js — 필드의 마무리: 이름표 그림을 저장해 다시 쓰기(속도), 구름 그림자, 높은 단계 장수의 표식 */
+'use strict';
+{ /* 이름표는 값이 바뀔 때만 새로 그린다 */
+  const p0 = drawPlate, W = 96, H = 108; drawPlate = (c, u) => {
+    const z = Math.min(3, Math.max(1, Math.ceil(cam.z * DPR * 2) / 2)), k = `${u.hp | 0},${u.mhp},${u.n},${u.nm},${u.lv},${u.sh || 0},${u.cl},${cmdOf_(u)},${z},${u.name},${Object.keys(u.buffs)}`; let q = plates.get(u);
+    if (!q || q.k !== k) { q = q || { c: document.createElement('canvas') }; q.k = k; q.c.width = W * z; q.c.height = H * z; const x = q.c.getContext('2d'); x.scale(z, z); x.translate(W / 2 - (u.px + .5) * T, 80 - ((u.py + .76) * T + 9)); p0(x, u); plates.set(u, q); }
+    c.drawImage(q.c, (u.px + .5) * T - W / 2, (u.py + .76) * T + 9 - 80, W, H);
+  };
+  const plates = new WeakMap();
+  /* 4단계부터 발밑에 전직의 문양이 돈다 */
+  const d0 = drawUnit; drawUnit = (c, u, t, now) => { const k = (CL[u.cl] || { t: 1 }).t; if (k >= 4 && u.hp > 0 && !u.mon && (u.hero || u.id)) { const X = (u.px + .5) * T, Y = (u.py + .73) * T, col = u.side ? '#ff7a6a' : auraOf(u); c.save(); c.translate(X, Y); c.scale(1, .46); c.rotate(t * .5); c.globalAlpha = .55; c.strokeStyle = col; c.lineWidth = 2; const n = k - 1; for (let i = 0; i < n; i++) { const a = i * TAU / n; c.beginPath(); c.moveTo(Math.cos(a) * 40, Math.sin(a) * 40); c.lineTo(Math.cos(a + TAU / n * 2) * 40, Math.sin(a + TAU / n * 2) * 40); c.stroke(); } c.restore(); } d0(c, u, t, now); };
+  /* 구름 그림자가 들판을 지나간다 */
+  let cloud = null; const mk = () => { cloud = document.createElement('canvas'); cloud.width = cloud.height = 256; const x = cloud.getContext('2d'), R = mulberry(5); for (let i = 0; i < 16; i++) { const a = 60 + R() * 136, b = 80 + R() * 96, r = 26 + R() * 34, g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, 'rgba(14,20,50,.34)'); g.addColorStop(1, 'rgba(14,20,50,0)'); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); } };
+  const f0 = Atmos.field; Atmos.field = (c, t) => { f0(c, t); if (!['grass', 'dry', 'sand', 'snow', 'city'].includes(B.S.th) || B.wx === 'rain') return; if (!cloud) mk(); const W = B.W * T, H = B.H * T, s = 560; for (let i = 0; i < 4; i++) { const x = ((i * .31 + t * .009 * (1 + i * .2)) % 1.3 - .2) * W, y = ((i * .37 + .1) % 1) * H - s * .3; c.drawImage(cloud, x, y, s * 1.4, s); } };
+}
+/* 균열 속 전장: 벽돌 바닥을 어둡게 가라앉히고, 한가운데 빛나는 마법진과 갈라진 빛줄기를 새긴다 */
+{ const p0 = paintMap; paintMap = (M0, th, seed, LM, reg) => {
+  const q = p0(M0, th, seed, LM, reg); if (th !== 'void' && th !== 'demon' || !q.getContext) return q; const c = q.getContext('2d'), W = q.width, H = q.height, k = W / (M0[0].length * T), R = mulberry((seed || 7) * 31 + 5), cx = W / 2, cy = H * .42, r0 = Math.min(W, H) * .3; c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+  if (th === 'void') { c.globalCompositeOperation = 'multiply'; const g = c.createRadialGradient(cx, cy, r0 * .3, cx, cy, Math.max(W, H) * .7); g.addColorStop(0, '#cdbcf4'); g.addColorStop(.5, '#8a78c8'); g.addColorStop(1, '#3c2f78'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(200,140,255,.34)'; for (const [r, w] of [[1, 5], [.93, 2], [.62, 3], [.3, 2]]) { c.lineWidth = w * k; c.beginPath(); c.arc(cx, cy, r0 * r, 0, TAU); c.stroke(); } c.lineWidth = 2.4 * k; for (const o of [0, 1]) { c.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU * 2 / 5 + o * Math.PI; c.lineTo(cx + Math.cos(a) * r0 * .93, cy + Math.sin(a) * r0 * .93); } c.closePath(); c.stroke(); } for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; c.save(); c.translate(cx + Math.cos(a) * r0 * .965, cy + Math.sin(a) * r0 * .965); c.rotate(a + Math.PI / 2); c.fillStyle = 'rgba(220,170,255,.4)'; c.fillRect(-2 * k, -5 * k, 4 * k, (4 + R() * 8) * k); c.fillRect(-7 * k, -1 * k, 14 * k, 2 * k); c.restore(); } }
+  c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; const N = Math.round(M0.length * M0[0].length / 70); for (let i = 0; i < N; i++) { let x = R() * W, y = R() * H, a = R() * TAU; const P = [[x, y]]; for (let j = 0; j < 5; j++) { a += (R() - .5) * 1.2; x += Math.cos(a) * 34 * k; y += Math.sin(a) * 34 * k; P.push([x, y]); } for (const [w, al] of [[9, .1], [4, .2], [1.4, .75]]) { c.strokeStyle = th === 'void' ? `rgba(200,130,255,${al})` : `rgba(255,110,50,${al * .8})`; c.lineWidth = w * k; c.beginPath(); P.forEach((p, j) => j ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); } }
+  c.restore(); return q; }; }
