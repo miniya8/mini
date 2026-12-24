@@ -12,18 +12,22 @@ const dk = (c, t = .35) => mix(c, '#1a1030', t), lt = (c, t = .3) => mix(c, '#ff
 const INK = '#241a2c';
 
 const Art = (() => {
-  let c, LW = 1.7;
+  let c, LW = 1.5;
   /* 몸의 비례: UP 은 다리가 길어진 만큼, HS 는 머리 크기. 흉상(sd)은 예전 비례 그대로 */
   let UP = 0, SW = 0;
   /* 셀 셰이딩 채색: 밝은면/기본/그늘 */
+  const _cel = {}, _ink = {}, CS = [0, .16, .38, .54, .72, .9, 1];
   function cel(col, x0, y0, x1, y1) {
-    const g = c.createLinearGradient(x0, y0, x1, y1), s = dk(col, .3);
-    g.addColorStop(0, lt(col, .3)); g.addColorStop(.14, lt(col, .12)); g.addColorStop(.36, col); g.addColorStop(.56, col); g.addColorStop(.68, s); g.addColorStop(.93, dk(col, .42)); g.addColorStop(1, dk(col, .3)); return g; /* 끝의 살짝 밝은 띠는 땅에서 되비친 빛 */
+    const g = c.createLinearGradient(x0, y0, x1, y1);
+const T = _cel[col] || (_cel[col] = [lt(col, .36), lt(col, .17), lt(col, .03), dk(col, .04), dk(col, .2), dk(col, .37), dk(col, .24)]);
+    for (let i = 0; i < 7; i++) g.addColorStop(CS[i], T[i]); g.b = col; return g; /* 끝의 살짝 밝은 띠는 땅에서 되비친 빛 */
   }
+  /* 외곽선은 검은 먹 대신 그 자리 빛깔을 깊게 가라앉힌 색으로. 그림이 한결 부드러워진다 */
+  const inkOf = f => { const b = f && f.b || f; return _ink[b] || (typeof b !== 'string' ? INK : _ink[b] = typeof b === 'string' && b[0] === '#' && (b.length === 7 || b.length === 4) ? mix(b, '#1c1226', .76) : INK); };
   function P(fill, fn, o = {}) {
     c.beginPath(); fn(c); if (o.close !== 0) c.closePath();
     if (fill) { c.fillStyle = fill; c.fill(); }
-    if (o.line !== 0) { c.lineWidth = o.lw || LW; c.strokeStyle = o.ink || INK; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); }
+    if (o.line !== 0) { c.lineWidth = o.lw || LW; c.strokeStyle = o.ink || inkOf(fill); c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); }
   }
   const el = (x, y, rx, ry, r = 0) => k => k.ellipse(x, y, rx, ry, r, 0, TAU);
   const poly = a => k => { k.moveTo(a[0], a[1]); for (let i = 2; i < a.length; i += 2) k.lineTo(a[i], a[i + 1]); };
@@ -32,7 +36,7 @@ const Art = (() => {
   function line(col, w, fn) { c.beginPath(); fn(c); c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); }
 
   /* ---------- 무기: 손잡이 원점, 위(-y) 방향 ---------- */
-  const steel = () => { const g = c.createLinearGradient(-5, 0, 5, 0); g.addColorStop(0, '#f8fcff'); g.addColorStop(.5, '#cfdbe8'); g.addColorStop(.52, '#8fa2b8'); g.addColorStop(1, '#6d7f98'); return g; };
+  const steel = () => { const g = c.createLinearGradient(-5, 0, 5, 0); g.addColorStop(0, '#f8fcff'); g.addColorStop(.5, '#cfdbe8'); g.addColorStop(.52, '#8fa2b8'); g.addColorStop(1, '#6d7f98'); g.b = '#7f93ab'; return g; };
   function pole(len, col = '#7a3b22', back = 22) { P(col, k => k.rect(-1.6, -len, 3.2, len + back), { lw: 1.3 }); }
   const W = {
     sword(l) { P(steel(), Q(-3.4, -5, -4, -30, -2.6, -40, -1, -46, 1.5, -49, 4, -42, 3.4, -30, 3.8, -18, 3.4, -5)); line('#ffffffcc', 1, k => { k.moveTo(-1, -8); k.lineTo(-.6, -40); }); P('#e2b13c', k => k.roundRect(-8, -6, 16, 4, 2)); P('#5b2333', k => k.rect(-2, -2, 4, 11)); P('#e2b13c', el(0, 10, 2.6, 2.6)); },
@@ -58,7 +62,7 @@ const Art = (() => {
 
   /* ---------- 말 ---------- */
   function horse(col, t, act, arm) {
-    const run = act === 'run' || act === 'atk', s = run ? t * 13 : 0, m = dk(col, .55);
+    const run = act === 'run' || act === 'atk', s = run ? t * 12 : 0, m = dk(col, .55);
     /* 다리는 무릎에서 꺾인다. kn: 접히는 정도, h: 뒷다리(반대로 접힘) */
     const leg = (x, y, i, back, h) => { const a = run ? Math.sin(s + i) * .8 : Math.sin(i) * .06, kn = run ? Math.max(0, Math.cos(s + i + (h ? .5 : 0))) * (h ? -.95 : 1.15) : 0, f = back ? dk(col, .3) : col; c.save(); c.translate(x, y); c.rotate(a); c.save(); c.translate(.2, 11); c.rotate(kn); P(f, Q(-3.6, -2, -3.4, 5, -3.4, 12, 0, 14, 3.8, 12, 3.4, 5, 3.8, -2)); P('#2b2233', Q(-3.8, 10.5, 0, 9.4, 4, 10.5, 6, 15.4, 5, 15.6, 0, 16, -4.4, 15.4)); c.restore(); P(f, Q(-6, -5, -6.6, 4, -4, 12, 0, 14.4, 4.2, 12, 6.8, 4, 6, -5)); c.restore(); };
     P(m, k => { k.moveTo(-31, -40); k.bezierCurveTo(-48, -44 - (run ? 8 : 0), -50, -22, -44 - (run ? 8 : 0), -10 - (run ? 12 : 0)); k.bezierCurveTo(-40, -16, -37, -22, -30, -30); });
@@ -259,35 +263,41 @@ const cl = back ? dk(col, .25) : col, ex = UP ? -4.4 : -.6, ey = len * .52;
   /* ---------- 조립 ---------- */
   const WLEN = { sword: 47, dual: 47, hero: 57, hwando: 57, spear: 65, snake: 74, glaive: 68, halberd: 70, axe: 44, hammer: 44, dagger: 26, pan: 38, staff: 52 }, POLE = new Set(['spear', 'snake', 'glaive', 'halberd', 'staff', 'axe', 'hammer']), STAB = new Set(['spear', 'snake', 'staff']);
   /* 휘두르기의 한순간: 몸을 틀어 힘을 모으고(예비) → 한 발 내디디며 터뜨리고 → 끝까지 따라간 뒤 자세를 되찾는다 */
-  function swingAt(p, w) {
-    if (STAB.has(w)) { const k = p < .4 ? -ease(p / .4) : p < .56 ? lerp(-1, 1.12, ease((p - .4) / .16)) : p < .7 ? lerp(1.12, 1, (p - .56) / .14) : lerp(1, 0, ease((p - .7) / .3)); return { lean: .17 * k, dx: k * 9, aF: -1.35 + k * -.16, wr: 1.5, lF: k > 0 ? -.55 * k : .18 * k, lB: k > 0 ? .55 * k : -.2 * k, kF: k > 0 ? .5 * k : .3, kB: k > 0 ? .1 : .45, aB: .6 + k * .5 }; }
+  /* v 휘두르는 결: 0 내려베기 · 1 올려베기 · 2 크게 디디며 가로베기 · 3 한 바퀴 돌아 내려치기. 창과 지팡이는 0·2 에서 찌른다 */
+  function swingAt(p, w, v = 0) {
+    if (v === 1) { const k = p < .4 ? ease(p / .4) : 1, s = p < .4 ? 0 : p < .57 ? ease((p - .4) / .17) : 1, f = p < .57 ? 0 : p < .74 ? easeOut((p - .57) / .17) : 1, r = p > .76 ? ease((p - .76) / .24) : 0, u = 1 - r; return { aF: lerp(lerp(lerp(.2, .95, k), -2.55, s) - f * .25, .7, r), wr: lerp(lerp(lerp(-.6, -2.35, k), -5.85, s) - f * .35, -6.88, r), lean: lerp(.24 * k, -.16 - f * .04, s) * u, dx: lerp(-5 * k, 11, s) * u, lF: lerp(-.16, -.7 * s - .1 * k, u), lB: lerp(.2, .62 * s + .1 * k, u), kF: lerp(.2, .75 * k - .4 * s, u), kB: lerp(.25, .6 * k - .35 * s, u), aB: lerp(.5, .9 * k + .5 * s, u) }; }
+    if (v === 2 && !STAB.has(w)) { const k = p < .44 ? ease(p / .44) : 1, s = p < .44 ? 0 : p < .6 ? ease((p - .44) / .16) : 1, f = p < .6 ? 0 : p < .76 ? easeOut((p - .6) / .16) : 1, r = p > .78 ? ease((p - .78) / .22) : 0, u = 1 - r; return { aF: lerp(lerp(lerp(.2, -2.15, k), -1.25, s) + f * .15, .7, r), wr: lerp(lerp(lerp(-.4, -1.75, k), 1.7, s) + f * .3, -.5, r), lean: lerp(-.24 * k, .34 + f * .04, s) * u, dx: lerp(-9 * k, 18, s) * u, lF: lerp(-.16, -.86 * s + .16 * k, u), lB: lerp(.2, .82 * s - .18 * k, u), kF: lerp(.2, .2 + .7 * s, u), kB: lerp(.25, .6 * k - .5 * s, u), aB: lerp(.5, -.8 * k + 1.9 * s, u) }; }
+    if (STAB.has(w) && v !== 3) { const k = p < .4 ? -ease(p / .4) : p < .56 ? lerp(-1, 1.12, ease((p - .4) / .16)) : p < .7 ? lerp(1.12, 1, (p - .56) / .14) : lerp(1, 0, ease((p - .7) / .3)); return { lean: .17 * k, dx: k * 9, aF: -1.35 + k * -.16, wr: 1.5, lF: k > 0 ? -.55 * k : .18 * k, lB: k > 0 ? .55 * k : -.2 * k, kF: k > 0 ? .5 * k : .3, kB: k > 0 ? .1 : .45, aB: .6 + k * .5 }; }
     const k = p < .42 ? ease(p / .42) : 1, s = p < .42 ? 0 : p < .58 ? ease((p - .42) / .16) : 1, f = p < .58 ? 0 : p < .74 ? easeOut((p - .58) / .16) : 1, r = p > .76 ? ease((p - .76) / .24) : 0, u = 1 - r;
     return { aF: lerp(lerp(lerp(.2, -3.15, k), -.72, s) + f * .3, .7, r), wr: lerp(lerp(lerp(-.4, -.55, k), 1.8, s) + f * .42, -.5, r), lean: lerp(-.17 * k, .26 + f * .05, s) * u, dx: lerp(-4 * k, 10, s) * u, lF: lerp(-.16, -.62 * s + .1 * k, u), lB: lerp(.2, .6 * s - .12 * k, u), kF: lerp(.2, .22 + .45 * s, u), kB: lerp(.25, .42 * k - .3 * s, u), aB: lerp(.5, -.5 * k + 1.5 * s, u) };
   }
   /* 무기가 지나간 자리에 남는 빛 */
-  function smear(w, p, col) {
-    const len = WLEN[w]; if (!len || p < .45 || p > .8) return; const fade = p < .6 ? 1 : clamp((.8 - p) / .2, 0, 1); c.save(); c.globalCompositeOperation = 'lighter';
-    if (STAB.has(w)) { const y = -40 + Math.cos(-1.5) * 15, x1 = 14 + len; const g = c.createLinearGradient(x1 - 74, 0, x1, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${.75 * fade})`); c.fillStyle = g; c.beginPath(); c.moveTo(x1 - 74, y - 1); c.lineTo(x1 - 16, y - 5.5); c.lineTo(x1 + 6, y); c.lineTo(x1 - 16, y + 5.5); c.closePath(); c.fill(); }
-    else { const N = 26, a0 = Math.max(.42, p - .13), O = []; for (let i = 0; i <= N; i++) { const q = swingAt(lerp(a0, Math.min(p, .66), i / N), w), hx = -9 - Math.sin(q.aF) * 15, hy = -40 + Math.cos(q.aF) * 15; O.push([hx, hy, Math.sin(q.wr) * len, -Math.cos(q.wr) * len]); }
+  function smear(w, p, col, v = 0, ws = 1, w_len = 0) {
+    const len = (w_len || WLEN[w]) * ws; if (!len || p < .45 || p > .8) return; const fade = p < .6 ? 1 : clamp((.8 - p) / .2, 0, 1); c.save(); c.globalCompositeOperation = 'lighter';
+    if (STAB.has(w) && v !== 1 && v !== 3) { const y = -40 + Math.cos(-1.5) * 15, x1 = 14 + len; const g = c.createLinearGradient(x1 - 74, 0, x1, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${.75 * fade})`); c.fillStyle = g; c.beginPath(); c.moveTo(x1 - 74, y - 1); c.lineTo(x1 - 16, y - 5.5); c.lineTo(x1 + 6, y); c.lineTo(x1 - 16, y + 5.5); c.closePath(); c.fill(); }
+    else { const N = 26, a0 = Math.max(.42, p - .13), O = []; for (let i = 0; i <= N; i++) { const q = swingAt(lerp(a0, Math.min(p, .66), i / N), w, v), hx = -9 - Math.sin(q.aF) * 15, hy = -40 + Math.cos(q.aF) * 15; O.push([hx, hy, Math.sin(q.wr) * len, -Math.cos(q.wr) * len]); }
       /* 겹친 띠 셋: 넓고 옅은 바람, 색 띠, 날 끝의 흰 선 */ for (const [r0, r1, col_, al] of [[.58, 1.03, col, .2], [.78, 1.05, col, .32], [.93, 1.06, '#ffffff', .8]]) { c.fillStyle = col_; for (let k = 0; k < 4; k++) { const n0 = Math.floor(N * k / 5); c.globalAlpha = al * fade * .42; c.beginPath(); for (let i = n0; i <= N; i++) { const [x, y, u, v] = O[i]; i > n0 ? c.lineTo(x + u * r1, y + v * r1) : c.moveTo(x + u * r1, y + v * r1); } for (let i = N; i >= n0; i--) { const [x, y, u, v] = O[i], r = lerp(r1, r0, (i - n0) / (N - n0)); c.lineTo(x + u * r, y + v * r); } c.closePath(); c.fill(); } } }
     c.restore();
   }
   function draw(ctx, L, pose = {}) {
-    c = ctx; if (L.beast) { LW = pose.lw || 1.7; Beast.draw(ctx, L, pose); return; } const act = pose.act || 'idle', t = pose.t || 0, p = pose.p || 0, w = L.wp || 'sword', M = L.mount && !pose.foot; LW = pose.lw || 1.7; UP = pose.sd ? 0 : M ? 3 : L.troop ? 11 : 9; SW = 0; let ex = pose.ex || L.ex || '';
+    c = ctx; if (L.beast) { LW = pose.lw || 1.7; Beast.draw(ctx, L, pose); return; } const act = pose.act || 'idle', t = pose.t || 0, p = pose.p || 0, w = L.wp || 'sword', M = L.mount && !pose.foot; LW = pose.lw || 1.5; const sv_ = pose.v || 0, ws = pose.sd || L.troop ? 1 : L.ws || 1.2; UP = pose.sd ? 0 : M ? 3 : L.troop ? 11 : 9; SW = 0; let ex = pose.ex || L.ex || '';
     let bob = 0, lean = 0, aF = -.5, aB = .5, wr = .35, lF = -.1, lB = .1, kF = .1, kB = .12, dx = 0, dy = 0, draw_ = 0, rot = 0, tilt = 0; const pole_ = POLE.has(w);
-    if (act === 'idle') { const b = Math.sin(t * 3); bob = b; SW = Math.sin(t * 3 - .8) * .8; aF = (pole_ ? .95 : .7) + b * .05; wr = pole_ ? -.16 : -.62; lF = -.17; lB = .2; kF = .16 + b * .03; kB = .2 + b * .03; aB = .5 + b * .05; if (w === 'bow') { aF = .8; wr = -.15; } if (w === 'fan') { aF = -1; wr = 1.05; } if (w === 'ribbon' || w === 'book') { aF = -1.15; wr = 1; } if (w === 'pan' || w === 'dagger') wr = -.5; if (pose.guard) { aF = -.95; wr = STAB.has(w) ? 1.15 : .25; lean = .08; lF = -.34; lB = .38; kF = .42; kB = .3; ex = ex || 'angry'; } }
+    if (act === 'idle') { const b = Math.sin(t * 3); bob = b; SW = Math.sin(t * 3 - .8) * .8; aF = (pole_ ? .95 : .7) + b * .05; wr = pole_ ? -.3 : -.62; lF = -.17; lB = .2; kF = .16 + b * .03; kB = .2 + b * .03; aB = .5 + b * .05; if (w === 'bow') { aF = .8; wr = -.15; } if (w === 'fan') { aF = -1; wr = 1.05; } if (w === 'ribbon' || w === 'book') { aF = -1.15; wr = 1; } if (w === 'pan' || w === 'dagger') wr = -.5; if (pose.guard) { const e = Math.sin(t * 3 - .9); aF = -.95 + b * .1; wr = (STAB.has(w) ? 1.15 : pole_ ? 1.02 : .86) + e * .1; if (['fan', 'book', 'ribbon', 'drum', 'bow'].includes(w)) { aF = (w === 'bow' ? -.55 : -.45) + b * .1; wr = w === 'bow' ? .62 : .95; } lean = .1 + b * .035; lF = -.36 + e * .05; lB = .4 - e * .03; kF = .46 + b * .12; kB = .34 + b * .1; aB = .6 + e * .14; bob = b * 1.9 + 1.4; tilt = -.03 * e; ex = ex || 'angry'; } }
     else if (act === 'run' || act === 'charge') { const s = t * 12, S = Math.sin(s), C = Math.cos(s), q = act === 'charge'; bob = -Math.abs(Math.sin(s + .5)) * 4.4 + 1.4; lean = q ? .27 : .2; lF = S * .92; lB = -S * .92; kF = .2 + Math.max(0, C) * 1.25; kB = .2 + Math.max(0, -C) * 1.25; SW = 3 + Math.sin(s * 2) * 1.4; tilt = -.1; aF = -1 + S * .24; aB = S * 1.05; wr = pole_ ? 1.05 : .9; if (q) { ex = ex || 'angry'; if (STAB.has(w)) { aF = -1.25 + S * .06; wr = 1.42; } else if (w === 'bow') { aF = -.9; wr = .2; } else { aF = -2.75 + S * .1; wr = .5 + S * .06; } } }
     else if (act === 'atk') {
       if (w === 'bow') { draw_ = p < .55 ? clamp(p / .45, 0, 1) : 0; const k = p > .55 ? clamp((1 - p) / .45, 0, 1) : 0; aF = -1.55; wr = 0; lean = -.07 + k * .1; lF = -.34; lB = .36; kF = .2; kB = .16; aB = -1.2 + draw_ * .5; tilt = .05; }
-      else ({ lean, dx, aF, wr, lF, lB, kF, kB, aB } = swingAt(p, w)); SW = -dx * .35;
+      else ({ lean, dx, aF, wr, lF, lB, kF, kB, aB } = swingAt(p, w, sv_)); SW = -dx * .35;
       ex = pose.ex || 'angry';
     }
     else if (act === 'cast') { const k = Math.sin(clamp(p, 0, 1) * Math.PI); aF = lerp(-.7, -2.5, k); wr = lerp(.4, .5 + Math.sin(t * 14) * .14, k); aB = lerp(.5, -2.2, k); bob = -k * 4; SW = Math.sin(t * 9) * 2.4 * k; tilt = -.08 * k; }
-    else if (act === 'hit') { lean = -.36; dx = -6; aF = .9; aB = 1.5; wr = -.9; ex = 'shock'; lF = -.5; lB = .12; kF = .2; kB = .5; SW = 3; tilt = -.2; }
+    else if (act === 'hit') { /* 맞는 순간 확 꺾였다가 천천히 버틴다. v 1 은 배를 맞아 앞으로 꺾인다 */ const q = pose.p === undefined ? .2 : clamp(pose.p, 0, 1), k = q < .16 ? easeOut(q / .16) : 1 - ease((q - .16) / .84) * .86; ex = 'shock';
+      if (sv_ === 1) { lean = .42 * k; dx = -9 * k; aF = lerp(.4, -.9, k); aB = lerp(.5, -.8, k); wr = lerp(.1, 1.3, k); lF = -.2 - .3 * k; lB = .2 + .25 * k; kF = .3 + .6 * k; kB = .3 + .5 * k; bob = 6 * k; tilt = .3 * k; } else { lean = -.46 * k; dx = -10 * k; aF = lerp(.4, 1.25, k); aB = lerp(.6, 1.9, k); wr = lerp(-.2, -1.25, k); lF = -.2 - .42 * k; lB = .12; kF = .2; kB = .3 + .4 * k; bob = 2 * k; tilt = -.32 * k; } SW = 4 * k; }
     else if (act === 'down') { rot = -1.45 * ease(clamp(p * 1.6, 0, 1)); ex = 'close'; aF = .6; aB = 1; wr = -1; dy = -4; kF = .5; kB = .3; }
     else if (act === 'win') { bob = -Math.abs(Math.sin(t * 6)) * 5; aF = -2.9; wr = .1; aB = .7; ex = 'smile'; }
-    c.save(); c.translate(dx, dy); if (rot) { c.translate(-10 * p, 0); c.rotate(rot); }
-    const fast = act === 'run' || act === 'charge' || act === 'atk'; if (M) { c.save(); c.scale(.92, .92); if (act === 'atk' && p > .3 && p < .7) { c.translate(-30, 0); c.rotate(-.1 * Math.sin((p - .3) / .4 * Math.PI)); c.translate(30, 0); } horse(L.mount, t + (L.seed || 0), act === 'charge' ? 'run' : act, L.barding); c.restore(); const hb = fast ? Math.sin(t * 13) * 2.4 : 0; c.translate(-6, -28 + hb); }
+    /* 앞 자세에서 다음 자세로 이어 붙인다 (장수처럼 매 순간 새로 그리는 그림만) */
+    if (pose.mem) { const m = pose.mem, id = act + (pose.k || '') + (pose.guard ? 'g' : ''), now = pose.now; let q = [bob, lean, aF, aB, wr, lF, lB, kF, kB, dx, dy, tilt, SW]; if (m.id !== id) { m.fr = m.v; m.id = id; m.t0 = now; if (m.fr) m.fr[4] += Math.round((wr - m.fr[4]) / TAU) * TAU; } const D_ = act === 'hit' ? .03 : act === 'atk' ? .05 : .12, k = m.fr && now >= m.t0 ? clamp((now - m.t0) / D_, 0, 1) : 1; if (k < 1) q = q.map((v, i) => lerp(m.fr[i], v, ease(k))); m.v = q; [bob, lean, aF, aB, wr, lF, lB, kF, kB, dx, dy, tilt, SW] = q; }
+    c.save(); c.translate(dx, dy); if (act === 'atk' && sv_ === 3 && !M && p > .1 && p < .46) { const z = Math.cos((p - .1) / .36 * TAU); c.scale(Math.abs(z) < .16 ? .16 * Math.sign(z || 1) : z, 1); } if (rot) { c.translate(-10 * p, 0); c.rotate(rot); }
+    const fast = act === 'run' || act === 'charge' || act === 'atk'; if (M) { c.save(); c.scale(.92, .92); if (act === 'atk' && p > .3 && p < .7) { c.translate(-30, 0); c.rotate(-.1 * Math.sin((p - .3) / .4 * Math.PI)); c.translate(30, 0); } horse(L.mount, t + (L.seed || 0), act === 'charge' ? 'run' : act, L.barding); c.restore(); const hb = fast ? Math.sin(t * 12) * 2.4 : Math.sin(t * 3) * .7; c.translate(-6, -28 + hb); }
     const sc = L.sc || 1; if (sc !== 1) c.scale(sc, sc);
     c.translate(0, bob * .4); const run = act === 'run' || act === 'charge';
     c.save(); c.translate(0, -20 - UP); c.rotate(lean); c.translate(0, 20 + bob * .6); if (L.rk > 2 && Regalia.on) Regalia.back(c, L, t, act); cape(L, t, run); if (!L.hat || !['helm', 'horn', 'gogu'].includes(L.hat.s) || L.hair && L.hair.back !== 'short') { const k = headK(L); c.translate(5, -44); c.scale(k, k); c.translate(-5, 44); backHair(L.hair, t); } c.restore();
@@ -295,21 +305,22 @@ const cl = back ? dk(col, .25) : col, ex = UP ? -4.4 : -.6, ey = len * .52;
     c.translate(0, -20 - UP); c.rotate(lean); c.translate(0, 20 + bob * .6);
     if (M) { c.save(); c.translate(3, 2 + UP); leg(L, 2, -.35, 0, .5); c.restore(); }
     const hb = arm(L, 9, -40, aB, 14, 1);
-    if (w === 'dual') { c.save(); c.translate(hb[0], hb[1]); c.rotate(act === 'atk' ? wr - .8 : 1.1); W.sword(); c.restore(); }
+    if (w === 'dual') { c.save(); c.translate(hb[0], hb[1]); c.rotate(act === 'atk' ? wr - .8 : 1.1); if (ws !== 1) c.scale(ws, ws); (W[L.wa] || W.sword)(L, t, 0); c.restore(); }
     if (L.shield) { c.save(); c.translate(hb[0] + 4, hb[1] - 2); if (pose.guard) { c.translate(6, -8); c.scale(1.12, 1.12); } P(cel(L.shield, 9, -14, -9, 12), k => k.roundRect(-10, -16, 21, 31, 7)); line(lt(L.shield, .4), 1.3, k => k.roundRect(-7, -13, 15, 25, 5)); P(cel('#e2b13c', 4, -4, -4, 4), el(.6, 0, 4.6, 4.6)); P('#fff6d0', el(-.6, -1.4, 1.3, 1.3), { line: 0 }); c.restore(); }
     torso(L); finery(L, t); pad(12, -42, L);
     c.save(); c.translate(5, -46); c.rotate(-lean * .6 + tilt + (act === 'idle' ? Math.sin(t * 1.5) * .02 : 0)); c.translate(-5, 46); const hs = (L.hs || 1) * headK(L); if (hs !== 1) { c.translate(5, -44); c.scale(hs, hs); c.translate(-5, 44); }
     face(L, ex, t); beard(L); if (L.hair && L.hair.front) capHair(L.hair); hat(L, t); if (L.sweat || ex === 'sweat') P('#9be0ff', Q(-18, -84, -23, -76, -18, -74, -13, -76, -18, -84), { lw: 1.1 }); c.restore();
     const sx = -9, sy = -40; // 앞쪽 팔
-    const hx = sx - Math.sin(aF) * 15, hy = sy + Math.cos(aF) * 15; if (act === 'atk') { smear(w, p, L.sm || L.aura || '#bfe4ff'); if (L.rk >= 4 && !L.troop) { c.save(); c.translate(0, -5); c.scale(1.09, 1.09); c.globalAlpha = .5; smear(w, p - .05, L.arm && L.arm.c2 || '#ffe08a'); c.restore(); } }
-    c.save(); c.translate(hx, hy); c.rotate(wr); if ((L.rk > 2 || L.wg) && Regalia.on) Regalia.weapon(c, L, w, t, WLEN[w] || 40); if (w === 'fan') c.scale(.8, .8); (W[w] || W.sword)(L, t, draw_); c.restore();
+    const hx = sx - Math.sin(aF) * 15, hy = sy + Math.cos(aF) * 15; if (act === 'atk') { smear(w, p, L.sm || L.aura || '#bfe4ff', sv_, ws, WLEN[L.wa]); if (L.rk >= 4 && !L.troop) { c.save(); c.translate(0, -5); c.scale(1.09, 1.09); c.globalAlpha = .5; smear(w, p - .05, L.arm && L.arm.c2 || '#ffe08a', sv_, ws, WLEN[L.wa]); c.restore(); } }
+    c.save(); c.translate(hx, hy); c.rotate(wr); if ((L.rk > 2 || L.wg) && Regalia.on) Regalia.weapon(c, L, w, t, WLEN[L.wa] || WLEN[w] || 40); if (w === 'fan') c.scale(.8, .8); if (ws !== 1) c.scale(ws, ws); (W[L.wa] || W[w] || W.sword)(L, t, draw_); c.restore();
     arm(L, sx, sy, aF, 14, 0); pad(-10, -42, L); if (L.rk > 1 && Regalia.on) Regalia.front(c, L, t, act);
     c.restore(); UP = SW = 0;
   }
   /* 키 큰 비례에서는 머리를 조금 줄인다. 병사는 장수보다 한 번 더 줄여 어른의 몸으로 */
   const headK = L => UP ? L.troop ? .8 : .87 : 1;
   /* 빛 입히기: 위에서 드는 햇빛, 발치의 그늘, 가장자리의 밝은 테. x 는 이미 그림이 그려진 170x170 칸 */
-  function light(x, W0, H0, warm = '255,240,205', cool = '24,18,64') { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; let g = x.createLinearGradient(0, H0 * .3, 0, H0 * .9); g.addColorStop(0, `rgba(${warm},.13)`); g.addColorStop(.45, `rgba(${cool},0)`); g.addColorStop(1, `rgba(${cool},.36)`); x.fillStyle = g; x.fillRect(0, 0, W0, H0); g = x.createLinearGradient(0, 0, W0, H0 * .25); g.addColorStop(.25, `rgba(${cool},.16)`); g.addColorStop(.55, `rgba(${warm},0)`); g.addColorStop(.8, `rgba(${warm},.16)`); x.fillStyle = g; x.fillRect(0, 0, W0, H0); x.restore(); }
+  function light(x, W0, H0, warm = '255,240,205', cool = '24,18,64') { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; let g = x.createLinearGradient(0, H0 * .3, 0, H0 * .9); g.addColorStop(0, `rgba(${warm},.13)`); g.addColorStop(.45, `rgba(${cool},0)`); g.addColorStop(1, `rgba(${cool},.36)`); x.fillStyle = g; x.fillRect(0, 0, W0, H0); g = x.createLinearGradient(0, 0, W0, H0 * .25); g.addColorStop(.25, `rgba(${cool},.16)`); g.addColorStop(.55, `rgba(${warm},0)`); g.addColorStop(.8, `rgba(${warm},.16)`); x.fillStyle = g; x.fillRect(0, 0, W0, H0); /* 하늘빛이 위쪽 가장자리에 가늘게 걸린다 */ if (rim.width !== W0 || rim.height !== H0) { rim.width = W0; rim.height = H0; } const r = rim.getContext('2d'), o = Math.max(1.5, H0 * .009); r.setTransform(1, 0, 0, 1, 0, 0); r.globalCompositeOperation = 'copy'; r.drawImage(x.canvas, 0, 0); r.globalCompositeOperation = 'source-in'; r.fillStyle = `rgb(${warm})`; r.fillRect(0, 0, W0, H0); r.globalCompositeOperation = 'destination-out'; r.drawImage(x.canvas, 0, o); r.drawImage(x.canvas, o * .5, o * .9); x.globalAlpha = .42; x.drawImage(rim, 0, 0); x.restore(); }
+  const rim = document.createElement('canvas');
   function portrait(ctx, L, x, y, h, ex, t = 0, flip) { // 가슴 위 흉상. (x,y)=하단 중앙
     if (L.beast) { ctx.save(); const q = h / (['dragon', 'serpent', 'treant', 'golem', 'griffin'].includes(L.beast) ? 108 : 74); ctx.translate(x, y - h * .06); ctx.scale(flip ? -q : q, q); ctx.translate(-8, 0); Beast.draw(ctx, { ...L, sc: 1 }, { act: 'idle', t }); ctx.restore(); return; } ctx.save(); ctx.translate(x, y); const s = h / 88; ctx.scale(flip ? -s : s, s); ctx.translate(-3, 28);
     draw(ctx, { ...L, sc: 1 }, { act: 'idle', t, ex, foot: 1, sd: 1, lw: 1.35 }); ctx.restore();
@@ -323,5 +334,5 @@ const cl = back ? dk(col, .25) : col, ex = UP ? -4.4 : -.6, ey = len * .52;
   function blit(ctx, key, L, pose, x, y, s, flip, S = 2) { const f = frame(key, L, pose, S); ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s); ctx.drawImage(f, -80, -150, 170, 170); ctx.restore(); }
   const clear = () => { for (const k in cache) delete cache[k]; };
   /* 그림이 너무 많이 쌓이면 비운다 (휴대전화 메모리) */ const trim = n => { if (Object.keys(cache).length > n) clear(); };
-  return { trim, draw, light, portrait, frame, blit, clear, cel(ctx, ...a) { c = ctx; return cel(...a); }, P(ctx, ...a) { c = ctx; LW = 1.7; P(...a); }, el, Q, poly, line(ctx, ...a) { c = ctx; line(...a); } };
+  return { /* 무기만 그린다 */ icon(ctx, w, t = 0, L = {}) { c = ctx; LW = 1.5; (W[w] || W.sword)(L, t, 0); }, W, WLEN, POLE, STAB, raw: { P, cel, line, steel, pole, el, Q, poly, get c() { return c; } }, trim, draw, light, portrait, frame, blit, clear, cel(ctx, ...a) { c = ctx; return cel(...a); }, P(ctx, ...a) { c = ctx; LW = 1.7; P(...a); }, el, Q, poly, line(ctx, ...a) { c = ctx; line(...a); } };
 })();

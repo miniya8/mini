@@ -68,7 +68,7 @@ MJ.Game = (function () {
       if (n !== 'game') return;
       rd.setBoardDef(MJ.Registry.get('board', gameBoardId()));
       if (MJ.Env) MJ.Env.setBoard(gameBoardId());
-      if (st && st.mode !== 'online') st.loadout = gameLoadout(st.setup);
+      if (st && st.mode !== 'online') st.loadout = MJ.Dual.dress(gameLoadout(st.setup));
       rd.state.loadout = lo(); hud(); fitGame(); rd.resize();
     });
     MJ.on('resize', () => { fitGame(); rd.resize(true); });
@@ -81,7 +81,7 @@ MJ.Game = (function () {
       const wrap = $('#gameCanvas').parentElement, a = rd.aspect().toFixed(4);
       if (wrap.dataset.aspect !== a) { wrap.dataset.aspect = a; wrap.style.aspectRatio = a; requestAnimationFrame(() => rd.resize(true)); }
     });
-    MJ.on('loadout', () => { if (st && st.mode !== 'online') { st.loadout = gameLoadout(st.setup); rd.state.loadout = lo(); } });
+    MJ.on('loadout', () => { if (st && st.mode !== 'online') { st.loadout = MJ.Dual.dress(gameLoadout(st.setup)); rd.state.loadout = lo(); } });
   }
 
   /* 온라인: 내 진영은 내 꾸미기, 상대 진영은 상대 꾸미기 */
@@ -160,6 +160,7 @@ MJ.Game = (function () {
       const pz = MJ.Puzzle.byId(setup.puzzle);
       if (pz) { st.board = MJ.Puzzle.board(pz); st.puzzle = { id: pz.id, n: pz.n, demo: !!setup.demo, hinted: false, wrong: 0, t0: Date.now() }; st.mySide = 'cho'; st.aiSide = 'han'; }
     }
+    MJ.Dual.begin(st);   // v4.80 평소 ↔ 각성 두 벌 스킨
     puzzleLabels();
     if (MJ.Mood) MJ.Mood.begin(st);
     if (MJ.GFX) MJ.GFX.reset(rd);
@@ -172,7 +173,7 @@ MJ.Game = (function () {
     MJ.AI.warm();   // v4.59 생각하는 일꾼 미리 준비
     refreshFx();
     MJ.Assets.pinExtra([]); MJ.Assets.preloadLoadout(st.loadout);
-    { const LL = st.loadout || {}; MJ.Audio.warm([].concat(Object.values((LL.skins || {}).cho || {}), Object.values((LL.skins || {}).han || {}))); }
+    { const LL = st.loadout || {}; const ids = [].concat(Object.values((LL.skins || {}).cho || {}), Object.values((LL.skins || {}).han || {})); MJ.Audio.warm(ids.concat(ids.map(MJ.Dual.altOf).filter(Boolean))); }
     Object.assign(rd.state, { dayT: 0, board: st.board, view: mySide, selected: -1, targets: [], lastMove: null, checkIdx: -1, loadout: st.loadout, skillTargets: null, over: false });
     const vsOn = settings().vsIntro !== false && !st.puzzle && !(opts.replay && opts.replay.length) && !!MJ.Scene;
     if (MJ.VS) (vsOn ? MJ.VS.prepare : MJ.VS.warm)(st.loadout);   // v4.72 이번 컷인을 미리 골라 배경 그림을 불러 둠
@@ -279,6 +280,7 @@ MJ.Game = (function () {
       R.make(st.board, m); rd.state.lastMove = m;
       advanceTurn(mover);
     }
+    MJ.Dual.sync(st, rd);
     rd.state.checkIdx = R.inCheck(st.board, st.turn) ? R.findKing(st.board, st.turn) : -1;
   }
   function moveList() {
@@ -725,6 +727,7 @@ MJ.Game = (function () {
     MJ.Mood.crisis(lv); MJ.Mood.music(mus);
   }
   function startTurn() {
+    { const me = st; if (me && MJ.Dual.turn(me, rd, () => { if (st === me && !me.over) startTurn(); })) { stopTimer(); hud(); return; } }   // v4.80 불리해진 진영의 각성 장면 → 끝나면 다시 여기로
     if (MJ.Hunsu) MJ.Hunsu.turn(st);   // v4.62 다음 수로 넘어가면 훈수 그림을 지움
     hud();
     stopTimer();
@@ -937,6 +940,7 @@ MJ.Game = (function () {
     clearSel();
     MJ.Audio.sfx('pass');
     MJ.UI.toast('↶ 한 수 물렀어요');
+    MJ.Dual.sync(st, rd);
     startTurn();
   }
 
@@ -1039,8 +1043,8 @@ MJ.Game = (function () {
     const sides = st.mode === 'local' ? ['cho', 'han'] : [st.mySide];
     sides.forEach(side => {
       const won = winner === side, Lo = st.mode === 'online' ? MJ.Store.get().loadout : (st.loadout || MJ.Store.get().loadout);
-      new Set(Object.values((Lo.skins || {})[side] || {})).forEach(id => add('skin', id, won));
-      add('king', (Lo.kings || {})[side], won);
+      new Set(Object.values((Lo.skins || {})[side] || {}).map(MJ.Dual.base)).forEach(id => add('skin', id, won));
+      add('king', MJ.Dual.base((Lo.kings || {})[side]), won);
     });
     add('board', (st.loadout || MJ.Store.get().loadout).board, st.mode === 'local' ? true : winner === st.mySide);
   }
@@ -1389,7 +1393,7 @@ MJ.Game = (function () {
     el.querySelector('.skmini').innerHTML = SS.eq.map(id => { const d = MJ.Registry.get('skill', id); return d ? `<i class="${SS.used.includes(id) ? 'u' : ''}">${d.icon}</i>` : ''; }).join('');
     el.querySelector('.pts').textContent = R.material(st.board, side);
     el.querySelector('.who').textContent = (st.thinking || (st.coop && aiTurn() && !st.over)) && side === st.aiSide ? '생각 중…' : '';
-    if (el.id === 'cardBottom' && !el.querySelector('.mascot')) MJ.Mascot.mountGame(side, king(side));
+    if (el.id === 'cardBottom' && (!el.querySelector('.mascot') || el._mk !== king(side).id)) { el._mk = king(side).id; MJ.Mascot.mountGame(side, king(side)); }   // v4.80 각성하면 응원하는 왕도 바뀜
     el.classList.toggle('turn', st.turn === side && !st.over);
     el.classList.toggle('idle', st.turn !== side && !st.over);
     el.style.setProperty('--sc', S.aura || S.color);

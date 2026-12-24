@@ -21,7 +21,7 @@ MJ.SkinFX2 = (function () {
   const F = MJ.ThemeFX._fx, { S, P, burst, say, rnd, pk, HIT } = F, now = F.now;
   const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => 1 - Math.pow(1 - clamp(u, 0, 1), 3), io = u => { u = clamp(u, 0, 1); return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; };
   const DC = F.P_COL.dragons, SUIT = ['♠', '♥', '♦', '♣'], SCOL = ['#1c2030', '#d81e3a', '#d81e3a', '#1c2030'], SLIT = ['#cfd8ff', '#ff6a84', '#ff7a5a', '#a8f0a0'], RK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-  let FX = [], hand = { cho: [], han: [] }, capN = { cho: 0, han: 0 }, hwN = { cho: 0, han: 0 }, mgN = { cho: 0, han: 0 }, jsN = { cho: 0, han: 0 }, cwN = { cho: 0, han: 0 }, spN = { cho: 0, han: 0 }, hbN = { cho: 0, han: 0 }, gen = 0;
+  let FX = [], hand = { cho: [], han: [] }, capN = { cho: 0, han: 0 }, hwN = { cho: 0, han: 0 }, mgN = { cho: 0, han: 0 }, jsN = { cho: 0, han: 0 }, cwN = { cho: 0, han: 0 }, spN = { cho: 0, han: 0 }, hbN = { cho: 0, han: 0 }, mtN = { cho: 0, han: 0 }, gen = 0;
   const later = (ms, fn) => { const g0 = gen; setTimeout(() => { if (g0 === gen) { try { fn(); } catch (e) { console.warn('skinfx2', e); } } }, ms); };
   const add = o => { FX.push(Object.assign({ t0: now(), dur: 2 }, o)); if (FX.length > 24) FX.shift(); };
   const K = () => MJ.SkinFX, xy = (rd, i) => rd.toXY(i);
@@ -517,6 +517,106 @@ MJ.SkinFX2 = (function () {
   });
   F.P_COL.hanbok = HBC;
   MJ.ThemeFX.EXTRA.hanbok = { pad: 'saekdongPad', pc: null, dep: 'silkLeave', land: { all: 'blossomLand' }, die: 'heavenward', guard: 'silkscreen', idle: 'blossomIdle' };
+  /* ---------- 부품 붙이기: 유성 각성 이웃들 (v4.80) ----------
+     평소(meteor): 밀가루·나무 상자·폭죽·편지·종이비행기·가위·창 — 소박한 이웃의 물건
+     각성(meteorw): 유성창 불꽃·용암·분홍 유성포·번개 편지·별잉크·붉은 재단·뇌전 — 시트의 큰 이펙트 + 떨어지는 유성
+     평소 ↔ 각성은 dual.js 가 판 점수로 정하고, 바뀌는 장면의 그림·소리는 아래 dual() */
+  const MTC = { K: '#ffe0b0', R: '#d8a060', C: '#ffa03a', H: '#f0e0b8', E: '#e8c890', A: '#dce6f4', P: '#9cc8f0' }, MWC = { K: '#ff9a2a', R: '#ff5a2a', C: '#ff5ad8', H: '#5ac8ff', E: '#8a7aff', A: '#ff3a4a', P: '#4ab8ff' }, STARC = ['#ffd86a', '#ffb43a', '#fff4d0', '#ff8a3a'];
+  const mtx = (x, y, cell, t, an, o) => wet(x, y, cell, t, an, Object.assign({ sk: 'meteor' }, o || {})), mwx = (x, y, cell, t, an, o) => wet(x, y, cell, t, an, Object.assign({ sk: 'meteorw' }, o || {}));
+  const emberP = (x, y, cell, c, o) => P(Object.assign({ x, y, shape: 'glow', col: c || pk(STARC), size: cell * rnd(0.04, 0.08), vx: rnd(-40, 40), vy: -rnd(20, 80), life: rnd(0.6, 1.1) }, o || {}));
+  const slipP = (x, y, cell, o) => P(Object.assign({ x, y, shape: 'paper', col: pk(['#fffaf0', '#f0e4c8', '#ffffff']), size: cell * rnd(0.06, 0.1), vx: rnd(-60, 60), vy: -rnd(30, 90), ay: 110, wob: 14, vr: rnd(-3, 3), add: false, life: rnd(0.9, 1.5) }, o || {}));
+  const chipP = (x, y, cell, c, o) => P(Object.assign({ x, y, shape: 'chip', col: pk(c), size: cell * rnd(0.05, 0.09), vx: rnd(-150, 150), vy: -rnd(60, 190), ay: 380, vr: rnd(-8, 8), add: false, life: rnd(0.6, 1) }, o || {}));
+  const zapP = (x, y, cell, c) => { for (let i = 0; i < 7; i++) { const a = rnd(0, TAU), v = rnd(120, 240); P({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 2, shape: 'spark', col: i % 2 ? '#ffffff' : c, size: cell * 0.06, life: rnd(0.25, 0.5) }); } };
+  const starfall = (x, y, cell, c, o) => add(Object.assign({ type: 'fallstar', x, y, c, cell, dur: 0.95, z: 1 }, o || {}));
+  Object.assign(F.TRAIL, {
+    flourTrail: (x, y, c, cell, k) => { P({ x, y: y + cell * 0.15, shape: 'dot', col: pk(['#ffffff', '#fff4e0']), size: cell * rnd(0.03, 0.06), vx: rnd(-20, 20), vy: -rnd(10, 40), add: false, a: 0.7, life: 0.7 }); },
+    crateTrail: (x, y, c, cell, k) => { P({ x, y: y + cell * 0.24, shape: 'smoke', col: '#c8b090', size: cell * 0.1, vy: -rnd(8, 24), add: false, a: 0.4, life: 0.6 }); if (k % 4 === 0) chipP(x, y + cell * 0.2, cell, ['#b08048', '#8a5c30'], { vx: rnd(-40, 40), vy: -rnd(40, 90), life: 0.5 }); },
+    fuseTrail: (x, y, c, cell, k) => { emberP(x, y, cell, pk(['#ffb43a', '#fff0b0', '#ff7a3a'])); },
+    mailTrail: (x, y, c, cell, k) => { if (k % 2) slipP(x, y, cell, { size: cell * 0.055 }); },
+    pageTrail: (x, y, c, cell, k) => { if (k % 2) slipP(x, y, cell, { size: cell * 0.07, vy: -rnd(10, 40), ay: 50 }); },
+    threadTrail: (x, y, c, cell, k) => { P({ x, y: y + Math.sin(k * 0.8) * cell * 0.15, shape: 'glow', col: k % 2 ? '#ff6a7a' : '#ffffff', size: cell * 0.05, life: 0.6 }); },
+    spearTrail: (x, y, c, cell, k) => { P({ x, y: y + cell * 0.22, shape: 'smoke', col: '#c8c0b0', size: cell * 0.08, add: false, a: 0.35, life: 0.5 }); if (k % 3 === 0) P({ x, y, shape: 'spark', col: '#d8ecff', size: cell * 0.05, vx: rnd(-60, 60), vy: -40, life: 0.3 }); },
+    cometTrail: (x, y, c, cell, k) => { P({ x, y, shape: 'flame', col: pk(['#ff9a2a', '#ffd86a']), size: cell * rnd(0.09, 0.14), vy: -rnd(20, 60), life: 0.6 }); if (k % 2) emberP(x, y, cell); },
+    magmaTrail: (x, y, c, cell, k) => { P({ x, y: y + cell * 0.15, shape: 'flame', col: '#ff5a2a', size: cell * rnd(0.09, 0.13), vy: -rnd(20, 50), life: 0.5 }); if (k % 3 === 0) chipP(x, y + cell * 0.2, cell, ['#4a3430', '#2e2220'], { vx: rnd(-50, 50), vy: -rnd(60, 130), life: 0.55 }); },
+    novaTrail: (x, y, c, cell, k) => { P({ x, y, shape: k % 3 ? 'glow' : 'star', col: pk(['#ff5ad8', '#ffb0f0', '#c86aff']), size: cell * rnd(0.05, 0.09), vy: -rnd(10, 50), life: 0.7 }); },
+    boltTrail: (x, y, c, cell, k) => { P({ x, y, shape: 'glow', col: c, size: cell * 0.09, life: 0.4 }); if (k % 2) P({ x, y, vx: rnd(-130, 130), vy: rnd(-90, 60), drag: 3, shape: 'spark', col: '#ffffff', size: cell * 0.05, life: 0.28 }); },
+    inkstarTrail: (x, y, c, cell, k) => { P({ x: x + rnd(-5, 5), y, shape: 'dot', col: pk(['#2a2470', '#4a3ab0', '#1a1648']), size: cell * rnd(0.04, 0.08), add: false, a: 0.75, vy: -rnd(5, 25), life: 0.8 }); if (k % 2) P({ x, y, shape: 'glow', col: pk(['#a89aff', '#ffffff']), size: cell * 0.05, life: 0.7, tw: 1 }); },
+    redthreadTrail: (x, y, c, cell, k) => { for (let q = -1; q < 2; q += 2) P({ x, y: y + Math.sin(k * 0.7) * q * cell * 0.2, shape: 'glow', col: '#ff3a4a', size: cell * 0.065, life: 0.55 }); },
+  });
+  Object.assign(HIT, {
+    flourPop(x, y, c, cell, k) { mtx(x, y, cell, 'K', 'boom', { s: 2.9, dur: 0.9 }); for (let i = 0; i < 12; i++) P({ x, y, shape: 'dot', col: '#fff8ea', size: cell * rnd(0.03, 0.07), vx: rnd(-150, 150), vy: -rnd(20, 150), ay: 160, add: false, a: 0.85, life: rnd(0.6, 1.1) }); say(x, y - cell * 0.75, '철퍽!', '#fff0d8', 0.34); },
+    crateSmash(x, y, c, cell, k) { mtx(x, y, cell, 'R', 'boom', { s: 3, dur: 0.9 }); for (let i = 0; i < 12; i++) chipP(x, y, cell, ['#c8965a', '#a06c38', '#7a4c24']); ringS(x, y + cell * 0.2, '#e8c8a0', cell, 1.2, { sq: 0.4 }); beat(k && k.rd, 5); say(x, y - cell * 0.75, '우지끈!', '#f0d0a0', 0.42); },
+    rocketPop(x, y, c, cell, k) { mtx(x, y, cell, 'C', 'boom', { s: 3.1, dur: 1 }); later(150, () => burst(x + cell * 0.5, y - cell * 0.4, 9, { p: { shape: 'spark', size: cell * 0.06, ay: 120 }, f: () => ({ col: pk(['#ffb43a', '#fff0b0', '#ff7a3a']) }), v0: 90, v1: 190, l0: 0.4, l1: 0.8 })); say(x, y - cell * 0.75, '펑! 명중~!', '#ffd890', 0.4); },
+    mailStorm(x, y, c, cell) { mtx(x, y, cell, 'H', 'boom', { s: 2.9, dur: 0.95 }); for (let i = 0; i < 12; i++) slipP(x, y, cell, { vx: rnd(-170, 170), vy: -rnd(40, 180) }); say(x, y - cell * 0.75, '속달이요!', '#fff0d0', 0.4); },
+    pageBurst(x, y, c, cell) { mtx(x, y, cell, 'E', 'boom', { s: 2.9, dur: 0.95 }); for (let i = 0; i < 9; i++) slipP(x, y, cell, { size: cell * 0.1, vx: rnd(-140, 140), vy: -rnd(30, 150) }); say(x, y - cell * 0.75, '정숙하시오!', '#f4e4c0', 0.38); },
+    scissorSnip(x, y, c, cell) { [[-0.6], [0.6]].forEach(([a], i) => later(i * 90, () => S({ type: 'slash', x, y, ang: a, col: '#ffffff', dur: 0.35, len: 1.7, w: 0.08 }))); mtx(x, y, cell, 'A', 'boom', { s: 2.5, dur: 0.7 }); later(120, () => mtx(x, y, cell, 'A', 'boom3', { s: 2.4, dur: 0.7 })); say(x, y - cell * 0.75, '싹둑!', '#e8f0ff', 0.42); },
+    spearThrust(x, y, c, cell, k) { mtx(x, y, cell, 'P', 'boom', { s: 2.5, dur: 0.75 }); later(80, () => mtx(x, y, cell, 'P', 'boom3', { s: 2.4, dur: 0.7 })); say(x, y - cell * 0.75, '이야압!', '#d8ecff', 0.4); },
+    cometSpear(x, y, c, cell, k) { starfall(x, y, cell, '#ffb43a', { dur: 0.42 }); later(260, () => { mwx(x, y, cell, 'K', 'boom', { s: 3.9, dur: 1.1 }); S({ type: 'flash', x, y, col: '#ffe0a0', dur: 0.5, r: 2.1 }); beat(k && k.rd, 7); for (let i = 0; i < 12; i++) chipP(x, y, cell, ['#ffb43a', '#6a3a1a', '#ff7a2a']); }); mwx(x, y, cell, 'K', 'boom3', { s: 3.2, dur: 0.7 }); later(380, () => ringS(x, y, '#ffb43a', cell, 1.9)); say(x, y - cell * 0.75, '유성창 낙하!', '#ffe0a0', 0.44); },
+    magmaFist(x, y, c, cell, k) { mwx(x, y, cell, 'R', 'boom3', { s: 3, dur: 0.7 }); later(160, () => { mwx(x, y - cell * 0.3, cell, 'R', 'boom', { s: 3.8, dur: 1.15 }); beat(k && k.rd, 8); S({ type: 'flash', x, y, col: '#ffb070', dur: 0.45, r: 1.9 }); for (let i = 0; i < 14; i++) chipP(x, y, cell, ['#3a2a28', '#ff6a2a', '#5a3a30']); }); say(x, y - cell * 0.75, '용암 강타!', '#ffc090', 0.44); },
+    novaBlast(x, y, c, cell, k) { mwx(x, y, cell, 'C', 'boom', { s: 3.8, dur: 1.1 }); [[-0.9, -0.5], [0.85, -0.35], [0.1, -0.95]].forEach(([a, b], i) => later(140 + i * 110, () => { mwx(x + a * cell, y + b * cell, cell, 'C', 'boom', { s: 2, dur: 0.8 }); })); S({ type: 'flash', x, y, col: '#ffc0f4', dur: 0.45, r: 2 }); beat(k && k.rd, 5); say(x, y - cell * 0.75, '삼연 유성포!', '#ffd0f6', 0.42); },
+    thunderMail(x, y, c, cell, k) { S({ type: 'beam', x, y, col: '#9ae0ff', dur: 0.5, w: 0.5 }); mwx(x, y, cell, 'H', 'boom', { s: 3.6, dur: 0.95 }); zapP(x, y, cell, c); later(180, () => zapP(x, y, cell, c)); ringS(x, y, '#aee6ff', cell, 1.6); beat(k && k.rd, 5); say(x, y - cell * 0.75, '번개 속달!', '#d0f0ff', 0.42); },
+    inkGalaxy(x, y, c, cell, k) { S({ type: 'shade', col: '#0a0620', a: 0.22, dur: 1.3 }); mwx(x, y, cell, 'E', 'boom', { s: 3.9, dur: 1.25, spin: 2.2 }); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; P({ x: x + Math.cos(a) * cell, y: y + Math.sin(a) * cell * 0.7, vx: -Math.sin(a) * 120 - Math.cos(a) * 60, vy: Math.cos(a) * 90 - Math.sin(a) * 40, shape: i % 2 ? 'glow' : 'star', col: pk(['#a89aff', '#ffffff', '#6a8aff']), size: cell * 0.07, life: 0.9 }); } say(x, y - cell * 0.75, '별잉크 소용돌이!', '#d8d0ff', 0.42); },
+    redCut(x, y, c, cell, k) { [[-0.78, '#ff5a6a'], [0.78, '#ff5a6a'], [0, '#ffffff']].forEach(([a, col], i) => later(i * 100, () => S({ type: 'slash', x, y, ang: a, col, dur: 0.4, len: 2.3, w: 0.11 }))); later(220, () => { mwx(x, y, cell, 'A', 'boom', { s: 3.6, dur: 0.95 }); beat(k && k.rd, 5); }); later(90, () => mwx(x, y, cell, 'A', 'boom3', { s: 3, dur: 0.75 })); say(x, y - cell * 0.75, '붉은 재단!', '#ffc0c8', 0.44); },
+    stormAxe(x, y, c, cell, k) { mwx(x, y, cell, 'P', 'boom3', { s: 3, dur: 0.7 }); later(130, () => { mwx(x, y, cell, 'P', 'boom', { s: 3.4, dur: 0.95 }); zapP(x, y, cell, c); beat(k && k.rd, 5); }); say(x, y - cell * 0.75, '뇌전 도끼!', '#c8ecff', 0.42); },
+  });
+  Object.assign(F.CHK, {
+    neighborCall(x, y, c, cell, B, mover, rd) { for (let i = 0; i < 3; i++) ringS(x, y, i % 2 ? '#ffffff' : '#ffd890', cell, 1.1 + i * 0.4, { t0: now() + i * 0.16 }); ['K', 'C', 'H', 'E'].forEach((t, i) => later(200 + i * 130, () => { const a = i / 4 * TAU + 0.7; mtx(x + Math.cos(a) * cell * 1.1, y + Math.sin(a) * cell * 0.75, cell, t, 'boom', { s: 1.8, dur: 0.7 }); })); },
+    starLock(x, y, c, cell, B, mover, rd) { S({ type: 'shade', col: '#0a0414', a: 0.26, dur: 2.2 }); add({ type: 'orbit', x, y, cell, dur: 2.2 }); starfall(x, y, cell, '#ffb43a', { dur: 0.8, z: 1.9, t0: now() + 0.35 }); later(1000, () => { mwx(x, y, cell, 'K', 'boom', { s: 4.6, dur: 1.2, a: 0.9 }); S({ type: 'flash', x, y, col: '#ffe0a0', dur: 0.5, r: 2.4 }); ringS(x, y, '#ffb43a', cell, 2.2); beat(rd, 7); }); },
+  });
+  Object.assign(F.ULT, {
+    neighborUlt(x, y, c, cell, k) { S({ type: 'rays', x, y, col: '#ffe0a0', dur: 1.6, R: 2.6, a: 0.32 }); 'KRCHEAP'.split('').forEach((t, i) => later(i * 95, () => { const a = i / 7 * TAU - Math.PI / 2; mtx(x + Math.cos(a) * cell * 0.9, y + Math.sin(a) * cell * 0.65, cell, t, 'boom', { s: 2.3, dur: 0.8 }); })); later(700, () => { ringS(x, y, '#ffd890', cell, 1.8); beat(k && k.rd, 5); }); },
+    starfallUlt(x, y, c, cell, k) { S({ type: 'shade', col: '#0a0414', a: 0.3, dur: 2.2 }); add({ type: 'orbit', x, y, cell, dur: 2 }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, d = i ? 1.2 : 0; later(i * 90, () => starfall(x + Math.cos(a) * cell * d, y + Math.sin(a) * cell * d * 0.7, cell, Object.values(MWC)[i], { dur: 0.6 })); } later(820, () => { mwx(x, y, cell, 'K', 'boom', { s: 5.4, dur: 1.4 }); mwx(x, y - cell * 0.2, cell, 'R', 'boom', { s: 4, dur: 1.2 }); S({ type: 'flash', x, y, col: '#fff0c8', dur: 0.6, r: 2.8 }); for (let i = 0; i < 3; i++) ringS(x, y, STARC[i], cell, 1.7 + i * 0.6, { t0: now() + i * 0.12 }); for (let i = 0; i < 18; i++) emberP(x, y, cell, null, { vx: rnd(-240, 240), vy: -rnd(40, 260), ay: 160 }); beat(k && k.rd, 8); }); },
+  });
+  F.FIN.neighborfin = k => { add({ type: 'lineup', x: k.cx, y: k.cy, cell: k.cell, dur: 6 }); S({ type: 'rays', x: k.cx, y: k.cy, col: '#ffe0a0', dur: 5, R: 6.5, a: 0.3 }); k.fw(['#ffb43a', '#ff7a3a', '#fff0b0', '#ff8ac8'], 7); k.rain('paper', ['#fffaf0', '#ffe0b0', '#b8d8ff'], 46); };
+  F.FIN.starfin = k => { add({ type: 'lineup', x: k.cx, y: k.cy, cell: k.cell, dur: 6 }); S({ type: 'rays', x: k.cx, y: k.cy, col: '#ffb43a', dur: 5, R: 7, a: 0.36 }); for (let i = 0; i < 22; i++) later(i * 210, () => starfall(rnd(k.B.x0, k.B.x1), rnd(k.B.y0, k.B.y1), k.cell, pk(Object.values(MWC)), { dur: 0.9 })); k.fw(Object.values(MWC), 8); };
+  Object.assign(F.AMBS, {
+    villageAir: (r, c, cell) => ({ x: rnd(r.x0, r.x1), y: rnd(r.y0, r.y1), vy: -rnd(4, 12), shape: 'glow', col: pk(['#ffd890', '#ffe8c0', '#ffb870']), size: cell * rnd(0.025, 0.045), life: rnd(2.5, 4), a: 0.45, tw: 1 }),
+    starAir: (r, c, cell) => Math.random() < 0.35 ? { x: rnd(r.x0, r.x1), y: r.y0, vx: -rnd(50, 90), vy: rnd(70, 120), shape: 'spark', col: pk(STARC), size: cell * 0.045, life: rnd(1.2, 2), a: 0.7 } : { x: rnd(r.x0, r.x1), y: r.y1, vx: rnd(-6, 6), vy: -rnd(16, 34), shape: 'glow', col: pk(['#ff9a3a', '#ffd86a', '#ff6a4a']), size: cell * rnd(0.03, 0.055), life: rnd(2, 3.4), a: 0.65, tw: 1 },
+  });
+  Object.assign(F.SIG, {
+    hearthSig(g, R, t, c) { g.strokeStyle = c; g.lineWidth = R * 0.03; g.beginPath(); g.arc(0, 0, R * 0.95, 0, 7); g.moveTo(R * 0.62, 0); g.arc(0, 0, R * 0.62, 0, 7); g.stroke(); g.save(); g.rotate(t * 0.12); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; g.beginPath(); g.arc(Math.cos(a) * R * 0.78, Math.sin(a) * R * 0.78, R * 0.075, 0, 7); g.stroke(); } g.restore(); },
+    cometSig(g, R, t, c) { g.strokeStyle = c; g.lineWidth = R * 0.03; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.save(); g.rotate(t * 0.3); g.beginPath(); for (let i = 0; i <= 7; i++) { const a = i * 3 / 7 * TAU; i ? g.lineTo(Math.cos(a) * R * 0.92, Math.sin(a) * R * 0.92) : g.moveTo(Math.cos(a) * R * 0.92, Math.sin(a) * R * 0.92); } g.stroke(); g.restore(); Object.values(MWC).forEach((col, i) => { const a = i / 7 * TAU - t * 0.5; g.fillStyle = col; g.beginPath(); g.arc(Math.cos(a) * R, Math.sin(a) * R, R * 0.07, 0, 7); g.fill(); }); },
+  });
+  Object.assign(F.PAD, {
+    hearthPad(g, R, c) { g.strokeStyle = '#e8c890'; g.lineWidth = R * 0.09; g.beginPath(); g.arc(0, 0, R * 0.9, 0, 7); g.stroke(); g.strokeStyle = c; g.lineWidth = R * 0.05; g.setLineDash([R * 0.16, R * 0.12]); g.beginPath(); g.arc(0, 0, R * 0.74, 0, 7); g.stroke(); g.setLineDash([]); },
+    cometPad(g, R, c) { g.strokeStyle = c; g.lineWidth = R * 0.08; g.beginPath(); g.arc(0, 0, R * 0.92, 0, 7); g.stroke(); g.lineWidth = R * 0.05; g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; g.moveTo(Math.cos(a) * R * 0.62, Math.sin(a) * R * 0.62); g.lineTo(Math.cos(a + 0.16) * R * 1.08, Math.sin(a + 0.16) * R * 1.08); } g.stroke(); },
+  });
+  Object.assign(F.IDLE, { hearthIdle: (x, y, c, cell) => P({ x: x + rnd(-8, 8), y: y - cell * 0.1, shape: 'glow', col: '#ffe0a8', size: cell * 0.045, vy: -rnd(12, 26), life: 1 }), cometIdle: (x, y, c, cell) => { emberP(x + rnd(-10, 10), y, cell, c); if (Math.random() < 0.4) emberP(x + rnd(-12, 12), y, cell); } });
+  Object.assign(F.DEP, { hearthLeave: (x, y, c, cell) => { ringS(x, y + cell * 0.2, c, cell, 0.7, { sq: 0.4 }); }, cometLeave: (x, y, c, cell) => { const t = Object.keys(MWC).find(k => MWC[k] === c); if (t && !'CHE'.includes(t)) mwx(x, y, cell, t, 'trail', { s: 2.2, dur: 0.6, a: 0.85 }); ringS(x, y + cell * 0.2, c, cell, 0.95, { sq: 0.4 }); for (let i = 0; i < 6; i++) emberP(x, y + cell * 0.15, cell, i % 2 ? c : null); } });
+  Object.assign(F.LAND, { hearthLand: (x, y, c, cell) => { ringS(x, y + cell * 0.22, c, cell, 0.8, { sq: 0.4 }); for (let i = 0; i < 5; i++) P({ x, y: y + cell * 0.22, shape: 'smoke', col: '#d8c8a8', size: cell * 0.09, vx: rnd(-70, 70), vy: -rnd(5, 25), add: false, a: 0.35, life: 0.6 }); }, cometLand: (x, y, c, cell) => { ringS(x, y + cell * 0.22, c, cell, 1.05, { sq: 0.4 }); ringS(x, y + cell * 0.22, '#ffffff', cell, 0.7, { sq: 0.4, t0: now() + 0.08 }); for (let i = 0; i < 9; i++) emberP(x, y + cell * 0.2, cell, i % 2 ? c : null, { vx: rnd(-130, 130), vy: -rnd(20, 110), ay: 120 }); } });
+  Object.assign(F.DIE, { goodbyeDie: (x, y, c, cell) => { for (let i = 0; i < 6; i++) later(i * 70, () => slipP(x + rnd(-0.3, 0.3) * cell, y, cell)); say(x, y - cell * 0.55, '뒷일을 부탁해…', '#ffe8c8', 0.3); }, starout: (x, y, c, cell) => { S({ type: 'beam', x, y, col: c, dur: 1, w: 0.45 }); for (let i = 0; i < 12; i++) later(i * 50, () => emberP(x + rnd(-0.35, 0.35) * cell, y, cell, i % 2 ? c : null, { vy: -rnd(90, 190), life: 1.2 })); say(x, y - cell * 0.55, '유성의 힘이… 꺼진다', '#ffd8a0', 0.3); } });
+  F.GUARD.neighborWall = { pat: 'plates', col: '#ffd890', fx: 'hearthFx', word: '이웃끼리 똘똘!' }; F.GUARD.meteorWall = { pat: 'stars', col: '#ffb43a', fx: 'cometFx', word: '유성 방벽!' };
+  F.GFX.hearthFx = (x, y, c, cell) => { for (let i = 0; i < 8; i++) emberP(x + rnd(-0.7, 0.7) * cell, y, cell, '#ffe0a8'); }; F.GFX.cometFx = (x, y, c, cell) => { add({ type: 'orbit', x, y, cell, dur: 1.5 }); for (let i = 0; i < 12; i++) emberP(x + rnd(-0.8, 0.8) * cell, y, cell); };
+  Object.assign(MJ.ThemeFX.THEMES, {
+    meteor: { col: ['#ffd890', '#9cc8f0'], amb: 'villageAir', sigil: 'hearthSig',
+      trail: { K: 'flourTrail', R: 'crateTrail', C: 'fuseTrail', H: 'mailTrail', E: 'pageTrail', A: 'threadTrail', P: 'spearTrail' },
+      hit: { K: 'flourPop', R: 'crateSmash', C: 'rocketPop', H: 'mailStorm', E: 'pageBurst', A: 'scissorSnip', P: 'spearThrust' }, chk: 'neighborCall', fin: 'neighborfin', ult: 'neighborUlt',
+      words: { cap: ['우리 동네를 얕봤지?', '이웃의 힘이다!', '장사 방해하지 마!'], chk: ['거기 서시오, 장군!', '동네 사람 다 모였다!'], win: ['오늘 국수는 공짜다!'], ult: ['다 같이 덤벼!', '이웃 총출동!'], combo: ['손발이 척척!'] } },
+    meteorw: { col: ['#ff9a2a', '#5ac8ff'], amb: 'starAir', sigil: 'cometSig',
+      trail: { K: 'cometTrail', R: 'magmaTrail', C: 'novaTrail', H: 'boltTrail', E: 'inkstarTrail', A: 'redthreadTrail', P: 'boltTrail' },
+      hit: { K: 'cometSpear', R: 'magmaFist', C: 'novaBlast', H: 'thunderMail', E: 'inkGalaxy', A: 'redCut', P: 'stormAxe' }, chk: 'starLock', fin: 'starfin', ult: 'starfallUlt',
+      words: { cap: ['아직 끝나지 않았다!', '유성이 타오른다!', '이제부터 시작이야!'], chk: ['유성이 너를 겨눴다!', '별이 떨어진다, 장군!'], win: ['우리 동네는 우리가 지킨다!'], ult: ['유성우 강림!', '일곱 별의 일격!'], combo: ['멈추지 않는 유성!'] } },
+  });
+  F.P_COL.meteor = MTC; F.P_COL.meteorw = MWC;
+  MJ.ThemeFX.EXTRA.meteor = { pad: 'hearthPad', pc: null, dep: 'hearthLeave', land: { all: 'hearthLand' }, die: 'goodbyeDie', guard: 'neighborWall', idle: 'hearthIdle' };
+  MJ.ThemeFX.EXTRA.meteorw = { pad: 'cometPad', pc: null, dep: 'cometLeave', land: { all: 'cometLand' }, die: 'starout', guard: 'meteorWall', idle: 'cometIdle' };
+  /* 평소 ↔ 각성이 바뀌는 장면 (renderer.massWake 가 부름) */
+  function dual(rd, side, up, idx, ki, hit) {
+    const st = rd.state, cell = rd.cell(), B = K().box(rd), cx = (B.x0 + B.x1) / 2, cy = midY(rd), T = i => (st.board[i] || {}).t, snd = (id, v) => { try { MJ.Audio.play(id, { vol: v }); } catch (e) {} };
+    if (up && !hit) {   // 하늘이 어두워지고 기물마다 유성이 떨어짐
+      S({ type: 'shade', col: '#08040f', a: 0.42, dur: 3 }); snd('fall_meteor', 0.8);
+      idx.forEach((i, n) => { const [x, y] = xy(rd, i), king = i === ki; starfall(x, y, cell, MWC[T(i)], { dur: king ? 0.85 : 0.7, z: king ? 2.4 : 1, t0: now() + (king ? 0 : 0.1 + (n % 8) * 0.05) }); });
+    } else if (up) {   // 맞는 순간 (꾸미기는 이미 각성 스킨)
+      snd('awaken_meteor', 0.9); const kk = MJ.Registry.get('king', (st.loadout.kings || {})[side]), q = (kk && MJ.quotesOf(kk, 'select')) || [];
+      idx.forEach((i, n) => later(n * 45, () => { const [x, y] = xy(rd, i), t = T(i); if (!t) return; mwx(x, y, cell, t, 'boom', { s: i === ki ? 4.4 : 2.5, dur: 0.95 }); ringS(x, y, MWC[t], cell, i === ki ? 2.4 : 1.2); for (let q = 0; q < (MJ.LITE ? 4 : 7); q++) emberP(x, y, cell, q % 2 ? MWC[t] : null, { vx: rnd(-120, 120), vy: -rnd(60, 220) }); }));
+      if (ki >= 0) { const [x, y] = xy(rd, ki); S({ type: 'rays', x, y, col: '#ffb43a', dur: 2, R: 3.4, a: 0.42 }); S({ type: 'flash', x, y, col: '#ffe8b0', dur: 0.7, r: 3 }); add({ type: 'orbit', x, y, cell, dur: 2.2 }); }
+      S({ type: 'words', x: cx, y: cy, text: '유성 각성!', col: '#ffe08a', col2: '#ff6a2a', k: 0.72, dur: 2 });
+      if (kk && MJ.UI && MJ.UI.banner) MJ.UI.banner('☄️ 유성 각성!', `${kk.name}: "${q[0] || '아직 끝나지 않았다!'}"`, '#ff9a2a');
+    } else {
+      snd('calm_meteor', 0.7); say(cx, cy, '한숨 돌렸다 — 평소 모습으로', '#fff0d8', 0.42, 0.5);
+      idx.forEach((i, n) => later(n * 45, () => { const [x, y] = xy(rd, i); ringS(x, y, '#ffe8c0', cell, 1, { sq: 0.5 }); for (let q = 0; q < 5; q++) emberP(x + rnd(-0.3, 0.3) * cell, y, cell, '#ffe0a8', { vy: -rnd(50, 120) }); }));
+    }
+  }
   Object.assign(MJ.ThemeFX.THEMES, {
     halloween: { col: ['#ff8a1a', '#b46aff'], amb: 'hauntair', sigil: 'moonsigil',
       trail: { K: 'batTrail', R: 'electric', C: 'witchSpark', H: 'hellfire', E: 'sandTrail', A: 'moonDust', P: 'candyTrail' },
@@ -575,6 +675,12 @@ MJ.SkinFX2 = (function () {
       hbN[side]++;
       later(420, () => { for (let i = 0; i < 9; i++) blosP(x + rnd(-0.4, 0.4) * cell, y, cell); add({ type: 'lamp', x, y, cell, dur: 2.6, h: cell * 2.4, col: SAEK[side === 'han' ? 0 : 3], w: rnd(-14, 14) }); });
       if (hbN[side] % 3 === 0) later(1300, () => { const cx = (B.x0 + B.x1) / 2, cy = midY(rd); add({ type: 'moon', x: cx, y: cy - cell * 0.4, dur: 3.6, big: true }); add({ type: 'gang', x: cx, y: cy, cell, dur: 3.6 }); say(cx, cy, '보름달 강강술래!', '#fff0d0', 0.5, 0.5); try { MJ.Audio.play('moon_hanbok', { vol: 0.65 }); } catch (e) {} });
+    }
+    if (sk === 'meteor' || sk === 'meteorw') {   // v4.80 평소: 세 번째 잡기마다 이웃들의 응원 · 각성: 세 번째 잡기마다 판 전체에 유성우
+      const w = sk === 'meteorw'; mtN[side]++; later(420, () => { for (let i = 0; i < 8; i++) emberP(x + rnd(-0.4, 0.4) * cell, y, cell, w ? (i % 2 ? MWC[piece.t] : null) : '#ffe0a8'); });
+      if (mtN[side] % 3 === 0) later(1300, () => { const cx = (B.x0 + B.x1) / 2, cy = midY(rd); say(cx, cy, w ? '유성우!' : '이웃들의 응원!', w ? '#ffe08a' : '#fff0d0', 0.5, 0.5);
+        if (w) { S({ type: 'shade', col: '#08040f', a: 0.25, dur: 2.2 }); try { MJ.Audio.play('shower_meteor', { vol: 0.65 }); } catch (e) {} for (let i = 0; i < 14; i++) later(i * 110, () => { const X = rnd(B.x0, B.x1), Y = rnd(B.y0, B.y1), t = 'KRCHEAP'[i % 7]; starfall(X, Y, cell, MWC[t], { dur: 0.75, z: rnd(0.8, 1.5) }); later(460, () => ringS(X, Y, MWC[t], cell, 0.9)); }); }
+        else { try { MJ.Audio.play('dance_meteor', { vol: 0.5 }); } catch (e) {} 'KRCHEAP'.split('').forEach((t, i) => later(i * 110, () => mtx(cx + (i - 3) * cell * 0.95, cy - Math.sin(i / 6 * Math.PI) * cell * 0.4, cell, t, 'boom', { s: 1.9, dur: 0.85 }))); } });
     }
     if (sk === 'halloween') {   // v4.46 잡을 때마다 박쥐 떼 · 세 번째 잡기마다 보름달
       hwN[side]++;
@@ -669,6 +775,18 @@ MJ.SkinFX2 = (function () {
       g.lineWidth = cell * 0.035; ['#8ae0ff', '#ffb0dc', '#ffe9a0'].forEach((c, i) => { g.strokeStyle = c; g.beginPath(); g.arc(0, 0, R - i * cell * 0.02, e * 2 + i * 2.1, e * 2 + i * 2.1 + 2.1); g.stroke(); }); g.strokeStyle = '#ffffff'; g.lineWidth = cell * 0.06; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, R * 0.76, -2.5, -1.9); g.stroke(); g.restore(); },
     umb(g, f, e, u, cell) { const a = u > 0.75 ? (1 - u) / 0.25 : 1, R = cell * 0.85 * ease(e / 0.25); g.save(); g.translate(f.x, f.y); g.globalAlpha = a * 0.8; g.rotate(Math.sin(e * 9) * 0.05); const n = 6; for (let i = 0; i < n; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#ff6a7a'; const x0 = -R + i * R * 2 / n, x1 = x0 + R * 2 / n; g.beginPath(); g.moveTo(0, -R * 0.62); g.quadraticCurveTo(x0 * 0.8, -R * 0.5, x0, 0); g.quadraticCurveTo((x0 + x1) / 2, R * 0.12, x1, 0); g.quadraticCurveTo(x1 * 0.8, -R * 0.5, 0, -R * 0.62); g.fill(); } g.restore(); },
   });
+  Object.assign(DRAW, {   // v4.80 유성 각성 이웃들: 떨어지는 유성 · 일곱 별 고리 · 일곱 이웃 줄 서기
+    fallstar(g, f, e, u, cell) { const q = Math.min(1, u / 0.62), z = f.z || 1, L = cell * (4.2 + z * 1.6), dx = L * 0.55 * (1 - q * q), dy = -L * (1 - q * q), x = f.x + dx, y = f.y + dy, a = u < 0.62 ? clamp(e / 0.08, 0, 1) : 1 - (u - 0.62) / 0.38; g.save(); g.globalCompositeOperation = 'lighter';
+      if (q < 1) { const n = 9, w = cell * 0.3 * z; for (let i = n - 1; i >= 0; i--) { const k = i / n, s = w * (1 - k * 0.8); g.globalAlpha = a * (1 - k) * 0.85; g.drawImage(MJ.glowSprite(i ? f.c : '#ffffff'), x + cell * 0.55 * k * 1.9 * z * 0.6 - s, y - cell * k * 1.9 * z * 0.6 - s, s * 2, s * 2); } }
+      else { const w = cell * (0.8 + (u - 0.62) * 2.2) * z; g.globalAlpha = a * 0.8; g.drawImage(MJ.glowSprite(f.c), f.x - w, f.y - w * 0.6, w * 2, w * 1.2); } g.restore(); if (q < 1 && Math.random() < 0.5) emberP(x, y, cell, f.c, { vy: rnd(-20, 30), life: 0.5 }); },
+    orbit(g, f, e, u, cell) { const a = u > 0.78 ? (1 - u) / 0.22 : clamp(e / 0.25, 0, 1), R = cell * (2 - 0.75 * ease(e / 0.9)), C = Object.values(MWC); g.save(); g.translate(f.x, f.y); g.scale(1, 0.62); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * 0.7; g.strokeStyle = '#ffd86a'; g.lineWidth = cell * 0.035; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.beginPath(); for (let i = 0; i <= 7; i++) { const q = i * 3 / 7 * TAU + e * 1.6; i ? g.lineTo(Math.cos(q) * R, Math.sin(q) * R) : g.moveTo(Math.cos(q) * R, Math.sin(q) * R); } g.stroke();
+      C.forEach((c, i) => { const q = i / 7 * TAU + e * 1.6, z = cell * 0.26; g.globalAlpha = a; g.drawImage(MJ.glowSprite(c), Math.cos(q) * R - z, Math.sin(q) * R - z, z * 2, z * 2); }); g.restore(); },
+    lineup(g, f, e, u, cell, B) {   // 일곱 이웃이 한 줄로 서서 춤추다가 한 명씩 각성한 모습으로 바뀜
+      const a = u > 0.88 ? (1 - u) / 0.12 : clamp(e / 0.5, 0, 1), h = cell * 2.5, w = h * 1.2, W = Math.min(B.x1 - B.x0 + cell * 0.4, cell * 8), sA = MJ.Registry.get('skin', 'meteor'), sB = MJ.Registry.get('skin', 'meteorw');
+      'PAERKCH'.split('').forEach((t, i) => { const k = (i - 3) / 3, x = f.x + k * W * 0.44, y = f.y + cell * 2.1 + Math.abs(k) * cell * 0.25, tm = 1.6 + Math.abs(i - 3) * 0.28, up = e > tm, sp = MJ.spriteFor((up ? sB : sA).sprite, 'cho', t), im = sp && MJ.Assets.img(sp.sheet), A = sp && sp.anims.dance; if (!im || !A) return;
+        const hop = Math.abs(Math.sin(e * 4 + i)) * cell * 0.08; g.save(); g.globalAlpha = a * 0.95; g.translate(x, y - hop); if (k > 0) g.scale(-1, 1); MJ.PieceArt.blit(g, im, sp, A.row, MJ.PieceArt.frameOf(A, (e * 5.5 | 0) % A.n), -w / 2, -h * 0.62, w, h); g.restore();
+        const q = e - tm; if (q > 0 && q < 0.5) { const z = cell * (0.6 + q * 2.4); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * (1 - q * 2); g.drawImage(MJ.glowSprite(MWC[t]), x - z, y - z, z * 2, z * 2); g.restore(); } }); },
+  });
   Object.assign(DRAW, {   // v4.69 한복 선녀단: 오방색 매듭 · 비단 회오리 · 강강술래 · 풍등
     knot(g, f, e, u, cell) { const q = ease(e / 0.9), a = u > 0.78 ? (1 - u) / 0.22 : clamp(e / 0.2, 0, 1), R = cell * (1.9 - 0.95 * q); g.save(); g.translate(f.x, f.y); g.lineCap = 'round';
       for (let i = 0; i < 5; i++) { const a0 = i / 5 * TAU + e * (2.6 - 1.2 * q); g.globalAlpha = a * 0.85; g.strokeStyle = SAEK[i]; g.lineWidth = cell * 0.085; g.beginPath(); for (let k = 0; k <= 14; k++) { const w = k / 14, an = a0 + w * 1.9, r = R * (1 + 0.16 * Math.sin(w * 9 + e * 5 + i)); const X = Math.cos(an) * r, Y = Math.sin(an) * r * 0.78; k ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke(); }
@@ -745,6 +863,6 @@ MJ.SkinFX2 = (function () {
     FX = FX.filter(f => t < f.t0 + f.dur);
     FX.forEach(f => { const e = t - f.t0; if (e < 0) return; try { DRAW[f.type](g, f, e, clamp(e / f.dur, 0, 1), cell, B, rd); } catch (er) { console.warn('skinfx2', f.type, er); f.dur = 0; } });
   }
-  function reset() { gen++; FX = []; hand = { cho: [], han: [] }; capN = { cho: 0, han: 0 }; hwN = { cho: 0, han: 0 }; mgN = { cho: 0, han: 0 }; jsN = { cho: 0, han: 0 }; cwN = { cho: 0, han: 0 }; spN = { cho: 0, han: 0 }; hbN = { cho: 0, han: 0 }; }
-  return { cage: (x, y) => add({ type: 'cage', x, y, dur: 2.2 }), capture, wake, check, finale, under, reset, busy: () => FX.length > 0, _rank: rankHand, _draw: draw1, _card: cardImg };
+  function reset() { gen++; FX = []; hand = { cho: [], han: [] }; capN = { cho: 0, han: 0 }; hwN = { cho: 0, han: 0 }; mgN = { cho: 0, han: 0 }; jsN = { cho: 0, han: 0 }; cwN = { cho: 0, han: 0 }; spN = { cho: 0, han: 0 }; hbN = { cho: 0, han: 0 }; mtN = { cho: 0, han: 0 }; }
+  return { cage: (x, y) => add({ type: 'cage', x, y, dur: 2.2 }), dual, capture, wake, check, finale, under, reset, busy: () => FX.length > 0, _rank: rankHand, _draw: draw1, _card: cardImg };
 })();

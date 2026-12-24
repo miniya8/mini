@@ -18,6 +18,7 @@ MJ.Ground = (function () {
     xmas: 'gift dust:#c88a4a ice ice gift star:#ffd45a gift', beasts: 'holy:#ffc83a bolt:#5ae0b0 fire bolt:#ffe25a water fire wind', dragons: 'fire bolt:#6ab4ff molten wind ice holy:#ffb0f0 ghost:#b06aff', cards: 'card card card card heart heart card',
     halloween: 'curse:#ff3a4a bolt:#8aff6a poison ghost:#5affa0 dust:#d8c89a curse:#8a7aff fire', magical: 'bolt:#ffe25a fire:#ff5a8a star:#c08aff wind star:#ffe08a holy:#ffd0f0 heart', joseon: 'holy:#ffd45a quake fire fire:#ffb42a petal quake ghost:#5ab4ff',
     clockwork: 'gear gear fire gift star:#ffb0e0 gear gear', splash: 'water water water water bubble water water', hanbok: 'fire petal petal:#c8a0ff wind water petal fire',
+    meteor: 'cream:#fff4e0 dust fire paper paper star:#dce6f4 dust', meteorw: 'molten quake star:#ff5ad8 bolt:#5ac8ff ink fire:#ff3a4a bolt:#4ab8ff',
   };
   const DEF = { fire: 'fire', bolt: 'bolt', water: 'water', ice: 'ice', wind: 'wind', petal: 'petal' };
   const SND = { fire: 'fire', ghost: 'fire', molten: 'fire', bolt: 'zap', ice: 'frost', water: 'gk_ld_water0', bubble: 'gk_ld_water1', cola: 'gk_ld_water1', ink: 'ink', sauce: 'gk_ld_water1', cream: 'gk_ld_soft0', cotton: 'gk_ld_soft1', curse: 'warp', quake: 'glass' };

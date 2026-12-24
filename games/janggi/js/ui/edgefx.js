@@ -13,7 +13,7 @@
 MJ.EdgeFX = (function () {
   const set = () => MJ.Store.get().settings, on = () => set().edgeFx !== false && set().vfx !== false && !document.hidden;
   const KIND = { warlord: 'spark5', gundam: 'chip', wuxia: 'leaf', bleach: 'crescent', greek: 'feather', mukbang: 'sprinkle', demon: 'petal', jujutsu: 'shard', soccer2: 'ball', kof2: 'star', base2: 'baseball', hero2: 'star', doll2: 'heart', dessert: 'sprinkle',
-    origami: 'crane', steampunk: 'gear', zodiac: 'star', paladin: 'feather', xmas: 'star', beasts: 'petal', dragons: 'shard', cards: 'diamond', halloween: 'crescent', magical: 'heart', joseon: 'petal', clockwork: 'gear', splash: 'drop', hanbok: 'petal' };
+    origami: 'crane', steampunk: 'gear', zodiac: 'star', paladin: 'feather', xmas: 'star', beasts: 'petal', dragons: 'shard', cards: 'diamond', halloween: 'crescent', magical: 'heart', joseon: 'petal', clockwork: 'gear', splash: 'drop', hanbok: 'petal', meteor: 'chip', meteorw: 'star' };
   let wrap = null, box = null, out = null, W = 0, H = 0, ox = 0, oy = 0, L = null, streak = { side: '', n: 0 }, fireT = 0, dots = [], di = 0, tideV = -1;
   const el = (cls, par) => { const e = document.createElement('div'); e.className = cls; par.appendChild(e); return e; };
   const sideCol = s => (MJ.CONFIG.sides[s] || {}).aura || '#ffd86a';

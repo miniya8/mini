@@ -36,5 +36,5 @@ const xpNeed = lv => 100 + Math.max(0, lv - 4) * 6;
 const xpBase = () => { const r = (G.round - 1) * 30, S = B.S; return r + (S.tower ? Math.min(S.lv, chapLv() + (G.node === 'END' ? 99 : 3)) : Math.min(S.lv, chapLv() + 1)); };
 const xpGap = (lv, base = xpBase()) => { const g = base - lv; return (B && B.S.quest && !B.S.comp ? .45 : 1) * (g > 0 ? 1 + Math.min(g, 8) * .25 : [.8, .45, .2, .07][-g] || .02); };
 let xpMe = c => c.id === G.me ? 1.6 : 1;
-function gainExp(c, n) { let up = 0; c.exp += Math.round(n); while (c.exp >= xpNeed(c.lv) && c.lv < 99) { c.exp -= xpNeed(c.lv); c.lv++; c.pt += 3; up++; } if (c.lv >= 99) c.exp = 0; return up; }
+function gainExp(c, n) { let up = 0; c.exp += Math.round(n); while (c.exp >= xpNeed(c.lv) && c.lv < 99) { c.exp -= xpNeed(c.lv); c.lv++; c.pt += 3; up++; } if (c.lv >= 99) c.exp = 0; c.fresh = up ? learnLine(c) : []; return up; }
 function gainTroopExp(c, n) { const t = c.tr; let up = 0; t.exp += Math.round(n); while (t.exp >= xpNeed(t.lv) && t.lv < 99) { t.exp -= xpNeed(t.lv); t.lv++; up++; } return up; }

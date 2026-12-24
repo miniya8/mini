@@ -15,7 +15,7 @@ MJ.VS = (function () {
     warlord: ['fort', 'ember'], gundam: ['space', 'star'], wuxia: ['mist', 'leaf'], bleach: ['night', 'star'], greek: ['greek', 'gold'], mukbang: ['neon', 'confetti'], demon: ['night', 'ember'], jujutsu: ['night', 'spirit'],
     soccer2: ['stadium', 'confetti'], base2: ['stadium', 'confetti'], kof2: ['neon', 'ember'], hero2: ['neon', 'star'], doll2: ['dream', 'heart'], dessert: ['dream', 'confetti'], origami: ['dream', 'petal'], steampunk: ['gear', 'ember'],
     zodiac: ['space', 'star'], paladin: ['church', 'gold'], xmas: ['snow', 'snow'], beasts: ['mist', 'gold'], dragons: ['lava', 'ember'], cards: ['casino', 'confetti'], halloween: ['night', 'bat'], magical: ['space', 'heart'],
-    joseon: ['palace', 'petal'], clockwork: ['gear', 'gold'], splash: ['sea', 'bubble'], hanbok: ['palace', 'petal'],
+    joseon: ['palace', 'petal'], clockwork: ['gear', 'gold'], splash: ['sea', 'bubble'], hanbok: ['palace', 'petal'], meteor: ['space', 'ember'], meteorw: ['space', 'ember'],
   };
   const STY = ['war', 'fight', 'ink', 'skin'], NAME = { auto: '번갈아 나오기', war: '전장', fight: '격투 게임', ink: '수묵화', skin: '스킨 배경' };
   const skinOf = (L, s) => { const c = {}; Object.entries((L.skins || {})[s] || {}).forEach(([, v]) => { c[v] = (c[v] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0]; };

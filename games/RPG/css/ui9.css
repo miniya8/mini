@@ -1,0 +1,9 @@
+/* ui9.css — 애병, 고유기, 직함 */
+.job{color:#ffd98a;font-weight:700}
+.ow.sg{background:linear-gradient(90deg,#8a2a3a,#ff8a6a);color:#fff}
+.armc{display:flex;gap:14px;align-items:center;border:1px solid var(--k);border-radius:14px;background:radial-gradient(120px 90px at 60px 50%,color-mix(in srgb,var(--k) 34%,transparent),transparent),var(--ink2);padding:8px 14px 8px 8px;margin-bottom:8px}
+.armc canvas{width:90px;height:90px;flex:none}
+.armc b{font-size:18px;color:#fff}.armc p{margin:3px 0 0;font-size:14px;line-height:1.5;color:#d5dcea}.armc em{font-style:normal;font-weight:700;color:var(--k)}.armc .lore{color:#d8c090;font-size:13px}
+.li.lock2{opacity:.82;border-style:dashed}.li.lock2 .r{text-align:right;font-size:14px;line-height:1.3}
+.lvt{font-style:normal;font-size:12px;color:#241804;background:#ffe08a;border-radius:6px;padding:0 6px;margin-left:4px}
+.res .nsk{display:flex;align-items:center;gap:4px;color:#ffe08a;font-weight:600}.res .nsk .ic{width:14px;height:14px;flex:none}

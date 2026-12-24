@@ -296,7 +296,7 @@ MJ.PieceArt = (function () {
   }
   /* v4.68 한 판에 나올 동작을 시작 연출 동안 모두 미리 구워 둠.
      list = [{ skin, king, piece, r }] · idle() 이 true 일 때만 조금씩 (한 번에 4ms) → 대국 중에는 구워 둔 그림을 찍기만 함 */
-  const FIRST = ['transform', 'move', 'revert', 'attack', 'ranged', 'ult', 'hit', 'death', 'proj', 'proj2', 'boom', 'boom2', 'boom3', 'trail'], LATER = ['awake', 'batk', 'bidle', 'datk'];   // 춤·도발처럼 가끔 나오는 것은 그때 (메모리 절약)
+  const FIRST = ['transform', 'move', 'revert', 'attack', 'ranged', 'ult', 'hit', 'death', 'proj', 'proj2', 'boom', 'boom2', 'boom3', 'trail'], LATER = ['awake', 'batk', 'bidle', 'datk', 'calm'];   // 춤·도발처럼 가끔 나오는 것은 그때 (메모리 절약)
   let preN = 0; const preInfo = { left: 0, made: 0 };
   function prebake(list, idle, end) {
     const me = ++preN, jobs = [], seen = new Set(), au = MJ.Store.get().settings.aura !== false; preInfo.left = preInfo.made = 0;
@@ -323,6 +323,13 @@ MJ.PieceArt = (function () {
       if (jobs.length) setTimeout(step, 12); else if (end) end();
     };
     step();
+  }
+  /* v4.80 각성한 진영의 장기알: 바탕색은 그대로 두고 테두리 쪽에서 안으로 유성 빛 금이 감 (글자는 안 가림) */
+  function cracks(g, r, shape, col, seed) {
+    let s = (seed * 7919 + 13) % 2147483647; const R = () => (s = (s * 16807) % 2147483647) / 2147483647; g.save(); shapePath(g, shape, r); g.clip(); g.lineCap = g.lineJoin = 'round'; g.beginPath();
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + R() * 0.4; let q = a; g.moveTo(Math.cos(a) * r, Math.sin(a) * r); for (let k = 1; k <= 3; k++) { q += (R() - 0.5) * 0.42; const d = r * (1 - k * (0.1 + R() * 0.035)); g.lineTo(Math.cos(q) * d, Math.sin(q) * d); if (k === 1 && R() < 0.6) { const w = q + (R() - 0.5) * 0.7; g.lineTo(Math.cos(w) * r * 0.8, Math.sin(w) * r * 0.8); g.moveTo(Math.cos(q) * d, Math.sin(q) * d); } } }
+    g.shadowColor = '#ff7a1a'; g.shadowBlur = r * 0.1; g.strokeStyle = '#5a1e06'; g.lineWidth = Math.max(1.6, r * 0.1); g.stroke(); g.shadowBlur = 0; g.strokeStyle = col; g.lineWidth = Math.max(1.1, r * 0.06); g.stroke(); g.shadowBlur = 0; g.strokeStyle = '#fff6d8'; g.lineWidth = Math.max(0.6, r * 0.022); g.stroke();
+    g.restore(); g.save(); g.shadowColor = col; g.shadowBlur = r * 0.16; g.strokeStyle = col; g.lineWidth = Math.max(1.2, r * 0.055); shapePath(g, shape, r * 0.97); g.stroke(); g.restore();
   }
   function draw(g, x, y, r, piece, o) {
     o = o || {};
@@ -553,6 +560,7 @@ MJ.PieceArt = (function () {
     if (skin.glyphStroke) { g.lineJoin = 'round'; g.lineWidth = r * 0.16; g.strokeStyle = skin.glyphStroke; g.strokeText(ch, 0, r * 0.06); }
     g.fillText(ch, 0, r * 0.06);
     if (o.flash > 0) { g.save(); g.globalAlpha = Math.min(1, o.flash) * 0.8; g.fillStyle = '#fff'; shapePath(g, skin.shape, r); g.fill(); g.restore(); }
+    if (piece.t === 'K' ? king && king.crackTok : (o.skin && o.skin.crackTok)) cracks(g, r, skin.shape, (o.skin && o.skin.crackTok) || king.crackTok, piece.id || 3);   // v4.80 각성한 장기알: 유성 빛 금
     if (TT && piece.t === 'K') { // 궁: 금테
       g.lineWidth = Math.max(1.5, r * 0.07); g.strokeStyle = '#ffd76a'; g.shadowColor = '#ffd76a'; g.shadowBlur = r * 0.3;
       shapePath(g, skin.shape, r * 0.9); g.stroke();

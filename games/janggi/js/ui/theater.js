@@ -86,6 +86,10 @@ MJ.Theater = (function () {
     if (sp) MJ.Assets.img(sp.sheet);
     return sp;
   }
+  /* v4.80 지금 보는 스킨의 각성 짝 시트 (없으면 null) */
+  function dualOf(a) {
+    if (!MJ.Dual || !a.sp) return null; const m = /pieces\/([a-z0-9]+)\//.exec(a.sp.sheet), id = m && MJ.Dual.altOf(m[1]), sk = id && MJ.Registry.get('skin', id), sp = sk && MJ.spriteFor(sk.sprite, a.side, st.type); if (sp) MJ.Assets.img(sp.sheet); return sp;
+  }
   /* 배우 상태 */
   let A, B, P;
   function restart() {
@@ -127,6 +131,17 @@ MJ.Theater = (function () {
       S('반격당함', dur(A, 'hit'), () => { B.alpha = 0; play(A, 'hit'); });
       S('쓰러짐', dur(A, 'death') + 0.3, () => play(A, 'death'));
       S('장기알로 복귀', dur(A, 'revert') + 0.6, () => play(A, 'revert'));
+      const alt = dualOf(A);   // v4.80 두 벌 스킨: 각성한 모습도 이어서 보여 줌
+      if (alt) {
+        const D = n => (alt.anims[n] ? MJ.animDur(alt, n) : 0.6), go = (n, lp) => { A.sp = alt; A.dual = true; A.anim = n; A.t0 = T; A.loop = !!lp; };
+        S('불리해지면… 유성 각성!', D('awake') + 0.4, () => { A.x = 0.27; A.flip = false; B.alpha = 0; go('awake'); MJ.Audio.play('awaken_meteor', { vol: 0.7 }); });
+        S('각성한 모습', D('bidle') * 1.5, () => go('bidle', true));
+        S('각성 이동', 1.2, () => go('move', true), k => { A.x = 0.27 + 0.29 * k; });
+        S('각성 공격', D('attack'), () => { B.alpha = 1; B.anim = null; go('attack'); }, k => { if (k > 0.45 && B.anim !== 'hit' && B.sp) { play(B, 'hit'); MJ.Audio.sfx('capture'); } });
+        S(alt.anims.ult ? '각성 필살기' : '각성 원거리 공격', D(alt.anims.ult ? 'ult' : 'ranged'), () => { B.anim = null; go(alt.anims.ult ? 'ult' : 'ranged'); }, k => { if (k > 0.62 && B.anim !== 'hit' && B.sp) { play(B, 'hit'); MJ.Audio.sfx('capture'); } });
+        S('승리 자세', D('dance') * 1.5, () => { B.alpha = 0; go('dance', true); });
+        S('힘이 풀려 쓰러짐', D('death') + 0.3, () => go('death'));
+      }
     }
     si = 0; T = 0; steps[0].t0 = 0; steps[0].start();
   }
@@ -155,7 +170,7 @@ MJ.Theater = (function () {
     }
     // 바닥 그림자
     g.save(); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y + R * 1.05, R * 1.1, R * 0.25, 0, 0, 7); g.fill(); g.restore();
-    MJ.PieceArt.draw(g, x, y, R, piece, { skin: o.skin, king: o.king, anim, flip: a.flip, alpha: a.alpha, glowPulse: 0.5 + 0.5 * Math.sin(T * 4), noBadge: true });
+    MJ.PieceArt.draw(g, x, y, R, piece, { skin: o.skin, king: o.king, sprite: a.dual ? a.sp : null, anim, flip: a.flip, alpha: a.alpha, glowPulse: 0.5 + 0.5 * Math.sin(T * 4), noBadge: true });
   }
   function frame(now) {
     if (!st.open) return;

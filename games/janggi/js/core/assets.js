@@ -104,12 +104,13 @@ MJ.Assets = (function () {
 
   function forget(path) { const e = cache.get(path); if (e && e.state === 'missing') cache.delete(path); }   // v4.65 못 받았던 그림을 다시 시도
   /* v4.65 꾸미기 구성에 필요한 기물 시트 경로 목록 */
-  function sheetsOf(L) {
+  function sheetsOf(L, both) {
     const out = [];
     ['cho', 'han'].forEach(s => MJ.CONFIG.skinnableTypes.concat('K').forEach(t => {
       const sk = t === 'K' ? MJ.Registry.get('king', (L.kings || {})[s]) : MJ.Registry.get('skin', ((L.skins || {})[s] || {})[t]);
       const sp = sk && sk.sprite && MJ.spriteFor(sk.sprite, s, t); if (sp) out.push(sp.sheet);
     }));
+    if (MJ.Dual && !both && (MJ.Dual.uses(L, 'cho') || MJ.Dual.uses(L, 'han'))) sheetsOf(MJ.Dual.full(L, true), true).concat(sheetsOf(MJ.Dual.full(L, false), true)).forEach(p => { if (!out.includes(p)) out.push(p); });   // v4.80 각성 스킨 시트까지
     return out;
   }
   /* 꾸미기 구성에 필요한 스프라이트 시트·장기판 이미지를 미리 불러옴 (첫 변신 때 끊김 방지) */

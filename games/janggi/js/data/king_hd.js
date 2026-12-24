@@ -24,6 +24,8 @@ MJ.KING_HD = {
   "pieces_greek_cho_K": {"w":480,"h":400,"r":[["still",1],["dance",6],["attack",9]]},
   "pieces_gundam_cho_K": {"w":480,"h":400,"r":[["still",1],["dance",9],["attack",9]]},
   "pieces_halloween_cho_K": {"w":480,"h":400,"r":[["still",1],["dance",6],["attack",11]]},
+  "pieces_meteor_cho_K": {"w":480,"h":400,"r":[["still",1],["dance",6],["attack",11],["taunt",5]]},
+  "pieces_meteorw_cho_K": {"w":480,"h":400,"r":[["still",1],["dance",5],["attack",11],["taunt",5]]},
   "pieces_hanbok_cho_K": {"w":480,"h":400,"r":[["still",1],["dance",6],["attack",11],["taunt",5]]},
   "pieces_hero2_cho_K": {"w":480,"h":400,"r":[["still",1],["dance",6],["attack",6]]},
   "pieces_joseon_cho_K": {"w":480,"h":400,"r":[["still",1],["dance",6],["attack",11],["taunt",5]]},

@@ -490,6 +490,7 @@ MJ.Renderer = function (canvas, opt) {
   this.prebake = function (end) {
     if (!MJ.LITE || !(cell > 8) || !self.state.loadout) return; const list = [], seen = new Set();
     ['R', 'P', 'C', 'H', 'E', 'A', 'K'].forEach(t => ['cho', 'han'].forEach(s => { const p = self.state.board.find(q => q && q.s === s && q.t === t); if (p && !seen.has(s + t)) { seen.add(s + t); list.push({ piece: { s, t }, r: radius(p), skin: skinFor(p), tokenSkin: mainSkinFast(s), king: t === 'K' ? kingFor(s) : null }); } }));
+    if (MJ.Dual) list.slice().forEach(q => { const s = q.piece.s, k = q.king && MJ.Registry.get('king', MJ.Dual.altOf(q.king.id)), a = q.piece.t === 'K' ? k : MJ.Registry.get('skin', MJ.Dual.altOf(q.skin.id)), ts = MJ.Registry.get('skin', MJ.Dual.altOf(q.tokenSkin.id)); if (a) list.push({ piece: q.piece, r: q.r, skin: q.piece.t === 'K' ? q.skin : a, tokenSkin: ts || q.tokenSkin, king: k || null }); });   // v4.80 각성 모습도 미리
     MJ.PieceArt.prebake(list, () => held || !(self.big || intro), end);
   };
   function drawPiece(p, x, y, extra) {
@@ -790,7 +791,7 @@ MJ.Renderer = function (canvas, opt) {
       lastDanceStart = t;
       const v = speed(), A = sp.anims, D = n => MJ.animDur(sp, n) / v;
       const seq = spk && (!A.dance || Math.random() < 0.8) ? MJ.Special.routine(sp, v)
-        : (mid => [{ an: 'transform', dur: D('transform') }, { an: mid, dur: 2 * D(mid), loop: true }, { an: 'revert', dur: D('revert') }])(A.taunt && Math.random() < 0.4 ? 'taunt' : 'dance');   // v4.48.1 도발 동작이 있으면 가끔 도발
+        : (mid => [{ an: 'transform', dur: D('transform') }, { an: mid, dur: 2 * D(mid), loop: true }, { an: 'revert', dur: D('revert') }])(A.crisis && MJ.Dual && canvas.id === 'gameCanvas' && MJ.Dual.worried(p.s) ? 'crisis' : A.taunt && Math.random() < 0.4 ? 'taunt' : 'dance');   // v4.48.1 도발 동작이 있으면 가끔 도발
       dancers.set(i, { id: p.id, sp, t0: t, seq, spk, end: t + seq.reduce((a, b) => a + b.dur, 0) });
       if (t - lastDanceSfx > 6 && canvas.id === 'gameCanvas' && onScreen()) {
         lastDanceSfx = t;
@@ -1287,6 +1288,29 @@ MJ.Renderer = function (canvas, opt) {
       if (sp) yield play(A, 'revert');
       remove(A); remove(V); hiddenIdx.delete(from); hiddenIdx.delete(ki);
       cb.done && cb.done();
+    })());
+  };
+  /* v4.80 한 진영이 한꺼번에 각성(up)하거나 평소 모습으로 돌아옴. swap() 이 꾸미기를 바꿔 끼우는 순간 → 뒤에 만든 배우는 새 스킨으로 나옴 */
+  this.massWake = function (side, test, up, swap, done) {
+    const B = self.state.board, ki = B.findIndex(p => p && p.s === side && p.t === 'K'), [kx, ky] = toXY(ki < 0 ? 40 : ki);
+    const L = []; for (let i = 0; i < 90; i++) if (B[i] && test(B[i])) { const [x, y] = toXY(i); L.push({ i, p: B[i], d: Math.hypot(x - kx, y - ky) }); } L.sort((a, b) => a.d - b.d);
+    run((function* () {
+      const spd = speed(), FXD = canvas.id === 'gameCanvas' && MJ.SkinFX2 && MJ.SkinFX2.dual, T = [];
+      if (self.state.checkIdx >= 0) yield 1.1;   // 장군 배너가 먼저 보이게
+      if (FXD) FXD(self, side, up, L.map(q => q.i), ki);
+      if (up) {
+        cineOn(toXY(40)[0], (toXY(40)[1] + ky) / 2, 1.05, { sl: 0.4, lb: 0, pts: L.map(q => toXY(q.i)) }); yield 0.85 / spd;
+        swap(); if (FXD) FXD(self, side, up, L.map(q => q.i), ki, true); shake = Math.max(shake, 16); flash(0.5);
+      }
+      const mid = up ? 'awake' : 'calm'; let last = 0;
+      for (const q of L) { q.A = actor(q.p, q.i); hiddenIdx.add(q.i); q.A.flip = defaultFlip(q.p); last = q.A.sp && q.A.sp.anims[mid] ? play(q.A, mid) : 0.4; if (up) { squash(q.A, 'land', 0.22 / spd); } yield 0.045 / spd; }
+      yield last * (up ? 1.05 : 0.95);
+      if (!up) swap();
+      cineOff();
+      for (const q of L) { if (q.A.sp && q.A.sp.anims.revert) last = play(q.A, 'revert'); T.push(q); yield 0.03 / spd; }
+      yield last;
+      T.forEach(q => { remove(q.A); hiddenIdx.delete(q.i); });
+      done && done();
     })());
   };
   /* 제자리 시연 (꾸미기 미리보기용) */

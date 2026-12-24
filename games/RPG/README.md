@@ -1,4 +1,4 @@
-# 세미니 영웅전 v11
+# 세미니 영웅전 v20
 
 ## 실행
 - 압축을 푼 뒤 `index.html`을 크롬 같은 브라우저로 엽니다. 설치할 것은 없습니다.
@@ -78,3 +78,9 @@
 - `js/data/skfix.js` 공격 스킬의 최저 위력 / `js/game/growth.js` 필요 경험치 xpNeed, 배율 xpGap
 - `js/story/37-errands.js` 의뢰 30종과 게시판, 난이도와 보수 / `js/ui/innhouse.js` 주막 고용 값과 훈련장 / `js/ui/playyard.js` 놀이마당
 - `js/ui/stable.js` 명마(HORSE)와 마구간 / `js/engine/season.js` 사계절(SEASON)
+
+## 장수의 무기와 무예, 새 전투 연출 (v20)
+- `js/data/arms.js` 장수마다 애병, 무기 특성(WPK), 고유 직함, 고유기 / `js/engine/weapons2.js` 애병 그림 / `js/ui/armory.js` 화면
+- `js/data/skills3.js` 계열 무예 80종(LINESK, 배우는 레벨과 전직 단계), 고유기 만들기(SGC, SIGLV) / `js/game/learn.js` 습득과 무기 특성 계산
+- `js/data/joseon.js` 조선 인물 22명, `js/story/38-joseon.js` 조선 전장 넷, `js/ui/guests2.js` 주막 손님 대사
+- `js/scene/blade-fx.js` 검광, 불꽃, 먹, 짐승 효과 / `js/scene/duel-styles3.js` 고유기와 무예의 전용 장면
