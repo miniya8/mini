@@ -1,6 +1,6 @@
 /* core.js — 게임 상태(G), 능력치 계산, 저장/불러오기 */
 'use strict';
-const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms)), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], chance = p => Math.random() * 100 < p;
+const $ = s => document.querySelector(s), nowB = () => { try { return B; } catch (e) { return null; } }, /* 후퇴하거나 다른 전투를 시작하면, 앞 전투의 남은 차례는 여기서 조용히 멈춘다 */ sleep = ms => new Promise(r => { const b = nowB(); setTimeout(() => { if (!b || nowB() === b) r(); }, ms); }), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], chance = p => Math.random() * 100 < p;
 const SAVE = 'semini_hero_v3'; let G = null;
 const isMage = k => k === 'mage' || k === 'dance';
 /* 장수 생성: 시작 병과까지의 앞선 병과를 모두 거친 것으로 친다 */
@@ -40,7 +40,7 @@ function calc(c, over = {}) { // 아군 장수의 최종 능력치
   for (const a in c.alloc) s[a] += c.alloc[a] * (a === 'hp' ? 6 : 1); s.mov = cl.mov; s.rng = cl.rng; s.mp = 0;
   for (const [q] of SLOTS) { const i = inv(over.eq && over.eq[q] !== undefined ? over.eq[q] : c.eq[q]); if (i && canWear(c, i, id)) { const b = itemStat(i); for (const n in b) s[n] = (s[n] || 0) + b[n]; } }
   for (const S of gearSet(c, id, over.eq)) for (const n in S.b) s[n] = Math.round((s[n] || 0) * (1 + S.b[n]));
-  s.mp += Math.round(20 + s.int * .45 + c.lv * .8); const ps = passives(c); if (ps.includes('swift')) s.mov++; if (ps.includes('reach') && ['bow', 'siege'].includes(cl.k)) s.rng = [s.rng[0], s.rng[1] + 1]; const t = troopStats(over.tr || c.tr.id, c.tr.lv); return { ...s, ...t, th: t.th * k };
+  /* 장비로 늘어나는 이동력은 둘까지 */ s.mov = Math.min(s.mov, cl.mov + 2); s.mp += Math.round(20 + s.int * .45 + c.lv * .8); const ps = passives(c); if (ps.includes('swift')) s.mov++; if (ps.includes('reach') && ['bow', 'siege'].includes(cl.k)) s.rng = [s.rng[0], s.rng[1] + 1]; const t = troopStats(over.tr || c.tr.id, c.tr.lv); return { ...s, ...t, th: t.th * k };
 }
 const passives = c => { const a = [...c.ps]; if (CH[c.id].ps) a.push(CH[c.id].ps); if (G && c.id === G.me) a.push('drifter'); if (CL[c.cl].t >= 3) a.push(CL[c.cl].ps); /* 3단계부터 병과 특성이 바로 발휘된다 */ if (c.tr) a.push(...trPs(c.tr.id)); if (c.aw >= 3) a.push(AWPS[CL[c.cl].k]); for (const [q] of SLOTS) { const i = c.eq[q] && inv(c.eq[q]); if (i && canWear(c, i)) a.push(...iPs(i)); } return [...new Set(a)]; };
 const power = c => { const s = calc(c); return Math.round(s.hp * .4 + s.atk * 2 + s.def * 1.6 + s.int * 1.6 + s.agi + c.sk.length * 8 + s.nm * s.th * .4 * s.ta); };

@@ -3,7 +3,7 @@
 'use strict';
 const KTRAIT = {
   foot: { n: '방진', ico: 'shield-echoes', d: '붙어 선 아군 하나마다 받는 피해 -7%, 주는 피해 +14% (최대 셋). 보루·성문에서 방어가 더 오르고, 시설 안의 적에게 피해 +15%', w: '혼자 떨어지면 평범하다' },
-  spear: { n: '창벽', ico: 'spears', d: '기병과 달려든 적(3칸 이상)에게 받는 피해 -28%, 반격 피해 +40%', w: '활과 계략에 약하다' },
+  spear: { n: '창벽', ico: 'spears', d: '기병과 달려든 적(3칸 이상)에게 받는 피해 -28%, 반격 피해 +40%. 긴 창으로 주는 피해 +20%', w: '활과 계략에 약하다' },
   cav: { n: '돌격', ico: 'cavalry', d: '이동한 칸마다 피해 +5% (최대 +25%). 평지와 길에서 가장 강하다', w: '숲·산·참호·바리케이드의 적에게 피해 -18%, 험한 지형의 방어를 절반만 받는다' },
   bow: { n: '선제 사격', ico: 'archer', d: '엄폐물 없는 적에게 피해 +18%. 망루와 고지에서 더 강하다. 옆에 아군이 있으면 받는 피해 -18%', w: '바로 옆의 적을 쏘면 피해 -25%' },
   mage: { n: '영창', ico: 'spell-book', d: '움직이지 않고 쓴 계략 피해 +18%. 지형 방어를 절반 무시한다', w: '근접 공격에 받는 피해 +12%' },
@@ -25,8 +25,8 @@ const Tac = {
   kind(a, d, sk, o, mag) {
     const D = dist(a, d), ta = ter(a.x, a.y), td = ter(d.x, d.y), ran = o.ran || 0, w = Tac.w; let m = 1, k;
     if (k = w(a, 'foot')) m *= (1 + .32 * k) * (td.d >= 20 ? 1 + .15 * k : 1) * (1 + .14 * k * Math.min(3, Tac.near(a, a.side, d))); if (k = w(d, 'foot')) m *= 1 - .07 * k * Math.min(3, Tac.near(d, d.side, a));
-    if ((k = w(d, 'spear')) && !mag && (a.k === 'cav' || ran >= 3) && D === 1) m *= 1 - .28 * k; if ((k = w(a, 'spear')) && o.counter && (d.k === 'cav' || a.wall === B.turn)) m *= 1 + .4 * k;
-    if (k = w(a, 'cav')) { if (td.mv[1] > 1) m *= 1 - .18 * k; else if (!mag) m *= 1 + Math.min(.25, .05 * ran) * k - .22 * k; }
+    if ((k = w(d, 'spear')) && !mag && (a.k === 'cav' || ran >= 3) && D === 1) m *= 1 - .28 * k; if ((k = w(a, 'spear')) && !mag) m *= 1 + .2 * k; if ((k = w(a, 'spear')) && o.counter && (d.k === 'cav' || a.wall === B.turn)) m *= 1 + .4 * k;
+    if (k = w(a, 'cav')) { if (td.mv[1] > 1) m *= 1 - .18 * k; else if (!mag) m *= 1 + Math.min(.25, .05 * ran) * k - .1 * k; }
     if (k = w(a, 'bow')) m *= D === 1 ? 1 - .25 * k : td.d <= 5 ? 1 + .18 * k : 1;
     if ((k = w(a, 'mage')) && mag && !ran && !o.counter) m *= 1 + .18 * k; if ((k = w(d, 'mage')) && !mag && D === 1) m *= 1 + .12 * k;
     if ((k = w(a, 'siege'))) { if (td.d >= 15) m *= 1 + .25 * k; if (ran >= 3) m *= 1 - .2 * k; }

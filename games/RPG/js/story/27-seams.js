@@ -21,7 +21,7 @@ STG.b_doan.pre.splice(1, 0, when(g => !g.chars.gamnyeong && g.route !== 'wu', ['
 
 /* 여령기가 아버지를 만난다 */
 STG.x3.pre.unshift(when(g => g.chars.yeoryeonggi && g.chars.yeopo, ['yeoryeonggi:sad|아빠.', 'yeopo:shock|……네가 왜 여기 있느냐.', 'yeoryeonggi|데리러 왔어. 이번엔 내가 먼저.', '|여령기가 손을 내밀었다. 여포는 방천화극을 왼손으로 바꿔 쥐고, 오른손으로 그 손을 잡았다. 아주 서투르게.'], []));
-STG.x3.post.push(when(g => g.chars.yeoryeonggi && !g.chars.yeopo, ['|여포는 싸움이 끝나자 말없이 역을 떠났다. 여령기가 뒤를 쫓아 승강장 끝까지 달렸다.', 'yeoryeonggi:sad|아빠! 밥은 먹고 다녀!', '|적토마가 한 번 멈췄다. 돌아보지는 않았다. 하지만 창끝이 조금, 내려갔다.']));
+STG.x3.post.push(when(g => g.chars.yeoryeonggi && !g.chars.yeopo && !g.cleared.includes('x2b'), ['|여포는 싸움이 끝나자 말없이 역을 떠났다. 여령기가 뒤를 쫓아 승강장 끝까지 달렸다.', 'yeoryeonggi:sad|아빠! 밥은 먹고 다녀!', '|적토마가 한 번 멈췄다. 돌아보지는 않았다. 하지만 창끝이 조금, 내려갔다.']));
 
 /* 여포가 이미 동료일 때의 육교 */
 { const L = STG.l_yeopo.pre; STG.l_yeopo.pre = [when(g => g.chars.yeopo, ['yeopo|저 뿔 달린 것들이 고순과 진궁을 가두었다. 풀어 줄 테니 돌아오라더군. 나더러 “쓸 만한 개”라면서.', 'me|같이 가요. 우리 편이잖아요.', 'yeopo|……우리 편. 이상한 말이군.', 'jingung|주공! 오실 줄 알았습니다. …안 오실 줄도 알았습니다만.', 'yeopo:smile|누가 시켜서 온 것이 아니다. 내가 고른 거다. 처음으로.'], L)]; }

@@ -3,7 +3,7 @@
 'use strict';
 const Snd = (() => {
   let ctx = null, mas, mus, fxg, rev, ok = 0, want = '', cur = null, amb = {}, wantAmb = []; const buf = {}, pool = {}, bg = {}, last = {}, opt = () => (G && G.opt) || { bgm: 1, sfx: 1 };
-  const AC = window.AudioContext || window.webkitAudioContext, KEEP = new Set(['battle', 'battle2', 'battle3', 'enemy', 'boss', 'boss2', 'heavy', 'forest', 'desert', 'demon', 'onsen']);
+  const AC = window.AudioContext || window.webkitAudioContext, KEEP = new Set(['battle', 'battle2', 'battle3', 'enemy', 'boss', 'boss2', 'heavy', 'forest', 'desert', 'demon', 'onsen', 'legion', 'king', 'throne']);
   function init() {
     if (ctx || !AC) return; try { ctx = new AC(); mas = ctx.createDynamicsCompressor(); mas.threshold.value = -16; mas.ratio.value = 4; mas.attack.value = .004; mas.release.value = .18; mas.connect(ctx.destination); mus = ctx.createGain(); mus.connect(mas); fxg = ctx.createGain(); fxg.connect(mas); const n = ctx.sampleRate * 1.7 | 0, ir = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); } rev = ctx.createConvolver(); rev.buffer = ir; const w = ctx.createGain(); w.gain.value = .5; rev.connect(w); w.connect(mas); } catch (e) { ctx = null; }
   }
@@ -28,5 +28,5 @@ const Snd = (() => {
   return { bgm, sfx, thump, pluck, riff, ambient, refresh() { bgm(want); ambient(wantAmb); } };
 })();
 /* 전장 분위기에 맞는 곡과 자연음 */
-const tuneOf = S => S.bgm || (['gog', 'baek', 'sil', 'gaya'].includes(S.fac) || S.kr ? { gog: 'general', baek: 'korea', sil: 'hwarang', gaya: 'palace' }[S.fac] || 'korea' : '') || (S.th === 'demon' || S.th === 'void' ? (S.n >= 10 ? 'heavy' : 'demon') : S.th === 'sand' || S.th === 'dry' ? 'desert' : ['battle', 'battle2', 'battle3', 'forest'][(S.id.charCodeAt(S.id.length - 1) + S.id.length * 3) % 4]);
+let tuneOf = S => S.bgm || (['gog', 'baek', 'sil', 'gaya'].includes(S.fac) || S.kr ? { gog: 'general', baek: 'korea', sil: 'hwarang', gaya: 'palace' }[S.fac] || 'korea' : '') || (S.th === 'demon' || S.th === 'void' ? (S.n >= 10 ? 'heavy' : 'demon') : S.th === 'sand' || S.th === 'dry' ? 'desert' : ['battle', 'battle2', 'battle3', 'forest'][(S.id.charCodeAt(S.id.length - 1) + S.id.length * 3) % 4]);
 const ambOf = (S, wx) => { const L = []; if (wx === 'rain') L.push('rain'); if (wx === 'wind' || S.th === 'void' || S.th === 'snow') L.push('wind'); if (S.map && S.map.join('').match(/[r~]/g)?.length > 14 && wx !== 'rain') L.push('river'); if (S.th === 'night') L.push('crickets'); else if (['grass', 'dry'].includes(S.th) && wx !== 'rain') L.push('birds'); if (S.th === 'city' && wx !== 'rain') L.push('crowd'); return L.slice(0, 2); };

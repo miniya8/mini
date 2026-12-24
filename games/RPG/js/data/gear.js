@@ -116,7 +116,7 @@ for (const c in GA) for (const [T, s, pre] of [[GA, 'a', 'a_'], [GH, 'h', 'h_']]
 ['s18', '분노를 식힌 쇳물 반지', 'r', { atk: 20, hp: 80 }, 'fire-ring', '', '불의 군단장이 남긴 반지', 'power'],
 ['s19', '제빵왕의 조리모', 'h', { def: 16, hp: 160, luk: 14 }, 'chef-toque', '', '은행동 빵집을 지킨 상', 'medic'],
 ['s20', '얼지 않는 온천석', 'r', { int: 20, mp: 40 }, 'fire-gem', '', '얼음 군단장이 깨어나며 두고 간 돌', 'mpr'],
-['s21', '연합의 깃발 망토', 'a', { def: 40, atk: 12, int: 12, hp: 150 }, 'cape', '', '세 나라와 시민의 이름을 수놓았다', 'leader'],
+['s21', '연합의 깃발 망토', 'a', { def: 34, atk: 9, int: 9, hp: 120 }, 'cape', '', '세 나라와 시민의 이름을 수놓았다', 'leader'],
 ['s22', '귀환자의 나침반', 'r', { atk: 16, def: 12, int: 16, mov: 1 }, 'compass', '', '언제나 집을 가리킨다', 'crit']
 ].forEach(([id, n, s, b, ico, k, d, ps]) => IT[id] = { id, n, s, b, cost: 0, ico, k, u: 1, d, ps });
 /* 붙는 능력: 앞에 붙는 이름, 능력(레벨에 따라 커짐), 특기는 높은 등급에만 */

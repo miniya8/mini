@@ -34,6 +34,13 @@
 - `js/data/ownskills.js`의 `BRANCH` 전용 무공 갈래(위력형·보조형)
 - `js/ui/vendors.js` 대전 명물 상인 넷, 음식 12가지, 미식 도장
 
+## 적장 등장과 결말 뒤 이야기 (v14)
+- `js/scene/bossin.js` 적장 등장 장면과 전용 곡 (BOSSIN 표에 한 줄)
+- `js/story/28-epilogue.js` 결말 뒤 동료들의 뒷이야기와 「함께 걸어온 길」
+- `js/story/29-battles.js` 말로만 지나가던 순간을 싸우는 전장 넷 (x2b, x5, dk0, zb)
+- `js/scene/impact.js` 무기와 갑옷에 따라 달라지는 타격 파편, 소리, 흉터
+- 위임 부대의 음식 사용은 `js/game/ai.js` 의 Eat, 비급 효과 감소는 `js/ui/unit.js` 의 scrollExp
+
 ## 이음새와 풍경 (v13)
 - `js/story/27-seams.js` 고른 길에 따라 어긋나던 대사를 맞추고 사이 장면을 잇는 곳
 - `js/scene/vista.js` 부대 전투의 하늘·능선·도시·상징물과 바닥

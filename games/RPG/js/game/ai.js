@@ -77,3 +77,21 @@ async function aiUnit(u) {
 }
 async function autoTurn() { if (B.mode !== 'idle' || B.side) return; Keep.put({ k: 'auto' }); B.mode = 'busy'; sel = null; UI.hud(); await aiPhase(0); if (B.over) return; B.mode = 'idle'; if (B.auto) endTurn(); else { Keep.put(); UI.hud(); } }
 
+/* 위임 부대의 음식: 크게 다치거나 상태이상에 걸리면 가진 음식 가운데 알맞은 것을 스스로 먹는다
+   값비싼 것(황제의 만찬, 산삼, 딸기시루)은 아껴 두고, 한 턴에 두 부대까지만. 전투 메뉴에서 끌 수 있다 (G.opt.eat) */
+const Eat = (() => {
+  const Z = {}, KEEP_ = ['feast', 'ginseng', 'siru', 'scroll', 'seal'];
+  Z.on = () => G.opt.eat !== 0; Z.stock = () => Object.keys(G.use).filter(k => USE[k] && G.use[k] > 0 && !KEEP_.includes(k) && !USE[k].key);
+  Z.pick = u => {
+    const r = u.hp / u.mhp, bad = BAD.filter(b => u.buffs[b] && !['mark', 'slow'].includes(b)).length, L = Z.stock(); let best = null;
+    for (const k of L) { const I = USE[k]; let v = 0; if (I.hp) v += Math.min(1 - r, I.hp) * (r < .4 ? 100 : 40); if (I.share) v += mates(u).filter(m => m !== u && dist(m, u) <= I.share && m.hp < m.mhp * .6).length * 14; if (I.clean) v += bad * 22; if (I.mp && u.mp < u.mmp * .15 && u.sk.length) v += Math.min(I.mp, u.mmp - u.mp) * .5; if (I.up) for (const [b] of I.up) v += ['ward', 'defUp', 'regen'].includes(b) && r < .4 ? 7 : 2; v -= I.cost / 60; if (!best || v > best.v) best = { k, v }; }
+    return best && best.v >= 24 ? best.k : null;
+  };
+  Z.use = async (u, k) => { const I = USE[k]; G.use[k]--; B.ate = B.ate && B.ate.t === B.turn ? { t: B.turn, n: B.ate.n + 1 } : { t: B.turn, n: 1 }; focus(u); fieldFx.buff(u.x, u.y, I.mp ? '#7fb8ff' : '#ffc88a'); Snd.sfx(I.q ? 'slurp' : 'crunch', .8); text(u, I.n, '#ffe0b0', 1); if (I.hp) healU(u, u.mhp * I.hp, I.hp); if (I.mp) u.mp = Math.min(u.mmp, u.mp + I.mp); if (I.clean) for (const b of BAD) delete u.buffs[b]; if (I.up) for (const [b, n] of I.up) addSt(u, b, n); if (I.share) for (const m of mates(u)) if (m !== u && dist(m, u) <= I.share) healU(m, m.mhp * I.hp, I.hp); if (typeof Vendors !== 'undefined') Vendors.taste(k); await sleep(420 / G.opt.spd); };
+  return Z;
+})();
+{ const a0 = aiUnit; aiUnit = async u => {
+  if (u.side || u.ally || !u.hero || u.acted || u.moved || u.hp <= 0 || u.buffs.stun || u.buffs.conf || !Eat.on() || B.ate && B.ate.t === B.turn && B.ate.n >= 2) return a0(u); const r = u.hp / u.mhp, bad = BAD.some(b => u.buffs[b] && !['mark', 'slow'].includes(b)); if (r > .42 && !(bad && r < .7) && !(u.mp < u.mmp * .15 && u.sk.length > 2)) return a0(u); const E = foes(u).filter(v => !v.buffs.stealth), near = Math.min(99, ...E.map(e => dist(u, e)));
+  /* 한 대로 끝낼 수 있는 적이 닿으면 먼저 싸운다. 치유 동료가 바로 곁에 있으면 맡긴다 */ if (near <= mvOf(u) + u.st.rng[1] && E.some(e => dist(u, e) <= mvOf(u) + u.st.rng[1] && split(e, dmg(u, e)).g >= e.hp) && r > .2 || mates(u).some(m => m !== u && !m.acted && dist(m, u) <= 4 && m.mp >= 12 && m.sk.some(s => SK[s] && SK[s].tp === 'heal'))) return a0(u);
+  const k = Eat.pick(u); if (!k) return a0(u); if (near <= 6) { const R = reach(u), L = Object.values(R).filter(n => !n.block), sc = n => Math.min(9, ...E.map(e => dist(e, n) - e.st.rng[1] - mvOf(e) * .6)) + (ter(n.x, n.y).heal ? 3 : 0) + ter(n.x, n.y).d * .04 - (n.c || 0) * .02; const b = L.sort((a, c) => sc(c) - sc(a))[0]; if (b && (b.x !== u.x || b.y !== u.y)) { focus(b); await walk(u, pathTo(R, b.x, b.y)); if (u.trapped) { u.trapped = 0; if (u.hp <= 0) await afterKill(u, u); return endAct(u); } u.halted = 0; } }
+  await Eat.use(u, k); u.ran = 0; return endAct(u); }; }
