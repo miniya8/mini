@@ -42,7 +42,7 @@ function calc(c, over = {}) { // 아군 장수의 최종 능력치
   for (const S of gearSet(c, id, over.eq)) for (const n in S.b) s[n] = Math.round((s[n] || 0) * (1 + S.b[n]));
   /* 장비로 늘어나는 이동력은 둘까지 */ s.mov = Math.min(s.mov, cl.mov + 2); s.mp += Math.round(20 + s.int * .45 + c.lv * .8); const ps = passives(c); if (ps.includes('swift')) s.mov++; if (ps.includes('reach') && ['bow', 'siege'].includes(cl.k)) s.rng = [s.rng[0], s.rng[1] + 1]; const t = troopStats(over.tr || c.tr.id, c.tr.lv); return { ...s, ...t, th: t.th * k };
 }
-const passives = c => { const a = [...c.ps]; if (CH[c.id].ps) a.push(CH[c.id].ps); if (G && c.id === G.me) a.push('drifter'); if (CL[c.cl].t >= 3) a.push(CL[c.cl].ps); /* 3단계부터 병과 특성이 바로 발휘된다 */ if (c.tr) a.push(...trPs(c.tr.id)); if (c.aw >= 3) a.push(AWPS[CL[c.cl].k]); for (const [q] of SLOTS) { const i = c.eq[q] && inv(c.eq[q]); if (i && canWear(c, i)) a.push(...iPs(i)); } return [...new Set(a)]; };
+const passives = c => { const a = [...c.ps]; if (CH[c.id].ps) a.push(CH[c.id].ps); if (G && c.id === G.me) a.push('drifter'); if (CL[c.cl].t >= 3) a.push(CL[c.cl].ps); /* 3단계부터 병과 특성이 바로 발휘된다 */ if (typeof Mount === 'object' && G && G.chars[c.id] === c) { const p = Mount.ps(c); if (p) a.push(p); } if (c.tr) a.push(...trPs(c.tr.id)); if (c.aw >= 3) a.push(AWPS[CL[c.cl].k]); for (const [q] of SLOTS) { const i = c.eq[q] && inv(c.eq[q]); if (i && canWear(c, i)) a.push(...iPs(i)); } return [...new Set(a)]; };
 const power = c => { const s = calc(c); return Math.round(s.hp * .4 + s.atk * 2 + s.def * 1.6 + s.int * 1.6 + s.agi + c.sk.length * 8 + s.nm * s.th * .4 * s.ta); };
 
 /* ---------- 저장 ---------- */

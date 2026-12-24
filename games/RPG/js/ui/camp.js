@@ -19,7 +19,7 @@ UI.camp = () => {
 };
 /* 상점 / 대장간. 주인공 성격에 따라 값이 다르다 */
 /* 금의 흐름: 이야기가 깊어질수록 전투로 버는 금은 조금 줄고(최대 -15%), 소모품 값은 오른다. 쓸 곳을 골라야 한다 */
-const goldMul = lv => 1 - .15 * clamp(((lv || 1) - 8) / 20, 0, 1), usePrice = k => price(Math.round(USE[k].cost * (1 + (USE[k].key ? .015 : .04) * Math.max(0, chapLv() - 5)) / 10) * 10);
+let goldMul = lv => 1 - .15 * clamp(((lv || 1) - 8) / 20, 0, 1), usePrice = k => price(Math.round(USE[k].cost * (1 + (USE[k].key ? .015 : .04) * Math.max(0, chapLv() - 5)) / 10) * 10);
 const price = c => Math.round(c * ({ semini: 1.1, honggu: .8 }[G.me] || 1) * Town2.disc());
 const statT = i => { const s = itemStat(i); return Object.keys(s).filter(k => s[k]).map(k => `${BN[k]} +${s[k]}`).join(' '); };
 /* 장비 한 줄: 등급 색, 능력, 특기, 착용 제한, 입은 사람 */

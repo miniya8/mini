@@ -6,7 +6,7 @@ const TODN = { dawn: ['새벽', 'sun-cloud', '#ffd9a0'], noon: ['낮', 'sun', '#
 const Sky = (() => {
   const Z = {}, ORD = ['dawn', 'noon', 'dusk', 'night'], LEN = 6, OUT = ['grass', 'city', 'dry', 'sand', 'snow'], tod0 = Nature.tod; Z.LEN = LEN;
   Z.flows = S => OUT.includes(S.th); const first = S => S.tod && ORD.includes(S.tod) ? S.tod : (h => ['noon', 'dawn', 'noon', 'dusk'][h % 4])([...S.id].reduce((h, q) => h * 31 + q.charCodeAt(0) >>> 0, 0)); Z.first = first;
-  Z.at = turn => { const S = B.S; if (['night', 'dark'].includes(S.th)) return 'night'; if (!Z.flows(S)) return ''; const i = ORD.indexOf(B.tod0 || first(S)) + Math.floor((turn - 1) / LEN); return ORD[Math.min(3, i)]; }; Z.now = () => B ? Z.at(B.turn) : '';
+  Z.at = turn => { const S = B.S; if (['night', 'dark'].includes(S.th)) return 'night'; if (!Z.flows(S)) return ''; const i = ORD.indexOf(B.tod0 || first(S)) + Math.floor((turn - 1) / (B.tl || LEN)); return ORD[Math.min(3, i)]; }; Z.now = () => B ? Z.at(B.turn) : '';
   Nature.tod = S => B && B.S === S ? (Z.flows(S) ? Z.now() || 'noon' : tod0(S)) : tod0(S);
   /* 불빛 곁이면 밤에도 잘 보인다 */
   const lit = d => 'CEvhaQ'.includes(tch(d.x, d.y)) || [[0, 0], ...D4].some(([p, q]) => B.fires[(d.x + p) + ',' + (d.y + q)]);
@@ -25,7 +25,7 @@ const Sky = (() => {
   const water = () => { let n = 0; for (const r of B.map) for (const c of r) if ('r~'.includes(c)) n++; return n; };
   Z.tick = () => {
     /* 개인 이야기는 짧게: 열 턴이 지나면 버티던 적도 나온다 */ if (B.S.comp && B.turn >= 10) for (const u of B.units) if (u.side && u.ai === 'd') u.ai = 'a';
-    if ((B.S.gim || []).some(g => g.k === 'wx')) return; const L = WX[B.S.th] || ['sun', 'cloud', 'rain', 'wind'];
+    if ((B.S.gim || []).some(g => g.k === 'wx')) return; const L = Season.wx(WX[B.S.th] || ['sun', 'cloud', 'rain', 'wind'], B.S.th);
     if (B.nwx && B.turn + 1 >= B.nwx[0]) { B.wx = B.nwx[1]; B.wind = pick(D4); B.nwx = 0; UI.toast(`날씨 변화 — ${WEATHER[B.wx].n}`); if (B.wx === 'rain') Snd.sfx('thunder', .4); }
     else if (!B.nwx && B.turn > 1 && chance(17)) { const w = pick(L.filter(q => q !== B.wx)); B.nwx = [B.turn + 3, w]; UI.toast(`하늘을 보니 — 두 턴 뒤 ${WEATHER[w].n}`); }
     Z.rise();
@@ -37,17 +37,17 @@ const Sky = (() => {
     else if (B.wet.length && B.dryN === 3) { for (const [x, y, t] of B.wet) Gim.setTile(x, y, t); B.wet = []; UI.toast('물이 빠져 길이 다시 드러났다'); if (!B.fast) repaint(); }
   };
   /* 때가 바뀌는 순간을 알린다 */
-  { const p0 = playerPhase; playerPhase = async first => { const t = Z.now(), was = first ? '' : Z.at(B.turn - 1); if (!first && t && was && t !== was) { UI.toast({ noon: '해가 높이 떴다', dusk: '해가 기운다 — 서쪽에서 치면 유리하다', night: '밤이 되었다 — 활은 어둡고, 경보는 날랜 시간' }[t] || ''); Snd.sfx('bell', .35); } return p0(first); }; const s0 = startBattle; startBattle = (S, p, r, q) => { s0(S, p, r, q); if (!r) { B.tod0 = S.tod && ORD.includes(S.tod) ? S.tod : first(S); /* 이야기의 주인은 쉽게 물러서지 않는다 */ const m = S.comp && B.units.find(u => u.id === S.comp && !u.side); if (m) { m.mhp = Math.round(m.mhp * 1.6); m.hp = m.mhp; m.st.def = Math.round(m.st.def * 1.2); } } }; }
+  { const p0 = playerPhase; playerPhase = async first => { const t = Z.now(), was = first ? '' : Z.at(B.turn - 1); if (!first && t && was && t !== was) { UI.toast({ noon: '해가 높이 떴다', dusk: '해가 기운다 — 서쪽에서 치면 유리하다', night: '밤이 되었다 — 활은 어둡고, 경보는 날랜 시간' }[t] || ''); Snd.sfx('bell', .35); } return p0(first); }; const s0 = startBattle; startBattle = (S, p, r, q) => { s0(S, p, r, q); if (!r) { B.tl = Season.on(S.th) ? Season.len() : LEN; B.tod0 = S.tod && ORD.includes(S.tod) ? S.tod : first(S); /* 이야기의 주인은 쉽게 물러서지 않는다 */ const m = S.comp && B.units.find(u => u.id === S.comp && !u.side); if (m) { m.mhp = Math.round(m.mhp * 1.6); m.hp = m.mhp; m.st.def = Math.round(m.st.def * 1.2); } } }; }
   { const a0 = ambOf; ambOf = (S, wx) => { const L = a0(S, wx); return B && B.S === S && Z.flows(S) && Z.now() === 'night' ? L.filter(q => q !== 'birds').concat(wx === 'rain' ? [] : ['crickets']).slice(0, 2) : L; }; }
 
   /* ───── 화면 ───── */
   Z.ico = () => { const t = Z.now(); return `<span class="skb">${ic(WEATHER[B.wx].ico)}${t ? `<i style="color:${TODN[t][2]}">${ic(TODN[t][1])}</i>` : ''}${B.nwx ? '<em></em>' : ''}</span>`; };
   const dirN = ([x, y]) => x > 0 ? '동쪽으로 →' : x < 0 ? '← 서쪽으로' : y > 0 ? '남쪽으로 ↓' : '북쪽으로 ↑';
   const WD = { sun: '특별한 영향 없음', cloud: '특별한 영향 없음', rain: '벼락 +50%, 물 +20%. 불은 거의 꺼지고 궁병 명중 -12%. 세 턴 이어지면 물가가 넓어진다', wind: '불이 크게 번지고 바람 계략이 강하다. 바람을 타고 쏘면 명중 +8%, 맞바람이면 -8%', snow: '모두의 명중 -4%, 불 계략 -25%', fog: '두 칸 넘게 떨어진 공격의 명중 -10%' }, TD = { dawn: '맑으면 동쪽에서 서쪽을 칠 때 명중 +7%, 반대는 -7%. 경보 피해 +8%', noon: '특별한 영향 없음', dusk: '맑으면 서쪽에서 동쪽을 칠 때 명중 +7%, 반대는 -7%', night: '두 칸 넘게 떨어진 공격의 명중 -12%(불이나 불 켜진 곳 곁은 예외). 경보 피해 +18%, 회피 +7%. 불 계략 +10%' };
-  Z.panel = () => { const t = Z.now(), fl = Z.flows(B.S), left = fl && t !== 'night' ? LEN - (B.turn - 1) % LEN : 0, nx = left ? ORD[ORD.indexOf(t) + 1] : ''; UI.modal(`<h2>하늘</h2><div class="li">${ic(WEATHER[B.wx].ico)}<div><b>${WEATHER[B.wx].n}${B.wx === 'wind' ? ` · ${dirN(B.wind)}` : ''}</b><small>${WD[B.wx]}</small></div></div>${t ? `<div class="li">${ic(TODN[t][1])}<div><b>${TODN[t][0]}</b><small>${TD[t]}</small></div></div>` : '<p class="note">이곳에는 해도 달도 없습니다.</p>'}<div class="sub">다가오는 하늘</div><p>${B.nwx ? `<b>${Math.max(1, B.nwx[0] - B.turn)}턴 뒤</b> ${WEATHER[B.nwx[1]].n}` : '날씨는 당분간 그대로일 듯하다'}${nx ? `<br><b>${left}턴 뒤</b> ${TODN[nx][0]}` : ''}</p><div class="act"><button class="btn" data-a="close">닫기</button></div>`); };
+  Z.panel = () => { const t = Z.now(), fl = Z.flows(B.S), left = fl && t !== 'night' ? (B.tl || LEN) - (B.turn - 1) % (B.tl || LEN) : 0, nx = left ? ORD[ORD.indexOf(t) + 1] : ''; UI.modal(`<h2>하늘</h2><div class="li">${ic(WEATHER[B.wx].ico)}<div><b>${WEATHER[B.wx].n}${B.wx === 'wind' ? ` · ${dirN(B.wind)}` : ''}</b><small>${WD[B.wx]}</small></div></div>${t ? `<div class="li">${ic(TODN[t][1])}<div><b>${TODN[t][0]}</b><small>${TD[t]}</small></div></div>` : '<p class="note">이곳에는 해도 달도 없습니다.</p>'}${Season.on(B.S.th) ? `<div class="li">${ic(SEASON[Season.k()].ico)}<div><b>${SEASON[Season.k()].n}</b><small>${SEASON[Season.k()].fx}</small></div></div>` : ''}<div class="sub">다가오는 하늘</div><p>${B.nwx ? `<b>${Math.max(1, B.nwx[0] - B.turn)}턴 뒤</b> ${WEATHER[B.nwx[1]].n}` : '날씨는 당분간 그대로일 듯하다'}${nx ? `<br><b>${left}턴 뒤</b> ${TODN[nx][0]}` : ''}</p><div class="act"><button class="btn" data-a="close">닫기</button></div>`); };
   /* 출진할 때를 고른다: 자유 공략, 의뢰, 토벌, 파견지, 무한전장 */
   Z.can = S => Z.flows(S) && !S.tod && !S.comp && (S.quest || S.tower || hubOf(S.id)); Z.pick = '';
-  Z.row = S => Z.can(S) ? `<div class="sub">출진할 때</div><div class="tabs">${[['', `그대로(${TODN[first(S)][0]})`], ['dawn', '새벽'], ['dusk', '해질녘'], ['night', '밤']].map(([k, n]) => `<button class="${Z.pick === k ? 'on' : ''}" data-a="todp:${k || 'x'}">${n}</button>`).join('')}</div><p class="note">${Z.pick ? TD[Z.pick] : '때는 여섯 턴마다 흐릅니다. 병종에 맞는 때를 골라 보세요.'}</p>` : '';
+  Z.row = S => Z.can(S) ? `<div class="sub">출진할 때</div><div class="tabs">${[['', `그대로(${TODN[first(S)][0]})`], ['dawn', '새벽'], ['dusk', '해질녘'], ['night', '밤']].map(([k, n]) => `<button class="${Z.pick === k ? 'on' : ''}" data-a="todp:${k || 'x'}">${n}</button>`).join('')}</div><p class="note">${Z.pick ? TD[Z.pick] : '때는 여섯 턴 안팎으로 흐릅니다(여름은 길고 겨울은 짧다). 병종에 맞는 때를 골라 보세요.'}</p>` : '';
   ACT.todp = k => { Z.pick = k === 'x' ? '' : k; UI.depShow(); };
   { const f0 = UI.deploy; UI.deploy = S => { Z.pick = ''; f0(S); }; const g0 = UI.fight; UI.fight = async (...a) => { if (dep && dep.S && Z.pick && Z.can(dep.S)) dep.S = { ...dep.S, tod: Z.pick }; Z.pick = ''; return g0(...a); }; }
   return Z;

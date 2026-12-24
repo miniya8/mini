@@ -20,9 +20,9 @@ const CL = {};
 ['swordgod', '검성', 'foot', 4, 'kensei,royal', 6, [1, 1], [16, 18, 14, 10, 16], 'duel,musou', 'act2', '검이 곧 길이 된 자'],
 
 ['spear', '창병', 'spear', 1, '', 4, [1, 1], [11, 10, 11, 5, 8], 'pierce', 'anticav', '기병을 막는 장창병'],
-['pike', '장창수', 'spear', 2, 'spear', 4, [1, 2], [12, 12, 12, 6, 9], 'armorbreak,sweep', 'counter', '두 칸 밖의 적을 찌른다'],
+['pike', '장창수', 'spear', 2, 'spear', 4, [1, 1], [12, 12, 12, 6, 9], 'armorbreak,sweep', 'counter', '긴 창으로 먼저 찌르고 버틴다'],
 ['halb', '극병', 'spear', 2, 'spear', 5, [1, 1], [13, 13, 11, 6, 9], 'smash,sweep', 'power', '베고 찌르는 극의 명수'],
-['spgeneral', '신창', 'spear', 3, 'pike,halb', 5, [1, 2], [14, 15, 14, 8, 12], 'dragon,charge', 'chase', '용처럼 꿰뚫는 창'],
+['spgeneral', '신창', 'spear', 3, 'pike,halb', 5, [1, 1], [14, 15, 14, 8, 12], 'dragon,charge', 'chase', '용처럼 꿰뚫는 창'],
 ['spgod', '창신', 'spear', 4, 'spgeneral', 6, [1, 2], [18, 20, 18, 10, 16], 'flash,roar', 'iron', '천 명을 홀로 막아서는 창의 신'],
 
 ['cav', '경기병', 'cav', 1, '', 6, [1, 1], [11, 11, 9, 5, 10], 'charge', 'swift', '빠른 기동의 기병'],
@@ -83,9 +83,9 @@ const CL = {};
 ['swordsaint', '검의 화신', 'foot', 5, 'swordgod,bladedemon', 7, [1, 2], [19, 22, 16, 13, 20], 'moonslash,flash,heaven', 'act2', '검을 들지 않아도 벤다', 0, 'h'],
 ['aegis', '천하의 방패', 'foot', 5, 'ironwall', 6, [1, 1], [28, 18, 27, 13, 11], 'guard,reinforce,roar', 'cover', '천만 군사도 넘지 못한 사나이'],
 
-['lanceguard', '철창위', 'spear', 3, 'pike', 4, [1, 2], [16, 13, 17, 7, 9], 'wall,sweep,taunt', 'anticav', '창으로 짠 담장'],
+['lanceguard', '철창위', 'spear', 3, 'pike', 4, [1, 1], [16, 13, 17, 7, 9], 'wall,sweep,taunt', 'anticav', '창으로 짠 담장'],
 ['spdragon', '용기창', 'spear', 4, 'spgeneral', 7, [1, 2], [15, 20, 14, 10, 18], 'dragon,charge,tempest', 'act2', '용의 등에 탄 듯 달리는 창', 0, 'h'],
-['spwall', '만인창장', 'spear', 4, 'lanceguard,spgeneral', 5, [1, 2], [21, 18, 22, 9, 11], 'guard,pierce,quake', 'tough', '만 명이 덤벼도 물러서지 않는다'],
+['spwall', '만인창장', 'spear', 4, 'lanceguard,spgeneral', 5, [1, 1], [21, 18, 22, 9, 11], 'guard,pierce,quake', 'tough', '만 명이 덤벼도 물러서지 않는다'],
 ['spearlord', '창천의 용', 'spear', 5, 'spdragon,spgod', 7, [1, 3], [24, 26, 22, 13, 21], 'dragon,moonslash,flash', 'chase', '하늘을 꿰어 비를 내린다', 0, 'h'],
 ['phalanx', '대군벽', 'spear', 5, 'spwall,spgod', 6, [1, 2], [28, 24, 28, 11, 14], 'guard,sweep,reinforce', 'anticav', '한 사람이 곧 진이다'],
 
@@ -146,7 +146,7 @@ const CL = {};
 ['h_drift', '차원의 왕', 'foot', 6, 'chrono,emperor,starlord', 8, [1, 4], [22, 21, 19, 20, 20], 'heaven,meteor,resurrect,tempest', 'ruler', '두 세계가 그의 이름을 안다', 1, 'h']
 ].forEach(([id, n, k, t, pr, mov, rng, g, sk, ps, d, hero, hard]) => CL[id] = { id, n, k, t, pr: pr ? pr.split(',') : [], mov, rng, g, sk: sk.split(','), ps, d, hero, hard: hard ? 1 : 0, diff: t + (hard ? 1 : 0) });
 /* 단계별 필요 레벨 / 금 */
-const TLV = [0, 5, 11, 18, 26, 33, 38], TCOST = [0, 0, 500, 1500, 4000, 9000, 15000];
+const TLV = [0, 5, 12, 20, 27, 32, 36], TCOST = [0, 0, 500, 1500, 4000, 9000, 15000];
 /* 단계가 높을수록 능력치 증가폭이 커진다: +5, +7, +9, +11, +14%… */
 const TIERUP = [1, 1, 1.05, 1.12, 1.21, 1.32, 1.46, 1.62], diffMul = d => TIERUP[Math.min(7, d)];
 /* 기술 위력: 전직 단계가 오를수록 모든 스킬이 세진다 (6단계 +30%) */

@@ -71,3 +71,10 @@
 - `js/game/sky.js` 흐르는 시간(여섯 턴마다)과 날씨 예보, 물가가 넓어지는 규칙, 출진할 때 고르기. 명중은 Sky.hit, 피해는 Sky.mul
 - `js/story/36-companions.js` 동료 스무 명의 개인 이야기와 전용 장비(`comp` 한 덩어리가 한 편) / 여는 곳은 `js/ui/companion.js`
 - `js/scene/banter.js` 전투 속 대사(RIV 원수·인연의 만남, AST 협공, BTR 그 밖)
+
+## 전투와 성장 손질, 의뢰, 명마, 사계절 (v19)
+- `js/game/tempo.js` 적이 나눠 오는 물결(Wave), 행동 되돌리기(Undo, 횟수 UNDON)
+- `js/game/rules.js` 장수가 병사 사이를 지날 때(SWEEP, CHIP), 바로 앞에서 쏘는 불리함(pointBlank) / 장면은 `js/scene/duel.js`의 troops, mob, wade, shot
+- `js/data/skfix.js` 공격 스킬의 최저 위력 / `js/game/growth.js` 필요 경험치 xpNeed, 배율 xpGap
+- `js/story/37-errands.js` 의뢰 30종과 게시판, 난이도와 보수 / `js/ui/innhouse.js` 주막 고용 값과 훈련장 / `js/ui/playyard.js` 놀이마당
+- `js/ui/stable.js` 명마(HORSE)와 마구간 / `js/engine/season.js` 사계절(SEASON)

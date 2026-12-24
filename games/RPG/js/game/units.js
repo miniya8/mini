@@ -33,7 +33,7 @@ const DIFF = [
   { n: '어려움', st: 1.1, iq: 1.5, loot: 1.25, gold: 1.25, luck: .07, d: '전직, 장비, 계략을 모두 갖춰야 한다' },
   { n: '지옥', st: 1.22, iq: 1.8, loot: 1.5, gold: 1.5, luck: .14, d: '한 번의 실수가 패배로 이어진다. 주인공의 구사일생도 없다' }];
 const BAL = { foeHp: 1, foeTroop: 1, bossHp: 3.2, namedHp: 3, midHp: .16, midAtk: .11, lvHp: .055, lvAtk: .003, lvTr: .026, share0: .34, share1: .42, upHp: .42, upAtk: .28, upDef: .14, soft: .012, softMin: .64,
-  curve: [[1, 1.2], [3, 1.45], [5, 2.42], [8, 2.65], [12, 1.78], [16, 1.32], [24, 1.33], [30, 1.52], [36, 1.74]] };
+  curve: [[1, -.3], [3, .1], [5, .7], [8, 1.3], [11, 1.05], [14, .72], [17, .7], [20, .92], [24, 1.15], [30, 1.52], [36, 1.74]] };
 const foeCurve = lv => { const C = BAL.curve; for (let i = 1; i < C.length; i++) if (lv <= C[i][0]) { const [a, p] = C[i - 1], [b, q] = C[i]; return p + (q - p) * clamp((lv - a) / (b - a), 0, 1); } return C[C.length - 1][1]; };
 const FX = [], FT = []; // 필드 이펙트, 떠오르는 글자
 const lookKey = u => u.id ? u.id + (u.hero ? gearKey(u.id) : '') : u.k + (u.fac || 'ally') + u.tr, LK = {}, lookOf = u => { const k = lookKey(u); return LK[k] || (LK[k] = u.mon ? LOOK[u.id] : u.id && LOOK[u.id] ? adaptLook(u) : { ...troopLook(u.tr && TR[u.tr].k === u.k ? u.tr : TR_BASE[u.k], u.fac || 'ally'), sc: 1.06, cape: u.fac ? FAC[u.fac][0] : '#335' }); };

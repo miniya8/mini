@@ -24,7 +24,7 @@ Object.assign(SK, {
   swapfate: { n: '금선탈각', ico: 'cycle', tp: 'act', act: 'swap', mp: 10, rng: [1, 5], d: '아군과 자리를 바꾸고 둘 다 보호막을 얻는다' },
   mastermindplan: { n: '필승의 계', ico: 'scroll-unfurled', tp: 'buff', mp: 26, rng: [0, 0], ar: 3, st: ['focus', 3, 1], st2: ['flow', 3, 1], fx: 'light2', d: '반경 3칸 아군의 필살 +25%, 매턴 책략 +8' },
   /* ── 치유 ── */
-  firstaid: { n: '응급 처치', ico: 'first-aid-kit', tp: 'heal', mp: 4, mul: .75, troop: .25, rng: [0, 1], ar: 0, fx: 'nature', d: '가까운 아군의 체력과 병사를 싸게 회복' },
+  firstaid: { n: '응급 처치', ico: 'first-aid-kit', tp: 'heal', mp: 11, mul: .55, troop: .1, rng: [0, 1], ar: 0, nox: 1, fx: 'nature', d: '옆 칸까지, 체력을 조금 회복한다. 경험치는 얻지 못한다' },
   herbs: { n: '탕약', ico: 'herbs-bundle', tp: 'heal', mp: 10, mul: .55, rng: [0, 3], ar: 0, clean: 1, up: ['regen', 3], fx: 'nature', d: '상태이상을 풀고 3턴 동안 계속 회복' },
   lifelink: { n: '생명 나눔', ico: 'hearts', tp: 'heal', mp: 6, self: .18, mul: 2, rng: [1, 4], ar: 0, fx: 'heart', d: '내 체력 18%를 덜어 아군을 크게 살린다' },
   sanctuary: { n: '성역', ico: 'temple-gate', tp: 'heal', mp: 24, mul: .7, rng: [0, 3], ar: 2, up: ['ward', 2], fx: 'light2', d: '반경 2칸 회복, 2턴 동안 보호막' },
@@ -58,7 +58,7 @@ Object.assign(SK, {
 });
 /* 인물 고유 특기 */
 Object.assign(PS, {
-  drifter: ['각성의 인', '경험치 1.6배. 적을 쓰러뜨리면 턴당 1회 다시 행동'], conquer: ['정복자', '적을 쓰러뜨릴 때마다 공격 +6% (최대 +30%)'], laststand: ['결사', '체력이 낮을수록 강해진다. 최대 +35%'], fortress: ['난공불락', '방어 지형 위에서 받는 피해 -20%'], salsu: ['살수의 지혜', '물가의 적에게 피해 +25%'],
+  drifter: ['각성의 인', '경험치 1.6배. 적을 쓰러뜨리면 한 번 더 행동한다. 그 행동의 피해는 25% 줄고, 다시 쓰려면 3턴이 지나야 한다'], conquer: ['정복자', '적을 쓰러뜨릴 때마다 공격 +6% (최대 +30%)'], laststand: ['결사', '체력이 낮을수록 강해진다. 최대 +35%'], fortress: ['난공불락', '방어 지형 위에서 받는 피해 -20%'], salsu: ['살수의 지혜', '물가의 적에게 피해 +25%'],
   hwarang: ['화랑의 기상', '나보다 강한 적에게 피해 +18%'], unite: ['삼한일통', '2칸 안의 아군 하나마다 피해 +4%'], grace: ['자비의 덕', '2칸 안의 아군이 매턴 책략 +4, 체력 5% 회복'], devotion: ['일편단심', '주인공 2칸 안에서 받는 피해 -18%'], tide: ['바다의 왕', '물가에 있을 때 공격 +15%, 방어 +10%']
 });
 /* 병과별로 더 배우는 스킬 */

@@ -24,5 +24,5 @@ function buildMap(o) {
   return { map, lm, al, en, guest, rein, reach: seen.size / (W * H) };
 }
 /* 병종 글자 → 레벨에 맞는 병과 */
-const LETTER = { F: 'foot', P: 'spear', C: 'cav', B: 'bow', M: 'strat', H: 'doctor', T: 'thief', D: 'dancer', E: 'engineer' }, FOETLV = [0, 1, 9, 17, 25, 33];
+const LETTER = { F: 'foot', P: 'spear', C: 'cav', B: 'bow', M: 'strat', H: 'doctor', T: 'thief', D: 'dancer', E: 'engineer' }, FOETLV = [0, 1, 10, 19, 27, 34];
 function autoClass(ch, lv, seed) { const ln = LETTER[ch]; if (!ln) return ch; let t = 1; for (let i = 2; i <= 5; i++) if (lv >= FOETLV[i]) t = i; if (seed % 3 === 0 && t > 1) t--; const L = Object.keys(CL).filter(k => CL[k].t === t && lineOf(k) === ln && !CL[k].hero); return L[seed % L.length]; }

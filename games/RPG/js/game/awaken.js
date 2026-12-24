@@ -6,7 +6,7 @@ const AWPS = { foot: 'counter', spear: 'first', cav: 'chase', bow: 'crit', mage:
 const AWLOOK = ['', '어깨 장식이 겹으로 바뀐다', '금장식과 보석이 더해진다', '병종 특기를 깨우친다', '몸에서 기운이 피어오른다', '전설의 차림. 무기에서 빛이 난다'];
 /* 손에 쥔 무기의 등급에 따라 무기에서 빛이 난다 (영웅 등급부터) */
 const heldGlow = id => { const c = G && G.chars[id], i = c && inv(c.eq.w); if (!i || !canWear(c, i)) return (c && c.aw >= 5) ? '#ffe08a' : ''; const q = qOf(i); return q >= 3 ? GRADE[q][1] : c.aw >= 5 ? '#ffe08a' : ''; };
-const gearKey = id => { const c = G && G.chars[id]; return c ? '~' + (c.aw || 0) + heldGlow(id) : ''; };
+let gearKey = id => { const c = G && G.chars[id]; return c ? '~' + (c.aw || 0) + heldGlow(id) : ''; };
 { const a0 = adaptLook; adaptLook = u => { const L0 = a0(u); if (!L0 || L0.beast || !L0.arm) return L0; const L = { ...L0 }, t = (CL[u.cl] || { t: 1 }).t, c = u.hero && G && G.chars[u.id], aw = c ? c.aw || 0 : 0; L.orn = Math.min(3, Math.max(L.orn || 0, t >= 5 ? 3 : t >= 4 ? 2 : t >= 2 ? 1 : 0, aw ? 1 + (aw >> 1) : 0)); if (c) { const g = heldGlow(u.id); if (g) L.wg = g; } if (aw >= 4 && !L.aura) L.aura = AURA[u.id] || L.arm.c2; if (aw >= 5 && !L.cape) L.cape = dk(L.arm.c2, .35); return L; }; }
 /* 새 장수의 기운 색 */
 for (const id in LOOK) if (!AURA[id] && LOOK[id].aura) AURA[id] = LOOK[id].aura;

@@ -11,7 +11,8 @@ const STN = {
 };
 const Stance = (() => {
   const Z = {}, ST_E = { cav: 'wedge', foot: 'wall', spear: 'wall', thief: 'wing', dance: 'loose', bow: 'loose', mage: 'loose', siege: 'wall' };
-  Z.of = u => u.mon || u.decoy || !(u.n > 0) ? '' : u.fm !== undefined ? u.fm : u.hero && G.chars[u.id] ? G.chars[u.id].fm || '' : '';
+  Z.of = u => u.mon || u.decoy || !(u.n > 0) ? '' : u.fm !== undefined ? u.fm : u.hero && G.chars[u.id] && G.chars[u.id].fm !== undefined ? G.chars[u.id].fm : u.side ? '' : Z.best(u.k);
+  /* 따로 고르지 않은 부대는 병종에 맞는 추천 진형으로 선다 */ Z.cur = c => c.fm === undefined ? Z.best(CL[c.cl].k) : c.fm;
   Z.set = (u, k) => { u.fm = k; if (u.hero && G.chars[u.id]) G.chars[u.id].fm = k; };
   Z.best = k => ({ cav: 'wedge', foot: 'wall', spear: 'wall', thief: 'wing', bow: 'loose', mage: 'loose', dance: 'loose', siege: 'wall' }[k] || '');
   /* 적의 진형: Lv.6부터, 병종과 자리에 따라. 부대의 진형은 정보창과 이름표에 보인다 */
