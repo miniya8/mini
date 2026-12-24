@@ -1,0 +1,40 @@
+{
+ "id": "./",
+ "name": "성 땅따먹기 · 미니삼국",
+ "short_name": "성 땅따먹기",
+ "description": "영토 점령과 긴장감 넘치는 전략 땅따먹기 대결",
+ "lang": "ko",
+ "start_url": "index.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#1c140c",
+ "theme_color": "#1c140c",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

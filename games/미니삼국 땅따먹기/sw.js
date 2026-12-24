@@ -1,0 +1,13 @@
+/* 성 땅따먹기: 한 번 받으면 인터넷이 없어도 켜지게 한다. 화면 파일은 새 것을 먼저 찾고, 그림과 음악은 저장해 둔 것을 쓴다 */
+const PRE='mini-ddang-',VER=PRE+'e8f4783a',IMG=["img/Ck.webp", "img/Ct.webp", "img/Gk.webp", "img/Gt.webp", "img/Mk.webp", "img/Mt.webp", "img/Pk.webp", "img/Pt.webp", "img/Uk.webp", "img/Ut.webp"],SND=["snd/battle.mp3", "snd/crisis.mp3", "snd/lose.mp3", "snd/menu.mp3", "snd/peace.mp3", "snd/win.mp3"];
+const abs=u=>new URL(u,self.registration.scope).href,key=u=>{const x=new URL(u);x.search='';x.hash='';return x.href};
+async function put(c,u){const r=await fetch(abs(u),{cache:'no-cache'});if(!r.ok)throw new Error(u);await c.put(key(abs(u)),r)}
+self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(VER);await Promise.all(['index.html','manifest.webmanifest','icon-192.png',...IMG].map(u=>put(c,u)));await self.skipWaiting()})())});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(PRE)&&k!==VER)await caches.delete(k);await self.clients.claim()})())});
+self.addEventListener('message',e=>{if(e.data==='snd')e.waitUntil((async()=>{const c=await caches.open(VER);for(const u of SND)if(!await c.match(key(abs(u))))try{await put(c,u)}catch(_){}})())});
+async function part(q,r){const m=/bytes=(\d+)-(\d*)/.exec(q.headers.get('range')||'');if(!m||r.status!==200)return r;const b=await r.arrayBuffer(),s=+m[1],t=m[2]?Math.min(+m[2],b.byteLength-1):b.byteLength-1;if(s>=b.byteLength)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+b.byteLength}});return new Response(b.slice(s,t+1),{status:206,headers:{'Content-Type':r.headers.get('Content-Type')||'audio/mpeg','Content-Range':`bytes ${s}-${t}/${b.byteLength}`,'Content-Length':String(t-s+1),'Accept-Ranges':'bytes'}})}
+self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin)return;const sc=new URL(self.registration.scope);
+ if(q.mode==='navigate'){if(!u.pathname.startsWith(sc.pathname))return;e.respondWith((async()=>{const c=await caches.open(VER),hit=()=>c.match(key(abs('index.html')));try{const r=await Promise.race([fetch(q),new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),6000))]);if(r.ok&&!r.redirected)await c.put(key(abs('index.html')),r.clone());return r}catch(_){return await hit()||fetch(q)}})());return}
+ const mine=u.pathname.startsWith(sc.pathname);if(!mine)return;
+ if(/\.(webp|mp3)$/.test(u.pathname)){e.respondWith((async()=>{const c=await caches.open(VER),h=await c.match(key(q.url));if(h)return part(q,h);return fetch(q)})());return}
+ e.respondWith(fetch(q).catch(async()=>await caches.match(key(q.url))||Response.error()))});
