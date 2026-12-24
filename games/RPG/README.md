@@ -34,6 +34,12 @@
 - `js/data/ownskills.js`의 `BRANCH` 전용 무공 갈래(위력형·보조형)
 - `js/ui/vendors.js` 대전 명물 상인 넷, 음식 12가지, 미식 도장
 
+## 경험치, 금의 흐름, 편의 (v16)
+- 경험치: `js/game/battle.js` 의 dmgExp(입힌 피해), hitExp, killExp
+- 금: `js/ui/camp.js` 의 goldMul(버는 금), usePrice(소모품 값), `js/data/gear.js` 의 sellP(되파는 값)
+- `js/ui/helper.js` 전직 표시와 안내, 본진의 지금 할 일, 군자금(Supply), 추천 편성
+- `css/ui8.css` 위 화면들의 모양과 글자 밝기
+
 ## 두 번째 걸음과 녹스의 만화 (v15)
 - `js/ui/legacy.js` 회차 특전: 물려받는 장비 하나와 기억(PERKS), 끝에서 고르는 두 갈래
 - `js/story/34-second.js` 결말을 본 사람에게만 열리는 대사, 녹스와의 문답(zq), 이름 짓기(zx), 숨은 결말(e_name)

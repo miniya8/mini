@@ -134,7 +134,7 @@ const wearT = I => I.s === 'w' ? (I.k ? WKIND[I.k] + ' · ' + KIND[I.k].n : '누
 /* 물려받은 장비는 주인공의 레벨을 따라 깨어난다 */ const legMul = i => i.leg && G && G.chars[G.me] ? clamp((G.chars[G.me].lv + 3) / i.leg, .1, 1) : 1;
 const canWear = (c, i, cl) => { const I = IT[i.id], k = CL[cl || c.cl].k; return !(I.k || I.ac) || Object.values(CH[c.id].eq || {}).includes(i.id) && I.u || (I.k ? I.s === 'r' || I.k === k : WEAR[I.ac].k.includes(k)); };
 const icost = i => { const I = IT[i.id]; return I.g ? _R(I.cost * GRADE[qOf(i)][3] / 10) * 10 : I.price || I.cost || 0; };
-const sellP = i => i.leg ? 0 : Math.round((icost(i) * .3 || 0) * (1 + i.lv * .15));
+const sellP = i => i.leg ? 0 : Math.round((icost(i) * .18 || 0) * (1 + i.lv * .15));
 /* 무작위 장비: lv 이야기 레벨, src 얻는 곳. o.q 최소 등급, o.s 칸 */
 function rollQ(src, lv, min = 0) { let r = Math.random() * 100, q = 0; /* 난이도가 높으면 높은 등급 쪽으로 */ if (G && !['market', 'secret'].includes(src)) r += (100 - r) * DIFF[G.diff].luck; for (const p of ODDS[src]) { if (r < p) break; r -= p; q++; } return Math.min(6, Math.max(min, Math.min(q, gradeCap(lv)))); }
 function rollGear(lv, src = 'drop', o = {}) {

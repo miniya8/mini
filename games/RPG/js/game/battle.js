@@ -43,6 +43,7 @@ function strike(a, d, sk, o = {}) { const hit = chance(hitP(a, d, sk)), crit = h
 const addBond = (id, n) => G.bond[id] = (G.bond[id] || 0) + n * (G.me === 'semini' ? 1.6 : 1);
 function chooseAssist(a, d) { const c = mates(a).filter(m => m !== a && !m.buffs.stun && !m.buffs.conf && inRng(m, dist(m, d))).map(m => ({ m, p: Math.min(80, (a.side ? 8 : 16) + (a.side ? 0 : Math.min(10, G.bond[m.id] || 0) * 4 + (G.form === 'star' ? 20 : 0)) + (has(m, 'assist') || has(a, 'assist') ? 25 : 0)) })).filter(q => chance(q.p)); return c.length ? c[0].m : null; }
 async function doAttack(a, d, sid, o = {}) {
+  foeSnap();
   const sk = sid ? SK[sid] : {}; if (sid) { a.mp -= mpOf(a, sk); } const snap = new Map([a, d].map(u => [u, { hp: u.hp, n: u.n }])); if (d.x !== a.x) a.flip = d.x < a.x; if (a.x !== d.x) d.flip = a.x < d.x; const S = [], alive = () => a.hp > 0 && d.hp > 0;
   const cc = canCounter(a, d, sk); if (cc && has(d, 'first') && chance(35)) S.push(strike(d, a, {}, { counter: 1, first: 1 }));
   if (alive()) for (let i = 0; i < (sk.hits || 1) && alive(); i++) S.push(strike(a, d, sk, { ran: o.ran || 0 })); if (alive()) { const m = chooseAssist(a, d); if (m) { S.push(strike(m, d, {}, { assist: 1 })); m.assists++; if (!a.side && G) { addBond(m.id, .34); addBond(a.id, .2); } } }
@@ -61,10 +62,13 @@ async function doAttack(a, d, sid, o = {}) {
 async function push(a, d, n) { const dx = Math.sign(d.x - a.x), dy = dx && Math.abs(d.x - a.x) >= Math.abs(d.y - a.y) ? 0 : Math.sign(d.y - a.y), ux = dy ? 0 : dx; const P = []; let x = d.x, y = d.y; for (let i = 0; i < n; i++) { const t = ter(x + ux, y + dy), o = unitAt(x + ux, y + dy); if (!t || t.mv[0] >= 99 || o) { if (i === 0) { hurtHp(d, d.mhp * .06); text(d, '충돌!', '#ffb45a'); if (d.hp <= 0) d.hp = 1; } break; } x += ux; y += dy; P.push([x, y]); } if (P.length) { const f = d.flip; d.shove = 1; await walk(d, P); d.shove = 0; d.flip = f; } }
 async function pull(a, d, n) { for (let i = 0; i < n && dist(a, d) > 1; i++) { const o = D4.map(([p, q]) => [d.x + p, d.y + q]).filter(([x, y]) => ter(x, y) && ter(x, y).mv[0] < 99 && !unitAt(x, y)).sort((p, q) => dist(a, { x: p[0], y: p[1] }) - dist(a, { x: q[0], y: q[1] }))[0]; if (!o || dist(a, { x: o[0], y: o[1] }) >= dist(a, d)) break; d.shove = 1; await walk(d, [o]); d.shove = 0; if (d.hp <= 0) break; } }
 /* 경험치. 회복·보조 스킬은 supportExp 로 따로 넉넉히 준다 */
-const hitExp = (u, t, did) => did ? clamp(11 + (t.lv - u.lv) * 2.2, 3, 34) : 2, killExp = (u, t) => clamp(26 + (t.lv - u.lv) * 3, 8, 60) + (t.boss ? 45 : 0);
+/* 입힌 피해 = 체력 7할 + 병사 3할. 적 부대 하나를 통째로 무너뜨리면 1. 깎은 만큼 경험치가 되고, 적장은 덩치가 커서 두 배로 친다 */
+const lossOf = (t, o) => Math.max(0, (o.hp - Math.max(0, t.hp)) / t.mhp * .7) + Math.max(0, (o.n - t.n) / t.nm * .3), dmgExp = (u, t, fr) => Math.min(1, fr * (t.boss ? 2 : 1)) * 26 * clamp(1 + (t.lv - u.lv) * .08, .3, 1.8);
+let foeAt = new Map(); const foeSnap = () => { foeAt = new Map(B.units.map(v => [v, { hp: v.hp, n: v.n }])); }, dealtExp = u => { let e = 0; for (const [t, o] of foeAt) if (t.side !== u.side) e += dmgExp(u, t, lossOf(t, o)); return Math.min(48, e); };
+const hitExp = (u, t, did, fr = 0) => did ? clamp(6 + (t.lv - u.lv) * 1.4, 2, 18) + dmgExp(u, t, fr) : 2, killExp = (u, t) => clamp(22 + (t.lv - u.lv) * 2.6, 7, 52) + (t.boss ? 40 : 0);
 /* 화면에 보이는 실제 경험치: 전장 레벨보다 뒤처지면 더 많이, 앞서면 적게 */
 const expAdj = (u, lv = u.lv) => { const gap = B.S.lv + (G.round - 1) * 30 - lv; return (gap > 0 ? 1 + gap * .3 : gap < -1 ? Math.max(.05, 1 + (gap + 1) * .24) : 1) * (u.id === G.me ? 1.5 : 1) * (SUPPORT.has(u.cl) ? 1.25 : 1); };
-async function reward(u, t, did, half) { if (!u.hero || u.hp <= 0 || !G.chars[u.id]) return; let e = hitExp(u, t, did); if (half) e *= .5; if (t.hp <= 0 && t.side !== u.side) { e += killExp(u, t); G.chars[u.id].kills = (G.chars[u.id].kills || 0) + 1; } if (SUPPORT.has(u.cl)) e *= 1.25; addExp(u, e); if (!half) addMast(u); }
+async function reward(u, t, did, half) { if (!u.hero || u.hp <= 0 || !G.chars[u.id]) return; let e = hitExp(u, t, did) + (did ? dealtExp(u) : 0); if (half) e *= .6; if (t.hp <= 0 && t.side !== u.side) { e += killExp(u, t); G.chars[u.id].kills = (G.chars[u.id].kills || 0) + 1; } if (SUPPORT.has(u.cl)) e *= 1.25; addExp(u, e); if (!half) addMast(u); }
 function supportExp(u, sk, L, amount) { if (!u.hero || u.hp <= 0) return; const c = G.chars[u.id]; let e = sk.tp === 'heal' ? 14 + amount * 42 + (L - 1) * 5 : 15 + (L - 1) * 5; e = Math.min(e, 52) * (SUPPORT.has(u.cl) ? 1.35 : 1); c.heals = (c.heals || 0) + 1; addExp(u, e); addMast(u); }
 function addExp(u, e) {
   const c = G.chars[u.id], base = B.S.lv + (G.round - 1) * 30, adj = lv => { const gap = base - lv; return gap > 0 ? 1 + gap * .3 : gap < -2 ? Math.max(.05, 1 + (gap + 2) * .2) : 1; };
@@ -84,6 +88,7 @@ const fallen = side => B.units.filter(u => u.side === side && u.hp <= 0 && u.her
 /* 전리품: 장수와 마물은 더 좋은 물건을 떨어뜨린다. 한 전투에 다섯 개까지 */
 function dropGear(d) { const L = B.drops = B.drops || []; if (L.length >= 5) return; const lv = B.S.lv, first = isFirst(B.S) ? 1 : .4, p = (d.boss ? 62 : d.mon ? 9 : 6) * first * (d.call ? 0 : 1) * DIFF[G.diff].loot; if (chance(p)) { const g = rollGear(lv, d.boss ? (B.S.hunt ? 'hunt' : 'boss') : 'drop'); L.push(g); text(d, `◆ ${GRADE[g.q][0]} 장비`, GRADE[g.q][1], g.q >= 2); Snd.sfx('gem', .5); } }
 async function doSkill(a, sid, x, y) { // 필드 스킬
+  foeSnap();
   const sk = SK[sid], sp = G.opt.spd; a.mp -= mpOf(a, sk); a.act = 'cast'; a.actT = performance.now(); if (x !== a.x) a.flip = x < a.x; const big = sk.mp >= 20 && !B.fast && G.opt.duel; if (big) await Cut.play(a, sk.n); else UI.cut(a, sk.n); fieldFx.cast(a, sk); Snd.sfx(friendly(sk) ? 'heal' : 'magic'); await sleep((big ? 250 : 520) / sp);
   if (sk.self) { const h = Math.min(a.hp - 1, Math.round(a.mhp * sk.self)); a.hp -= h; text(a, `-${h}`, '#ff8a8a'); }
   if (sk.act) { // 새 특수 행동
