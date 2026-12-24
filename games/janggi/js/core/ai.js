@@ -159,6 +159,12 @@ MJ.AI = (function () {
         if (dead) { if (R.length && !o.full) { const top = R.reduce((x, y) => (y.s > x.s ? y : x)); if (top.m !== L[0].m && R.length > 1) { const i = L.findIndex(x => x.m === top.m); L.splice(i, 1); L.unshift(top); } } break; }
         R.sort((x, y) => y.s - x.s); for (let k = 0; k < R.length; k++) L[k] = R[k]; D = d; if (Math.abs(L[0].s) > MATE || L.length === 1 && d >= 4) break; if (now() - t0 > o.ms * 0.55) break;
       }
+      /* v4.84 초반 다양하게: 가장 좋은 수와 점수 차가 o.vary(1점 = 100) 안쪽인 수를 같은 깊이로 다시 확인해 그중에서 무작위로. 확인 못 한 수는 안 씀 → 실력은 그대로 */
+      if (o.vary && !o.full && D >= 4 && L.length > 1 && Math.abs(L[0].s) < 300) {
+        stop = now() + o.ms * 0.4; dead = false; const best = L[0], T = best.s - o.vary, ok = [best], C = L.slice(1); for (let i = C.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0, x = C[i]; C[i] = C[j]; C[j] = x; }
+        for (const it of C) { if (ok.length > 4) break; const q = make(it.m); LINE.push(0); const w = T - it.b, v = -search(D - 1, -w, -w + 1, 1, true); LINE.pop(); undo(it.m, q); if (dead) break; if (v >= w) ok.push({ m: it.m, s: best.s }); }
+        const p = ok[Math.random() * ok.length | 0]; return { m: p.m, s: best.s, d: D, n: nodes, all: null, alt: ok.length };
+      }
       return { m: L[0].m, s: L[0].s, d: D, n: nodes, all: o.full ? L.map(x => [x.m, x.s]) : null };
     }
     return { think, _perft(o, d) { setup(o); const go = k => { if (!k) return 1; const n = gen(k, false), s = side; let c = 0; for (let j = 0; j < n; j++) { const m = MV[k][j]; if (T[B[m % 90]] === 1) continue; const q = make(m); if (!checked(s)) c += go(k - 1); undo(m, q); } return c; }; return go(d); } };
@@ -170,7 +176,7 @@ MJ.AI = (function () {
   function pack(board, side, D, per, past) {
     const fx = MJ.Rules.fx, at = set => { const o = []; if (set && set.size) for (let i = 0; i < 90; i++) if (board[i] && set.has(board[i].id)) o.push(i); return o; };
     const P = MJ.CONFIG.personas[per], X = P && (P.attack || P.guard || P.check || P.hunt || P.trick || P.pawn) ? { side: side === 'han' ? 1 : 0, attack: P.attack || 0, guard: P.guard || 0, check: P.check || 0, hunt: P.hunt || 0, trick: P.trick || 0, pawn: P.pawn || 0 } : null;
-    return { b: enc(board), side: side === 'han' ? 1 : 0, ms: D.timeMs, depth: D.depth, full: !!(D.jitter || D.blunder || D.gift), per: X, past: past || [], fz: at(fx.frozen), sh: at(fx.shield), han: MJ.CONFIG.hanBonus };
+    return { b: enc(board), side: side === 'han' ? 1 : 0, ms: D.timeMs, depth: D.depth, full: !!(D.jitter || D.blunder || D.gift), per: X, past: past || [], vary: !(D.jitter || D.blunder || D.gift) && past && past.length && past.length <= 8 ? 6 : 0, fz: at(fx.frozen), sh: at(fx.shield), han: MJ.CONFIG.hanBonus };
   }
   const V0 = { K: 100, R: 13, C: 7, H: 5, E: 3, A: 3, P: 2 };
   /* 난이도별 흔들기·실수 (예전과 같은 규칙) */

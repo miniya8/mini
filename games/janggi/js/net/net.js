@@ -7,7 +7,7 @@
  * 휴대폰 데이터망 등에서 연결이 안 되면 iceServers 에 TURN 서버를 넣으세요.
  * ========================================================= */
 MJ.NET_CONFIG = {
-  peerLib: 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
+  peerLib: ['js/net/peerjs.min.js?v=' + MJ.CONFIG.version, 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'],   // v4.84 게임 안에 든 것 먼저, 안 되면 예전 주소
   prefix: 'mini-cjanggi-v2-',
   codeChars: '0123456789',   // 숫자만 — 말로 불러 주기도 쉬움
   codeLen: 4,
@@ -36,10 +36,10 @@ MJ.Net = (function () {
     if (window.Peer) return Promise.resolve();
     if (libP) return libP;
     libP = new Promise((res, rej) => {
-      const s = document.createElement('script');
-      s.src = C.peerLib; s.onload = res;
-      s.onerror = () => { libP = null; rej(new Error('멀티 모듈을 불러오지 못했어요. 인터넷 연결을 확인하세요.')); };
-      document.head.appendChild(s);
+      const L = [].concat(C.peerLib), next = () => {
+        const u = L.shift(); if (!u) { libP = null; rej(new Error('멀티 모듈을 불러오지 못했어요. 인터넷 연결을 확인하세요.')); return; }
+        const s = document.createElement('script'); s.src = u; s.onload = () => (window.Peer ? res() : next()); s.onerror = () => { s.remove(); next(); }; document.head.appendChild(s);
+      }; next();
     });
     return libP;
   }

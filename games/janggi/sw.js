@@ -29,10 +29,10 @@ async function keep(name, req, check) {
 }
 self.addEventListener('fetch', e => {
   const q = e.request; if (q.method !== 'GET' || q.headers.has('range')) return; const u = new URL(q.url);
-  if (/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) { e.respondWith(keep(FONT, q, u.hostname === 'fonts.googleapis.com')); return; }
   if (u.origin !== location.origin || !u.href.startsWith(self.registration.scope)) return;
   if (q.mode === 'navigate') { const p = u.href.slice(self.registration.scope.length).replace(/[?#].*$/, ''); if (p === '' || p === 'index.html') e.respondWith(page(q)); return; }
   if (/\.(js|css)$/.test(u.pathname) && u.searchParams.has('v')) { e.respondWith(code(q)); return; }
+  if (/\/assets\/fonts\//.test(u.pathname)) { e.respondWith(keep(FONT, q, true)); return; }   // v4.84 글꼴도 게임 안에
   if (/\/assets\/audio\/sfx\//.test(u.pathname)) e.respondWith(keep(SND, q, true));
 });
 /* 처음 켠 날: 이미 받은 css·js 를 저장해 둠 → 다음에 켤 때부터 바로 */
