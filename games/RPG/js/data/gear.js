@@ -132,7 +132,7 @@ const iPs = i => [IT[i.id].ps, ...(i.af || []).map(a => AFX[a][2])].filter(Boole
 const wearT = I => I.s === 'w' ? (I.k ? WKIND[I.k] + ' · ' + KIND[I.k].n : '누구나') : I.ac ? WEAR[I.ac].n + ' · ' + WEAR[I.ac].k.map(k => KIND[k].n).join(' ') : '누구나';
 /* 착용할 수 있나. 처음부터 손에 익은 자기 무기는 직업이 바뀌어도 쓴다 */
 /* 물려받은 장비는 주인공의 레벨을 따라 깨어난다 */ const legMul = i => i.leg && G && G.chars[G.me] ? clamp((G.chars[G.me].lv + 3) / i.leg, .1, 1) : 1;
-const canWear = (c, i, cl) => { const I = IT[i.id], k = CL[cl || c.cl].k; return !(I.k || I.ac) || Object.values(CH[c.id].eq || {}).includes(i.id) && I.u || (I.k ? I.s === 'r' || I.k === k : WEAR[I.ac].k.includes(k)); };
+const canWear = (c, i, cl) => { const I = IT[i.id], k = CL[cl || c.cl].k; if (I.own) return I.own === c.id; return !(I.k || I.ac) || Object.values(CH[c.id].eq || {}).includes(i.id) && I.u || (I.k ? I.s === 'r' || I.k === k : WEAR[I.ac].k.includes(k)); };
 const icost = i => { const I = IT[i.id]; return I.g ? _R(I.cost * GRADE[qOf(i)][3] / 10) * 10 : I.price || I.cost || 0; };
 const sellP = i => i.leg ? 0 : Math.round((icost(i) * .18 || 0) * (1 + i.lv * .15));
 /* 무작위 장비: lv 이야기 레벨, src 얻는 곳. o.q 최소 등급, o.s 칸 */

@@ -66,3 +66,8 @@
 
 ## 출처
 배경·이펙트·음악·효과음은 OpenGameArt CC0, 아이콘은 game-icons.net(CC BY 3.0), 지도는 통계청 SGIS(공공누리 1유형)와 vuski/admdongkor(CC BY 4.0)입니다.
+
+## 하늘, 동료의 이야기, 전투 속 대사 (v18)
+- `js/game/sky.js` 흐르는 시간(여섯 턴마다)과 날씨 예보, 물가가 넓어지는 규칙, 출진할 때 고르기. 명중은 Sky.hit, 피해는 Sky.mul
+- `js/story/36-companions.js` 동료 스무 명의 개인 이야기와 전용 장비(`comp` 한 덩어리가 한 편) / 여는 곳은 `js/ui/companion.js`
+- `js/scene/banter.js` 전투 속 대사(RIV 원수·인연의 만남, AST 협공, BTR 그 밖)

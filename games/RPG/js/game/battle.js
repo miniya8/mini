@@ -142,6 +142,6 @@ async function endTurn() {
 }
 async function worldTick() {
   const f = {}; for (const k in B.fires) { const [x, y] = k.split(',').map(Number); if (B.fires[k] > 1 && B.wx !== 'rain') f[k] = B.fires[k] - 1; if (B.wx !== 'rain') { const a = x + B.wind[0], b = y + B.wind[1], t = ter(a, b); if (t && t.flam && !B.fires[a + ',' + b] && chance(B.wx === 'wind' ? 75 : 35)) f[a + ',' + b] = 3; } } B.fires = f;
-  if (chance(14) && !(B.S.gim || []).some(g => g.k === 'wx')) { const o = B.S.th === 'dark' ? ['snow', 'cloud', 'wind'] : ['sun', 'cloud', 'rain', 'wind']; const w = pick(o); if (w !== B.wx) { B.wx = w; B.wind = pick(D4); UI.toast('날씨 변화 — ' + WEATHER[w].n); } }
+  Sky.tick();
   const R = B.S.rein || []; for (let i = 0; i < R.length; i++) if (!B.reinDone.includes(i) && B.turn + 1 >= R[i].turn) { B.reinDone.push(i); for (const e of R[i].en) { const p = freeNear(e[2], e[3]); if (p) { const u = npcUnit([e[0], e[1], p[0], p[1], e[4]], 1, B.S); B.units.push(u); fx('smoke', p[0], p[1], 1.5); FV.ring((p[0] + .5) * T, (p[1] + .7) * T, 120, '#ff7a5a'); focus(u); } } Snd.sfx('roar'); await sleep(500); await UI.talk(R[i].say); }
 }
