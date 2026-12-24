@@ -529,20 +529,22 @@ MJ.Game = (function () {
     if (p && p.s === st.turn) {
       if (S.selected === i) { clearSel(); return; }
       S.selected = i;
-      const legal = R.legalFrom(st.board, st.turn, i);
+      const all = R.legalFrom(st.board, st.turn, i), ban = repeatBan().filter(m => m.from === i).map(m => m.to), legal = ban.length ? all.filter(m => !ban.includes(m.to)) : all;
+      S.banned = ban;
       S.targets = settings().hints && !(st.rule && st.rule.noHints) ? legal : [];
       S._legal = legal;
       MJ.Audio.spot(panOf(i)); MJ.Audio.sfx('select', p.s);
       if (p.t === 'K' && Math.random() < 0.5) say(p.s, 'select');
-      if (!legal.length) MJ.UI.toast('이 기물은 지금 움직일 수 없어요');
+      if (!legal.length && !ban.length) MJ.UI.toast('이 기물은 지금 움직일 수 없어요');
       return;
     }
+    if (S.selected >= 0 && (S.banned || []).includes(i)) { MJ.Audio.sfx('invalid'); buzz(40); MJ.UI.toast('🔁 같은 판이 세 번째라 이 수는 둘 수 없어요', 2400); return; }
     if (S.selected >= 0) MJ.Audio.sfx('invalid');
     clearSel();
   }
   /* v4.53 판 위 자리 → 소리 좌우 위치 */
   function panOf(i) { try { const a = rd.toXY(0)[0], b = rd.toXY(8)[0], x = rd.toXY(i)[0], w = Math.abs(b - a) || 1; return ((x - Math.min(a, b)) / w * 2 - 1) * 0.6; } catch (e) { return 0; } }
-  function clearSel() { rd.state.selected = -1; rd.state.targets = []; rd.state._legal = null; }
+  function clearSel() { rd.state.selected = -1; rd.state.targets = []; rd.state.banned = []; rd.state._legal = null; }
 
   /* ---------- 수 두기 ---------- */
   function doMove(m, remote) {
@@ -643,6 +645,7 @@ MJ.Game = (function () {
       MJ.Mascot.react(mover === rd.state.view ? 'hype' : 'scared');
       setTimeout(() => say(defender, 'checked'), 1200);
     }
+    repeatNote();   // v4.82
     if (st.ply >= MJ.CONFIG.moveLimit) return endByScore();
     if (!legal.length) {
       MJ.UI.toast(`${MJ.josa(sideName(defender), '은', '는')} 둘 수 있는 수가 없어 한수쉼`);
@@ -805,6 +808,24 @@ MJ.Game = (function () {
     const b = st.board.slice(), out = [MJ.AI.key(b, st.turn)];
     for (let k = st.history.length - 1; k >= 0; k--) { const h = st.history[k]; if (h.skill) break; if (h.m) R.unmake(b, h.m); out.push(MJ.AI.key(b, h.side)); }
     return out;
+  }
+
+  /* v4.82 같은 수 반복 막기: 두고 나면 같은 판(같은 차례)이 세 번째가 되는 수는 못 둠. 둘 수 있는 수가 그것뿐이면 허용.
+     내가(또는 AI 가) 둘 때만 막고, 멀티로 받은 수는 그대로 받음 → 친구가 예전 버전이어도 판이 어긋나지 않음 */
+  let banMemo = null;
+  function repeatBan() {
+    if (!st || st.puzzle || st.over) return []; const last = st.history[st.history.length - 1];
+    if (banMemo && banMemo.st === st && banMemo.n === st.history.length && banMemo.last === last) return banMemo.L;
+    const cnt = new Map(); pastKeys().forEach(k => cnt.set(k, (cnt.get(k) || 0) + 1)); let L = [];
+    if ([...cnt.values()].some(n => n >= 2)) {
+      const all = R.legalMoves(st.board, st.turn), foe = MJ.other(st.turn);
+      L = all.filter(m => { if (m.cap) return false; const b = st.board.slice(); R.make(b, m); return (cnt.get(MJ.AI.key(b, foe)) || 0) >= 2; }); if (L.length === all.length) L = [];
+    }
+    banMemo = { st, n: st.history.length, last, L }; return L;
+  }
+  /* 같은 판이 두 번째 나오면 미리 알려 줌 */
+  function repeatNote() {
+    if (st.puzzle) return; const K = pastKeys(); if (K.filter(k => k === K[0]).length === 2) MJ.UI.toast('🔁 같은 판이 두 번째예요 — 세 번째는 둘 수 없어요', 2600);
   }
 
   /* 시간 초과: 차례를 넘기지 않고 강한 경고만 (수를 둘 때까지 계속) */

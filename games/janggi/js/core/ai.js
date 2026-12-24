@@ -147,7 +147,8 @@ MJ.AI = (function () {
     /* 한 수 고르기. o.full = 모든 첫 수의 점수가 필요할 때(실수·흔들기용) */
     function think(o) {
       setup(o); const t0 = now(); stop = t0 + o.ms; dead = false; nodes = 0; KIL.fill(0); for (let i = 0; i < HIS.length; i++) HIS[i] >>= 3; if (o.per || o.fresh) TF.fill(0); REP.clear(); (o.past || []).forEach(x => { const k = sig(x.slice(1), +x[0]); REP.set(k, (REP.get(k) || 0) + 1); }); LINE.length = 0;
-      const s = side, n = gen(0, false), L = []; for (let k = 0; k < n; k++) { const m = MV[0][k], cp = T[B[m % 90]], q = make(m); const ok = POS[kpos[1 - s]] < 0 || !checked(s), chk = checked(1 - s), rep = REP.get(h1) || 0; undo(m, q); if (!ok) continue; L.push({ m, s: 0, b: (o.per ? (o.per.hunt && cp ? o.per.hunt * V[cp] : 0) + (o.per.check && chk ? o.per.check * 100 : 0) : 0) - rep * (chk ? 60 : 90) }); }
+      const s = side, n = gen(0, false), L = []; for (let k = 0; k < n; k++) { const m = MV[0][k], cp = T[B[m % 90]], q = make(m); const ok = POS[kpos[1 - s]] < 0 || !checked(s), chk = checked(1 - s), rep = REP.get(h1) || 0; undo(m, q); if (!ok) continue; L.push({ m, s: 0, no: rep >= 2 && !cp, b: (o.per ? (o.per.hunt && cp ? o.per.hunt * V[cp] : 0) + (o.per.check && chk ? o.per.check * 100 : 0) : 0) - rep * (chk ? 60 : 90) }); }
+      if (L.some(x => x.no) && L.some(x => !x.no)) for (let k = L.length - 1; k >= 0; k--) if (L[k].no) L.splice(k, 1);   // v4.82 같은 판이 세 번째가 되는 수는 못 둠
       let D = 0; if (!L.length) return { m: -1, s: 0, d: 0, all: [] };
       for (let d = 1; d <= o.depth; d++) {
         let a = -KING * 2; const R = [];

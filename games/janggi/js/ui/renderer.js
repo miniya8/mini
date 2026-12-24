@@ -1768,6 +1768,9 @@ MJ.Renderer = function (canvas, opt) {
     }
 
     // 이동 가능 칸: 차례로 톡 나타나는 빛 구슬 / 잡을 수 있는 기물은 회전 조준선
+    if (S.selected >= 0 && S.banned && S.banned.length) {   // v4.82 같은 수 반복이라 못 두는 칸: 빨간 X
+      g.save(); g.lineCap = 'round'; S.banned.forEach(i => { const [x, y] = toXY(i), r = cell * 0.17; [['rgba(20,0,0,.75)', 0.15], ['#ff4a4a', 0.085]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = cell * w; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }); }); g.restore();
+    }
     if (S.targets && S.targets.length) {
       if (tgtRef !== S.targets) { tgtRef = S.targets; tgtT = now; }
       const side = S.selected >= 0 && S.board[S.selected] ? S.board[S.selected].s : 'cho';
