@@ -1,4 +1,4 @@
-# 세미니 영웅전 v20
+# 대전 영웅전 v21
 
 ## 실행
 - 압축을 푼 뒤 `index.html`을 크롬 같은 브라우저로 엽니다. 설치할 것은 없습니다.
@@ -84,3 +84,8 @@
 - `js/data/skills3.js` 계열 무예 80종(LINESK, 배우는 레벨과 전직 단계), 고유기 만들기(SGC, SIGLV) / `js/game/learn.js` 습득과 무기 특성 계산
 - `js/data/joseon.js` 조선 인물 22명, `js/story/38-joseon.js` 조선 전장 넷, `js/ui/guests2.js` 주막 손님 대사
 - `js/scene/blade-fx.js` 검광, 불꽃, 먹, 짐승 효과 / `js/scene/duel-styles3.js` 고유기와 무예의 전용 장면
+
+## 보완 (v21)
+- `js/game/skillpick.js` 어울리는 스킬 여덟 개 고르기. 직접 고른 장수(c.sm)는 건드리지 않음
+- `js/game/ai.js` 지켜야 할 사람(ward), 호위 대상(wary), 목적지로 가는 걸음(prog), 끝을 보는 판단(bold)
+- `js/story/32-tune.js` 전 전장 재측정 보정값(F)

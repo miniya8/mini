@@ -16,7 +16,7 @@ const grOf = id => id === G.me ? Math.max(1.25, CH[id].gr) : CH[id].gr;
 /* 다른 주인공 셋 */
 const rivals = g => HEROES.filter(h => h !== (g || G).me);
 function newGame(diff, me = 'semini') {
-  G = { v: 3, me, diff, chars: {}, inv: [], use: { bun: 3, wine: 1 }, gold: START[me].gold, node: START[me].node, route: '', flags: {}, shard: 0, path: [], visited: [], cleared: [], endings: G && G.endings || [], bond: {}, seen: {}, form: 'fish', gv: 4, tower: 0, uid: 1, round: 1, order: [], opt: G && G.opt || { duel: 1, spd: 1, bgm: 1, sfx: 1 }, stat: { kill: 0, battle: 0 } };
+  G = { v: 3, me, diff, chars: {}, inv: [], use: { bun: 3, wine: 1 }, gold: START[me].gold, node: START[me].node, route: '', flags: {}, shard: 0, path: [], visited: [], cleared: [], endings: G && G.endings || [], bond: {}, seen: {}, form: 'fish', gv: 5, tower: 0, uid: 1, round: 1, order: [], opt: G && G.opt || { duel: 1, spd: 1, bgm: 1, sfx: 1 }, stat: { kill: 0, battle: 0 } };
   recruit(me, 1);
   for (const k of START[me].with) recruit(k, 1);
 }
@@ -52,4 +52,5 @@ const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))), decode =
 /* 기록 형식이 바뀌면 여기서 옮긴다 (v3: 대한민국 이야기) */
 function migrate(g) { if (!g || g.v !== 3) throw Error('다른 판의 기록'); if (!g.gv) { g.gv = 1; const G0 = G; G = g; for (const id in g.chars) fixGear(g.chars[id]); G = G0; if (g.susp) g.susp = null; } if (g.gv < 2) { g.gv = 2; /* 새로 생긴 스킬을 거쳐 온 병과에 맞춰 익힌다 */ for (const id in g.chars) { const c = g.chars[id]; for (const k of c.hist) if (CL[k]) for (const s of CL[k].sk) if (!c.known.includes(s)) { c.known.push(s); if (c.sk.length < 8) c.sk.push(s); } } g.susp = null; }
   /* gv3: 비기·오의 추가, 전장에 방어 시설이 생겨 하던 전투는 처음부터 */ if (g.gv < 3) { g.gv = 3; for (const id in g.chars) { const c = g.chars[id]; for (const k of c.hist) if (CL[k]) for (const s of CL[k].sk) if (!c.known.includes(s)) { c.known.push(s); if (c.sk.length < 8) c.sk.push(s); else if (SK[s].ult && k === c.cl) c.sk[0] = s; } } g.susp = null; }
-  /* gv4: 계열 무예. 지금 레벨까지의 것을 한꺼번에 익힌다 */ if (g.gv < 4) { g.gv = 4; for (const id in g.chars) learnLine(g.chars[id]); for (const id in g.away || {}) learnLine(g.away[id]); } return g; }
+  /* gv4: 계열 무예. 지금 레벨까지의 것을 한꺼번에 익힌다 */ if (g.gv < 4) { g.gv = 4; for (const id in g.chars) learnLine(g.chars[id]); for (const id in g.away || {}) learnLine(g.away[id]); }
+  /* gv5: 스킬 자동 장착. 하던 이야기의 구성은 직접 고른 것으로 보고 건드리지 않는다 */ if (g.gv < 5) { g.gv = 5; for (const L of [g.chars, g.away || {}]) for (const id in L) L[id].sm = 1; } return g; }

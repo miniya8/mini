@@ -96,7 +96,7 @@ const LINESK = {
     [34, 5, 'x_end', '세계의 끝', 'portal', { tp: 'atk', mp: 29, mul: 2.2, rng: [1, 3], noc: 1, st: ['seal', 1, .6] }, '사거리 3, 220%, 반격 불가, 60% 봉책', 'inkslash']]
 };
 const SCENE = {}; /* 스킬 id → 장면 */
-for (const l in LINESK) for (const [lv, t, id, n, ico, o, d, sc] of LINESK[l]) { SK[id] = { n, ico: ICONS[ico] ? ico : { atk: 'sword-clash', aoe: 'spinning-sword', mag: 'fire-wave', buff: 'swords-emblem', heal: 'healing' }[o.tp], ...o, line: l, llv: lv, sc, d }; SCENE[id] = sc; }
+for (const l in LINESK) for (const [lv, t, id, n, ico, o, d, sc] of LINESK[l]) { SK[id] = { n, ico: ICONS[ico] ? ico : { atk: 'sword-clash', aoe: 'spinning-sword', mag: 'fire-wave', buff: 'swords-emblem', heal: 'healing' }[o.tp], ...o, fam: l, llv: lv, sc, d }; SCENE[id] = sc; }
 /* 이 계열에서 지금 단계와 레벨로 익힐 수 있는 것 */
 const lineSk = (cl, lv) => { let l = cl; while (CL[l].pr.length) l = CL[l].pr[0]; if (l === 'returnee') l = 'drift'; const t = CL[cl].t; return (LINESK[l] || []).filter(q => lv >= q[0] && t >= q[1]).map(q => q[2]); };
 const lineNext = cl => { let l = cl; while (CL[l].pr.length) l = CL[l].pr[0]; return LINESK[l === 'returnee' ? 'drift' : l] || []; };

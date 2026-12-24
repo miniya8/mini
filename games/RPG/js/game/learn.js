@@ -22,7 +22,7 @@ const Aide = {
   /* 한 전장에 많아야 셋. 병종이 같은 부대를 맡고, 이미 나온 사람이나 우리 편은 빼놓는다 */
   set() {
     const S = B.S; if (S.tower && S.lv < 4 || S.lv < 4 || S.trial) return; const R = mulberry((S.id || '').length * 71 + S.lv * 13 + (G.stat.battle || 0) * 7), here = new Set(B.units.map(u => u.id).filter(Boolean)), n = [0, 0];
-    for (const u of [...B.units].sort(() => R() - .5)) { const s = u.side ? 1 : 0; if (u.id || u.hero || u.mon || u.big || u.boss || u.decoy || n[s] >= (s ? 3 : 2)) continue; const L = Aide.of(u.fac).filter(i => !here.has(i) && !G.chars[i] && !(G.away && G.away[i]) && CL[CH[i].cl].k === u.k); if (!L.length || R() < .35) continue; const id = L[R() * L.length | 0]; here.add(id); n[s]++; u.id = id; u.name = CH[id].n; u.aide = 1; u.sk = [...u.sk.filter(k => !SK[k].line).slice(-6), ...sigSk(id, u.lv)]; }
+    for (const u of [...B.units].sort(() => R() - .5)) { const s = u.side ? 1 : 0; if (u.id || u.hero || u.mon || u.big || u.boss || u.decoy || n[s] >= (s ? 3 : 2)) continue; const L = Aide.of(u.fac).filter(i => !here.has(i) && !G.chars[i] && !(G.away && G.away[i]) && CL[CH[i].cl].k === u.k); if (!L.length || R() < .35) continue; const id = L[R() * L.length | 0]; here.add(id); n[s]++; u.id = id; u.name = CH[id].n; u.aide = 1; u.sk = [...u.sk.filter(k => !SK[k].fam).slice(-6), ...sigSk(id, u.lv)]; }
   }
 };
 /* 기운의 색이 따로 없는 장수는 제 갑옷의 장식색을 쓴다 */
