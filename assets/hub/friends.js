@@ -13,7 +13,7 @@
   const CHARS = ['rabbit', 'bear', 'cat', 'dog', 'penguin', 'fox', 'panda', 'tiger', 'dragon', 'pig'];
   // room : 방 번호로 바로 들어가는 주소를 만드는 법 (없으면 게임 화면으로만 이동)
   const GAMES = {
-    rpg: { name: '미니RPG', short: '미니RPG', path: 'games/RPG/index.html', solo: 1 }, // solo : 혼자 하는 게임이라 한판 붙자 목록에는 안 나옴
+    rpg: { name: '대전 영웅전', short: '대전 영웅전', path: 'games/RPG/index.html', solo: 1 }, // solo : 혼자 하는 게임이라 한판 붙자 목록에는 안 나옴
     samguk: { name: '세미니 삼국장기', short: '삼국장기', path: 'games/삼국장기/index.html', room: c => '#' + c },
     janggi: { name: '커스텀 장기', short: '커스텀 장기', path: 'games/janggi/index.html', room: c => '?room=' + encodeURIComponent(c) },
     ddang: { name: '미니삼국 땅따먹기', short: '땅따먹기', path: 'games/미니삼국 땅따먹기/index.html' },
