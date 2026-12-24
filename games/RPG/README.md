@@ -34,5 +34,11 @@
 - `js/data/ownskills.js`의 `BRANCH` 전용 무공 갈래(위력형·보조형)
 - `js/ui/vendors.js` 대전 명물 상인 넷, 음식 12가지, 미식 도장
 
+## 이음새와 풍경 (v13)
+- `js/story/27-seams.js` 고른 길에 따라 어긋나던 대사를 맞추고 사이 장면을 잇는 곳
+- `js/scene/vista.js` 부대 전투의 하늘·능선·도시·상징물과 바닥
+- `js/scene/polish.js` 필드 바닥의 테마별 결
+- `js/story/32-tune.js` 전장별 난이도 보정(다시 측정)
+
 ## 출처
 배경·이펙트·음악·효과음은 OpenGameArt CC0, 아이콘은 game-icons.net(CC BY 3.0), 지도는 통계청 SGIS(공공누리 1유형)와 vuski/admdongkor(CC BY 4.0)입니다.

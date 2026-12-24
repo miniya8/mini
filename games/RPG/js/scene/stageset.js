@@ -52,6 +52,7 @@ const StageSet = (() => {
     });
     return { key: [id, bg, w, h].join(), sky, cl, far, near, W, w, h, M, d, night, demon, V, wx: S ? S.wx : '', th, hz };
   }
+  Z.paint = paint;
   Z.want = (S, bg) => { if (S) lastS = S; Z.S = S && S.bg === bg ? S : null; Z.bg = bg; };
   Z.last = () => lastS;
   /* 본진, 타이틀, 엔딩처럼 대화 밖에서도 같은 무대를 쓴다 */

@@ -44,3 +44,5 @@ const Tac = {
       if (side && u.boss && !u.rage && u.hp < u.mhp * .5 && G.diff) { u.rage = 1; for (const b of BAD) delete u.buffs[b]; u.buffs.atkUp = 4; u.buffs.defUp = 3; u.mp = Math.min(u.mmp, u.mp + Math.round(u.mmp * .5)); text(u, '격노!', '#ff5a3a', 1); fieldFx.buff(u.x, u.y, '#ff4a2a'); for (const m of mates(u)) if (m !== u && dist(m, u) <= 3) m.buffs.atkUp = 2; UI.toast(`적장 ${u.name} — 격노! 공격과 방어가 오른다`); Snd.sfx('roar', .6); } }
   }
 };
+/* 지켜야 하는 사람은 첫 두 턴 동안 보호막과 방어 태세로 버틴다: 손쓸 틈 없이 끝나는 전투를 막는다 */
+addEventListener('load', () => { const s0 = startBattle; startBattle = (S, p, r, q) => { s0(S, p, r, q); if (r || !B.S.lose) return; for (const u of B.units) if (!u.side && [].concat(B.S.lose).includes(u.id)) { u.buffs.ward = Math.max(u.buffs.ward || 0, 3); u.buffs.defUp = Math.max(u.buffs.defUp || 0, 3); } }; });

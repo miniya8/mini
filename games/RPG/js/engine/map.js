@@ -47,7 +47,7 @@ function paintMap(M0, th, seed = 7, LM = [], reg = 'old') { // M0: 문자열 배
   if (th !== 'void') {
     blob('-', pat(D.road, .7), { join: '-=gvh', r: .34, edge: dk(D.dark, .1), ew: 3, ea: .35, tint: th === 'dark' ? 'rgba(60,45,80,.4)' : 'rgba(235,200,140,.28)' });
     const wt = th === 'demon' ? 'rgba(236,70,8,.74)' : th === 'night' ? 'rgba(20,30,90,.5)' : null;
-    blob('p', pat(th === 'snow' ? 'snow' : 'grass', .8), { join: 'pf', r: .5, tint: th === 'snow' ? 'rgba(170,196,236,.4)' : th === 'night' ? 'rgba(30,40,90,.5)' : th === 'demon' ? 'rgba(70,20,40,.6)' : 'rgba(150,170,70,.3)', edge: th === 'demon' ? '#4a1a2a' : th === 'night' ? '#6a6c8c' : '#cfc6b0', ew: 3 }); if (th === 'city' || th === 'night') blob('f', pat('grass', .8), { join: 'pf', r: .5, tint: th === 'night' ? 'rgba(30,40,90,.5)' : 'rgba(120,150,60,.32)' });
+    blob('p', pat(th === 'snow' ? 'snow' : th === 'demon' ? 'dirt' : 'grass', .8), { join: 'pf', r: .5, tint: th === 'snow' ? 'rgba(170,196,236,.4)' : th === 'night' ? 'rgba(30,40,90,.5)' : th === 'demon' ? 'rgba(70,20,40,.6)' : 'rgba(150,170,70,.3)', edge: th === 'demon' ? '#4a1a2a' : th === 'night' ? '#6a6c8c' : '#cfc6b0', ew: 3 }); if (th === 'city' || th === 'night') blob('f', pat('grass', .8), { join: 'pf', r: .5, tint: th === 'night' ? 'rgba(30,40,90,.5)' : 'rgba(120,150,60,.32)' });
     blob('r~=k', pat('sand', .8), { r: .57, tint: 'rgba(150,110,60,.35)', edge: 'rgba(60,40,20,.25)', ew: 3, ea: .3 });
     blob('r~=k', pat('river_water', 1), { r: .5, edge2: th === 'demon' ? '#ffd060' : '#dff6ff', ew2: 1.8, tint: wt || (th === 'dark' ? 'rgba(40,20,80,.5)' : th === 'snow' ? 'rgba(170,220,250,.5)' : 'rgba(40,150,170,.28)') });
     if (M.some(r => /[r~=k]/.test(r))) Ground.shore(c, M, th, mulberry(seed + 41));
