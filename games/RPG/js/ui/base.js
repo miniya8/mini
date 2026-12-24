@@ -15,10 +15,10 @@ function hydrate(root) {
   });
 }
 const pic = (id, a = '') => `<canvas data-p="${id}" ${a}></canvas>`, tpic = (t, a = '') => `<canvas data-t="${t}" ${a}></canvas>`;
-function show(html, name) { Snd.ambient(name === 'town' ? ['crowd', 'birds'] : name === 'camp' ? ['crickets'] : []); liveKey = null; uiPage = name; document.body.className = name === 'title' ? 'title' : 'menuing'; const nv = NAV.includes(name) && G; scr.innerHTML = html + (nv ? navBar(name) : ''); if (nv) document.body.classList.add('hasnav'); scr.scrollTop = 0; hydrate(scr); }
+function show(html, name) { Snd.ambient(name === 'town' ? ['crowd', 'birds'] : name === 'camp' ? ['bonfire', 'crickets'] : []); liveKey = null; uiPage = name; document.body.className = name === 'title' ? 'title' : 'menuing'; const nv = NAV.includes(name) && G; scr.innerHTML = html + (nv ? navBar(name) : ''); if (nv) document.body.classList.add('hasnav'); scr.scrollTop = 0; hydrate(scr); }
 /* 아래 길잡이: 어느 화면에서든 한 번에 옮겨 간다 */
-const NAV = ['camp', 'roster', 'unit', 'town', 'world', 'shop', 'forge', 'form', 'bond', 'journey', 'story', 'tower'];
-const navBar = n => { const up = G.order.filter(id => canUp(G.chars[id])).length, L = [['camp', 'campfire', '본진'], ['roster', 'swords-emblem', '장수', up], ['front', 'flying-flag', '출진'], ['town', 'village', '마을'], ['shop', 'shop', '상점']], cur = { unit: 'roster', world: 'front', story: 'front', forge: 'camp', form: 'camp', bond: 'camp', journey: 'camp', tower: 'camp' }[n] || n; return `<nav class="nav">${L.map(([k, i, t, e]) => `<button class="${cur === k ? 'on' : ''}" data-a="${k}">${ic(i)}${t}${e ? `<em>${e}</em>` : ''}</button>`).join('')}</nav>`; };
+const NAV = ['camp', 'disp', 'roster', 'unit', 'town', 'world', 'shop', 'forge', 'form', 'bond', 'journey', 'story', 'tower'];
+const navBar = n => { const up = G.order.filter(id => canUp(G.chars[id])).length, L = [['camp', 'campfire', '본진'], ['roster', 'swords-emblem', '장수', up], ['front', 'flying-flag', '출진'], ['town', 'village', '마을'], ['shop', 'shop', '상점']], cur = { unit: 'roster', world: 'front', story: 'front', forge: 'camp', form: 'camp', bond: 'camp', journey: 'camp', tower: 'camp', disp: 'camp' }[n] || n; return `<nav class="nav">${L.map(([k, i, t, e]) => `<button class="${cur === k ? 'on' : ''}" data-a="${k}">${ic(i)}${t}${e ? `<em>${e}</em>` : ''}</button>`).join('')}</nav>`; };
 ACT.front = () => HUB[G.node] ? UI.world() : curStage() ? UI.story() : G.node === 'END' ? UI.camp() : ACT.resumeflow();
 /* 같은 화면을 다시 그릴 때 스크롤 유지 */
 const reshow = (html, name) => { const y = uiPage === name ? scr.scrollTop : 0; show(html, name); scr.scrollTop = y; };

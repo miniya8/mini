@@ -34,6 +34,12 @@
 - `js/data/ownskills.js`의 `BRANCH` 전용 무공 갈래(위력형·보조형)
 - `js/ui/vendors.js` 대전 명물 상인 넷, 음식 12가지, 미식 도장
 
+## 파견, 막사 대화, 소리 (v17)
+- `js/ui/dispatch.js` 점령지 파견(동네 성격 DKD, 벌이 gain, 습격 stage)
+- `js/ui/campfire.js` 본진의 밤 그림과 말 걸기 / `js/story/35-campfire.js` 대사(CF_SOLO 혼자, CF_PAIR 짝, CF_ASK 물음, CF_BUB 말풍선, CF_BAT 전투 이야기)
+- `js/engine/audio.js` 곡별 크기 맞춤(TRIM), 끊김 없는 되풀이, 효과음 앞부분 자르기(trimIn), 큰 소리 때 음악 낮추기(duck), 크기 조절(G.opt.bv, sv)
+- `assets/amb/bonfire.mp3` 직접 만든 모닥불 소리
+
 ## 경험치, 금의 흐름, 편의 (v16)
 - 경험치: `js/game/battle.js` 의 dmgExp(입힌 피해), hitExp, killExp
 - 금: `js/ui/camp.js` 의 goldMul(버는 금), usePrice(소모품 값), `js/data/gear.js` 의 sellP(되파는 값)

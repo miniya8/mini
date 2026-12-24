@@ -70,7 +70,7 @@ const StageSet = (() => {
   return Z;
 })();
 /* 대화 화면: 무대를 그리고, 표정에 맞는 만화 기호를 붙이고, 처음 보는 장소는 이름을 띄운다 */
-dlgOpen = bg => { dlg.hidden = false; dlg.className = bg ? 'set' : 'ov'; dlg.style.backgroundImage = ''; const S = bg && G && !B ? (STG[G.node] && STG[G.node].bg === bg ? stageOf(G.node) : dep && dep.S && dep.S.bg === bg ? dep.S : StageSet.last() && StageSet.last().bg === bg ? StageSet.last() : null) : null; StageSet.want(S, bg); };
+dlgOpen = bg => { dlg.hidden = false; dlg.className = bg ? 'set' : 'ov'; dlg.style.backgroundImage = ''; const S = bg && G && !B ? StageSet.force && StageSet.force.bg === bg ? StageSet.force : (STG[G.node] && STG[G.node].bg === bg ? stageOf(G.node) : dep && dep.S && dep.S.bg === bg ? dep.S : StageSet.last() && StageSet.last().bg === bg ? StageSet.last() : null) : null; StageSet.want(S, bg); };
 dlgCanvas = (cv2, state, me) => {
   const t0 = performance.now(), S = StageSet.S, bg = StageSet.bg, first = S && S.place && dlg.querySelector('.box') && dlgCanvas.at !== S.id; if (first) dlgCanvas.at = S.id; let pl = -1, pe = '';
   const go = now => {
@@ -80,7 +80,7 @@ dlgCanvas = (cv2, state, me) => {
     const port = h > w, sz = port ? Math.min(w * .7, h * .42) : h * .8, by = h - (port ? 120 : 96), pop = easeOut(clamp(age / 220, 0, 1));
     if (!state.art || !ILL[state.art]) for (const [id, s, a] of [[state.L, 0, state.act === 1], [state.R, 1, state.act === 2]].sort((p, q) => p[2] - q[2])) { if (!id) continue; x.save(); const in_ = easeOut(clamp((now - (state['in' + s + id] = state['in' + s + id] || now)) / 320, 0, 1)), X = (s ? w * (port ? .73 : .74) : w * (port ? .28 : .26)) + (s ? 1 : -1) * (1 - in_) * w * .3; x.globalAlpha = in_; if (!a) x.filter = 'brightness(.55) saturate(.8)'; const br = Math.sin(t * 1.7 + s * 2) * 1.6; Art.portrait(x, heroLook(id), X, by + br - (a ? Math.sin(pop * Math.PI) * 9 : 0), sz * (a ? 1.03 : .93), a ? state.ex[id] : '', t, s); x.restore(); if (a) mark(x, state.ex[id], X + (s ? -1 : 1) * sz * .4, by - sz * .86, sz / 260, age, t); }
     x.restore();
-    if (first && !state.art) { const q = (performance.now() - t0) / 1000, a = clamp(Math.min(q / .5, (4.2 - q) / .7), 0, 1); if (a > 0) { x.save(); x.globalAlpha = a; const Y = h * (h > w ? .15 : .2), X = 24 - (1 - easeOut(clamp(q / .6, 0, 1))) * 40; x.fillStyle = '#e2b24a'; x.fillRect(X - 10, Y - 20, 4, 54); x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 8; x.textAlign = 'left'; x.font = '26px "Black Han Sans",sans-serif'; x.fillStyle = '#fff'; x.fillText(S.place, X + 2, Y + 4, w - 40); x.font = '600 14px "Noto Sans KR",sans-serif'; x.fillStyle = '#ffe9b8'; x.fillText(`${S.quest ? '의뢰' : S.n ? S.n + '장' : ''} · ${S.t}`, X + 2, Y + 28, w - 40); x.restore(); } }
+    if (first && !state.art) { const q = (performance.now() - t0) / 1000, a = clamp(Math.min(q / .5, (4.2 - q) / .7), 0, 1); if (a > 0) { x.save(); x.globalAlpha = a; const Y = h * (h > w ? .15 : .2), X = 24 - (1 - easeOut(clamp(q / .6, 0, 1))) * 40; x.fillStyle = '#e2b24a'; x.fillRect(X - 10, Y - 20, 4, 54); x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 8; x.textAlign = 'left'; x.font = '26px "Black Han Sans",sans-serif'; x.fillStyle = '#fff'; x.fillText(S.place, X + 2, Y + 4, w - 40); x.font = '600 14px "Noto Sans KR",sans-serif'; x.fillStyle = '#ffe9b8'; x.fillText(S.sub || `${S.quest ? '의뢰' : S.n ? S.n + '장' : ''} · ${S.t}`, X + 2, Y + 28, w - 40); x.restore(); } }
     me.gap = clamp((performance.now() - c0) * 2.2, 24, 200); requestAnimationFrame(go);
   };
   /* 만화 기호: 놀람 느낌표, 화남 핏줄, 슬픔 물방울, 웃음 반짝임, 땀 */

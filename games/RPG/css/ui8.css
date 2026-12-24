@@ -31,3 +31,11 @@
 .uc small.k{display:block}.uc small.k .ic{display:inline-block;vertical-align:-2px;margin-right:3px}
 @media(orientation:landscape){.wrap>.hero canvas{width:150px!important;max-width:150px;height:auto!important}}
 .uc .prt i{position:static;width:auto;height:auto;min-width:0;display:block;font:800 11px/18px "Noto Sans KR",sans-serif;border-radius:6px;padding:0 6px}.uc .prt i.g{background:#ffce3a;color:#241804}.uc .prt i.t{background:#6cc4ff;color:#06182a}
+/* 소리 크기, 파견, 모닥불 */
+.opt.vol{gap:12px}.opt.vol span{flex:none;width:84px}.opt.vol input{flex:1;min-width:0;height:34px;accent-color:#e6b65a}.opt.vol b{width:30px;text-align:right}
+.awy{position:absolute;left:0;right:0;top:34%;font:800 12px/22px "Noto Sans KR",sans-serif;background:#0b0e1ad9;color:#8ad0ff;text-align:center}
+.wmap.dsp{max-width:560px}.dn2{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;padding:0;display:grid;place-items:center;background:#1b1426;border:2.5px solid var(--c);color:var(--c);box-shadow:0 2px 6px #000a}.dn2:after{content:"";position:absolute;inset:-5px}.dn2 .ic{width:18px;height:18px}.dn2.q{width:46px;height:46px;z-index:2;background:#2f62b8}.dn2 canvas{width:40px;height:40px;border-radius:50%}.dn2 em{position:absolute;right:-7px;top:-7px;min-width:21px;font:800 12px/21px "Noto Sans KR",sans-serif;border-radius:11px;background:#ffce3a;color:#241804;font-style:normal}
+.lgd.dk span:before{background:var(--c);border-color:var(--c)}
+.dpk{display:flex;gap:7px;overflow-x:auto;margin:0 -4px;padding:4px}.dpk button{position:relative;flex:none;width:74px;padding:4px 2px 6px;border-radius:12px;background:var(--ink3);border:1.5px solid transparent;text-align:center}.dpk .on{border-color:#ffce3a;background:#4a3a1a}.dpk canvas{width:58px;height:54px;border-radius:9px}.dpk b{display:block;font-size:13px}.dpk small{color:var(--mut);font-size:12px}.dpk i{position:absolute;right:5px;top:3px;color:#ffce3a;font-style:normal;text-shadow:0 1px 3px #000}
+.camp{height:clamp(270px,42vh,440px)}.cfh{position:absolute;left:0;right:0;top:8px;margin:0;text-align:center;font-size:13px;color:#ffe9c4;text-shadow:0 1px 4px #000;z-index:2;pointer-events:none}.cfh b{color:#ffce3a}
+.wrap .li>canvas{width:54px;height:54px;flex:none;border-radius:11px}.uiraid canvas{max-width:180px}

@@ -38,7 +38,7 @@ function render(now) {
 function outskirts(c) {
   const W = B.W * T, H = B.H * T, x0 = -cam.x / cam.z, y0 = -cam.y / cam.z, x1 = x0 + VW / cam.z, y1 = y0 + VH / cam.z; if (x0 >= 0 && y0 >= 0 && x1 <= W && y1 <= H) return; const vd = B.S.th === 'void';
   if (!vd) for (const [i, j] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { if (i > 0 && x1 <= W || i < 0 && x0 >= 0 || j > 0 && y1 <= H || j < 0 && y0 >= 0) continue; const q = 7 * T, K = B.canvas.width / W, w = i ? Math.min(q, W) : W, h = j ? Math.min(q, H) : H, sx = i > 0 ? W - w : 0, sy = j > 0 ? H - h : 0; c.save(); c.translate(i > 0 ? W : 0, j > 0 ? H : 0); c.scale(i ? -1 : 1, j ? -1 : 1); if (i > 0) c.translate(-w, 0); if (j > 0) c.translate(0, -h); c.drawImage(B.canvas, sx * K, sy * K, w * K, h * K, 0, 0, w, h); c.restore(); const g = i ? c.createLinearGradient(i > 0 ? W : 0, 0, i > 0 ? W + q : -q, 0) : c.createLinearGradient(0, j > 0 ? H : 0, 0, j > 0 ? H + q : -q); g.addColorStop(0, 'rgba(16,12,28,.1)'); g.addColorStop(.12, 'rgba(16,12,28,.42)'); g.addColorStop(.4, 'rgba(16,12,28,.72)'); g.addColorStop(.8, 'rgba(16,12,28,.95)'); g.addColorStop(1, '#1b1622'); c.fillStyle = g; c.fillRect(i ? (i > 0 ? W : -q) : 0, j ? (j > 0 ? H : -q) : 0, w, h); }
-  c.strokeStyle = vd ? 'rgba(170,130,255,.5)' : 'rgba(255,226,160,.28)'; c.lineWidth = 2; c.strokeRect(0, 0, W, H);
+  c.strokeStyle = vd ? 'rgba(170,130,255,.5)' : 'rgba(20,14,30,.22)'; c.lineWidth = vd ? 2 : 3; c.strokeRect(0, 0, W, H);
 }
 let dT = 0;
 /* 부대 표시: 장수는 크게, 병사는 작게. 병사 둘에 그림 하나씩, 병력이 줄면 그만큼 사라진다 */
