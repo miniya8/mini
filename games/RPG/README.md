@@ -34,6 +34,11 @@
 - `js/data/ownskills.js`의 `BRANCH` 전용 무공 갈래(위력형·보조형)
 - `js/ui/vendors.js` 대전 명물 상인 넷, 음식 12가지, 미식 도장
 
+## 두 번째 걸음과 녹스의 만화 (v15)
+- `js/ui/legacy.js` 회차 특전: 물려받는 장비 하나와 기억(PERKS), 끝에서 고르는 두 갈래
+- `js/story/34-second.js` 결말을 본 사람에게만 열리는 대사, 녹스와의 문답(zq), 이름 짓기(zx), 숨은 결말(e_name)
+- `js/scene/scenes8.js` 막간 만화 「이름 없는 목소리」와 숨은 결말의 삽화
+
 ## 적장 등장과 결말 뒤 이야기 (v14)
 - `js/scene/bossin.js` 적장 등장 장면과 전용 곡 (BOSSIN 표에 한 줄)
 - `js/story/28-epilogue.js` 결말 뒤 동료들의 뒷이야기와 「함께 걸어온 길」

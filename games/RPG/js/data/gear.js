@@ -127,13 +127,14 @@ const AFX = [['날카로운', { atk: 1 }], ['단단한', { def: .9 }], ['슬기�
   for (const id in IT) { const I = IT[id]; if (I.g || /^s\d/.test(id)) continue; I.q = I.u && !I.rare ? 5 : I.rare ? (I.rare >= 20 ? 5 : I.rare >= 12 ? 4 : 3) : Q[id] || 0; if (AC[id]) I.ac = AC[id]; if (I.k) for (const b in I.b) if (b !== 'mov') I.b[b] = Math.round(I.b[b] * 1.2); I.lv = I.rare || Math.max(1, Math.round(Math.pow((I.cost || 9000) / 60, .62))); } for (const id in IT) if (/^s\d/.test(id)) { IT[id].q = 5; IT[id].lv = 12; } }
 /* ───── 물건 하나 다루기 ───── */
 const qOf = i => i.q ?? IT[i.id].q ?? 0, gcol = i => IT[i.id].u && !IT[i.id].rare ? '#ffd84a' : GRADE[qOf(i)][1], gname = i => IT[i.id].u && !IT[i.id].rare ? '고유' : GRADE[qOf(i)][0];
-const iname = i => ((i.af || []).length ? AFX[i.af[0]][0] + ' ' : '') + IT[i.id].n + (i.lv ? ' +' + i.lv : '');
+const iname = i => (i.leg ? '손때 묻은 ' : '') + ((i.af || []).length ? AFX[i.af[0]][0] + ' ' : '') + IT[i.id].n + (i.lv ? ' +' + i.lv : '');
 const iPs = i => [IT[i.id].ps, ...(i.af || []).map(a => AFX[a][2])].filter(Boolean);
 const wearT = I => I.s === 'w' ? (I.k ? WKIND[I.k] + ' · ' + KIND[I.k].n : '누구나') : I.ac ? WEAR[I.ac].n + ' · ' + WEAR[I.ac].k.map(k => KIND[k].n).join(' ') : '누구나';
 /* 착용할 수 있나. 처음부터 손에 익은 자기 무기는 직업이 바뀌어도 쓴다 */
+/* 물려받은 장비는 주인공의 레벨을 따라 깨어난다 */ const legMul = i => i.leg && G && G.chars[G.me] ? clamp((G.chars[G.me].lv + 3) / i.leg, .1, 1) : 1;
 const canWear = (c, i, cl) => { const I = IT[i.id], k = CL[cl || c.cl].k; return !(I.k || I.ac) || Object.values(CH[c.id].eq || {}).includes(i.id) && I.u || (I.k ? I.s === 'r' || I.k === k : WEAR[I.ac].k.includes(k)); };
 const icost = i => { const I = IT[i.id]; return I.g ? _R(I.cost * GRADE[qOf(i)][3] / 10) * 10 : I.price || I.cost || 0; };
-const sellP = i => Math.round((icost(i) * .3 || 0) * (1 + i.lv * .15));
+const sellP = i => i.leg ? 0 : Math.round((icost(i) * .3 || 0) * (1 + i.lv * .15));
 /* 무작위 장비: lv 이야기 레벨, src 얻는 곳. o.q 최소 등급, o.s 칸 */
 function rollQ(src, lv, min = 0) { let r = Math.random() * 100, q = 0; /* 난이도가 높으면 높은 등급 쪽으로 */ if (G && !['market', 'secret'].includes(src)) r += (100 - r) * DIFF[G.diff].luck; for (const p of ODDS[src]) { if (r < p) break; r -= p; q++; } return Math.min(6, Math.max(min, Math.min(q, gradeCap(lv)))); }
 function rollGear(lv, src = 'drop', o = {}) {
@@ -152,4 +153,4 @@ function autoGear(c) { let n = 0; for (const [q, , s] of SLOTS) { const cur = G.
 const SETS = { ht: ['철벽 차림', { def: .07, hp: .04 }], lt: ['질풍 차림', { agi: .08, atk: .04 }], cl: ['현자 차림', { int: .05, def: .04 }] };
 function gearSet(c, cl = c.cl, eq = {}) { const g = k => { const u = eq[k] !== undefined ? eq[k] : c.eq[k], i = u && G.inv.find(z => z.u === u); return i && canWear(c, i, cl) ? i : 0; }, h = g('h'), a = g('a'), w = g('w'), o = []; const s = h && a && IT[h.id].ac && IT[h.id].ac === IT[a.id].ac && SETS[IT[h.id].ac]; if (s) o.push({ n: s[0], b: s[1] }); if (h && a && w && [h, a, w].every(i => qOf(i) >= 3)) o.push({ n: '명장의 차림', b: { atk: .05, int: .05, hp: .05 } }); return o; }
 /* 강화 옮기기: 같은 칸의 다른 장비가 가진 강화를 한 단계 줄여 이어받는다. 원래 장비는 사라진다 */
-const passCost = (a, b) => _R((icost(a) * .1 + b.lv * 120 + 200) / 10) * 10, passL = a => G.inv.filter(b => b !== a && IT[b.id].s === IT[a.id].s && b.lv - 1 > a.lv && !(IT[b.id].u && !IT[b.id].rare)).sort((x, y) => y.lv - x.lv);
+const passCost = (a, b) => _R((icost(a) * .1 + b.lv * 120 + 200) / 10) * 10, passL = a => G.inv.filter(b => b !== a && !b.leg && IT[b.id].s === IT[a.id].s && b.lv - 1 > a.lv && !(IT[b.id].u && !IT[b.id].rare)).sort((x, y) => y.lv - x.lv);

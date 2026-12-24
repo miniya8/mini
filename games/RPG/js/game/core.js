@@ -27,7 +27,7 @@ function autoAlloc(c) { const m = isMage(CL[c.cl].k); while (c.pt > 0) { for (co
 /* 장비 능력 = 원형 × 등급 × 강화 + 붙은 능력 */
 /* 강화 효과: +5까지 7%, +10까지 4%, +15까지 2.5%, 그 뒤 1%씩 */
 const upMul = n => .07 * Math.min(5, n) + .04 * clamp(n - 5, 0, 5) + .025 * clamp(n - 10, 0, 5) + .01 * Math.max(0, n - 15);
-const itemStat = i => { const o = {}, I = IT[i.id], b = I.b, g = i.q === undefined ? 1 : GRADE[i.q][2]; for (const k in b) o[k] = k === 'mov' ? b[k] : b[k] * g; for (const a of i.af || []) for (const k in AFX[a][1]) o[k] = (o[k] || 0) + AFX[a][1][k] * (1.5 + I.lv * .17) * g; for (const k in o) if (k !== 'mov') o[k] = Math.round(o[k] * (1 + upMul(i.lv))); return o; };
+const itemStat = i => { const o = {}, I = IT[i.id], b = I.b, g = i.q === undefined ? 1 : GRADE[i.q][2]; for (const k in b) o[k] = k === 'mov' ? b[k] : b[k] * g; for (const a of i.af || []) for (const k in AFX[a][1]) o[k] = (o[k] || 0) + AFX[a][1][k] * (1.5 + I.lv * .17) * g; for (const k in o) if (k !== 'mov') o[k] = Math.round(o[k] * (1 + upMul(i.lv)) * legMul(i)); return o; };
 /* 기본 능력 = 인물 소질 × 병과 성장 × 난이도 보정 */
 function baseStats(s, gr, cl, lv) {
   const K = CL[cl], g = K.g, dm = diffMul(K.diff), m = (b, i, r) => Math.round((b * (.62 + g[i] * .038) + (lv - 1) * r * gr * g[i] / 10) * dm);

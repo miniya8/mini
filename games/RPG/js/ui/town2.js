@@ -115,7 +115,7 @@ async function buyAsk(it, b) { if (b && G.chars[b.id] && await UI.ask(`<h2>${ina
 
 /* ───── 공방: 강화 · 분해 · 재련 · 제작 ───── */
 const OREQ = [1, 2, 4, 8, 14, 22, 36], oreOf = i => OREQ[qOf(i)] + Math.round(i.lv * .8); let fgT = 'up';
-const canMelt = i => !(IT[i.id].u && !IT[i.id].rare) && !wearing(i), refCost = i => [3 + qOf(i) * 2, Math.round((200 + IT[i.id].lv * 40 + qOf(i) * 150) / 10) * 10], gradeCost = i => [8 + qOf(i) * qOf(i) * 7 + IT[i.id].lv, Math.round((500 + IT[i.id].lv * 110) * (1 + qOf(i)) / 10) * 10];
+const canMelt = i => !i.leg && !(IT[i.id].u && !IT[i.id].rare) && !wearing(i), refCost = i => [3 + qOf(i) * 2, Math.round((200 + IT[i.id].lv * 40 + qOf(i) * 150) / 10) * 10], gradeCost = i => [8 + qOf(i) * qOf(i) * 7 + IT[i.id].lv, Math.round((500 + IT[i.id].lv * 110) * (1 + qOf(i)) / 10) * 10];
 const CRAFT = Object.keys(IT).filter(k => IT[k].set), craftCost = I => I.set === 'han' ? [70, 5, 18000] : [34, 2, 7000];
 const forgeRows = f => G.inv.filter(f).sort((a, b) => (wearing(b) ? 1 : 0) - (wearing(a) ? 1 : 0) || qOf(b) - qOf(a) || b.lv - a.lv).slice(0, 60);
 UI.forge = t => {
