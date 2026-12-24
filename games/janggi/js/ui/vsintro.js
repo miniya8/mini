@@ -207,7 +207,7 @@ MJ.VS = (function () {
 
   /* 꾸미기에서 미리보기 */
   function preview(style, L) {
-    const el = document.createElement('div'); el.className = 'vs-intro'; document.body.appendChild(el); const LL = L, k = s => MJ.Registry.get('king', (L.kings || {})[s]) || MJ.Registry.first('king'), I = s => { const q = MJ.quotesOf(k(s), 'select'); return { name: k(s).name, who: s === 'cho' ? '나' : '상대', quote: q[(R() * q.length) | 0] }; };
+    const el = document.createElement('div'); el.className = 'vs-intro'; document.body.appendChild(el); const LL = L, k = s => MJ.Registry.get('king', (L.kings || {})[s]) || MJ.Registry.first('king'), I = s => {  return { name: k(s).name, who: s === 'cho' ? '나' : '상대', quote: MJ.quote(k(s), 'select') }; };
     MJ.Assets.preloadLoadout && MJ.Assets.preloadLoadout(LL); let f = false; const fin = () => { if (f) return; f = true; el.classList.add('out'); setTimeout(() => el.remove(), 450); };
     play(el, LL, { style: STY.includes(style) ? style : 'auto', left: 'cho', right: 'han', info: { cho: I('cho'), han: I('han') } }, { ready: () => true, clash: () => {}, end: fin }); el.addEventListener('click', fin); setTimeout(fin, 7000);
   }

@@ -1621,7 +1621,7 @@ MJ.Renderer = function (canvas, opt) {
   }
   function ambientLayer(dt, now, S, hard) {
     ambDt += dt;
-    const gap = MJ.BoardFX && MJ.BoardFX.busy() ? 30 : hard ? (MJ.LITE ? [100, 150, 240] : [80, 120, 200])[pace.lv] : 46;
+    const gap = hard ? (MJ.LITE ? [100, 150, 240] : [80, 120, 200])[pace.lv] : 46;
     const gap2 = cine || cam ? Math.max(gap, 220) : gap;   // v4.45.2 확대 연출 중에는 배경 효과를 더 느긋하게 (시선은 기물에)
     if (now - ambT >= gap2 || !ambC || ambC.width !== aw() || ambC.height !== ah()) paintAmb(now, S, false);
     full(ambC);
@@ -1969,6 +1969,7 @@ MJ.Renderer = function (canvas, opt) {
     if (!MJ.LITE && !(active || LAY)) ambient(g, dt, now, S);   // 파티클 · v4.44 장기판 전용 효과 · v4.42 명절 장식 · 스킨 바닥 효과
     const blm = !LAY && MJ.Bloom && canvas.id === 'gameCanvas' && !intro && !!((MJ.GFX4 && MJ.GFX4.busy(self, 1)) || fxList.length || flashA > 0.01 || (MJ.GFX && MJ.GFX.busy(self) && S.checkIdx < 0) || (MJ.VFX && MJ.VFX.busy(self)) || (MJ.SkinFX && MJ.SkinFX.busy()) || (MJ.ThemeFX && MJ.ThemeFX.busyHard()));
     if (blm) MJ.Bloom.before(canvas);   // v4.54 이 뒤로 더해지는 빛만 번짐
+    if (MJ.BoardFX) MJ.BoardFX.act(self, g, dt, cell);   // v4.83 장기판이 반응
     if (MJ.Ground) MJ.Ground.draw(self, g, now, cell);   // v4.76 바닥 여운 (다른 이펙트보다 아래)
     MJ.Effects.step(fxList, g, dt);
     if (MJ.GFX) MJ.GFX.under(self, g, dt, now, W, H, cell, S);   // v4.27 극한 그래픽 (광원·그림자·하늘·장군선·불꽃놀이)

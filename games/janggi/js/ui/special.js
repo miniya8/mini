@@ -379,7 +379,7 @@ MJ.Special = (function () {
     const next = () => {
       if (i >= list.length) { done && done(); return; }
       const x = list[i++]; busyUntil = 0;
-      const d = cutin({ king: x.king, side: x.side, text: '등장!', quote: pick(MJ.quotesOf(x.king, 'select')), entrance: true, onEnd: () => setTimeout(next, 120) });
+      const d = cutin({ king: x.king, side: x.side, text: '등장!', quote: MJ.quote(x.king, 'select'), entrance: true, onEnd: () => setTimeout(next, 120) });
       if (!d) next();
     };
     next();

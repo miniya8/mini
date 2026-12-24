@@ -125,7 +125,7 @@ MJ.Game = (function () {
   function begin(setup, opts) {
     opts = opts || {};
     if (MJ.Hunsu) MJ.Hunsu.reset();
-    if (rd.drop) rd.drop();   // v4.81 지난 판의 움직임이 남아 있으면 지움
+    if (rd.drop) rd.drop(); if (MJ.BoardFX) MJ.BoardFX.reset();   // v4.81 지난 판의 움직임이 남아 있으면 지움
     MJ.Spectacle.stop(); MJ.SidePanel && MJ.SidePanel.reset(); MJ.Zodiac && MJ.Zodiac.reset(); MJ.SkinFX && MJ.SkinFX.reset(); MJ.ThemeFX && MJ.ThemeFX.reset(); MJ.SkillFX && MJ.SkillFX.reset();
     const forms = Object.keys(MJ.CONFIG.formations);
     const mySide = setup.mode === 'local' ? 'cho' : setup.mySide;
@@ -259,7 +259,7 @@ MJ.Game = (function () {
       return MJ.CONFIG.sides[side].name;
     };
     document.body.appendChild(el);
-    let AR = false, fin = false; const I = side => { const k = king(side); return { name: k.name, who: who(side), quote: pick(MJ.quotesOf(k, 'select')) }; };
+    let AR = false, fin = false; const I = side => { const k = king(side); return { name: k.name, who: who(side), quote: MJ.quote(k, 'select') }; };
     // v4.72 시작 컷인 네 가지(js/ui/vsintro.js). 못 쓰면 그냥 넘어감
     try { MJ.VS.play(el, st.loadout, { left: view, right: top, info: { [view]: I(view), [top]: I(top) } }, { ready: () => rd.holdReady(), clash: () => { if (fin) return; MJ.Audio.play('slam'); buzz(60); }, end: () => finish() }); AR = true; document.body.classList.add('vs-cover'); } catch (e) { console.warn(e); }
     const finish = () => {
@@ -631,8 +631,8 @@ MJ.Game = (function () {
     if (checked && !legal.length) return end(mover, '왕이 빠져나갈 곳이 없습니다', 'mate');
     { const lh = st.history[st.history.length - 1]; if (MJ.EdgeFX) { if (checked) MJ.EdgeFX.check(); else if (lh && lh.prevCheck >= 0) MJ.EdgeFX.relief(); } }   // v4.70
     if (checked) {
-      const k = king(mover), kIdx = R.findKing(st.board, defender);
-      MJ.UI.banner('장군!', `${k.name}: "${pick(MJ.quotesOf(k, 'check'))}"`, MJ.CONFIG.sides[mover].color, 'check');
+      const k = king(mover), kIdx = R.findKing(st.board, defender), cry = MJ.quote(k, 'check');
+      MJ.UI.banner('장군!', `${k.name}: "${cry}"`, MJ.CONFIG.sides[mover].color, 'check');
       MJ.Audio.sfx('check', mover, k.voice);
       if (MJ.Zodiac) MJ.Zodiac.check(rd, mover, lo());
       if (MJ.SkinFX) MJ.SkinFX.check(rd, mover, lo());
@@ -641,7 +641,7 @@ MJ.Game = (function () {
       if (MJ.Mood) { MJ.Mood.check(mover); if (st.mode === 'local' || defender === st.mySide) rd.slowmo && rd.slowmo(0.4, 0.5); }
       MJ.Spectacle.check(rd, { side: mover, king: kIdx, from: attackers(st.board, mover, kIdx),
         mine: st.mode !== 'local' && defender === st.mySide });
-      MJ.Show.cutin({ side: mover, king: k, text: '장군!', quote: pick(MJ.quotesOf(k, 'check')), fromTop: mover !== rd.state.view });
+      MJ.Show.cutin({ side: mover, king: k, text: '장군!', quote: cry, fromTop: mover !== rd.state.view });
       MJ.Mascot.react(mover === rd.state.view ? 'hype' : 'scared');
       setTimeout(() => say(defender, 'checked'), 1200);
     }
@@ -1106,12 +1106,12 @@ MJ.Game = (function () {
     if (MJ.Mood) MJ.Mood.end(iWon);
     if (MJ.GFX) MJ.GFX.endFx(rd, iWon);
     MJ.Spectacle.end(rd, { win: iWon, mate, winner, loserKing, from: mate || kind === 'check' ? attackers(st.board, winner, loserKing) : [] });
-    if (mate) MJ.Show.cutin({ side: winner, king: wk, text: '외통!', mate: true, quote: pick(MJ.quotesOf(wk, 'win')), fromTop: winner !== rd.state.view });
+    if (mate) MJ.Show.cutin({ side: winner, king: wk, text: '외통!', mate: true, quote: MJ.quote(wk, 'win'), fromTop: winner !== rd.state.view });
     MJ.Mascot.react(winner === rd.state.view ? 'win' : 'lose');
     const cereOn = iWon && (MJ.Store.get().loadout.ceremony || 'stage') !== 'none';
     if (cereOn) setTimeout(() => {
       if (st !== me) return;
-      MJ.Show.ceremony({ side: winner, king: wk, title: mate ? '외통승리!' : '승리!', quote: pick(MJ.quotesOf(wk, 'win')) });
+      MJ.Show.ceremony({ side: winner, king: wk, title: mate ? '외통승리!' : '승리!', quote: MJ.quote(wk, 'win') });
     }, mate ? 3000 : 1000);
     setTimeout(() => {
       if (st !== me) return;
@@ -1159,7 +1159,7 @@ MJ.Game = (function () {
         cls: iWon ? 'result win' : 'result lose',
         king: wk, side: winner, node, title,
         hero: { win: { king: wk, side: winner }, lose: { king: lk, side: MJ.other(winner) }, title: title.replace(/^[🏆🎉🤝]\s*/u, ''), reason, good: iWon },   // v4.73 두 왕이 크게 나오는 머리 그림
-        text: `${wk.name}: "${pick(MJ.quotesOf(wk, 'win'))}"\n${lk.name}: "${pick(MJ.quotesOf(lk, 'lose'))}"`,
+        text: `${wk.name}: "${MJ.quote(wk, 'win')}"\n${lk.name}: "${MJ.quote(lk, 'lose')}"`,
         buttons,
       });
     }, (mate ? 3600 : 2800) + (cereOn ? 2200 : 0));
@@ -1296,7 +1296,7 @@ MJ.Game = (function () {
   /* ---------- HUD ---------- */
   function say(side, kind) {
     if (!settings().quotes || !st) return;
-    const k = king(side), txt = pick(MJ.quotesOf(k, kind));
+    const k = king(side), txt = MJ.quote(k, kind);
     if (!txt) return;
     const card = side === rd.state.view ? $('#cardBottom') : $('#cardTop');
     const b = card.querySelector('.bubble'); if (!b) return;
