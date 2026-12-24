@@ -27,5 +27,12 @@
 - `js/scene/duel-styles2.js`, `js/scene/field-skill2.js` 스킬 전용 연출과 계열별 마무리
 - `js/story/26-starfall.js` 추가 이야기와 이어짐 손질
 
+## 합체기와 시험 (v12)
+- `js/data/unison.js` 합체기 짝(`PAIRS`에 한 줄 추가)과 규칙, `js/scene/unison-fx.js` 컷인과 연출
+- `js/game/trial.js` 전직 시험 셋(벽·바람·거울)과 변신 장면
+- `js/game/stance.js` 병사 진형 다섯(기본·쐐기·방패벽·학익·산개)과 상성
+- `js/data/ownskills.js`의 `BRANCH` 전용 무공 갈래(위력형·보조형)
+- `js/ui/vendors.js` 대전 명물 상인 넷, 음식 12가지, 미식 도장
+
 ## 출처
 배경·이펙트·음악·효과음은 OpenGameArt CC0, 아이콘은 game-icons.net(CC BY 3.0), 지도는 통계청 SGIS(공공누리 1유형)와 vuski/admdongkor(CC BY 4.0)입니다.

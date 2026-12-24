@@ -2,7 +2,7 @@
 'use strict';
 /* 적의 레벨을 부대의 성장에 맞춘다: 부대가 앞서 있으면 그 절반만큼 따라오고(최대 +4), 많이 뒤처졌으면 조금 봐준다(최대 -2).
    권장 레벨 근처(±1)에서는 그대로. 무한전장과 토벌은 정해진 레벨을 지킨다 */
-const foeAdj = (S, picks) => { if (S.tower || S.hunt || !picks.length) return 0; const L = picks.map(i => G.chars[i] ? G.chars[i].lv : 1).sort((a, b) => b - a).slice(0, 6), avg = L.reduce((a, b) => a + b, 0) / L.length - (S.lv + (G.round - 1) * 30); return avg > 1.5 ? Math.min(4, Math.round((avg - 1) * .5)) : avg < -2.5 ? Math.max(-2, Math.round((avg + 2) * .5)) : 0; };
+const foeAdj = (S, picks) => { if (S.tower || S.hunt || S.noadj || !picks.length) return 0; const L = picks.map(i => G.chars[i] ? G.chars[i].lv : 1).sort((a, b) => b - a).slice(0, 6), avg = L.reduce((a, b) => a + b, 0) / L.length - (S.lv + (G.round - 1) * 30); return avg > 1.5 ? Math.min(4, Math.round((avg - 1) * .5)) : avg < -2.5 ? Math.max(-2, Math.round((avg + 2) * .5)) : 0; };
 /* ---------- 시작 ---------- */
 function startBattle(S, picks, resume, plan) {
   for (const k in LK) delete LK[k]; Art.clear(); FX.length = FT.length = 0; FV.clear();
@@ -18,7 +18,7 @@ function startBattle(S, picks, resume, plan) {
     if (G.form === 'arrow') B.units.filter(u => !u.side).forEach(u => u.buffs.spd = 2);
   }
   if (!resume) Gim.start();
-  B.canvas = paintMap(B.map, S.th, S.n * 7 + S.id.length + S.id.charCodeAt(S.id.length - 1), S.lm, regOf(S)); B.mode = 'busy'; B.W = B.map[0].length; B.H = B.map.length; B.over = 0; fitCam(1); const h = B.units.find(u => u.id === G.me); if (h) focus(h, 1); document.body.className = 'battle'; UI.hud();
+  B.canvas = paintMap(B.map, S.th, S.n * 7 + S.id.length + S.id.charCodeAt(S.id.length - 1), S.lm, regOf(S)); B.mode = 'busy'; B.W = B.map[0].length; B.H = B.map.length; B.over = 0; fitCam(1); const h = B.units.find(u => u.id === (S.lead || G.me)); if (h) focus(h, 1); document.body.className = 'battle'; UI.hud();
 }
 /* 지형이 바뀌면 지도를 다시 그린다 */
 function repaint() { B.canvas = paintMap(B.map, B.S.th, B.S.n * 7 + B.S.id.length + B.S.id.charCodeAt(B.S.id.length - 1), B.S.lm, regOf(B.S)); }
@@ -117,8 +117,8 @@ async function endAct(u) {
   if (!u.side) Pat.check(); return checkEnd();
 }
 function checkEnd() {
-  if (B.over) return 1; const S = B.S, h = B.units.find(u => u.id === G.me && u.side === 0), w = S.win; const J = Gim.judge(); if (!h || h.hp <= 0 || J < 0) { B.over = 1; UI.defeat(Gim.why()); return 1; } if (J > 0) { B.over = 1; UI.victory(); return 1; }
-  const en = B.units.filter(u => u.side && u.hp > 0); let win = w.t === 'all' ? !en.length : w.t === 'boss' ? !en.some(u => u.id === w.id) : w.t === 'reach' ? (h.x === w.x && h.y === w.y) || !en.length : w.t === 'survive' ? B.turn > w.n || !en.length : w.t === 'bosses' ? !en.some(u => w.ids.includes(u.id)) : 0; if (win && w.t === 'all' && (S.rein || []).some((r, i) => !B.reinDone.includes(i))) { win = 0; } if (win) { B.over = 1; UI.victory(); return 1; } return 0;
+  if (B.over) return 1; const S = B.S, h = B.units.find(u => u.id === (S.lead || G.me) && u.side === 0), w = S.win; const J = Gim.judge(); if (!h || h.hp <= 0 || J < 0) { B.over = 1; UI.defeat(Gim.why()); return 1; } if (J > 0) { B.over = 1; UI.victory(); return 1; }
+  const en = B.units.filter(u => u.side && u.hp > 0); let win = w.t === 'all' ? !en.length : w.t === 'boss' ? !en.some(u => u.id === w.id) : w.t === 'reach' ? (h.x === w.x && h.y === w.y) || !en.length : w.t === 'survive' ? B.turn > w.n || (!en.length && !(S.trial && B.turn < 5)) : w.t === 'bosses' ? !en.some(u => w.ids.includes(u.id)) : 0; if (win && w.t === 'all' && (S.rein || []).some((r, i) => !B.reinDone.includes(i))) { win = 0; } if (win) { B.over = 1; UI.victory(); return 1; } return 0;
 }
 async function phaseStart(side) {
   B.side = side; for (const u of B.units) if (u.side === side && u.hp > 0) { u.acted = u.moved = u.extra = 0; u.again = 0; }
@@ -128,10 +128,10 @@ async function phaseStart(side) {
 /* 아군 차례의 회복과 정리가 끝난 뒤 적장의 다음 기술을 알린다 */
 { const ps = phaseStart; phaseStart = async side => { await ps(side); if (!side) Pat.ready(); }; }
 function decay(side) { for (const u of B.units) if (u.side === side) for (const k in u.buffs) if (--u.buffs[k] <= 0) delete u.buffs[k]; }
-async function playerPhase(first) { UI.banner(`${B.turn}턴`, '아군의 차례', '#3a66b8'); Snd.bgm(B.units.some(u => u.side && u.hp > 0 && u.boss && (CH[u.id] || {}).boss) && B.turn > 2 ? (B.S.n >= 10 ? 'boss2' : 'boss') : tuneOf(B.S)); Snd.ambient(ambOf(B.S, B.wx)); if (!first) await phaseStart(0); snapshot(); await sleep(700); if (!B || B.over) return; Gim.omen(); B.mode = 'idle'; Keep.put(); UI.hud(); const h = B.units.find(u => u.id === G.me); if (!first && h && !B.auto) focus(h); if (B.auto) autoTurn(); else Relay.check(1500); }
+async function playerPhase(first) { UI.banner(`${B.turn}턴`, '아군의 차례', '#3a66b8'); Snd.bgm(B.units.some(u => u.side && u.hp > 0 && u.boss && (CH[u.id] || {}).boss) && B.turn > 2 ? (B.S.n >= 10 ? 'boss2' : 'boss') : tuneOf(B.S)); Snd.ambient(ambOf(B.S, B.wx)); if (!first) await phaseStart(0); snapshot(); await sleep(700); if (!B || B.over) return; Gim.omen(); B.mode = 'idle'; Keep.put(); UI.hud(); const h = B.units.find(u => u.id === (B.S.lead || G.me)); if (!first && h && !B.auto) focus(h); if (B.auto) autoTurn(); else Relay.check(1500); }
 function snapshot() { if (!B || B.over) return; const { canvas, S, ...o } = B; G.susp = { ...o, ver: 3, mode: 'idle', towerF: S.tower || 0 }; save(); }
 async function endTurn() {
-  if (B.mode === 'busy' || B.over) return; Keep.put({ k: 'end' }); B.mode = 'busy'; sel = null; UI.hud(); if (!B.auto && await runCmd()) return; B.mode = 'busy'; decay(0); for (const u of B.units) if (!u.side && u.hp > 0 && u.id !== G.me && u.hero && dist(u, B.units.find(v => v.id === G.me)) === 1) addBond(u.id, .12);
+  if (B.mode === 'busy' || B.over) return; Keep.put({ k: 'end' }); B.mode = 'busy'; sel = null; UI.hud(); if (!B.auto && await runCmd()) return; B.mode = 'busy'; decay(0); for (const u of B.units) if (!u.side && u.hp > 0 && u.id !== G.me && u.hero && B.units.some(v => v.id === G.me && dist(u, v) === 1)) addBond(u.id, .12);
   for (const u of B.units) if (!u.side && !u.ally) u.acted = 1; if (B.units.some(u => u.ally && u.hp > 0)) { for (const u of B.units) if (u.ally) u.acted = u.moved = 0; UI.banner('동맹군의 차례', '우군이 함께 싸운다', '#2f8a4a'); await sleep(650); await aiPhase(0, 1); if (B.over) return; }
   UI.banner('적군의 차례', facName(B.S.fac) + ' 움직인다', '#a8322f');  await sleep(750); await phaseStart(1); await Pat.fire(); if (checkEnd()) return; await aiPhase(1); if (B.over) return; decay(1); await Gim.tick(); if (checkEnd()) return; await worldTick(); if (B.over) return; B.turn++; if (checkEnd()) return; await playerPhase();
 }

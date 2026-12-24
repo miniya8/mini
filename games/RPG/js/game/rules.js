@@ -1,7 +1,7 @@
 /* rules.js — 전투 규칙: 이동 범위, 피해, 명중, 스킬 범위 */
 'use strict';
 /* ---------- 이동 ---------- */
-const mvOf = u => Math.max(1, u.st.mov + (u.buffs.spd ? 2 : 0) - (u.buffs.slow ? 2 : 0)) * (u.buffs.root ? 0 : 1);
+const mvOf = u => Math.max(1, u.st.mov + (u.buffs.spd ? 2 : 0) - (u.buffs.slow ? 2 : 0) - (typeof Stance !== 'undefined' && Stance.of(u) === 'wall' ? 1 : 0)) * (u.buffs.root ? 0 : 1);
 function reach(u, mv = mvOf(u)) {
   const mt = KIND[u.k].mt, best = { [u.x + ',' + u.y]: { c: 0, x: u.x, y: u.y } }, q = [best[u.x + ',' + u.y]], zoc = {}; if (!has(u, 'terrain') && u.k !== 'thief') for (const f of foes(u)) for (const [a, b] of D4) zoc[(f.x + a) + ',' + (f.y + b)] = 1;
   while (q.length) { q.sort((a, b) => a.c - b.c); const n = q.shift(); if (n.done) continue; n.done = 1; if (zoc[n.x + ',' + n.y] && n.c > 0) continue; for (const [a, b] of D4) { const x = n.x + a, y = n.y + b, t = ter(x, y); if (!t) continue; let m = t.mv[mt]; if (m >= 99) continue; if (has(u, 'terrain')) m = 1; const c = n.c + m; if (c > mv) continue; const o = unitAt(x, y); if (o && o.side !== u.side && !o.buffs.stealth) continue; const k = x + ',' + y; if (!best[k] || best[k].c > c) { best[k] = { c, x, y, from: n }; q.push(best[k]); } } }
@@ -17,7 +17,7 @@ const tri = (a, d) => clamp((kindTri(a.k, d.k) + (a.n > 0 && d.n > 0 ? kindTri(T
 const troopMul = u => { const r = u.n / u.nm; return (has(u, 'drillmaster') ? .7 + .3 * r : .52 + .48 * r) * (1 + (u.ta - 1) * r); };
 /* 피해 v 를 병사(k명)와 장수(g)로 나눈다. 병사가 많을수록 장수를 더 많이 감싼다 */
 function split(u, v, roll) { if (roll) v = Path.absorb(u, v); const s = u.n > 0 ? BAL.share0 + BAL.share1 * u.n / u.nm : 0; let k = v * s / u.th; if (roll) k = Math.floor(k) + (Math.random() < k % 1 ? 1 : 0); const g = k >= u.n ? Math.max(v * (1 - s), v - u.n * u.th) : v * (1 - s); return { k: Math.min(k, u.n), g: Math.max(1, Math.round(g)) }; }
-function elMul(sk, x, y) { const t = tch(x, y), T_ = TER[t] || {}; let m = 1; if (sk.el === 'fire') m *= (T_.flam ? 1.45 : 1) * (B.wx === 'wind' ? 1.15 : B.wx === 'snow' ? .75 : 1); if (sk.el === 'thunder') m *= B.wx === 'rain' ? 1.5 : 1; if (sk.el === 'water') m *= B.wx === 'rain' ? 1.2 : 1; if (sk.el === 'wind') m *= B.wx === 'wind' ? 1.4 : 1; return m; }
+function elMul(sk, x, y) { const t = tch(x, y), T_ = TER[t] || {}; let m = 1; if (sk.el === 'fire') m *= (T_.flam ? 1.45 : 1) * (B.wx === 'wind' ? 1.15 : B.wx === 'snow' ? .75 : B.wx === 'rain' ? .75 : 1); if (sk.el === 'thunder') m *= B.wx === 'rain' ? 1.5 : 1; if (sk.el === 'water') m *= B.wx === 'rain' ? 1.2 : 1; if (sk.el === 'wind') m *= B.wx === 'wind' ? 1.4 : 1; return m; }
 const cmdOf = u => u.side ? 2 + (u.lv > 20) : 4 + (CL[u.cl].t >= 4);
 const inCmd = u => !(!u.side && !u.ally && (B.auto || cmdOf_(u))) && B.units.some(c => c !== u && c.hp > 0 && c.side === u.side && (c.id === G.me || (c.side && c.boss)) && dist(c, u) <= cmdOf(c));
 const nearWet = u => [[0, 0], ...D4].some(([x, y]) => (ter(u.x + x, u.y + y) || {}).wet);
@@ -39,7 +39,7 @@ const inRng = (u, d, r = u.st.rng) => d >= r[0] && d <= r[1];
 const skRng = (u, s) => s.rng || (s.tp === 'atk' ? u.st.rng : [1, 1]);
 const mpOf = (u, s) => Math.ceil(s.mp * (u.id === G.me && G.me === 'hadori' ? 1.2 : 1) * (has(u, 'save') ? .7 : 1));
 const canCounter = (a, d, sk) => !(sk && sk.noc) && !d.buffs.stun && !d.buffs.conf && inRng(d, dist(a, d)) && !a.buffs.stealth;
-const needOk = (sk, x, y) => { if (sk.el === 'fire' && B.wx === 'rain') return 0; if (!sk.need) return 1; const w = sk.need === 'wet' ? k => TER[k] && TER[k].wet : k => k === 'm'; if (w(tch(x, y))) return 1; return D4.some(([a, b]) => tch(x + a, y + b) && w(tch(x + a, y + b))); };
+const needOk = (sk, x, y) => { if (sk.el === 'fire' && B.wx === 'rain' && !sk.own) return 0; if (!sk.need) return 1; const w = sk.need === 'wet' ? k => TER[k] && TER[k].wet : k => k === 'm'; if (w(tch(x, y))) return 1; return D4.some(([a, b]) => tch(x + a, y + b) && w(tch(x + a, y + b))); };
 function areaOf(u, sk, x, y) { const o = []; if (sk.line && sk.tp === 'aoe') { const dx = Math.sign(x - u.x), dy = dx ? 0 : Math.sign(y - u.y); for (let i = 1; i <= sk.line; i++) o.push([u.x + dx * i, u.y + dy * i]); return o.filter(([a, b]) => ter(a, b)); } const r = sk.ar || 0; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (Math.abs(a) + Math.abs(b) <= r && ter(x + a, y + b)) o.push([x + a, y + b]); return o; }
 const friendly = sk => sk.tp === 'heal' || (sk.tp === 'buff' && !sk.foe);
 function targetsIn(u, sk, x, y) { return areaOf(u, sk, x, y).map(([a, b]) => unitAt(a, b)).filter(v => v && (friendly(sk) ? v.side === u.side : v.side !== u.side) && !(v.buffs.stealth && v.side !== u.side)); }

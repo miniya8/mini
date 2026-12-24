@@ -35,7 +35,7 @@ const Duel = (() => {
 
   function mkSide(u, s, q) {
     const L = lookOf(u), nc = Math.ceil(u.nm / 5), fac = u.side ? u.fac : u.guest ? u.fac || 'shu' : 'ally', o = { u, s, nc, L, sl: menLook(u), sk: menKey(u), tk: TR[u.tr].k, hp: q.hp, men: [], g: { x: genX(s, nc), y: GY() + ROW() * 2, act: 'idle', t0: 0, z: 0, kx: 0, s: 1 } };
-    for (let i = 0; i < u.nm; i++) { const row = [2, 1, 3, 0, 4][i % 5], col = i / 5 | 0; o.men.push({ hx: homeX(s, col) + ((2 - Math.abs(row - 2)) * 13 - 13 + (i * 29 % 13 - 6)) * K * (s ? -1 : 1), y: GY() + row * ROW() + (col % 2) * 5 * K, hy: GY() + row * ROW() + (col % 2) * 5 * K, s, x: 0, z: 0, act: 'idle', ph: (i * .37) % 1, lk: i * 7 % 5 % 3, on: i < q.n, t0: 0 }); }
+    for (let i = 0; i < u.nm; i++) { const row = [2, 1, 3, 0, 4][i % 5], col = i / 5 | 0, [ox, oy] = L.beast ? [0, 0] : Stance.off(Stance.of(u), row, col, i); o.men.push({ hx: homeX(s, col) + ox * K * (s ? 1 : -1) + ((2 - Math.abs(row - 2)) * 13 - 13 + (i * 29 % 13 - 6)) * K * (s ? -1 : 1), y: GY() + row * ROW() + ((col % 2) * 5 + oy) * K, hy: GY() + row * ROW() + ((col % 2) * 5 + oy) * K, wl: !L.beast && Stance.of(u) === 'wall' ? 1 : 0, s, x: 0, z: 0, act: 'idle', ph: (i * .37) % 1, lk: i * 7 % 5 % 3, on: i < q.n, t0: 0 }); }
     if (!L.beast && !o.sl.beast) for (let v = 0; v < Math.min(3, q.n); v++) for (const [act, n] of [['charge', 8], ['atk', 14], ['hit', 1]]) for (let f = 0; f < n; f++) warmQ.push([o, v, act, f]); for (const m of o.men) m.x = m.hx; return o;
   }
   const alive = D.alive = o => o.men.filter(m => m.on && m.act !== 'down'), say = D.say = t => log = { t, at: clock };
@@ -128,13 +128,13 @@ const Duel = (() => {
   }
   D.play = async (a, d, strikes, sk, snap) => {
     W = VW; H = VH; K = clamp(Math.min(W / 560, H / 430) * (H > W ? 1.26 : 1), .62, 1.7); D.K = K; HG = Math.max(150 * K, W * .3); FW = Math.max(W * 1.12, 2 * (HG + 4 * CS() + 110 * K)); WW = FW + 260 * K; PAD = H * .55; D.split = 0; sp = 0; clock = 0; waits = []; nums = []; arrows = []; debris = []; stuck = []; V.clear(); V.t = 0; log = null; shake = flash = stop = 0; slow = 1; dark = { v: 0, t: 0 }; kick = { x: 0, y: 0, vx: 0, vy: 0 }; zp = 0; imp = null; view = null; warmQ = []; Object.assign(cam_, { z: wide(), tz: wide(), x: WW / 2, y: H * .56, tx: WW / 2, ty: H * .56, fo: null }); curtain = 1; D.fast = 0; Snd.sfx('slash1', .5); D.pre = 1;
-    await sleep(170 / G.opt.spd); D.pre = 0; const l = a.side === 0 ? a : d, r = l === a ? d : a; S = [mkSide(l, 0, snap.get(l)), mkSide(r, 1, snap.get(r))]; D.S = S; S.dist = dist(a, d); S.tri = tri(l, r); backdrop(d); mkCrowd(); document.body.classList.add('duel'); D.on = 1; D.last = performance.now(); await tw(.3, k => curtain = 1 - k, easeOut); await wait(.42);
+    await sleep(170 / G.opt.spd); D.pre = 0; const l = a.side === 0 ? a : d, r = l === a ? d : a; S = [mkSide(l, 0, snap.get(l)), mkSide(r, 1, snap.get(r))]; D.S = S; S.dist = dist(a, d); S.tri = tri(l, r); backdrop(d); mkCrowd(); document.body.classList.add('duel'); D.on = 1; D.last = performance.now(); { const p = Stance.of(l), q = Stance.of(r), v = S.dist > 1 ? 0 : Stance.rps(l, r); if (p || q) say(`${STN[p].n} 대 ${STN[q].n}${v ? v > 0 ? ' — 진형이 유리하다!' : ' — 진형이 불리하다' : ''}`); } await tw(.3, k => curtain = 1 - k, easeOut); await wait(.42);
     for (let i = 0; i < strikes.length; i++) { const p = strikes[i - 1]; strikes[i].rep = p && strikes[i].sk && strikes[i].sk.n && p.sk === strikes[i].sk && p.by === strikes[i].by ? 1 : 0; await strikeAnim(strikes[i], i); await wait(.1); } await D.halve(0); D.cam(wide()); await wait(.35); await tw(.24, k => curtain = k); D.on = 0; D.ghosts = D.sky = null; document.body.classList.remove('duel'); S = null; bgc = null; crowd = null; V.clear(); Art.trim(120); UI.hud();
   };
   /* 세계 좌표 → 화면 좌표 */ D.toScr = (x, y) => view ? [view.px + (x - view.cx) * view.z, view.py + (y - view.cy) * view.z] : [W / 2, H / 2];
   D.tap = () => { D.fast = 1; };
   function pose(m) { const t = clock;
-    if (m.act === 'idle') { const f = (t * 3.1 + (m.ph || 0) * 8) % 8 | 0; return m.guard ? { act: 'idle', guard: 1, t: f * TAU / 24, f: f + 20 } : { act: 'idle', t: f * TAU / 24, f }; }
+    if (m.act === 'idle') { const f = (t * 3.1 + (m.ph || 0) * 8) % 8 | 0; return m.guard || m.wl ? { act: 'idle', guard: 1, t: f * TAU / 24, f: f + 20 } : { act: 'idle', t: f * TAU / 24, f }; }
     if (m.act === 'run' || m.act === 'charge') { const f = (t * 17 + (m.ph || 0) * 8) % 8 | 0; return { act: m.act, t: f * TAU / 96, f }; }
     if (m.act === 'atk') { let p = (t - m.t0) / (.42 * (m.slow || 1)); if (m.loop) p = ((p % 1) + 1) % 1; const f = clamp(p, 0, .99) * 14 | 0; return { act: 'atk', p: (f + .5) / 14, t: f * .03, f }; }
     if (m.act === 'cast') { const f = (t * 9 + (m.ph || 0) * 6) % 6 | 0; return { act: 'cast', p: .4 + Math.sin(f * TAU / 6) * .1, t: f * .075, f }; }

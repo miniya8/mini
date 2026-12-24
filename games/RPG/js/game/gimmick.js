@@ -73,7 +73,7 @@ const Gim = (() => {
     if (!en && !more && ['seize', 'collect', 'kills', 'escort'].includes(w.t) && !(S.gim || []).some(g => g.k === 'spawn')) r = 1;
     if (!r && S.lose && was(S.lose) && !al(S.lose)) return -1; if (!r && S.limit && B.turn > S.limit) return -1; return r;
   };
-  G_.why = () => { const S = B.S; if (S.limit && B.turn > S.limit) return `${S.limit}턴 안에 해내지 못했다`; if (S.win.t === 'base') return '거점이 무너졌다'; const id = S.win.id && ['protect', 'escort'].includes(S.win.t) ? S.win.id : S.lose; const h = B.units.find(u => u.id === G.me); if (h && h.hp > 0 && id) return `${josa(CH[id].n, '을', '를')} 지키지 못했다`; return `${CH[G.me].n}가 쓰러졌다`; };
+  G_.why = () => { const S = B.S; if (S.limit && B.turn > S.limit) return `${S.limit}턴 안에 해내지 못했다`; if (S.win.t === 'base') return '거점이 무너졌다'; const id = S.win.id && ['protect', 'escort'].includes(S.win.t) ? S.win.id : S.lose; const h = B.units.find(u => u.id === G.me); if (h && h.hp > 0 && id) return `${josa(CH[id].n, '을', '를')} 지키지 못했다`; return `${josa(CH[S.lead || G.me].n, '이', '가')} 쓰러졌다`; };
   /* 자동 전투와 적이 노리는 목표 칸 */
   G_.goals = u => { const o = B.obj || []; if (!u.side) { if (u.guest && B.S.win.t === 'escort' && u.id === B.S.win.id) return o; if (['seize', 'collect', 'gates'].includes(B.S.win.t)) return o.filter(q => !q.own); return []; } if (B.S.win.t === 'base') return o; if (B.S.win.t === 'seize') return o.filter(q => q.own); return []; };
 
