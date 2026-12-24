@@ -2456,3 +2456,10 @@ canvas.ha-king { opacity: 0; transition: opacity .3s; border-radius: 0; backgrou
 .board-wrap > .ctag b { display: block; font: 400 clamp(26px, 6.4vw, 44px)/1 var(--font-title); color: #ffe27a; text-shadow: 0 3px 0 #4a1602; } .board-wrap > .ctag.big b { color: #fff3e0; font-size: clamp(32px, 8vw, 56px); } .board-wrap > .ctag.big { background: linear-gradient(100deg, rgba(30,0,6,.94), rgba(200,16,30,.9) 70%, transparent); }
 .board-wrap > .bd-dim { position: absolute; inset: 0; background: radial-gradient(circle at 50% 54%, rgba(8,4,16,.22) 8%, rgba(8,4,16,.62) 42%, #06030e 86%); opacity: 0; pointer-events: none; transition: opacity .28s; will-change: opacity; }
 .board-wrap.cam3 > .bd-sky + .bd-lay { box-shadow: 0 0 0 2px rgba(255,214,130,.75), 0 0 0 7px rgba(40,24,14,.95), 0 26px 60px 6px rgba(0,0,0,.75); }
+
+/* v4.81 설정·도감: 배경 그림 위에 글자가 묻히던 것 → 대국 준비와 같은 짙은 판 위에 */
+#settingsBody, #dexBody { background: rgba(16,10,24,.93); border: 1px solid rgba(255,215,130,.28); border-radius: 18px; padding: 10px 14px 16px; box-shadow: 0 10px 34px rgba(0,0,0,.55); }
+#scr-settings .topbar, #scr-dex .topbar { background: rgba(16,10,24,.9); border-radius: 14px; } #scr-settings .set-tabs { top: -10px; }
+#dexBody .tabs button:not(.on) { color: #e8d6b8; } #dexBody .dex-card { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.1); } #dexBody .dex-card.new canvas { filter: grayscale(.25) brightness(.9); } #dexBody .dex-card small { color: #c9b89a; }
+/* 카드 설명이 두 줄에서 잘려 스킬 설명을 끝까지 못 읽던 것 */
+#customGrid .card small { -webkit-line-clamp: 6; word-break: keep-all; } .tower .tw-row small, .modal .help { word-break: keep-all; } .modal .help { padding-bottom: 8px; }

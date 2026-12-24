@@ -103,7 +103,8 @@ MJ.UnitFX = (function () {
   }
   const busy = (rd, glow) => { const S = states.get(rd); return !!(S && (S.fx.length > (glow ? 2 : 0) || (!glow && S.tr.length))); };   // glow: 번짐은 큰 결정타 때만
   function reset(rd) { const S = states.get(rd); if (S) { S.fx.length = 0; S.tr = []; } }
-  return { colOf, rise, tint, boxOf, load, depart, land, capture, check, follow, under, prepare, busy, reset, _add: add, _info: () => ({ atlas: !!atlas, tints: tints.size }) };
+  const forget = () => { while (tints.size > 16) tints.delete(tints.keys().next().value); };   // v4.81 스킨이 바뀌면 최근 16장만 남김
+  return { colOf, rise, tint, forget, boxOf, load, depart, land, capture, check, follow, under, prepare, busy, reset, _add: add, _info: () => ({ atlas: !!atlas, tints: tints.size }) };
 })();
 
 /* 장기판 둘레 소품: 입체로 계산해 둔 그림(env_props.webp, 30종)을 판 바깥 빈 곳에 '배경 그림을 만들 때 한 번만' 그려 넣음.
@@ -118,7 +119,7 @@ MJ.EnvProps = (function () {
     'heaven-palace': 'cloud lamp incense cloud crystal cloud lamp', 'moon-sakura': 'blossom lamp lantern blossom rock lotus bamboo', 'neon-dragon': 'holo fire stick holo crystal lamp holo', 'fire-dragon': 'fire lava lava fire chest lava fire', 'ocean-palace': 'coral crystal chest coral rock lotus coral',
     'fairy-forest': 'mush crystal pine mush lotus mush pine', 'dokkaebi-market': 'lamp jars drum lamp fire chest lamp', 'royal-court': 'lantern pine drum incense lamp rock pine', 'heaven-clouds': 'cloud cloud incense cloud crystal cloud lamp', 'dragon-sea': 'coral chest crystal coral lotus rock coral',
     'ink-scroll': 'ink bamboo pine books rock ink bamboo', 'lava-forge': 'lava fire gear lava chest fire lava', 'snow-glacier': 'snowpine rock crystal snowpine snowpine crystal snowpine', 'season-spring': 'blossom lamp lotus blossom mush rock bamboo', 'season-summer': 'lotus bamboo rock lotus pine lotus bamboo',
-    'season-autumn': 'maple lantern jars maple lamp rock maple', 'season-winter': 'snowpine lantern crystal snowpine lamp snowpine snowpine', circuit: 'holo gear stick holo crystal gear holo', 'sky-whale': 'cloud lamp pine cloud chest cloud pine', 'moon-base': 'dish rock crystal dish holo rock rock',
+    autumn: 'maple rock jars maple lantern rock maple', 'season-autumn': 'maple lantern jars maple lamp rock maple', 'season-winter': 'snowpine lantern crystal snowpine lamp snowpine snowpine', circuit: 'holo gear stick holo crystal gear holo', 'sky-whale': 'cloud lamp pine cloud chest cloud pine', 'moon-base': 'dish rock crystal dish holo rock rock',
     sketchbook: 'pencils cup books pencils ink pencils books', arcade: 'stick holo balls stick lamp cup stick', billiard: 'balls cup candle balls books cup lamp', fossil: 'ammon rock books ammon fire rock lantern',
   };
   const on = () => MJ.Store.get().settings.envProps !== false;

@@ -73,7 +73,12 @@ MJ.Tween = (function () {
       for (let i = 0; i < (an === 'move' || an === 'dance' ? A.n : A.n - 1); i++) { const a = MJ.PieceArt.frameOf(A, i), b = MJ.PieceArt.frameOf(A, (i + 1) % A.n); if (a !== b && !MJ.PieceArt.isTokenFrame(sp, an, a) && !MJ.PieceArt.isTokenFrame(sp, an, b)) ask(sp, A.row, a, b); }
     })));
   }
-  return { get, warm, _cache: cache, _info: () => ({ dead, left: Q.length, made: [...cache.values()].filter(Boolean).length, skip: [...cache.values()].filter(v => !v).length }) };
+  /* v4.81 이번 판에 안 나오는 시트의 중간 그림은 놓아 줌 */
+  function forget(keep) {
+    const out = k => !keep.has(k.slice(0, k.indexOf('~'))); for (let i = Q.length - 1; i >= 0; i--) if (out(Q[i].key)) Q.splice(i, 1);
+    [...cache.keys()].forEach(k => { if (!out(k)) return; const o = cache.get(k); cache.delete(k); if (o && o.im.close) setTimeout(() => o.im.close(), 300); });
+  }
+  return { get, warm, forget, _cache: cache, _info: () => ({ dead, left: Q.length, made: [...cache.values()].filter(Boolean).length, skip: [...cache.values()].filter(v => !v).length }) };
 })();
 
 MJ.Bloom = (function () {

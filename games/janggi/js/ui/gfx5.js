@@ -182,5 +182,7 @@ MJ.GFX5 = (function () {
   }
   const busy = rd => { const S = states.get(rd); return !!(S && (S.fx.length || S.bits.length || S.ch.length || (S.dis && S.dis.length))); };
   function reset(rd) { const S = states.get(rd); if (S) { S.fx.length = S.bits.length = S.ch.length = 0; S.dis = []; } }
-  return { load, ready, prepare, slash, ring, bolt, ground, crack, bit, impact, wet, elOf, charge, tail, wind, dissolve, over, under, busy, reset, _info: () => ({ atlas: !!atlas, tints: tints.size }) };
+  /* v4.81 스킨이 바뀌면 지난 판에 물들인 그림은 최근 16장만 남김 */
+  const forget = () => { while (tints.size > 16) tints.delete(tints.keys().next().value); };
+  return { load, ready, prepare, forget, slash, ring, bolt, ground, crack, bit, impact, wet, elOf, charge, tail, wind, dissolve, over, under, busy, reset, _info: () => ({ atlas: !!atlas, tints: tints.size }) };
 })();

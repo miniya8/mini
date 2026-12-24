@@ -92,7 +92,7 @@ MJ.Puzzle = (function () {
   function menuText() {
     const el = document.querySelector('[data-act="puzzle"] small'); if (!el || !MJ.PUZZLES) return;
     const D = daily(), P = rec(), n = Object.keys(P.solved).length;
-    el.textContent = `오늘의 문제 ${MJ.PUZZLES.indexOf(D.p) + 1}${P.solved[D.p.id] ? ' ✅' : ''} · 푼 문제 ${n}/${MJ.PUZZLES.length}`;
+    el.textContent = `오늘의 문제${P.solved[D.p.id] ? ' ✅' : ''} · ${n}/${MJ.PUZZLES.length}`;
   }
   document.addEventListener('DOMContentLoaded', () => setTimeout(menuText, 500));
   function start(id, demo) {

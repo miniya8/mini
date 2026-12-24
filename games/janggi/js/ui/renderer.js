@@ -854,6 +854,8 @@ MJ.Renderer = function (canvas, opt) {
     cine = null; lb = 0; sl = 0; flashA = 0; cutin = null; reset3();
   }
   this.flush = flush;
+  /* v4.81 새 판: 남은 연출을 뒷일 없이 버림 */
+  this.drop = () => { if (!scripts.length && !actors.length) return; scripts.length = actors.length = 0; hiddenIdx.clear(); cine = null; lb = sl = flashA = 0; cutin = null; reset3(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
   /* ---------- v4.11 시네마틱 전투 연출 도구 ----------

@@ -121,10 +121,23 @@ MJ.Assets = (function () {
     keep.forEach(p => img(p));
     pin(keep.concat([...extraPins]));
   }
+  /* v4.81 새 판을 시작할 때: 이번 판에 안 쓰는 큰 그림(기물 시트·왕 큰 그림·장기판)을 놓아 줌.
+     왕 큰 그림은 한 장이 20MB 라, 스킨을 바꿔 가며 여러 판 두면 폰 메모리가 가득 차 느려지거나 꺼지던 것 */
+  function settle(L, boards) {
+    if (!L) return null; const keep = new Set(sheetsOf(L).concat([...extraPins])), now = performance.now(), full = MJ.Dual && (MJ.Dual.uses(L, 'cho') || MJ.Dual.uses(L, 'han')) ? [L, MJ.Dual.full(L, true), MJ.Dual.full(L, false)] : [L];
+    full.forEach(q => ['cho', 'han'].forEach(s => { const h = MJ.kingHD && MJ.kingHD(MJ.Registry.get('king', (q.kings || {})[s]), s); if (h) { keep.add(h.sheet); keep.add(h.one); } }));
+    (boards || []).concat(L.board).forEach(id => { const B = MJ.Registry.get('board', id); if (B && B.image) keep.add(B.image); });
+    let n = 0; cache.forEach((e, p) => {
+      if (e.state !== 'ok' || keep.has(p) || now - e.used < 1500 || !/\/(pieces|kings|boards)\//.test(p)) return;
+      if (isSheet(p)) release(e); cache.delete(p); n++;   // 왕·장기판 그림은 화면에 남아 있을 수 있어 연결만 끊음 → 안 쓰이면 브라우저가 비움
+    });
+    [MJ.PieceArt, MJ.Tween].forEach(m => { if (m && m.forget) m.forget(keep); });
+    if (n) [MJ.GFX5, MJ.UnitFX].forEach(m => { if (m && m.forget) m.forget(); }); return n;
+  }
   // 대국 중 상대 꾸미기(멀티) 등 추가로 쥐고 있을 시트
   const extraPins = new Set();
   function pinExtra(paths) { extraPins.clear(); (paths || []).forEach(p => p && extraPins.add(p)); pinned = new Set([...pinned, ...extraPins]); }
 
   function debugInfo() { let n = 0, b = 0; cache.forEach((e, p) => { if (e.state === 'ok' && isSheet(p)) { n++; b += bytes(e); } }); return { sheets: n, mb: Math.round(b / 1e6), budget: BUDGET / 1e6 }; }
-  return { img, fill, status, forget, sheetsOf, onLoad, preloadLoadout, pinExtra, trim, debugInfo };
+  return { img, fill, status, forget, settle, sheetsOf, onLoad, preloadLoadout, pinExtra, trim, debugInfo };
 })();

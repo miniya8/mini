@@ -117,6 +117,7 @@ MJ.Game = (function () {
   function start(setup, opts) {
     const n = ++startN; if (setup.mode === 'online') { MJ.Preload.closeGate(); return begin(setup, opts); }
     let Ls = [], bd = []; try { prepare(); Ls = [gameLoadout(setup)]; bd = [(setup.tower && MJ.Tower && MJ.Tower.boardOf(setup.tower)) || nextBoard]; } catch (e) {}
+    if (MJ.UI.current() !== 'game') try { MJ.Assets.settle(Ls[0], bd); } catch (e) { console.warn('settle', e); }   // v4.81 지난 판 그림을 먼저 비우고 새 그림을 받음
     MJ.Preload.gate(Ls, bd, () => { if (n === startN) begin(setup, opts); });
   }
   /* 멀티 준비용: 진영이 아직 안 정해졌으니 두 경우 모두 + 내 화면에 나올 장기판 */
@@ -124,6 +125,7 @@ MJ.Game = (function () {
   function begin(setup, opts) {
     opts = opts || {};
     if (MJ.Hunsu) MJ.Hunsu.reset();
+    if (rd.drop) rd.drop();   // v4.81 지난 판의 움직임이 남아 있으면 지움
     MJ.Spectacle.stop(); MJ.SidePanel && MJ.SidePanel.reset(); MJ.Zodiac && MJ.Zodiac.reset(); MJ.SkinFX && MJ.SkinFX.reset(); MJ.ThemeFX && MJ.ThemeFX.reset(); MJ.SkillFX && MJ.SkillFX.reset();
     const forms = Object.keys(MJ.CONFIG.formations);
     const mySide = setup.mode === 'local' ? 'cho' : setup.mySide;
@@ -173,6 +175,7 @@ MJ.Game = (function () {
     MJ.AI.warm();   // v4.59 생각하는 일꾼 미리 준비
     refreshFx();
     MJ.Assets.pinExtra([]); MJ.Assets.preloadLoadout(st.loadout);
+    try { MJ.Assets.settle(st.loadout, [gameBoardId()]); } catch (e) { console.warn('settle', e); }   // v4.81 (재대결·멀티는 여기서 비움)
     { const LL = st.loadout || {}; const ids = [].concat(Object.values((LL.skins || {}).cho || {}), Object.values((LL.skins || {}).han || {})); MJ.Audio.warm(ids.concat(ids.map(MJ.Dual.altOf).filter(Boolean))); }
     Object.assign(rd.state, { dayT: 0, board: st.board, view: mySide, selected: -1, targets: [], lastMove: null, checkIdx: -1, loadout: st.loadout, skillTargets: null, over: false });
     const vsOn = settings().vsIntro !== false && !st.puzzle && !(opts.replay && opts.replay.length) && !!MJ.Scene;
@@ -544,7 +547,7 @@ MJ.Game = (function () {
   /* ---------- 수 두기 ---------- */
   function doMove(m, remote) {
     const piece = st.board[m.from];
-    const side = st.turn, voice = king(side).voice;
+    const side = st.turn, voice = king(side).voice, me0 = st;
     if (MJ.Hunsu) MJ.Hunsu.stop();
     const skinId = piece.t === 'K' ? null : ((lo().skins[side] || {})[piece.t] || null);
     MJ.Audio.spot(panOf(m.from));
@@ -599,7 +602,7 @@ MJ.Game = (function () {
         if (MJ.UnitFX) MJ.UnitFX.land(rd, m, piece, side, lo());
         if (MJ.ThemeFX && MJ.ThemeFX.land) MJ.ThemeFX.land(rd, m, piece, side, lo());   // v4.41 스킨별 도착 연출
       },
-      done: () => afterMove(side),
+      done: () => { if (st === me0) afterMove(side); },   // v4.81 움직이는 도중에 새 판을 시작하면 지난 판의 수가 새 판 차례를 넘겨 버리던 것
     });
     hud();
   }
@@ -1018,7 +1021,7 @@ MJ.Game = (function () {
         MJ.UI.modal({
           title: '무르기 요청', text: st.coop ? `${st.coop.friend}님이 우리 팀의 마지막 수를 무르자고 해요.` : `${st.nicks[MJ.other(st.mySide)]}님이 한 수 무르기를 요청했어요.`,
           buttons: [
-            { label: '허락', cls: 'primary', fn: () => { if (st.coop && (aiTurn() || st.over || (msg.ply != null && msg.ply !== st.ply))) { MJ.Net.send({ t: 'undo-no' }); return; } MJ.Net.send({ t: 'undo-ok' }); popPly(st.coop ? coopUndoN() : 1); } },
+            { label: '허락', cls: 'primary', fn: () => { if (st.over || (msg.ply != null && msg.ply !== st.ply) || (st.coop && aiTurn())) { MJ.Net.send({ t: 'undo-no' }); return; } MJ.Net.send({ t: 'undo-ok' }); popPly(st.coop ? coopUndoN() : 1); } },
             { label: '거절', fn: () => MJ.Net.send({ t: 'undo-no' }) },
           ],
         });

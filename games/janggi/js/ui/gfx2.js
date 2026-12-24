@@ -29,7 +29,7 @@ MJ.GFX2 = (function () {
   /* ---------- 1) 강 물결 ---------- */
   const RIVER = { 'fire-dragon': 'lava', 'lava-forge': 'lava', night: 'star', 'moon-base': 'star', 'heaven-palace': 'star', 'heaven-clouds': 'cloud', 'sky-whale': 'cloud',
     'cyber-holo': 'neon', 'neon-dragon': 'neon', circuit: 'neon', arcade: 'neon', 'snow-glacier': 'ice', 'season-winter': 'ice', 'ink-scroll': 'ink', sketchbook: 'ink',
-    sakura: 'petal', 'sakura-valley': 'petal', 'moon-sakura': 'petal', 'season-spring': 'petal', 'spring-garden': 'petal', 'fairy-forest': 'petal', 'season-autumn': 'leaf',
+    sakura: 'petal', 'sakura-valley': 'petal', 'moon-sakura': 'petal', 'season-spring': 'petal', 'spring-garden': 'petal', 'fairy-forest': 'petal', 'season-autumn': 'leaf', autumn: 'leaf',
     steampunk: 'mist', billiard: 'mist', fossil: 'mist', 'royal-court': 'mist', 'dokkaebi-market': 'lantern' };
   function band(rd) {
     const a = rd.cellXY(36), b = rd.cellXY(45), c = rd.cellXY(44);

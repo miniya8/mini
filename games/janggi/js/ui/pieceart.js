@@ -226,6 +226,8 @@ MJ.PieceArt = (function () {
   }
   const BIGMEM = (navigator.deviceMemory || 4) >= 8, BAKE_CAP = MJ.LITE ? (BIGMEM ? 220e6 : 60e6) : 320e6; let bakeB = 0;   // 메모리가 넉넉한 폰(폴드7 등)은 한 판에 쓰는 동작을 모두 쥐고 있음
   function drop(k0) { const o = baked.get(k0); if (!o) return; if (o.hd) hdN--; bakeB -= o.b; baked.delete(k0); }
+  /* v4.81 이번 판에 안 나오는 시트의 구운 칸은 놓아 줌 */
+  function forget(keep) { warmQ.length = 0; [...baked.keys()].forEach(k => { if (!keep.has(k.slice(0, k.indexOf('|')))) drop(k); }); [...boxes.keys()].forEach(k => { if (!keep.has(k)) boxes.delete(k); }); }
   function bakedFrame(sheet, sp, row, f, color, dS, bS, noWarm, hd) {
     dS = Math.round(dS * 2) / 2; bS = Math.round(bS); if (!dS && !bS) color = '';   // 외곽선·빛이 없으면 진영 색과 상관없음 → 두 진영이 한 장을 같이 씀
     const key = sp.sheet + '|' + row + '|' + f + '|' + color + '|' + dS + '|' + bS + (hd ? '|H' : '');
@@ -626,5 +628,5 @@ MJ.PieceArt = (function () {
     g.shadowBlur = 0;
   }
 
-  return { prebake, _pre: () => Object.assign({ n: baked.size, mb: Math.round(bakeB / 1e6) }, preInfo), frameOf, isTokenFrame, draw, portrait, shapePath, glyphOf, aura, badge, blit };
+  return { prebake, forget, _pre: () => Object.assign({ n: baked.size, mb: Math.round(bakeB / 1e6) }, preInfo), frameOf, isTokenFrame, draw, portrait, shapePath, glyphOf, aura, badge, blit };
 })();

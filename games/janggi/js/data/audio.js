@@ -337,7 +337,7 @@ MJ.ENV_SOUND = {
     'cyber-holo': ['city', 0.5], 'stone-dragon': ['cave', 0.8], 'spring-garden': ['garden', 0.2], steampunk: ['machine', 0.45], 'heaven-palace': ['wind', 0.7], 'moon-sakura': ['night', 0.3],
     'neon-dragon': ['city', 0.5], 'fire-dragon': ['lava', 0.5], 'ocean-palace': ['sea', 0.7, 520], 'fairy-forest': ['night', 0.35], 'dokkaebi-market': ['fire', 0.3], 'royal-court': ['garden', 0.4],
     'heaven-clouds': ['wind', 0.6], 'dragon-sea': ['sea', 0.7, 620], 'ink-scroll': ['water', 0.3], 'lava-forge': ['lava', 0.55], 'snow-glacier': ['snow', 0.5], 'season-spring': ['garden', 0.25],
-    'season-summer': ['water', 0.25], 'season-autumn': ['night', 0.3], 'season-winter': ['snow', 0.6], circuit: ['space', 0.45], 'sky-whale': ['wind', 0.45], 'moon-base': ['space', 0.75],
+    'season-summer': ['water', 0.25], autumn: ['water', 0.3], 'season-autumn': ['night', 0.3], 'season-winter': ['snow', 0.6], circuit: ['space', 0.45], 'sky-whale': ['wind', 0.45], 'moon-base': ['space', 0.75],
     sketchbook: ['breeze', 0.2], arcade: ['city', 0.35, 1400], billiard: ['fire', 0.35], fossil: ['desert', 0.4],
   },
   theme: { id: 'theme', name: '메뉴 음악 — 달빛 장기판', src: 'assets/audio/sfx/theme_menu.mp3' },
@@ -416,7 +416,7 @@ MJ.register('sfx', (G => [
 /* v4.57 장기판마다 울리는 공간: room 나무 방 · open 야외 · hall 궁궐·신전 · cave 동굴 · metal 기계실·도시 · deep 물속 · void 우주 */
 MJ.ENV_SOUND.space = {
   wood: 'room', 'dragon-wood': 'room', sketchbook: 'room', arcade: 'room', billiard: 'room', 'ink-scroll': 'room', ocean: 'open', night: 'open', sakura: 'open', 'sakura-valley': 'open', 'spring-garden': 'open',
-  'moon-sakura': 'open', 'fairy-forest': 'open', 'dokkaebi-market': 'open', 'season-spring': 'open', 'season-summer': 'open', 'season-autumn': 'open', 'season-winter': 'open', fossil: 'open', 'snow-glacier': 'open', 'sky-whale': 'open',
+  'moon-sakura': 'open', 'fairy-forest': 'open', 'dokkaebi-market': 'open', 'season-spring': 'open', 'season-summer': 'open', 'season-autumn': 'open', autumn: 'open', 'season-winter': 'open', fossil: 'open', 'snow-glacier': 'open', 'sky-whale': 'open',
   'royal-court': 'hall', 'heaven-palace': 'hall', 'heaven-clouds': 'hall', 'stone-dragon': 'cave', 'fire-dragon': 'cave', 'lava-forge': 'cave', 'cyber-holo': 'metal', 'neon-dragon': 'metal', steampunk: 'metal', circuit: 'metal',
   'ocean-palace': 'deep', 'dragon-sea': 'deep', 'moon-base': 'void',
 };

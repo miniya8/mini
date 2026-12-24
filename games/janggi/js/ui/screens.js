@@ -131,7 +131,12 @@ MJ.UI = (function () {
     if (B.deco && B.deco[0]) { g.font = `${w * 0.3}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(B.deco[0], w * 0.75, h * 0.75); }
   }
   /* 카드 썸네일은 한 번 그린 걸 작게 보관 → 시트를 메모리에서 놓아도 다시 안 불러옴 (꾸미기 화면 버벅임·메모리 폭증 방지) */
-  const thumbMemo = new Map();
+  const thumbMemo = new Map(), cardPics = new Map(), PieceTemp = (g, c, piece, skin) => MJ.PieceArt.draw(g, c.width / 2, c.height / 2, c.width * 0.38, piece, { skin, aura: false, noSprite: true });
+  function cardPic(id) {   // 없는 스킨(그림을 아직 안 만든 새 스킨)은 null → 예전처럼 시트에서 그림
+    const p = `assets/images/thumbs/${id}.webp`; if (!(MJ.FILELIST || {})[p]) return null; let T = cardPics.get(id); if (T) return T.bad ? null : T;
+    T = { im: new Image(), ok: false, bad: false, want: [] }; cardPics.set(id, T); const end = () => { const w = T.want; T.want = []; w.forEach(q => { try { q[1](); } catch (e) { console.warn('thumb', e); } }); };
+    T.im.onload = () => { T.ok = true; end(); }; T.im.onerror = () => { T.bad = true; end(); }; MJ.Preload.src(T.im, p); return T;
+  }
   function thumbPiece(c, piece, skin, king, anim) {
     const g = c.getContext('2d');
     const sp = skin && skin.sprite ? MJ.spriteFor(skin.sprite, piece.s, piece.t) : null;
@@ -143,6 +148,12 @@ MJ.UI = (function () {
       const m = document.createElement('canvas'); m.width = c.width; m.height = c.height; m.getContext('2d').drawImage(c, 0, 0);
       thumbMemo.set(tk, m); if (thumbMemo.size > 220) thumbMemo.delete(thumbMemo.keys().next().value);
     };
+    /* v4.81 스킨마다 미리 만들어 둔 카드 그림(assets/images/thumbs, tools/thumbs_v481.py) → 큰 시트(한 장 10~19MB)를 안 풀고 바로 나옴 */
+    if (sp && !anim && !king) {
+      const T = cardPic(skin.id);
+      if (T && T.ok) { const q = T.im.naturalWidth / 7; g.imageSmoothingQuality = 'high'; g.drawImage(T.im, 'KRCHEAP'.indexOf(piece.t) * q, piece.s === 'han' ? q : 0, q, q, 0, 0, c.width, c.height); done(); return; }
+      if (T && !(MJ.Assets.status(sp.sheet) === 'ok')) { PieceTemp(g, c, piece, skin); if (!T.want.some(w => w[0] === c)) T.want.push([c, () => { if (!c._live || !c._live.last) thumbPiece(c, piece, skin); }]); return; }
+    }
     // v4.47 휴대폰: 스킨 카드 그림을 기기에 저장해 두고 다시 씀 → 고르기 창을 열 때마다 스킨마다 큰 시트(수십 MB)를 풀지 않음
     const pk = tk && sp && MJ.LITE ? 'mjthumb|' + MJ.CONFIG.version + '|' + tk : null;
     if (pk && !thumbMemo.has(tk)) {
@@ -883,7 +894,7 @@ MJ.UI = (function () {
       sw('🏮 첫 화면·메뉴 전용 음악', 'menuMusic', '', () => { MJ.Audio.stopBgm(); if (S.bgmOn) MJ.Audio.playBgm(); });
       sw('🥁 국악 전투 음악', 'moodMusic', '장군·외통 직전 북 장단, 승리 가락', v => { if (!v && MJ.Mood) MJ.Mood.music('normal'); });
       const n = MJ.Audio.tracks().length, cur = MJ.Audio.current();
-      put(el('div', 'hint-line', `인식된 곡 ${n}개 · 폴더: ${MJ.AUDIO_CONFIG.bgmAuto.folder} (bgm1.mp3, bgm2.mp3 …)` + (cur ? `<br>지금 재생: ${cur.name}` : '')));
+      put(el('div', 'hint-line', `배경음 ${n}곡을 섞어서 틀어요` + (cur ? `<br>지금 재생: ${cur.name}` : '')));
       if (n) { const nx = el('button', 'btn small', '⏭ 다음 곡'); nx.onclick = () => { MJ.Audio.unlock(); MJ.Audio.next(); setTimeout(renderSettings, 300); }; put(nx); }
       sec('효과음');
       row('🔊 효과음', toggle(S.sfxOn, v => { S.sfxOn = v; MJ.Store.save(); }));

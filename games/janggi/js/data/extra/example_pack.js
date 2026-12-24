@@ -9,10 +9,10 @@
 /* 새 장기판 — 기존 무늬(texture)를 재활용하고 색만 바꿈 */
 MJ.register('board', {
   id: 'autumn', name: '단풍 계곡', desc: '붉게 물든 가을 산',
-  texture: 'grass',
-  colors: { bg: ['#f2a65a', '#b5482a'], plate: 'rgba(255,240,220,0.15)', line: '#3a1608', palace: '#fff1c2', mark: '#3a1608' },
-  deco: ['🍁', '🍂', '🌰', '🦊'], particles: { type: 'leaf', count: 26, color: '#ff8a3d' },
-  image: 'assets/images/boards/autumn.png',
+  texture: 'sand',
+  colors: { bg: ['#eccb98', '#c89058'], plate: 'rgba(0,0,0,0)', line: '#3a1608', palace: '#3a1608', mark: '#3a1608' },
+  deco: [], particles: { type: 'maple', count: 22, color: '#e8552a' },
+  image: 'assets/images/boards/autumn.webp',   // v4.81 실제 사진 (tools/board_autumn_v481.py)
 });
 
 /* 새 기물 스킨 예시 (주석을 풀면 꾸미기에 추가됨)
