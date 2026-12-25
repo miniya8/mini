@@ -642,6 +642,9 @@
     .t-day .welcome, .t-dusk .welcome { text-shadow: 0 1px 3px #12032e, 0 0 10px #12032e, 0 0 18px #12032e; }
     @media (max-width: 699px) { .snow .board { margin-top: 34px; padding-top: 34px; } }
 
+    /* 놀이마당 (자세한 모양은 assets/hub/yard.css) */
+    .train { height: 128px; margin: 0 calc(50% - 50vw) -6px; } .yard { min-height: 420px; }
+
     /* ===== 핸드폰 최적화 ===== */
     a, button, input, textarea { touch-action: manipulation; }
     .rest, .rest *, .rest::before, .rest::after, .rest *::before, .rest *::after { animation-play-state: paused !important; } /* 화면 밖의 움직임은 멈춰서 배터리 절약 */
@@ -712,6 +715,7 @@
     </div>
     <h1 class="title" aria-label="세미니의 페스티벌"><img data-a="sign0" alt=""><img class="sign-b" data-a="sign1" alt=""></h1>
     <div id="fount" aria-hidden="true"></div>
+    <div class="drone" id="drone" hidden aria-hidden="true"><canvas></canvas><span></span></div>
     <div class="folk" id="folk"></div>
     <div class="hero-bottom">
       <p class="welcome" id="welcome">원하는 게임을 골라 축제를 즐겨보세요!</p>
@@ -736,6 +740,9 @@
         <span><img data-a="slot" alt="">고민될 땐 <b>오늘의 럭키픽</b> 버튼을 눌러보세요</span>
       </div>
     </div>
+
+    <!-- 축제 열차 : 접속한 친구들이 타고 지나감 (assets/hub/yard.js) -->
+    <div class="train" id="train"></div>
 
     <!-- 입장권: 닉네임 + 오늘의 행운 -->
     <section class="pass">
@@ -767,6 +774,9 @@
       <button type="button" id="plaza-all">모두에게 한판 신청</button>
       <button type="button" id="plaza-invite">친구 초대하기</button>
     </section>
+
+    <!-- 놀이마당 : 미니게임, 드론 글자, 간식 쏘기, 숨은 별 (assets/hub/yard.js) -->
+    <section class="yard" id="yard" aria-label="놀이마당"></section>
 
     <!-- 메뉴 간판 -->
     <section class="board lit">
@@ -901,6 +911,8 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <!-- 게임에 들어갈 때 닫히는 커튼 -->
   <div id="wipe" aria-hidden="true"><i class="l"></i><i class="r"></i><div class="plate-sign"><img id="wipe-img" alt=""><b id="wipe-name"></b><span>곧 시작해요</span></div></div>
+  <!-- 미니게임 화면 -->
+  <div id="play" hidden></div>
   <!-- 선물 여는 장면 -->
   <div id="unbox" hidden><div class="ub-rays"></div><div class="ub-got"></div><div class="ub-box"><img data-src="gift-body.webp" alt=""><i></i><img class="lid" data-src="gift-lid.webp" alt=""></div><div class="ub-flash"></div><p>톡 누르면 바로 열려요</p></div>
 
@@ -964,7 +976,7 @@
       const viewH = (() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none'; document.body.appendChild(d); return () => Math.max(innerHeight, d.offsetHeight); })();
       const onResize = f => { let w = innerWidth, h = innerHeight; window.addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 170) return; w = innerWidth; h = innerHeight; f(); }); };
       /* 화면 밖으로 나간 부분의 움직임 멈추기 */
-      if (window.IntersectionObserver) { const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('rest', !e.isIntersecting)), { rootMargin: '120px' }); $$('.hero, .ticker, .gift, .plaza, .board, #guest, footer, .game-item').forEach(n => io.observe(n)); }
+      if (window.IntersectionObserver) { const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('rest', !e.isIntersecting)), { rootMargin: '120px' }); $$('.hero, .ticker, .train, .yard, .gift, .plaza, .board, #guest, footer, .game-item').forEach(n => io.observe(n)); }
       window.goTo = sel => { const t = $(sel); if (t) t.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); };
 
       /* 메인 영상 (재생이 막힌 기기에서는 정지 화면이 그대로 보임). 핸드폰은 화면에 보이는 가운데만 잘라 만든 작은 영상을 씀 */
@@ -1059,6 +1071,11 @@
           tick() { if (ok()) tone(1250, ctx.currentTime, .05, .10, 'triangle'); },
           bell() { if (ok()) chime(1568, ctx.currentTime, .09); },
           gate() { if (!on) return; start(); setTimeout(() => { if (!ok()) return; const t = ctx.currentTime; hiss(t, 1.3, .12, 300, 2600, 'bandpass'); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => chime(f, t + .25 + i * .09, .1)); }, 60); },
+          pop() { if (!ok()) return; const t = ctx.currentTime; hiss(t, .09, .22, 5200, 900); tone(rand(620, 900), t, .09, .12, 'triangle'); },
+          bad() { if (!ok()) return; const t = ctx.currentTime; tone(150, t, .3, .2, 'sawtooth'); tone(98, t + .1, .35, .2, 'sawtooth'); },
+          coin() { if (!ok()) return; const t = ctx.currentTime; tone(988, t, .09, .1, 'square'); tone(1319, t + .08, .3, .1, 'square'); },
+          whistle() { if (!ok()) return; const t = ctx.currentTime; [[0, .22], [.32, .7]].forEach(([a, d]) => { [622, 740, 932].forEach(f => tone(f, t + a, d, .07, 'triangle')); hiss(t + a, d, .05, 2600, 1800, 'bandpass'); }); },
+          swoosh() { if (ok()) hiss(ctx.currentTime, .9, .08, 400, 3200, 'bandpass'); },
           drum(k) { if (!ok()) return; const t = ctx.currentTime; tone(k ? 92 : 130, t, .28, .3); hiss(t, .12, .14, 1800, 200); tone(k ? 880 : 1320, t, .12, .08, 'triangle'); },
           gong() { if (!ok()) return; const t = ctx.currentTime; [[98, .3, 6], [147, .15, 5], [233, .12, 4], [311, .07, 3], [466, .04, 2]].forEach(([f, v, d]) => tone(f, t, d, v)); hiss(t, .25, .2, 1400, 120); },
           win() { if (ok()) [784, 988, 1175, 1568, 1976].forEach((f, i) => chime(f, ctx.currentTime + i * .1, .11)); },
@@ -1598,7 +1615,7 @@
         return { open, close, get shown() { return !box.hidden; } };
       })();
       /* 입장이 끝나고 다른 창이 없을 때 실행 */
-      const whenFree = f => { (function t() { if (document.hidden || document.body.classList.contains('at-gate') || document.body.classList.contains('arrive') || SHEET.shown || !$('#ny').hidden) setTimeout(t, 600); else f(); })(); };
+      const whenFree = f => { (function t() { if (document.hidden || document.body.classList.contains('at-gate') || document.body.classList.contains('arrive') || SHEET.shown || !$('#ny').hidden || !$('#play').hidden) setTimeout(t, 600); else f(); })(); };
 
       /* ============ 12. 친구 광장 ============ */
       (function plaza() {
@@ -1766,12 +1783,24 @@
           const [it, fresh] = got[i], [k, name, rare] = it, c = el('div', 'prize-card'), b = el('div', 'big'); b.append(art(it, 'got')); c.append(b, el('b', rare ? 'rare-t' : '', `${rare ? '희귀! ' : ''}${name} 스티커`), el('small', '', fresh ? '새로운 스티커예요!' : `벌써 ${G.have[k]}장째예요`));
           if (i < got.length - 1) { const m = el('button', 'hello-go', '하나 더 열기'); m.type = 'button'; m.onclick = () => { SND.win(); FX.confetti(60); show(got, i + 1); }; c.append(m); }
           else { if (got.fresh && got.fresh.length && FRIENDS) { const u = el('button', 'unlock', `새 꾸미기를 받았어요 : ${got.fresh.map(a => a.name).join(', ')}`); u.type = 'button'; u.onclick = () => window.dressUp(); c.append(u); } c.append(el('q', '', xmasDay ? '메리 크리스마스! 올해도 함께 놀아줘서 고마워요.' : pick(LINE))); const t = pick($$('.game-item')), a = $('a.ticket', t), l = el('a', '', `오늘은 ${$('.t-title', t).textContent.trim()} 어때요?`); l.href = a.getAttribute('href'); l.onclick = () => { store.set('semini_hub_recent', l.getAttribute('href')); if (FRIENDS && l.href.includes('pinball')) FRIENDS.leaveFor('pinball'); }; c.append(l); if (own() === S.length) c.append(el('small', '', '스티커를 모두 모았어요. 정말 대단해요!')); }
-          SHEET.open(xmasDay ? '크리스마스 선물이에요!' : '오늘의 선물이에요!', [c]);
+          SHEET.open(got.title || (xmasDay ? '크리스마스 선물이에요!' : '오늘의 선물이에요!'), [c]);
         }
+        // 놀이마당에서 스티커를 받을 때 : key 가 없으면 아무거나
+        window.hubPrize = (key, title) => {
+          const had = DRESS.filter(a => a.ok()).map(a => a.id), left = COMMON.filter(([k]) => !G.have[k]), it = S.find(x => x[0] === key) || pick(left.length && Math.random() < .7 ? left : Math.random() < .12 ? RARE : COMMON), got = [[it, !G.have[it[0]]]];
+          G.have[it[0]] = (G.have[it[0]] || 0) + 1; store.set('semini_hub_gift', JSON.stringify(G)); got.fresh = DRESS.filter(a => a.ok() && !had.includes(a.id)); got.title = title; render(); SND.win(); FX.confetti(120); show(got, 0);
+        };
         function book() { const g = el('div', 'book'); S.forEach(it => { const has = G.have[it[0]], d = el('div', (has ? '' : 'no') + (it[2] ? ' rare' : '')); d.append(has ? art(it) : art([it[0], ''])); d.append(document.createTextNode(has ? it[1] : it[2] ? '희귀' : '???')); g.append(d); }); SHEET.open(`스티커 모음 ${own()}/${S.length}`, [g]); }
         $('#gift-open').onclick = $('#gift-box').onclick = open; $('#gift-book').onclick = book; render();
         document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); }); // 밤 12시가 지나면 다시 열 수 있게
       })();
+
+      /* ============ 15. 놀이마당, 축제 열차, 드론 쇼 ============ 입구가 다 보인 뒤에 따로 불러옴 (파일이 없으면 그 부분만 숨김) */
+      window.HUBKIT = { $, $$, HUB, SND, FX, SHEET, FRIENDS, store, rand, pick, COLORS, showToast, whenFree, reduceMotion, heroVideo };
+      whenInside(() => {
+        const l = document.createElement('link'), j = document.createElement('script'), gone = () => ['#train', '#yard'].forEach(k => { $(k).style.display = 'none'; });
+        l.rel = 'stylesheet'; l.href = HUB + 'yard.css'; l.onload = () => document.body.append(j); l.onerror = j.onerror = gone; j.src = HUB + 'yard.js'; document.head.append(l);
+      });
 
       /* ============ 시작 ============ */
       function markRecent() { // 마지막으로 놀았던 부스 표시

@@ -78,7 +78,17 @@
   const emit = () => { clearTimeout(emitT); emitT = setTimeout(() => subs.forEach(f => f()), 60); };
   const pub = (k, o, retain) => { const s = JSON.stringify(o); clients.forEach(c => { if (c.connected) c.publish(T + k, s, { qos: retain ? 1 : 0, retain: !!retain }); }); };
   const beat = () => pub('p/' + pid, { p: pid, s: SID, n: me.n, c: me.c, d: me.d, g: here, r: room, v: document.hidden ? 0 : 1 });
-  const profile = away => { if (ls.get('semini_hub_char') || ls.get('jg_nick_is_custom') === 'true') pub('f/' + pid, { p: pid, n: me.n, c: me.c, d: me.d, t: Date.now(), ...away }, true); };
+  const profile = away => { if (ls.get('semini_hub_char') || ls.get('jg_nick_is_custom') === 'true') pub('f/' + pid, { p: pid, n: me.n, c: me.c, d: me.d, t: Date.now(), ...score(), ...away }, true); };
+  /* 놀이마당 오늘 기록 : [친구 두더지, 풍선 팡팡]. 내 정보에 함께 실어 보냄 */
+  const day = () => { const d = new Date(); return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  function score() { try { const o = JSON.parse(ls.get('semini_hub_score')); return o && o.bd === day() ? { bd: o.bd, b: o.b } : {}; } catch (e) { return {}; } }
+  const okScore = b => Array.isArray(b) ? [0, 1].map(i => Math.max(0, Math.min(999, Math.floor(Number(b[i]) || 0)))) : [0, 0];
+  function setScore(i, v) { const o = score().b || [0, 0], best = v > o[i]; if (best) { o[i] = v; ls.set('semini_hub_score', JSON.stringify({ bd: day(), b: o })); profile(); emit(); } return best; }
+  function scores(i) { // 오늘 기록을 높은 순서로
+    const m = {}, put = (n, c, d, b, mine) => { if (b[i] > 0 && (!m[n] || m[n].v < b[i])) m[n] = { n, c, d, v: b[i], mine }; };
+    Object.values(known).forEach(k => { if (k.bd === day() && k.n !== me.n) put(k.n, k.c, k.d, okScore(k.b)); }); put(me.n, me.c, me.d, okScore(score().b), true);
+    return Object.values(m).sort((a, b) => b.v - a.v);
+  }
   const online = () => clients.some(c => c.connected);
   let bootAt = 0, failed = false;
   const state = () => online() ? 'on' : failed || (bootAt && Date.now() - bootAt > 14000) ? 'off' : 'wait';
@@ -100,7 +110,7 @@
   }
   function onProfile(o) {
     const n = txt(o.n, 14); if (!n || o.p === pid || typeof o.t !== 'number' || o.t > Date.now() + 864e5) return;
-    if (!known[o.p] || known[o.p].t < o.t || known[o.p].n !== n) { known[o.p] = { n, c: okChar(o.c), d: decoStr(o.d), t: o.t, u: Math.min(Number(o.u) || 0, o.t + 12e5) }; ls.set('semini_hub_friends', JSON.stringify(Object.fromEntries(Object.entries(known).sort((a, b) => b[1].t - a[1].t).slice(0, 40)))); emit(); }
+    if (!known[o.p] || known[o.p].t < o.t || known[o.p].n !== n) { known[o.p] = { n, c: okChar(o.c), d: decoStr(o.d), bd: Number(o.bd) || 0, b: okScore(o.b), t: o.t, u: Math.min(Number(o.u) || 0, o.t + 12e5) }; ls.set('semini_hub_friends', JSON.stringify(Object.fromEntries(Object.entries(known).sort((a, b) => b[1].t - a[1].t).slice(0, 40)))); emit(); }
   }
   setInterval(() => {
     const now = Date.now(); let ch = false;
@@ -232,6 +242,8 @@
         else if (k === 'c') { if (once('c' + o.i)) onCall(o); } else if (k === 'a') { if (once('a' + o.i + o.p)) onAnswer(o); } else if (k === 'o') onOpen(o);
         else if (k === 'k') { if (part[1] === pid) onPoke(o, () => c.publish(topic, '', { qos: 1, retain: true })); }
         else if (k === 'e') { if (o.p !== pid && once('e' + o.i) && SAY[o.k]) { const n = txt(o.n, 14); if (n) said(n, SAY[o.k]); } }
+        else if (k === 'w') { if (o.p !== pid && once('w' + o.i) && API.onsky) { const n = txt(o.n, 14), w = txt(o.w, 10); if (n && w) API.onsky(n, w); } }
+        else if (k === 's') { if (o.p !== pid && once('s' + o.i) && API.onsnack) { const n = txt(o.n, 14); if (n) API.onsnack(n, Math.floor(Number(o.k)) || 0); } }
         else if (k === 'x') { if (o.p !== pid && once('x' + o.i)) API.oncheer && API.oncheer(o); }
       });
       hooks.forEach(f => f(c));
@@ -244,6 +256,8 @@
   }
   const API = window.SeminiFriends = {
     GAMES, CHARS, SAY, SITE, DECO, SEASON, me, pic, figure, deco, decoStr, list, call, online, state, retry, say, poke, alertBox, says, onsay: null, onpoke: null, gameUrl, go, banner,
+    setScore, scores, onsky: null, onsnack: null,
+    sky(w) { pub('w', { i: rid(), p: pid, n: me.n, w: txt(w, 10) }); }, snack(k) { pub('s', { i: rid(), p: pid, n: me.n, k }); },
     on(f) { subs.push(f); }, hook(f) { hooks.push(f); clients.forEach(f); },
     update() { readMe(); beat(); profile(); emit(); },
     leaveFor(g) { stay = 1; pub('p/' + pid, { p: pid, s: SID, n: me.n, c: me.c, d: me.d, g, v: 1, stay: 1200 }); profile({ u: Date.now() + 12e5 }); }, // 다른 사이트로 가는 게임(핀볼)은 20분 동안 하는 중으로 표시
