@@ -17,7 +17,7 @@ stage({ id: 'h3', n: 3, t: '메타세쿼이아의 합주', place: '장태산 휴
   post: ['juyu:smile|졌네. 이토록 즐거운 패배라니. 나는 주유, 자는 공근일세.', 'me|공짜로 이런 연주를 들어도 되나 싶네요.', 'juyu|그대는 앞에 나서지 않으면서 싸움의 박자를 쥐고 있더군. 지휘자의 재목이야.'], next: 'hc3' });
 choice('hc3', { bg: 'forest', q: '주유가 푸른 돌을 내민다. “이 돌이 밤마다 노래를 한다네. 자네는 들리는가?” 귀를 대자 아주 멀리서 무언가 다가오는 북소리가 들렸다.', who: 'juyu', opts: [
   { t: '돌을 받아 소리를 분석한다', d: '균열석. 다가오는 것의 정체를 알아야 한다', set: g => { g.shard++; }, say: ['me|이건 북소리가 아니라… 군대의 발소리야. 엄청나게 많은.'], next: 'h4' },
-  { t: '돌 대신 악보를 받는다', d: '모든 동료의 능력 포인트 +4', set: g => { for (const i in g.chars) g.chars[i].pt += 4; }, say: ['juyu:smile|하하, 역시 음악을 고르는군.'], next: 'h4' }] });
+  { t: '돌 대신 악보를 받는다', d: '모든 동료의 수련치 +4', set: g => { for (const i in g.chars) g.chars[i].pt += 4; }, say: ['juyu:smile|하하, 역시 음악을 고르는군.'], next: 'h4' }] });
 stage({ id: 'h4', n: 4, t: '꿀물 황제와 천 원짜리 김밥', place: '수통골', pt: ['dj', '수통골'], th: 'dry', wx: 'sun', bg: 'cliff', lv: 7, fac: 'qun', max: 8, sp: [8, 14], map: '17x16 rv8 M0,0,5,9 M12,0,5,9 wv6:9-15 wh9:6-10 F5,3,2,5 F10,3,2,5 Q5,0,7,4,s Lthrone,8,1 V3,12 H14,12 F11,11,3,2 Z1,10,4,2', en: ['F7,8a F9,8a P7,5 P9,5 B6,3 B10,3 C10,10a C5,11a M7,2 H9,2 D8,4', ['wonsul', 2, 8, 2, 'd']], win: { t: 'boss', id: 'wonsul' }, gold: 2200, items: { feast: 1, a2: 1, r4: 1, scroll: 1 }, guest: [['gamnyeong', 1, 6, 14], ['juyu', 1, 10, 14]],
   plan: { q: '수통골 황제의 금빛 천막 앞', o: [{ t: '꿀 배달로 위장한다', d: '적 다섯이 첫 턴에 멈춘다', go: PLAN.sleep(5) }, { t: '체불된 병사 월급 명세를 뿌린다', d: '모든 적의 병사 2명이 떠난다', go: PLAN.weaken(2) }] },
   pre: ['wonsul:smug|짐이 곧 황제다! 꿀물을 가져와라! 금잔에!', 'me|저 금잔 하나면 병사 밥이 백 끼야. 근데 병사들은 사흘째 굶었대. 단톡방에 다 떴어.', 'wonsul:angry|천한 것이 감히 짐의 씀씀이를 논하느냐!', 'me:angry|아낄 줄 모르는 사람은 지킬 줄도 모르더라.'],

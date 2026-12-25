@@ -24,7 +24,7 @@ const Season = (() => {
   { const p0 = phaseStart; phaseStart = async side => { await p0(side); if (B && Z.k() === 'spring') for (const u of B.units) if (u.side === side && u.hp > 0) u.mp = Math.min(u.mmp, u.mp + 1); }; const g0 = goldMul; goldMul = lv => g0(lv) * (G && Z.k() === 'autumn' ? 1.1 : 1); }
   /* 계절이 바뀌면 본진에서 한 번 알리고, 작은 잔치를 연다 */
   const FEST = {
-    spring: ['꽃놀이', '돗자리를 깔고 도시락을 편다', ['꽃잎을 맞으며 함께 먹는다', '모두의 인연 +0.4', g => bondAll(g, .4)], ['꽃잎 띄운 술을 담근다', '매실주 3', g => { g.use.wine = (g.use.wine || 0) + 3; }]], summer: ['냇가 천렵', '바지를 걷고 갑천에 들어간다', ['매운탕을 끓인다', '황제의 만찬 1', g => { g.use.feast = (g.use.feast || 0) + 1; }], ['물놀이로 더위를 잊는다', '모두의 능력 포인트 +1', g => ptAll(g, 1)]],
+    spring: ['꽃놀이', '돗자리를 깔고 도시락을 편다', ['꽃잎을 맞으며 함께 먹는다', '모두의 인연 +0.4', g => bondAll(g, .4)], ['꽃잎 띄운 술을 담근다', '매실주 3', g => { g.use.wine = (g.use.wine || 0) + 3; }]], summer: ['냇가 천렵', '바지를 걷고 갑천에 들어간다', ['매운탕을 끓인다', '황제의 만찬 1', g => { g.use.feast = (g.use.feast || 0) + 1; }], ['물놀이로 더위를 잊는다', '모두의 수련치 +1', g => ptAll(g, 1)]],
     autumn: ['추수 잔치', '볏단 사이로 북소리가 돈다', ['일손을 돕고 품삯을 받는다', '금', g => { g.gold += 300 + chapLv() * 60; }], ['말들에게 새 당근을 먹인다', '당근 6', g => { g.carrot = (g.carrot || 0) + 6; }]], winter: ['연탄 나르기', '언덕길에 사람들이 한 줄로 선다', ['끝까지 함께 나른다', '의 +1, 인연 +0.2', g => { eu(g); bondAll(g, .2); }], ['군고구마를 굽는다', '만두 4, 산삼 1', g => { g.use.bun = (g.use.bun || 0) + 4; g.use.ginseng = (g.use.ginseng || 0) + 1; }]]
   };
   Z.due = () => G && townOpen() && !(G.seas || []).includes(Z.k() + G.round);

@@ -13,3 +13,8 @@
 /* 의뢰 게시판: 뜻밖의 사정과 이어지는 의뢰(js/story/37-errands.js) */
 .qtw{display:flex!important;flex-wrap:wrap;align-items:center;gap:2px 5px;margin-top:4px;color:#ffc6a8!important}.qtw b{color:#ff9f6e}.qtw .ic{width:15px;height:15px;color:#ff9f6e}.qtw.gd{color:#c4f2cf!important}.qtw.gd b,.qtw.gd .ic{color:#7fe08f}
 .tagk.chn{background:linear-gradient(90deg,#8a4ad8,#c86ab0)}.chm{font:700 12.5px/18px "Noto Sans KR",sans-serif;color:#d8b0ff}
+/* 시장의 최적 장착, 수련 */
+.eqb{display:flex;align-items:center;gap:11px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--ink2);border:1px solid var(--ln)}.eqb.on{border-color:#7fe08f88;background:linear-gradient(100deg,#1f4a34,var(--ink2) 75%)}.eqb>.ic{width:26px;height:26px;flex:none;color:#7fe08f}.eqb p{flex:1;margin:0;font-size:13.5px;line-height:1.45;color:#d5dcea}.eqb p b{color:#fff}.eqb .btn{flex:none;width:auto}
+@media(max-width:560px){.eqb{flex-wrap:wrap}.eqb .btn{width:100%}}
+.eqd{display:grid;gap:8px;max-height:46vh;overflow:auto;margin:10px 0;text-align:left}.eqd>div{display:flex;gap:10px;align-items:center;padding:7px 9px;border-radius:12px;background:#ffffff0c}.eqd canvas{width:46px;height:46px;flex:none;border-radius:10px;background:#0004}.eqd p{margin:0;min-width:0}.eqd small{display:block;font-size:12.5px;line-height:1.45}
+.nrec{display:block;color:#98a2b8}.trn{margin:6px 0 0;line-height:1.5}.trn>b{color:#7dff9a}.trn small{display:block;margin-top:3px;font-size:13px;color:#b3bdd2}

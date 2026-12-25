@@ -28,7 +28,7 @@ const Vendors = (() => {
   const S = s => { const d = townDay(); return d.vd = d.vd || { n: Object.fromEntries(s.L.map((k, i) => [k, i === 2 ? 2 : 3])), sv: 1 }; }, base = () => 260 + Math.max(1, chapLv()) * 55, svc = s => price(Math.round(base() * { kal: 1.1, dur: .5, yeok: .8, muk: .5 }[s.k] / 10) * 10);
   /* ── 미식 도장 ── */
   const ALL = ['soboro', 'buchu', 'baguette', 'meari', 'siru', ...SHOPS.flatMap(s => s.L)]; Z.ALL = ALL;
-  const PRZ = [[5, '모두 능력 포인트 +2', () => { for (const i of G.order) G.chars[i].pt += 2; }], [10, '영웅혼 4개', () => addMat('soul', 4)], [ALL.length, '「대전 미식가의 숟가락」 (장신구: 체력 +180, 공격·지력 +12, 운 +10)', () => gainGear({ id: 'spoon', lv: 0 })]];
+  const PRZ = [[5, '모두 수련치 +2', () => { for (const i of G.order) G.chars[i].pt += 2; }], [10, '영웅혼 4개', () => addMat('soul', 4)], [ALL.length, '「대전 미식가의 숟가락」 (장신구: 체력 +180, 공격·지력 +12, 운 +10)', () => gainGear({ id: 'spoon', lv: 0 })]];
   IT.spoon = { id: 'spoon', n: '대전 미식가의 숟가락', s: 'r', b: { hp: 180, atk: 12, int: 12, luk: 10 }, cost: 0, ico: 'meal', u: 1 };
   Z.taste = k => { if (!ALL.includes(k)) return; G.food = G.food || {}; if (G.food[k]) return; G.food[k] = 1; const n = Object.keys(G.food).filter(q => ALL.includes(q)).length, p = PRZ.find(q => q[0] === n); if (p) { p[2](); setTimeout(() => { Snd.sfx('gem'); UI.toast(`미식 도장 ${n}개! ${p[1]}`); }, 900); } };
   const stamps = () => { const F = G.food || {}, n = ALL.filter(k => F[k]).length; return `<div class="sub">미식 도장 <small>${n}/${ALL.length}</small></div><div class="fst">${ALL.map(k => `<span class="${F[k] ? 'on' : ''}">${ic(USE[k].ico)}<em>${F[k] ? USE[k].n : '?'}</em></span>`).join('')}</div><p class="note">${PRZ.map(p => `${n >= p[0] ? '✔' : '·'} ${p[0]}개 — ${p[1]}`).join('<br>')}</p>`; }; Z.stamps = stamps;

@@ -20,7 +20,7 @@ const PASTW = { e_true: '네 사람이 하늘을 닫던 아침', e_fifth: '다�
 /* ── 녹스와의 싸움 앞: 만화와 마지막 문답 ── */
 choice('zq', { bg: 'swamp', who: 'nox', comic: 'nox', big: 1, head: '거울 없는 얼굴', q: '균열 속에서 목소리가 천천히 얼굴을 갖춘다. “수많은 별을 지나왔지만, 제 쪽을 똑바로 본 사람은 당신이 처음이에요. …무섭지 않아요?”', opts: [
   { t: '“너도 혼자였구나.”', p: 'me', d: '의 +2, 모든 동료의 인연 +1', tag: '의', set: g => { eu(g, 2); for (const i in g.chars) if (i !== g.me) g.bond[i] = (g.bond[i] || 0) + 1; }, say: ['nox:shock|……', 'nox:smug|동정인가요? 그런 건 배가 부른 사람이 하는 말이에요.', '|웃는 입과 달리, 균열이 아주 잠깐 흔들렸다.'], next: 'zb' },
-  { t: '“그래도 용서는 안 해.”', p: 'me', d: '{me}의 능력 포인트 +6', set: g => { g.chars[g.me].pt += 6; }, say: ['me:angry|네가 외로웠던 건 알겠어. 그렇다고 남의 별을 꺼도 되는 건 아니야.', 'nox|……맞는 말이네요. 맞는 말은, 늘 방문 밖에서 들려요.'], next: 'zb' },
+  { t: '“그래도 용서는 안 해.”', p: 'me', d: '{me}의 수련치 +6', set: g => { g.chars[g.me].pt += 6; }, say: ['me:angry|네가 외로웠던 건 알겠어. 그렇다고 남의 별을 꺼도 되는 건 아니야.', 'nox|……맞는 말이네요. 맞는 말은, 늘 방문 밖에서 들려요.'], next: 'zb' },
   { t: '“우리, 전에도 만났지.”', p: 'me', d: '두 번째 걸음에서만 할 수 있는 말. 승급패 2개', show: g => !!g.past, set: g => { g.use.seal = (g.use.seal || 0) + 2; g.flags.recall = 1; }, say: ['nox:shock|……기억, 하세요?', 'me|다는 아니고. 네가 마지막에 울었던 것만.', 'nox:angry|거짓말. 아무도 기억 못 해요. 끝나면 다들 잊어요. 그래서 제가, 몇 번이고 다시….', '|목소리는 말을 잇지 못했다.'], next: 'zb' }] });
 for (const i of [0, 1]) CHO.zn.opts[i].next = 'zq';
 

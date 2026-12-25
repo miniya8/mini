@@ -72,7 +72,7 @@ const Keep = {
   }
 };
 /* 행동이 진행되는 동안의 저장은 미뤄 둔다. 절반만 끝난 상태가 기록되면 경험치가 두 번 들어오거나 행동이 사라진다 */
-save = () => { if (!G) return; if (Keep.on) { Keep.dirty = 1; return 1; } return Store.auto(); };
+save = () => { if (!G) return; settle(); if (Keep.on) { Keep.dirty = 1; return 1; } return Store.auto(); };
 load = () => Store.read(SAVE);
 snapshot = () => { if (!B || B.over || B.fast) return; Keep.put(); Rew.push(); Rew.freeze(); };
 /* 전투 밖에서 누른 것도 빠짐없이: 단추 하나를 처리할 때마다 확인해서 적는다 */

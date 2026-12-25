@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s), nowB = () => { try { return B; } catch (e) { return null; } }, /* 후퇴하거나 다른 전투를 시작하면, 앞 전투의 남은 차례는 여기서 조용히 멈춘다 */ sleep = ms => new Promise(r => { const b = nowB(); setTimeout(() => { if (!b || nowB() === b) r(); }, ms); }), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], chance = p => Math.random() * 100 < p;
 const SAVE = 'semini_hero_v3'; let G = null;
-/* 전장의 몸집: 장수 체력과 병사 한 명의 맷집에 함께 곱한다. 아군과 적이 같다. 장비와 능력 포인트의 체력도 이 배율을 따른다 */ const HPX = 1.5;
+/* 전장의 몸집: 장수 체력과 병사 한 명의 맷집에 함께 곱한다. 아군과 적이 같다. 장비와 수련치의 체력도 이 배율을 따른다 */ const HPX = 1.5;
 const isMage = k => k === 'mage' || k === 'dance';
 /* 장수 생성: 시작 병과까지의 앞선 병과를 모두 거친 것으로 친다 */
 function newChar(id, lv) {
@@ -17,14 +17,22 @@ const grOf = id => id === G.me ? Math.max(1.25, CH[id].gr) : CH[id].gr;
 /* 다른 주인공 셋 */
 const rivals = g => HEROES.filter(h => h !== (g || G).me);
 function newGame(diff, me = 'semini') {
-  G = { v: 3, me, diff, chars: {}, inv: [], use: { bun: 3, wine: 1 }, gold: START[me].gold, node: START[me].node, route: '', flags: {}, shard: 0, path: [], visited: [], cleared: [], endings: G && G.endings || [], bond: {}, seen: {}, form: 'fish', gv: 8, tower: 0, uid: 1, round: 1, order: [], opt: G && G.opt || { duel: 1, spd: 1, bgm: 1, sfx: 1 }, stat: { kill: 0, battle: 0 } };
+  G = { v: 3, me, diff, chars: {}, inv: [], use: { bun: 3, wine: 1 }, gold: START[me].gold, node: START[me].node, route: '', flags: {}, shard: 0, path: [], visited: [], cleared: [], endings: G && G.endings || [], bond: {}, seen: {}, form: 'fish', gv: 9, tower: 0, uid: 1, round: 1, order: [], opt: G && G.opt || { duel: 1, spd: 1, bgm: 1, sfx: 1 }, stat: { kill: 0, battle: 0 } };
   recruit(me, 1);
   for (const k of START[me].with) recruit(k, 1);
 }
 function addItem(id, lv = 0) { const u = G.uid++; G.inv.push({ u, id, lv }); return u; }
 const inv = u => u && G.inv.find(i => i.u === u);
 function recruit(id, lv) { if (G.chars[id]) return; if (G.away && G.away[id]) { const c = G.chars[id] = G.away[id]; delete G.away[id]; if (lv > c.lv && !c.reb) { c.pt += (lv - c.lv) * 3; c.lv = lv; c.tr.lv = Math.max(c.tr.lv, lv); } G.order.push(id); autoAlloc(c); return; } const c = G.chars[id] = newChar(id, Math.max(1, lv)); const e = CH[id].eq || {}; for (const s in e) c.eq[s] = addItem(e[s]); fixGear(c); G.order.push(id); autoAlloc(c); }
-function autoAlloc(c) { const m = isMage(CL[c.cl].k); while (c.pt > 0) { for (const k of m ? ['int', 'int', 'def'] : ['atk', 'atk', 'def']) if (c.pt > 0) { c.alloc[k] = (c.alloc[k] || 0) + 1; c.pt--; } } }
+/* ───── 수련치 ─────
+   레벨마다 3, 이야기와 가게의 보상으로도 오른다. 손으로 찍지 않는다: 병과마다 정해 둔 차례(TRAIN)대로 저절로 능력이 되고, 전직하면 새 병과에 맞게 다시 나뉜다
+   c.alloc 이 나뉜 수련치, c.gift 는 소문 같은 곳에서 능력을 콕 집어 받은 몫(다시 나누지 않는다). 체력은 1에 6×HPX */
+const TRAIN = { foot: ['atk', 'def', 'atk', 'hp', 'atk', 'def'], spear: ['atk', 'def', 'atk', 'hp', 'atk', 'def'], cav: ['atk', 'atk', 'def', 'atk', 'atk', 'agi'], bow: ['atk', 'atk', 'agi', 'atk', 'atk', 'def'], thief: ['atk', 'agi', 'atk', 'atk', 'agi', 'def'], siege: ['atk', 'atk', 'hp', 'atk', 'atk', 'def'], mage: ['int', 'int', 'def', 'int', 'int', 'hp'], dance: ['int', 'int', 'agi', 'int', 'def', 'hp'], heal: ['int', 'def', 'int', 'hp', 'int', 'def'] };
+const trainOf = c => TRAIN[SUPPORT.has(c.cl) && isMage(CL[c.cl].k) && CL[c.cl].k !== 'dance' ? 'heal' : CL[c.cl].k] || TRAIN.foot;
+function autoAlloc(c) { const P = trainOf(c), k = P.join(); if (!(c.pt > 0) && c.ak === k) return; let n = Math.max(0, c.pt || 0); for (const q in c.alloc) n += c.alloc[q]; c.alloc = {}; P.forEach((q, i) => { const v = Math.floor(n / P.length) + (i < n % P.length ? 1 : 0); if (v) c.alloc[q] = (c.alloc[q] || 0) + v; }); c.pt = 0; c.ak = k; }
+/* 기록할 때마다: 이야기에서 받은 수련치(레벨로 오른 것은 그때그때 나눈다)를 두 배로 쳐서 능력으로 바꾸고, 무엇이 올랐는지 알린다 */
+const trainT = (a, b = {}) => ['atk', 'int', 'def', 'agi', 'hp', 'luk'].map(q => [q, ((a[q] || 0) - (b[q] || 0)) * (q === 'hp' ? 6 * HPX : 1)]).filter(q => q[1] > 0).map(([q, v]) => `${BN[q]} +${v}`).join(', ');
+function settle() { const L = []; for (const id in G.chars) { const c = G.chars[id]; if (c.pt > 0) { const a = { ...c.alloc }; c.pt *= 2; autoAlloc(c); L.push([id, trainT(c.alloc, a)]); } else autoAlloc(c); } if (L.length && !nowB()) setTimeout(() => UI.toast(L.length > 1 ? `수련의 성과: ${L.length}명의 능력이 올랐다 (${CH[L[0][0]].n} ${L[0][1]})` : `수련의 성과: ${CH[L[0][0]].n} ${L[0][1]}`), 1600); }
 /* 장비 능력 = 원형 × 등급 × 강화 + 붙은 능력 */
 /* 강화 효과: +5까지 7%, +10까지 4%, +15까지 2.5%, 그 뒤 1%씩 */
 const upMul = n => .07 * Math.min(5, n) + .04 * clamp(n - 5, 0, 5) + .025 * clamp(n - 10, 0, 5) + .01 * Math.max(0, n - 15);
@@ -35,7 +43,7 @@ function baseStats(s, gr, cl, lv) {
   return { hp: Math.round(m(s[0], 0, 9.5) * .68 * HPX), atk: m(s[1], 1, 2.05), def: m(s[2], 2, 1.75), int: m(s[3], 3, 2.05), agi: m(s[4], 4, 1.25), luk: Math.round(s[5] + lv * .35) };
 }
 /* ───── 소질 등급의 힘 ─────
-   등급(js/ui/grade.js)마다 기본 능력(체력·공격·방어·지력·민첩)에 곱한다. 레벨 1에서는 GRADE_AT 만큼만 드러나고, 레벨 GRADE_LV 에서 다 드러난다. 장비와 능력 포인트에는 곱하지 않는다. 적의 이름난 장수도 같다 */
+   등급(js/ui/grade.js)마다 기본 능력(체력·공격·방어·지력·민첩)에 곱한다. 레벨 1에서는 GRADE_AT 만큼만 드러나고, 레벨 GRADE_LV 에서 다 드러난다. 장비와 수련치에는 곱하지 않는다. 적의 이름난 장수도 같다 */
 const GRADE_PW = { SS: 1.34, S: 1.2, A: 1.1, B: 1, C: .94, D: .88, '★': 1.06 }, GRADE_AT = .5, GRADE_LV = 20;
 const gradeMul = (id, lv) => { const g = Grade.of(id); return g ? 1 + (GRADE_PW[g[0]] - 1) * (GRADE_AT + (1 - GRADE_AT) * clamp((lv - 1) / (GRADE_LV - 1), 0, 1)) : 1; };
 /* 화면에 보이는 한 줄: 소질 S 등급 · 기본 능력 +15% (Lv.20에 +20%) */ const gradeT = (id, lv) => { const g = Grade.of(id); if (!g) return ''; const f = k => (k >= 1 ? '+' : '') + Math.round((k - 1) * 100) + '%', a = f(gradeMul(id, lv)), z = f(GRADE_PW[g[0]]); return `${g[0] === '★' ? '주인공' : `소질 ${g[0]} 등급`}: 타고난 능력 <b class="${GRADE_PW[g[0]] > 1 ? 'up' : GRADE_PW[g[0]] < 1 ? 'dn' : ''}">${a}</b>${a !== z ? ` (Lv.${GRADE_LV}에 ${z})` : ''}`; };
@@ -53,7 +61,7 @@ const leadOn = (s, [a, h]) => { s.ta *= a; s.th *= h; s.la = a; s.lh = h; return
 const leadT = s => s.la ? [['공격', s.la], ['맷집', s.lh]].map(([n, v]) => { const p = Math.round((v - 1) * 100); return `${n} <b class="${p > 0 ? 'up' : p < 0 ? 'dn' : ''}">${p > 0 ? '+' : ''}${p}%</b>`; }).join(' · ') : '';
 function calc(c, over = {}) { // 아군 장수의 최종 능력치
   const C = CH[c.id], id = over.cl || c.cl, cl = CL[id], s = baseStats(C.boss ? [C.s[0] * .5, ...C.s.slice(1)] : C.s, grOf(c.id), id, c.lv), k = (1 + .15 * c.reb) * (1 + .03 * (c.aw || 0)); for (const i in s) s[i] = Math.round(s[i] * k); graded(s, c.id, c.lv);
-  for (const a in c.alloc) s[a] += c.alloc[a] * (a === 'hp' ? 6 * HPX : 1); const lead = leadOf(C.s, s, id, c.lv); s.mov = cl.mov; s.rng = cl.rng; s.mp = 0;
+  for (const L of [c.alloc, c.gift || {}]) for (const a in L) s[a] += L[a] * (a === 'hp' ? 6 * HPX : 1); const lead = leadOf(C.s, s, id, c.lv); s.mov = cl.mov; s.rng = cl.rng; s.mp = 0;
   for (const [q] of SLOTS) { const i = inv(over.eq && over.eq[q] !== undefined ? over.eq[q] : c.eq[q]); if (i && canWear(c, i, id)) { const b = itemStat(i); for (const n in b) s[n] = (s[n] || 0) + b[n]; } }
   for (const S of gearSet(c, id, over.eq)) for (const n in S.b) s[n] = Math.round((s[n] || 0) * (1 + S.b[n]));
   /* 장비로 늘어나는 이동력은 둘까지 */ s.mov = Math.min(s.mov, cl.mov + 2); s.mp = mpCap(s.mp + 20 + s.int * .45 + c.lv * .8); const ps = passives(c); if (ps.includes('swift')) s.mov++; if (ps.includes('reach') && ['bow', 'siege'].includes(cl.k)) s.rng = [s.rng[0], s.rng[1] + 1]; const t = troopStats(over.tr || c.tr.id, c.tr.lv); return leadOn({ ...s, ...t, th: t.th * k }, lead);
@@ -62,7 +70,7 @@ const passives = c => { const a = [...c.ps]; if (CH[c.id].ps) a.push(CH[c.id].ps
 const power = c => { const s = calc(c); return Math.round(s.hp * .4 / HPX + s.atk * 2 + s.def * 1.6 + s.int * 1.6 + s.agi + c.sk.length * 8 + s.nm * s.th * .4 / HPX * s.ta); };
 
 /* ---------- 저장 ---------- */
-function save() { if (!G) return; try { localStorage.setItem(SAVE, JSON.stringify(G)); return 1; } catch (e) { return 0; } }
+function save() { if (!G) return; settle(); try { localStorage.setItem(SAVE, JSON.stringify(G)); return 1; } catch (e) { return 0; } }
 function load() { try { const s = localStorage.getItem(SAVE); return s ? migrate(JSON.parse(s)) : null; } catch (e) { return null; } }
 const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))), decode = s => migrate(JSON.parse(decodeURIComponent(escape(atob(s.trim())))));
 /* 기록 형식이 바뀌면 여기서 옮긴다 (v3: 대한민국 이야기) */
@@ -72,4 +80,5 @@ function migrate(g) { if (!g || g.v !== 3) throw Error('다른 판의 기록'); 
   /* gv5: 스킬 자동 장착. 하던 이야기의 구성은 직접 고른 것으로 보고 건드리지 않는다 */ if (g.gv < 5) { g.gv = 5; for (const L of [g.chars, g.away || {}]) for (const id in L) L[id].sm = 1; }
   /* gv6: 애병의 성장. 지금까지 함께한 만큼 어느 정도 길들어 있다 */ if (g.gv < 6) { g.gv = 6; for (const L of [g.chars, g.away || {}]) for (const id in L) if (L[id].wx === undefined) L[id].wx = Math.round(Math.max(0, L[id].lv - 4) * 1.8); }
   /* gv7: 전장이 크게 넓어지고 체력 단위가 바뀌어, 하던 전투는 처음부터 다시 한다 */ if (g.gv < 7) { g.gv = 7; g.susp = null; }
-  /* gv8: 병과와 맞지 않는 무기(창을 든 궁기병)를 맞는 무기로 바꿔 든다 */ if (g.gv < 8) { g.gv = 8; g.susp = null; /* 전장 크기가 바뀌어 하던 전투는 처음부터 */ const G0 = G; G = g; for (const id in g.chars) refit(g.chars[id]); G = G0; } return g; }
+  /* gv8: 병과와 맞지 않는 무기(창을 든 궁기병)를 맞는 무기로 바꿔 든다 */ if (g.gv < 8) { g.gv = 8; g.susp = null; /* 전장 크기가 바뀌어 하던 전투는 처음부터 */ const G0 = G; G = g; for (const id in g.chars) refit(g.chars[id]); G = G0; }
+  /* gv9: 능력 포인트를 손으로 찍지 않는다. 콕 집어 받은 몫(체력·민첩·운)은 따로 두고, 나머지는 병과에 맞게 다시 나눈다 */ if (g.gv < 9) { g.gv = 9; for (const L of [g.chars, g.away || {}]) for (const id in L) { const c = L[id]; c.alloc = c.alloc || {}; c.gift = c.gift || {}; for (const q of ['hp', 'agi', 'luk']) if (c.alloc[q]) { c.gift[q] = (c.gift[q] || 0) + c.alloc[q]; delete c.alloc[q]; } c.ak = ''; autoAlloc(c); } } return g; }
