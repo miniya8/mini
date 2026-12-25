@@ -9,7 +9,7 @@ const CMD = {
   sup: { n: '보조', ico: 'healing', d: '치유와 강화를 먼저 쓰고 아군 곁에 머문다', col: '#7fe08f', w: .45, h: 1.9, r: 38, near: 1 },
   rng: { n: '원거리', ico: 'archer', d: '반격이 닿지 않는 거리에서만 쏜다', col: '#ffd24a', w: 1.1, h: .8, r: 36, keep: 1 },
   esc: { n: '호위', ico: 'three-friends', d: '주인공 두 칸 안에서 함께 싸운다', col: '#c8a0ff', w: 1, h: 1.2, r: 16, guard: 2 },
-  goal: { n: '목표', ico: 'flying-flag', d: '보물 상자부터 챙기고 승리 조건으로 간다', col: '#ffb45a', w: .7, h: .6, r: 14, goal: 1 },
+  goal: { n: '목표', ico: 'flying-flag', d: '보물과 승리 조건만 보고 간다. 여럿이면 길을 나눈다', col: '#ffb45a', w: .7, h: .6, r: 14, goal: 1 },
   hold: { n: '사수', ico: 'tower-flag', d: '제자리를 지키며 닿는 적만 친다', col: '#c8ccd8', w: 1, h: 1, r: 0, home: 0 }
 };
 const cmdOf_ = u => u.hero && G.chars[u.id] ? (G.chars[u.id].cmd || '') : u.guest && !u.ally ? (u.cmd || '') : '';

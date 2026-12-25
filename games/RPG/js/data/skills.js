@@ -39,7 +39,7 @@ const SK = {
   confuse: { n: '혼란계', ico: 'psychic-waves', tp: 'mag', mp: 12, mul: .3, rng: [1, 4], ar: 0, st: ['conf', 2, .75], fx: 'arcane3', d: '적을 혼란시켜 아군끼리 싸우게 한다' },
   lure: { n: '유인계', ico: 'fishing-lure', tp: 'mag', mp: 7, mul: .2, rng: [2, 6], ar: 0, pull: 3, st: ['defDn', 1, 1], fx: 'spark', d: '적을 3칸 끌어당기고 방어를 낮춘다' },
   bait: { n: '허보', ico: 'conversation', tp: 'mag', mp: 9, mul: 0, rng: [1, 5], ar: 1, st: ['root', 1, .85], fx: 'smoke', d: '거짓 정보로 십자 범위의 발을 묶는다' },
-  seal: { n: '봉책', ico: 'interdiction', tp: 'mag', mp: 8, mul: .3, rng: [1, 4], ar: 1, st: ['seal', 2, .85], fx: 'arcane1', d: '2턴간 스킬 사용 봉쇄' },
+  seal: { n: '봉책', ico: 'interdiction', tp: 'mag', mp: 8, mul: .3, rng: [1, 4], ar: 1, st: ['seal', 2, .85], fx: 'arcane1', d: '십자 범위 적의 스킬을 2턴간 봉쇄' },
   bagua: { n: '팔진도', ico: 'yin-yang', tp: 'mag', mp: 30, mul: 1.2, rng: [1, 5], ar: 2, st: ['conf', 1, .5], fx: 'arcane6', d: '반경 2칸 120%, 50% 혼란' },
   meteor: { n: '천기낙성', ico: 'meteor-impact', tp: 'mag', mp: 42, mul: 2.2, rng: [1, 7], ar: 2, fx: 'boom', d: '별을 떨군다. 사거리 7 반경 2칸 220%' },
   tempest: { n: '태풍난무', ico: 'tornado', tp: 'aoe', mp: 26, mul: 1.5, rng: [0, 0], ar: 2, push: 1, fx: 'light5', d: '반경 2칸을 휩쓸고 밀쳐낸다. 150%' },
@@ -65,7 +65,7 @@ const SK = {
   heal2: { n: '대치유', ico: 'health-increase', tp: 'heal', mp: 16, mul: .95, rng: [0, 3], ar: 1, fx: 'nature', d: '십자 범위 체력과 병사 회복' },
   heal3: { n: '생명의 비', ico: 'heart-drop', tp: 'heal', mp: 30, mul: 1.2, rng: [0, 4], ar: 2, clean: 1, fx: 'heart', d: '반경 2칸 대량 회복과 상태이상 해제' },
   cleanse: { n: '정화', ico: 'holy-water', tp: 'heal', mp: 6, mul: .4, rng: [0, 4], ar: 1, clean: 1, fx: 'light2', d: '십자 범위 상태이상 해제와 소량 회복' },
-  regen: { n: '활력의 기운', ico: 'lotus-flower', tp: 'buff', mp: 12, rng: [0, 3], ar: 1, st: ['regen', 3, 1], fx: 'nature', d: '3턴간 매턴 체력 12% 회복' },
+  regen: { n: '활력의 기운', ico: 'lotus-flower', tp: 'buff', mp: 12, rng: [0, 3], ar: 1, st: ['regen', 3, 1], fx: 'nature', d: '십자 범위 아군이 3턴간 매턴 체력 12% 회복' },
   encore: { n: '앙코르', ico: 'musical-notes', tp: 'act', mp: 15, rng: [1, 1], d: '행동을 마친 옆 아군을 다시 움직이게 한다' },
   meditate: { n: '명상', ico: 'meditation', tp: 'act', mp: 0, rng: [0, 0], d: '책략 12% 회복' }
 };

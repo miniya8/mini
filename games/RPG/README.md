@@ -117,3 +117,11 @@
 - `js/game/siting.js` 특수 건물이 막히거나 가려지면 트인 칸으로 옮기기 / `js/game/gimmick.js`의 Gim.spots(보물·사건 자리), GOB(황금 도깨비)
 - `js/data/gear.js`의 SHOPX 상점 등급별 값 배율(되파는 값과 무관) / `js/ui/stable.js`의 feedall 모두에게 당근
 - 최근 쓴 기술 순서: `js/game/input.js`의 noteSk(c.rs), `js/ui/battle-hud.js`의 recentOf
+- `js/ui/town2.js`의 gearOrder 최적 장비를 고르는 차례(주인공, 등급, 맨몸 전투력, 최근 출전, 레벨)
+- `js/ui/dispatch.js` 파견: 대전의 동네(dj)와 오산 길목(north). 대전에 닿으면 길목은 교역로(FAR)가 된다
+- `js/ui/place.js` 배치 목록 넘기기(휠, 끌기, 화살표)
+
+## 위임 목표·대기 부대·범위 표시·귀빈 (v33)
+- `js/game/ai.js`의 Loot·Goal(위임 「목표」: 보물과 승리 조건만), Split(「목표」 부대끼리 길 나누기), Rouse(기다리는 적이 나서는 턴)
+- `js/ui/battle-hud.js`의 areaT·areaG·areaL 스킬의 사거리와 범위 표시(모든 화면이 함께 쓴다). 모양은 `css/ui13.css`
+- `js/ui/town2.js`의 FAVN(등급별 필요한 호감과 예물 배율), TALKF(이야기 호감), GIFTQ(선물 호감), joinGold(예물)

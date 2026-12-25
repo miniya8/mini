@@ -18,3 +18,7 @@
 @media(max-width:560px){.eqb{flex-wrap:wrap}.eqb .btn{width:100%}}
 .eqd{display:grid;gap:8px;max-height:46vh;overflow:auto;margin:10px 0;text-align:left}.eqd>div{display:flex;gap:10px;align-items:center;padding:7px 9px;border-radius:12px;background:#ffffff0c}.eqd canvas{width:46px;height:46px;flex:none;border-radius:10px;background:#0004}.eqd p{margin:0;min-width:0}.eqd small{display:block;font-size:12.5px;line-height:1.45}
 .nrec{display:block;color:#98a2b8}.trn{margin:6px 0 0;line-height:1.5}.trn>b{color:#7dff9a}.trn small{display:block;margin-top:3px;font-size:13px;color:#b3bdd2}
+/* 스킬의 사거리와 범위: 작은 칸 그림과 글 */
+.arl{display:flex!important;align-items:center;gap:7px;margin-top:3px}.arl span{min-width:0}.arg{flex:none;vertical-align:middle}.arg rect{fill:none;stroke:#ffffff66;stroke-width:.8}.arg .o{fill:#ff8a5a;stroke:none}.arg.fr .o{fill:#6fdc8f}.arg .c{stroke:#fff;stroke-width:1.2}
+.pkl button{height:auto;flex:none}.pkl{grid-auto-rows:max-content}.pick .pka{display:flex;align-items:center;gap:5px;overflow:visible}.pick .arg{max-width:18px;max-height:18px}
+#hud .pick:not(.its){width:236px}@media(max-width:560px){#hud .pick:not(.its){width:214px}}

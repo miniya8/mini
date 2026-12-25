@@ -10,7 +10,7 @@ Object.assign(SK, {
   emptyfort: { n: '공성계', ico: 'castle', tp: 'buff', foe: 1, mp: 16, rng: [0, 0], ar: 3, st: ['root', 1, .8], st2: ['atkDn', 2, .8], fx: 'smoke', d: '성문을 열어 두고 거문고를 탄다. 반경 3칸 적이 멈춰 선다' },
   chainplot: { n: '연환계', ico: 'linked-rings', tp: 'mag', mp: 16, mul: .7, rng: [1, 5], ar: 1, st: ['root', 2, .75], st2: ['mark', 2, 1], fx: 'arcane1', d: '십자 범위 적을 함께 묶고 표적으로 만든다' },
   selfharm: { n: '고육계', ico: 'drop', tp: 'buff', mp: 6, self: .15, rng: [0, 0], ar: 2, st: ['atkUp', 3, 1], st2: ['focus', 3, 1], fx: 'firesign', d: '내 체력 15%를 버려 반경 2칸 아군의 공격과 필살을 올린다' },
-  spyglass: { n: '천리안', ico: 'eye-target', tp: 'mag', mp: 9, mul: 0, rng: [1, 8], ar: 2, st: ['mark', 3, 1], fx: 'spark', d: '먼 곳의 적을 표적으로 만든다. 받는 피해 +20%' },
+  spyglass: { n: '천리안', ico: 'eye-target', tp: 'mag', mp: 9, mul: 0, rng: [1, 8], ar: 2, st: ['mark', 3, 1], fx: 'spark', d: '먼 곳 반경 2칸의 적을 표적으로 만든다. 받는 피해 +20%' },
   dispel: { n: '파진법', ico: 'cracked-shield', tp: 'mag', mp: 10, mul: .6, rng: [1, 5], ar: 1, dispel: 1, st: ['defDn', 2, .8], fx: 'arcane1', d: '십자 범위 적의 강화를 모두 지우고 방어를 낮춘다' },
   absorb: { n: '흡성대법', ico: 'vortex', tp: 'mag', mp: 8, mul: .7, rng: [1, 3], ar: 0, mpd: 9, fx: 'arcane6', d: '적의 책략을 빼앗아 내 것으로 만든다' },
   miasma: { n: '독무', ico: 'poison-gas', tp: 'mag', mp: 18, mul: .5, rng: [1, 5], ar: 2, st: ['poison', 3, .9], st2: ['dull', 2, .7], fx: 'smoke', d: '반경 2칸 독안개. 지력도 흐려진다' },
