@@ -110,3 +110,10 @@
 - `js/ui/scout.js` 정찰 보고, `js/ui/place.js` 부대 직접 배치, `js/ui/minimap.js` 미니맵, `js/ui/effects.js` 싸울 때 받고 있는 효과
 - `js/ui/simple.js` 심플 모드(전투 장면 안 보기)
 - `css/ui11.css` 위 화면들의 모양
+
+## 계략·병사 균형과 전장 정리 (v32)
+- `js/data/balance.js` REACH(기술별 최대 사거리), MAGC(계략 책략 소모), MPB(책략 그릇), SKCAP의 wide·spell(계략 한 방 상한)
+- `js/game/rules.js` MAGP(지력 공격 배율), MPR·mpTurn(턴마다 책략 회복 상한) / `js/game/core.js` MDK·mdfOf(마법 방어), TRUP(병사 활약)
+- `js/game/siting.js` 특수 건물이 막히거나 가려지면 트인 칸으로 옮기기 / `js/game/gimmick.js`의 Gim.spots(보물·사건 자리), GOB(황금 도깨비)
+- `js/data/gear.js`의 SHOPX 상점 등급별 값 배율(되파는 값과 무관) / `js/ui/stable.js`의 feedall 모두에게 당근
+- 최근 쓴 기술 순서: `js/game/input.js`의 noteSk(c.rs), `js/ui/battle-hud.js`의 recentOf

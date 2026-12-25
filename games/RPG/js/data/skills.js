@@ -67,7 +67,7 @@ const SK = {
   cleanse: { n: '정화', ico: 'holy-water', tp: 'heal', mp: 6, mul: .4, rng: [0, 4], ar: 1, clean: 1, fx: 'light2', d: '십자 범위 상태이상 해제와 소량 회복' },
   regen: { n: '활력의 기운', ico: 'lotus-flower', tp: 'buff', mp: 12, rng: [0, 3], ar: 1, st: ['regen', 3, 1], fx: 'nature', d: '3턴간 매턴 체력 12% 회복' },
   encore: { n: '앙코르', ico: 'musical-notes', tp: 'act', mp: 15, rng: [1, 1], d: '행동을 마친 옆 아군을 다시 움직이게 한다' },
-  meditate: { n: '명상', ico: 'meditation', tp: 'act', mp: 0, rng: [0, 0], d: '책략 20% 회복' }
+  meditate: { n: '명상', ico: 'meditation', tp: 'act', mp: 0, rng: [0, 0], d: '책략 12% 회복' }
 };
 const ST = { atkUp: ['공격↑', '#ff8a5a'], atkDn: ['공격↓', '#8a8aa8'], defUp: ['방어↑', '#6ab8ff'], defDn: ['방어↓', '#c08a6a'], spd: ['신속', '#8affc0'], slow: ['둔화', '#5a8ac0'], poison: ['독', '#a868e0'], stun: ['기절', '#ffe05a'], conf: ['혼란', '#ff7ad0'], root: ['봉쇄', '#b0a080'], seal: ['봉책', '#7a6ad0'], stealth: ['매복', '#5a9a6a'], taunt: ['도발', '#ff5a5a'], regen: ['활력', '#7ae07a'] };
 const BAD = ['atkDn', 'defDn', 'slow', 'poison', 'stun', 'conf', 'root', 'seal', 'taunt'];

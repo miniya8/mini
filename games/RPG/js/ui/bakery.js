@@ -8,13 +8,13 @@ Object.assign(USE, {
   soboro: { n: '튀김소보로', d: '체력 30% 회복, 공격 상승 3턴', cost: 190, ico: 'bread', hp: .3, up: [['atkUp', 3]], bread: 1, q: '겉은 바삭, 속은 팥. 대전에 왔으면 이것부터' },
   buchu: { n: '판타롱 부추빵', d: '체력 30% 회복, 방어 상승 3턴, 상태이상 해제', cost: 190, ico: 'bread', hp: .3, clean: 1, up: [['defUp', 3]], bread: 1, q: '부추와 달걀이 꽉. 한 끼로도 든든하다' },
   baguette: { n: '명란바게트', d: '필살 +25%와 이동 +2, 3턴', cost: 240, ico: 'bread', up: [['focus', 3], ['spd', 3]], bread: 1, q: '짭조름한 한 입에 발끝까지 힘이 돈다' },
-  meari: { n: '보문산 메아리', d: '책략 35 회복, 3턴 동안 매턴 책략 +5', cost: 240, ico: 'bread', mp: 35, up: [['flow', 3]], bread: 1, q: '겹겹이 뜯어 먹다 보면 머리가 맑아진다' },
+  meari: { n: '보문산 메아리', d: '책략 35 회복, 3턴 동안 매턴 책략 +3', cost: 240, ico: 'bread', mp: 35, up: [['flow', 3]], bread: 1, q: '겹겹이 뜯어 먹다 보면 머리가 맑아진다' },
   siru: { n: '딸기시루', d: '체력과 병사 모두 회복, 보호막과 재생 3턴', cost: 620, ico: 'bread', hp: 1, up: [['ward', 3], ['regen', 3]], bread: 1, q: '들어 올리는 데 두 손이 필요한 케이크' }
 });
 const FEAST = {
   gang: { n: '소보로 한 판', d: '다음 전투 시작부터 모두 공격 상승 3턴', ico: 'crossed-swords', up: [['atkUp', 3]], cost: .9 },
   bang: { n: '시루 한 상', d: '다음 전투 시작부터 모두 보호막 3턴', ico: 'shield', up: [['ward', 3]], cost: 1 },
-  gil: { n: '도시락 꾸러미', d: '다음 전투 시작부터 모두 이동 +2 두 턴, 매턴 책략 +5 네 턴', ico: 'walking-boot', up: [['spd', 2], ['flow', 4]], cost: .8 }
+  gil: { n: '도시락 꾸러미', d: '다음 전투 시작부터 모두 이동 +2 두 턴, 매턴 책략 +3 네 턴', ico: 'walking-boot', up: [['spd', 2], ['flow', 4]], cost: .8 }
 };
 const Bakery = (() => {
   const Z = {}, S = () => { const d = townDay(); return d.bk = d.bk || { n: { soboro: 3, buchu: 3, baguette: 2, meari: 2, siru: 1 }, yeast: 1, butter: 1 }; };

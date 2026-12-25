@@ -44,7 +44,7 @@ const LINESK = {
     [3, 1, 'm_spark', '도깨비불', 'fire', { tp: 'mag', mp: 7, mul: 1.32, rng: [1, 4], ar: 0, st: ['atkDn', 1, .6], fx: 'arcane3' }, '132%, 60% 공격 감소. 비가 와도 쓴다', 'firerain'],
     [7, 2, 'm_quick', '흐르는 모래', 'quicksand', { tp: 'mag', mp: 12, mul: 1.22, rng: [1, 4], ar: 1, el: 'earth', st: ['slow', 2, 1], fx: 'smoke' }, '십자 122%, 느려짐', 'earth'],
     [10, 2, 'm_gale', '회오리 부적', 'whirlwind', { tp: 'mag', mp: 13, mul: 1.25, rng: [1, 4], ar: 1, el: 'wind', st: ['defDn', 2, .6], fx: 'light3' }, '십자 125%, 60% 방어 감소', 'storm'],
-    [14, 3, 'm_read', '적진 간파', 'eye-target', { tp: 'buff', mp: 14, rng: [0, 0], ar: 2, st: ['focus', 2, 1], st2: ['flow', 2, 1], fx: 'light2' }, '반경 2칸 아군의 필살 +25%, 매턴 책략 +5', 'grace'],
+    [14, 3, 'm_read', '적진 간파', 'eye-target', { tp: 'buff', mp: 14, rng: [0, 0], ar: 2, st: ['focus', 2, 1], st2: ['flow', 2, 1], fx: 'light2' }, '반경 2칸 아군의 필살 +25%, 매턴 책략 +3', 'grace'],
     [18, 3, 'm_mirror', '얼음 거울', 'ice-spear', { tp: 'mag', mp: 17, mul: 1.32, rng: [1, 5], ar: 1, el: 'water', st: ['root', 1, .5], fx: 'water4' }, '십자 132%, 50% 봉쇄', 'glacier'],
     [23, 4, 'm_rain', '검은 비', 'heavy-lightning', { tp: 'mag', mp: 23, mul: 1.36, rng: [1, 5], ar: 2, el: 'thunder', st: ['dull', 2, .7], fx: 'blue' }, '반경 2칸 136%, 70% 지력 저하', 'thundergod'],
     [28, 5, 'm_phoenix', '주작의 날개', 'fire-silhouette', { tp: 'mag', mp: 29, mul: 1.52, rng: [1, 6], ar: 2, el: 'fire', burn: 1, fx: 'boom' }, '사거리 6, 반경 2칸 152%, 불', 'phoenix'],
@@ -74,7 +74,7 @@ const LINESK = {
     [14, 3, 'd_drum', '북장단', 'drum', { tp: 'buff', mp: 14, rng: [0, 0], ar: 2, st: ['atkUp', 2, 1], st2: ['regen', 2, 1], fx: 'firesign' }, '반경 2칸 공격 상승과 재생. 2턴', 'drums'],
     [18, 3, 'd_mirage', '아지랑이', 'charm', { tp: 'buff', foe: 1, mp: 16, rng: [1, 4], ar: 1, st: ['dull', 2, 1], st2: ['conf', 1, .4], fx: 'heart' }, '십자 범위 지력 저하, 40% 혼란', 'petals'],
     [23, 4, 'd_wave', '비단 물결', 'at-sea', { tp: 'mag', mp: 21, mul: 1.45, rng: [1, 4], ar: 1, st: ['slow', 2, 1], fx: 'water5' }, '십자 145%, 느려짐', 'moondance'],
-    [28, 5, 'd_finale', '마지막 막', 'musical-notes', { tp: 'buff', mp: 27, rng: [0, 0], ar: 3, st: ['atkUp', 3, 1], st2: ['flow', 3, 1], fx: 'firesign' }, '반경 3칸 공격 상승, 매턴 책략 +5. 3턴', 'drums'],
+    [28, 5, 'd_finale', '마지막 막', 'musical-notes', { tp: 'buff', mp: 27, rng: [0, 0], ar: 3, st: ['atkUp', 3, 1], st2: ['flow', 3, 1], fx: 'firesign' }, '반경 3칸 공격 상승, 매턴 책략 +3. 3턴', 'drums'],
     [34, 5, 'd_moon', '월궁의 꿈', 'moon', { tp: 'mag', mp: 32, mul: 1.65, rng: [1, 5], ar: 2, st: ['conf', 1, .35], fx: 'heart' }, '반경 2칸 165%, 35% 혼란', 'moondance']],
   engineer: [
     [3, 1, 'e_nail', '못질', 'flat-hammer', { tp: 'atk', mp: 8, mul: 1.32, st: ['root', 1, .5] }, '132%, 50% 봉쇄', 'quakefist'],
@@ -108,7 +108,7 @@ const SIGLV = [6, 22], SGC = {
   o: ['aoe', [1.28, 14], [1.55, 20], { rng: [0, 0], ar: 1, fx: 'light1' }, '인접한 적 모두'], c: ['aoe', [1.25, 16], [1.5, 22], { rng: [1, 4], ar: 1, fx: 'boom' }, '십자 범위'], l: ['aoe', [1.35, 15], [1.62, 21], { rng: [1, 3], line: 3, fx: 'light1' }, '직선 3칸'],
   m: ['mag', [1.28, 16], [1.55, 22], { rng: [1, 4], ar: 1, fx: 'arcane6' }, '십자 범위 계략'], b: ['buff', [0, 14], [0, 18], { rng: [0, 0], ar: 1, fx: 'firesign' }, '인접한 아군까지'], f: ['buff', [0, 14], [0, 18], { foe: 1, rng: [0, 0], ar: 2, fx: 'cross' }, '반경 2칸의 적'], e: ['heal', [.8, 14], [1.1, 20], { rng: [0, 3], ar: 1, troop: .15, fx: 'nature' }, '십자 범위 회복']
 };
-const SGST = { atkUp: '공격 상승', atkDn: '공격 감소', defUp: '방어 상승', defDn: '방어 감소', ward: '보호막', regen: '재생', focus: '필살 +25%', flow: '매턴 책략 +5', spd: '이동 +2', slow: '느려짐', root: '봉쇄', stun: '기절', conf: '혼란', seal: '봉책', dull: '지력 저하', mark: '표적', poison: '중독', thorn: '가시' };
+const SGST = { atkUp: '공격 상승', atkDn: '공격 감소', defUp: '방어 상승', defDn: '방어 감소', ward: '보호막', regen: '재생', focus: '필살 +25%', flow: '매턴 책략 +3', spd: '이동 +2', slow: '느려짐', root: '봉쇄', stun: '기절', conf: '혼란', seal: '봉책', dull: '지력 저하', mark: '표적', poison: '중독', thorn: '가시' };
 const SGICO = { a: 'sword-clash', s: 'sword-slice', d: 'crossed-swords', t: 'sword-array', r: 'winged-arrow', r2: 'archery-target', t2: 'arrow-cluster', o: 'spinning-sword', c: 'dynamite', l: 'thrown-spear', b: 'trumpet-flag', f: 'shouting', e: 'healing', fire: 'fire-wave', water: 'big-wave', ice: 'ice-spear', wind: 'whirlwind', thunder: 'lightning-storm', earth: 'falling-rocks', dark: 'psychic-waves', holy: 'falling-star' };
 /* 고유 직함: 이름난 장수는 병과와 따로 자기만의 자리를 갖는다 */
 const ARM_ = {};

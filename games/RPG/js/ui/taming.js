@@ -1,6 +1,6 @@
 /* taming.js — 말 길들이기. 두 고비로 이루어진 놀이
    첫째 다가가기: 말이 풀을 뜯을 때만 걷는다. 귀를 세우면 곧 고개를 든다. 보고 있을 때 움직이면 경계가 찬다. 당근은 말을 달랜다
-   둘째 버티기: 등에 올라 튀는 쪽의 반대로 몸을 싣는다. 가운데에 가까울수록 마음이 빨리 열린다. 떨어져도 한 번은 다시 오른다
+   둘째 버티기: 등에 올라 튀는 쪽의 반대로 몸을 싣는다. 가운데에 가까울수록 마음이 빨리 열린다. 떨어져도 두 번은 다시 오른다
    어려움은 말의 등급(q 0~4)을 따른다. Taming.start(말, 시작할 때, 끝날 때(성공)) */
 'use strict';
 const Taming = (() => {
@@ -8,29 +8,29 @@ const Taming = (() => {
   Z.make = k => {
     const H = HORSE[k], q = H.q, HS = Steed.of(k); let g;
     const hx = S => S.w * (S.w > S.h ? .68 : .7), mx = S => lerp(S.w * .1, hx(S) - S.u * 1.55, S.d_), gy = S => S.h * .75, setB = v => { const e = document.querySelector('#arena [data-b="main"]'); if (e) e.hidden = v; for (const b of document.querySelectorAll('#arena [data-b="left"],#arena [data-b="right"]')) b.hidden = !v; const c = document.querySelector('#arena [data-b="carrot"]'); if (c) { c.hidden = v; c.disabled = !G.carrot; c.innerHTML = `당근<small>${G.carrot || 0}개</small>`; } };
-    const graze = S => { S.st = 'graze'; S.nx = S.t + rnd(1.5, 3.1) - q * .14; }, mount_ = S => { S.ph2 = 1; S.st = 'ride'; S.a = 0; S.av = 0; S.in = 0; S.nb = S.t + 1.5; S.buck = null; S.k = 0; S.say = '올라탔다! 튀는 쪽의 반대로 몸을 실어라'; Snd.sfx('roar', .4); Snd.sfx('trot', .7); S.shake = 6; setB(true); };
+    const graze = S => { S.st = 'graze'; S.nx = S.t + rnd(2.6, 4.4) - q * .16; }, mount_ = S => { S.ph2 = 1; S.st = 'ride'; S.a = 0; S.av = 0; S.in = 0; S.nb = S.t + 1.5; S.buck = null; S.k = 0; S.say = '올라탔다! 튀는 쪽의 반대로 몸을 실어라'; Snd.sfx('roar', .4); Snd.sfx('trot', .7); S.shake = 6; setB(true); };
     const calm = (S, x, y) => S.puff(x, y, 5, { img: 'star_06', col: '#ffd0e0', v: 60, s: 20, add: 1, d: 1, w: 50 });
     return g = {
       n: `${H.n} 길들이기`, sub: H.t, back: '물러난다', go: '다가간다', btn: [['carrot', '당근', 'crt'], ['main', '누르고 있으면 걷기'], ['left', '◀ 왼쪽으로'], ['right', '오른쪽으로 ▶']], keys: '걷기: 화면 누르고 있기 또는 스페이스 / 버티기: 화면 왼쪽·오른쪽 또는 ← →',
       how: ['말이 풀을 뜯는 동안 누르고 있으면 살금살금 다가갑니다.', '귀를 쫑긋 세우면 손을 떼세요. 고개를 들고 볼 때 움직이면 경계심이 차고, 가득 차면 달아납니다.', '당근을 내밀면 경계심이 풀리고 다시 풀을 뜯습니다.', '등에 오르면 말이 날뜁니다. 화살표가 알려 주는 쪽으로 몸을 실어 가운데를 지키면 마음이 열립니다.'],
-      init(S) { S.u = Math.min(S.h * .17, S.w * .2); S.d_ = 0; S.al = 0; S.tr = 0; S.life = 2; S.ph = 0; S.wk = 0; graze(S); S.k = 0; S.say = '풀을 뜯고 있다. 지금이다'; setB(false); },
-      down(S, x, y, b) { if (b === 'carrot') { if (S.ph2 || !G.carrot) return; G.carrot--; save(); S.al = Math.max(0, S.al - 45); graze(S); S.nx += 1.6; S.say = '당근 냄새에 마음이 누그러졌다'; Snd.sfx('crunch', .8); calm(S, hx(S) + S.u, gy(S) - S.u * .6); return setB(false); } if (!S.ph2) S.go = 1; else S.in = b === 'left' || x !== null && x < S.w / 2 ? -1 : 1; },
+      init(S) { S.u = Math.min(S.h * .17, S.w * .2); S.d_ = 0; S.al = 0; S.tr = 0; S.life = 3; S.ph = 0; S.wk = 0; graze(S); S.k = 0; S.say = '풀을 뜯고 있다. 지금이다'; setB(false); },
+      down(S, x, y, b) { if (b === 'carrot') { if (S.ph2 || !G.carrot) return; G.carrot--; save(); S.al = Math.max(0, S.al - 60); graze(S); S.nx += 1.6; S.say = '당근 냄새에 마음이 누그러졌다'; Snd.sfx('crunch', .8); calm(S, hx(S) + S.u, gy(S) - S.u * .6); return setB(false); } if (!S.ph2) S.go = 1; else S.in = b === 'left' || x !== null && x < S.w / 2 ? -1 : 1; },
       up(S) { S.go = 0; S.in = 0; },
       step(S, dt) {
-        if (S.ph2) return g.ride(S, dt); const mv = S.go; S.sp = (S.sp || 0) + ((mv ? 1 : 0) - (S.sp || 0)) * dt * 9; if (S.sp > .04) { S.d_ = Math.min(1, S.d_ + S.sp * dt * .105); S.wk += dt * S.sp; }
-        if (S.st === 'graze') { S.al = Math.max(0, S.al - dt * 3.5); if (S.t > S.nx) { S.st = 'ear'; S.nx = S.t + .62 - q * .055; S.say = '귀를 쫑긋 세웠다!'; Snd.pluck(4, .3); } }
-        else if (S.st === 'ear') { if (S.t > S.nx) { S.st = 'look'; S.nx = S.t + rnd(1, 1.9); S.say = '보고 있다. 움직이지 마!'; } }
-        else if (S.st === 'look') { if (S.sp > .16) { S.al += dt * (62 + q * 13) * S.sp; if (!S.wn || S.t - S.wn > .7) { S.wn = S.t; Snd.sfx('trot', .5); S.shake = 4; } } else S.al = Math.max(0, S.al - dt * 2); if (S.t > S.nx) { graze(S); S.say = S.d_ > .7 ? '조금만 더…' : '다시 풀을 뜯는다'; } }
-        if (S.al >= 100) { S.say = '놀라 달아났다!'; S.st = 'run'; S.win = 0; S.over = S.t + 1.7; Snd.sfx('trot', 1); Snd.sfx('roar', .4); S.shake = 8; } else if (S.d_ >= 1) mount_(S); else if (S.t > 48) { S.say = '해가 떠오르자 말이 떠나갔다'; S.st = 'run'; S.win = 0; S.over = S.t + 1.7; }
+        if (S.ph2) return g.ride(S, dt); const mv = S.go; S.sp = (S.sp || 0) + ((mv ? 1 : 0) - (S.sp || 0)) * Math.min(1, dt * (mv ? 9 : 16)); if (S.sp > .04) { S.d_ = Math.min(1, S.d_ + S.sp * dt * .145); S.wk += dt * S.sp; }
+        if (S.st === 'graze') { S.al = Math.max(0, S.al - dt * 3.5); if (S.t > S.nx) { S.st = 'ear'; S.nx = S.t + 1.05 - q * .06; S.say = '귀를 쫑긋 세웠다!'; Snd.pluck(4, .3); } }
+        else if (S.st === 'ear') { if (S.t > S.nx) { S.st = 'look'; S.nx = S.t + rnd(.8, 1.5); S.say = '보고 있다. 움직이지 마!'; } }
+        else if (S.st === 'look') { if (S.sp > .3) { S.al += dt * (36 + q * 8) * S.sp; if (!S.wn || S.t - S.wn > .7) { S.wn = S.t; Snd.sfx('trot', .5); S.shake = 4; } } else S.al = Math.max(0, S.al - dt * 7); if (S.t > S.nx) { graze(S); S.say = S.d_ > .7 ? '조금만 더…' : '다시 풀을 뜯는다'; } }
+        if (S.al >= 100) { S.say = '놀라 달아났다!'; S.st = 'run'; S.win = 0; S.over = S.t + 1.7; Snd.sfx('trot', 1); Snd.sfx('roar', .4); S.shake = 8; } else if (S.d_ >= 1) mount_(S); else if (S.t > 75) { S.say = '해가 떠오르자 말이 떠나갔다'; S.st = 'run'; S.win = 0; S.over = S.t + 1.7; }
       },
       ride(S, dt) {
-        if (S.fall) { if (S.t > S.fall) { S.fall = 0; S.a = S.av = 0; S.nb = S.t + 1.2; S.buck = null; S.say = '다시 올라탔다! 마지막 기회'; Snd.sfx('trot', .7); } return; }
-        const pw = 1 + q * .08 + S.tr * .002; if (!S.buck && S.t > S.nb) S.buck = { t: S.t, s: Math.random() < .5 ? -1 : 1, d: .5 - q * .035, y: Math.random() < .45 ? 'rear' : 'buck' }; const b = S.buck; if (b && !b.on && S.t > b.t + b.d) { b.on = 1; S.av += b.s * 1.45 * pw; Snd.sfx(b.y === 'rear' ? 'roar' : 'thud', .5); Snd.thump(.6); S.shake = 6; S.dust(S.w / 2, gy(S), 9, 1.4); } if (b && b.on) { const e = (S.t - b.t - b.d) / .75; S.k = e < 1 ? Math.sin(e * Math.PI) : 0; if (e >= 1) { S.buck = null; S.nb = S.t + rnd(.35, 1.05) - q * .05; } } else S.k *= Math.exp(-dt * 8);
-        S.av += (S.a * 1.1 * pw + S.in * 4.6) * dt; S.av *= Math.exp(-dt * 1.5); S.a += S.av * dt; S.ph += dt * 1.7; const m = Math.abs(S.a); if (m < .62) { S.tr = Math.min(100, S.tr + dt * (m < .28 ? 11.5 : 5.5) * (1 - q * .07)); if (m < .28 && Math.random() < dt * 4) calm(S, S.w / 2 + 40, gy(S) - S.u * 1.6); }
-        if (m > 1) { S.life--; S.shake = 14; Snd.sfx('hurt', .7); Snd.sfx('thud', .8); S.dust(S.w / 2 + Math.sign(S.a) * S.u, gy(S), 14, 1.8); S.dir = Math.sign(S.a); S.tr = Math.max(0, S.tr - 15); if (S.life > 0) { S.say = '떨어졌다! 다시 일어난다'; S.fall = S.t + 1.5; S.fl0 = S.t; } else { S.say = '떨어졌다…'; S.fall = 1e9; S.fl0 = S.t; S.win = 0; S.over = S.t + 1.7; } } else if (S.tr >= 100) { S.win = 1; S.k = 0; S.say = '숨이 하나로 맞았다!'; S.over = S.t + 3; S.wt = S.t; Snd.sfx('shout', .7); Snd.sfx('gong', .5); S.confetti(70); }
+        if (S.fall) { if (S.t > S.fall) { S.fall = 0; S.a = S.av = 0; S.nb = S.t + 1.2; S.buck = null; S.say = S.life > 1 ? '다시 올라탔다! 침착하게' : '다시 올라탔다! 마지막 기회'; Snd.sfx('trot', .7); } return; }
+        const pw = 1 + q * .08 + S.tr * .002; if (!S.buck && S.t > S.nb) S.buck = { t: S.t, s: Math.random() < .5 ? -1 : 1, d: .8 - q * .04, y: Math.random() < .45 ? 'rear' : 'buck' }; const b = S.buck; if (b && !b.on && S.t > b.t + b.d) { b.on = 1; S.av += b.s * 1.05 * pw; Snd.sfx(b.y === 'rear' ? 'roar' : 'thud', .5); Snd.thump(.6); S.shake = 6; S.dust(S.w / 2, gy(S), 9, 1.4); } if (b && b.on) { const e = (S.t - b.t - b.d) / .75; S.k = e < 1 ? Math.sin(e * Math.PI) : 0; if (e >= 1) { S.buck = null; S.nb = S.t + rnd(.7, 1.5) - q * .07; } } else S.k *= Math.exp(-dt * 8);
+        S.av += (S.a * .7 * pw + S.in * 4.6) * dt; S.av *= Math.exp(-dt * 2); S.a += S.av * dt; S.ph += dt * 1.7; const m = Math.abs(S.a); if (m < .62) { S.tr = Math.min(100, S.tr + dt * (m < .28 ? 16 : 9) * (1 - q * .05)); if (m < .28 && Math.random() < dt * 4) calm(S, S.w / 2 + 40, gy(S) - S.u * 1.6); }
+        if (m > 1) { S.life--; S.shake = 14; Snd.sfx('hurt', .7); Snd.sfx('thud', .8); S.dust(S.w / 2 + Math.sign(S.a) * S.u, gy(S), 14, 1.8); S.dir = Math.sign(S.a); S.tr = Math.max(0, S.tr - 8); if (S.life > 0) { S.say = '떨어졌다! 다시 일어난다'; S.fall = S.t + 1.5; S.fl0 = S.t; } else { S.say = '떨어졌다…'; S.fall = 1e9; S.fl0 = S.t; S.win = 0; S.over = S.t + 1.7; } } else if (S.tr >= 100) { S.win = 1; S.k = 0; S.say = '숨이 하나로 맞았다!'; S.over = S.t + 3; S.wt = S.t; Snd.sfx('shout', .7); Snd.sfx('gong', .5); S.confetti(70); }
       },
       after(S, dt) { S.ph += dt * 1.75; S.k *= Math.exp(-dt * 6); S.a *= Math.exp(-dt * 5); if (S.win && Math.random() < dt * 12) calm(S, S.w / 2 + 20, gy(S) - S.u * 2); },
-      stat: S => S.ph2 ? `<i>${'♥'.repeat(Math.max(0, S.life))}${'♡'.repeat(Math.max(0, 2 - S.life))}</i>` : `${Math.max(0, 48 - S.t | 0)}초`,
+      stat: S => S.ph2 ? `<i>${'♥'.repeat(Math.max(0, S.life))}${'♡'.repeat(Math.max(0, 3 - S.life))}</i>` : `${Math.max(0, 75 - S.t | 0)}초`,
       draw(S, c, w, h) {
         const t = S.real || S.t, hz = h * .5, y = gy(S), u = S.u, s = u / 66, roam = S.ph2 && !S.fall ? S.ph * u * (S.win ? 4 : 1.6) : S.rx || 0; S.rx = roam; const W = Math.max(w * 1.5, 1200), tile = (key, sp, H, y0, f) => { const v = Scene.once(key + [w, h], () => { const o = Scene.mk(W * 1.3, H * 1.3), x = o.getContext('2d'); x.scale(1.3, 1.3); f(x, H); return o; }), o = (roam * sp % W + W) % W; for (let x = -o; x < w; x += W) c.drawImage(v, x, y0, W + .6, H); };
         c.drawImage(Scene.once('tS' + [w, h], () => { const v = Scene.mk(w * 1.3, h * 1.3), x = v.getContext('2d'); x.scale(1.3, 1.3); Scene.sky(x, w, hz + h * .05, P, 5); return v; }), 0, 0, w, h);

@@ -12,7 +12,7 @@ Object.assign(SK, {
   selfharm: { n: '고육계', ico: 'drop', tp: 'buff', mp: 6, self: .15, rng: [0, 0], ar: 2, st: ['atkUp', 3, 1], st2: ['focus', 3, 1], fx: 'firesign', d: '내 체력 15%를 버려 반경 2칸 아군의 공격과 필살을 올린다' },
   spyglass: { n: '천리안', ico: 'eye-target', tp: 'mag', mp: 9, mul: 0, rng: [1, 8], ar: 2, st: ['mark', 3, 1], fx: 'spark', d: '먼 곳의 적을 표적으로 만든다. 받는 피해 +20%' },
   dispel: { n: '파진법', ico: 'cracked-shield', tp: 'mag', mp: 10, mul: .6, rng: [1, 5], ar: 1, dispel: 1, st: ['defDn', 2, .8], fx: 'arcane1', d: '십자 범위 적의 강화를 모두 지우고 방어를 낮춘다' },
-  absorb: { n: '흡성대법', ico: 'vortex', tp: 'mag', mp: 4, mul: .7, rng: [1, 3], ar: 0, mpd: 18, fx: 'arcane6', d: '적의 책략을 빼앗아 내 것으로 만든다' },
+  absorb: { n: '흡성대법', ico: 'vortex', tp: 'mag', mp: 8, mul: .7, rng: [1, 3], ar: 0, mpd: 9, fx: 'arcane6', d: '적의 책략을 빼앗아 내 것으로 만든다' },
   miasma: { n: '독무', ico: 'poison-gas', tp: 'mag', mp: 18, mul: .5, rng: [1, 5], ar: 2, st: ['poison', 3, .9], st2: ['dull', 2, .7], fx: 'smoke', d: '반경 2칸 독안개. 지력도 흐려진다' },
   darkveil: { n: '암흑진', ico: 'moon', tp: 'mag', mp: 17, mul: .8, rng: [1, 5], ar: 2, st: ['slow', 2, 1], st2: ['atkDn', 2, .8], fx: 'arcane6', d: '반경 2칸을 어둠으로 덮어 느리고 약하게' },
   chainbolt: { n: '연쇄 번개', ico: 'lightning-storm', tp: 'mag', mp: 18, mul: 1.05, rng: [1, 5], ar: 0, el: 'thunder', chain: 3, fx: 'blue', d: '벼락이 가까운 적 셋에게 더 튄다' },
@@ -22,7 +22,7 @@ Object.assign(SK, {
   phantom_army: { n: '초목개병', ico: 'backup', tp: 'act', act: 'summon', mp: 16, rng: [1, 2], d: '풀과 나무를 병사로 보이게 한다. 허수 부대 하나가 스스로 싸운다' },
   blink: { n: '축지법', ico: 'portal', tp: 'act', act: 'blink', mp: 8, rng: [1, 6], d: '여섯 칸 안의 빈 곳으로 순식간에 옮겨 간다' },
   swapfate: { n: '금선탈각', ico: 'cycle', tp: 'act', act: 'swap', mp: 10, rng: [1, 5], d: '아군과 자리를 바꾸고 둘 다 보호막을 얻는다' },
-  mastermindplan: { n: '필승의 계', ico: 'scroll-unfurled', tp: 'buff', mp: 26, rng: [0, 0], ar: 3, st: ['focus', 3, 1], st2: ['flow', 3, 1], fx: 'light2', d: '반경 3칸 아군의 필살 +25%, 매턴 책략 +5' },
+  mastermindplan: { n: '필승의 계', ico: 'scroll-unfurled', tp: 'buff', mp: 26, rng: [0, 0], ar: 3, st: ['focus', 3, 1], st2: ['flow', 3, 1], fx: 'light2', d: '반경 3칸 아군의 필살 +25%, 매턴 책략 +3' },
   /* ── 치유 ── */
   firstaid: { n: '응급 처치', ico: 'first-aid-kit', tp: 'heal', mp: 11, mul: .55, troop: .1, rng: [0, 1], ar: 0, xr: .7, fx: 'nature', d: '옆 칸까지, 체력을 조금 회복한다. 회복한 만큼 경험치를 얻는다' },
   herbs: { n: '탕약', ico: 'herbs-bundle', tp: 'heal', mp: 10, mul: .55, rng: [0, 3], ar: 0, clean: 1, up: ['regen', 3], fx: 'nature', d: '상태이상을 풀고 3턴 동안 계속 회복' },
@@ -36,8 +36,8 @@ Object.assign(SK, {
   oath: { n: '불사의 맹세', ico: 'heart-wings', tp: 'buff', mp: 16, rng: [0, 3], ar: 0, st: ['undying', 2, 1], fx: 'light2', d: '아군 하나가 쓰러질 공격을 한 번 견딘다' },
   /* ── 보조 ── */
   chant: { n: '집중의 노래', ico: 'lyre', tp: 'buff', mp: 10, rng: [0, 3], ar: 1, st: ['focus', 3, 1], fx: 'light3', d: '십자 범위 아군의 필살 +25%' },
-  tempo: { n: '전장의 박자', ico: 'drum', tp: 'buff', mp: 14, rng: [0, 0], ar: 2, st: ['flow', 3, 1], st2: ['spd', 1, 1], fx: 'firesign', d: '반경 2칸 아군이 매턴 책략 +5, 이번 턴 이동 +2' },
-  givemp: { n: '기운 나눔', ico: 'concentration-orb', tp: 'buff', mp: 16, mpg: 22, rng: [1, 3], ar: 0, st: ['flow', 2, 1], fx: 'spark', d: '아군 하나의 책략을 22 채워 준다' },
+  tempo: { n: '전장의 박자', ico: 'drum', tp: 'buff', mp: 14, rng: [0, 0], ar: 2, st: ['flow', 3, 1], st2: ['spd', 1, 1], fx: 'firesign', d: '반경 2칸 아군이 매턴 책략 +3, 이번 턴 이동 +2' },
+  givemp: { n: '기운 나눔', ico: 'concentration-orb', tp: 'buff', mp: 16, mpg: 14, rng: [1, 3], ar: 0, st: ['flow', 1, 1], fx: 'spark', d: '아군 하나의 책략을 14 채워 준다' },
   lullaby: { n: '자장가', ico: 'musical-notes', tp: 'buff', foe: 1, mp: 16, rng: [1, 4], ar: 1, st: ['stun', 1, .5], st2: ['dull', 2, .8], fx: 'heart', d: '십자 범위 적을 50% 재우고 지력을 낮춘다' },
   jeer: { n: '야유', ico: 'shouting', tp: 'buff', foe: 1, mp: 8, rng: [1, 4], ar: 0, st: ['atkDn', 3, 1], st2: ['mark', 2, 1], fx: 'cross', d: '적 하나의 기를 꺾고 표적으로 만든다' },
   chorus: { n: '불굴의 합창', ico: 'trumpet-flag', tp: 'buff', mp: 34, rng: [0, 0], ar: 2, st: ['undying', 1, 1], st2: ['defUp', 2, 1], fx: 'light2', d: '반경 2칸 아군이 한 턴 동안 쓰러지지 않는다' },

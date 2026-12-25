@@ -17,7 +17,7 @@ const PATH = {
   share: { n: '나눔', ico: 'healing', d: p => `공격이 맞으면 피해의 ${p(22)}%만큼 자신과 옆의 아군을 치료한다` },
   exec: { n: '숨통 끊기', ico: 'daggers', d: p => `체력 40% 아래의 적에게 피해 +${p(28)}%. 쓰러뜨리면 그림자에 숨는다` },
   wild: { n: '사냥터', ico: 'wolf-trap', d: p => `숲·산·시설에서 공격하면 피해 +${p(16)}%, ${p(35)}% 확률로 독` },
-  song: { n: '여운', ico: 'musical-notes', d: p => `강화와 치유 스킬이 한 턴 더 이어지고, 들은 아군의 책략 +${p(4)}` },
+  song: { n: '여운', ico: 'musical-notes', d: p => `강화와 치유 스킬이 한 턴 더 이어지고, 들은 아군의 책략 +${p(2)}` },
   afterimg: { n: '잔상무', ico: 'sword-spin', d: p => `공격할 때마다 회피 +${p(8)}% (셋까지). 한 대 맞으면 사라진다` },
   shell: { n: '파편', ico: 'catapult', d: p => `공격이 맞으면 대상 옆의 적 셋까지 ${p(28)}% 피해` },
   break: { n: '분쇄', ico: 'earth-crack', d: p => `방어 시설 위의 적을 치면 시설이 무너진다. 공격마다 ${p(16)}% 확률로 기절` },
@@ -77,7 +77,7 @@ const Path = {
   /* 시설이 무너져 돌무더기가 된다 */
   ruin(x, y) { let c = '.'; for (const [a, b] of D4) { const t = tch(x + a, y + b); if (t && '.-pcs'.includes(t)) { c = t === '-' ? '.' : t; break; } } B.map[y] = B.map[y].slice(0, x) + c + B.map[y].slice(x + 1); repaint(); fieldFx.boom(x, y); Snd.sfx('rock', .7); UI.toast('방어 시설이 무너졌다!'); },
   /* 계략·지원 스킬이 끝난 뒤 */
-  skill(a, sk, L) { const k = PATH_OF[a.cl], p = Path.pw(a); a.did = 1; if (sk.el) for (const d of L) { if (d.hp > 0 && d.side !== a.side) { d.el = sk.el; d.elT = B.turn; } } if (k === 'song' && friendly(sk)) for (const m of L) { for (const q of [sk.st, sk.st2, sk.up]) if (q && m.buffs[q[0]]) m.buffs[q[0]]++; if (m !== a) { m.mp = Math.min(m.mmp, m.mp + Math.round(4 * p)); text(m, '여운', '#ffb0e0'); } } if (k === 'blade' && !friendly(sk)) a.mo = Math.min(5, (a.mo || 0) + 1); if (k === 'afterimg' && !friendly(sk)) a.img = Math.min(3, (a.img || 0) + 1); },
+  skill(a, sk, L) { const k = PATH_OF[a.cl], p = Path.pw(a); a.did = 1; if (sk.el) for (const d of L) { if (d.hp > 0 && d.side !== a.side) { d.el = sk.el; d.elT = B.turn; } } if (k === 'song' && friendly(sk)) for (const m of L) { for (const q of [sk.st, sk.st2, sk.up]) if (q && m.buffs[q[0]]) m.buffs[q[0]]++; if (m !== a) { m.mp = Math.min(m.mmp, m.mp + Math.round(2 * p)); text(m, '여운', '#ffb0e0'); } } if (k === 'blade' && !friendly(sk)) a.mo = Math.min(5, (a.mo || 0) + 1); if (k === 'afterimg' && !friendly(sk)) a.img = Math.min(3, (a.img || 0) + 1); },
   shield(a, d, heal) { if (PATH_OF[a.cl] !== 'grace') return; const v = Math.round(heal * .35 * Path.pw(a)), m = Math.round(d.mhp * .3); d.sh = Math.min(m, (d.sh || 0) + v); if (v) text(d, `보호막 ${d.sh}`, '#a8e8ff'); },
   absorb(u, v) { if (!(u.sh > 0)) return v; const s = Math.min(u.sh, v * .9); u.sh = Math.round(u.sh - s); return v - s; },
   /* 한 칸 움직일 때마다: 장창의 간격. 1 멈춤, 2 쓰러짐 */

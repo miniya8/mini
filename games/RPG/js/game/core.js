@@ -48,15 +48,21 @@ const GRADE_PW = { SS: 1.34, S: 1.2, A: 1.1, B: 1, C: .94, D: .88, '★': 1.06 }
 const gradeMul = (id, lv) => { const g = Grade.of(id); return g ? 1 + (GRADE_PW[g[0]] - 1) * (GRADE_AT + (1 - GRADE_AT) * clamp((lv - 1) / (GRADE_LV - 1), 0, 1)) : 1; };
 /* 화면에 보이는 한 줄: 소질 S 등급 · 기본 능력 +15% (Lv.20에 +20%) */ const gradeT = (id, lv) => { const g = Grade.of(id); if (!g) return ''; const f = k => (k >= 1 ? '+' : '') + Math.round((k - 1) * 100) + '%', a = f(gradeMul(id, lv)), z = f(GRADE_PW[g[0]]); return `${g[0] === '★' ? '주인공' : `소질 ${g[0]} 등급`}: 타고난 능력 <b class="${GRADE_PW[g[0]] > 1 ? 'up' : GRADE_PW[g[0]] < 1 ? 'dn' : ''}">${a}</b>${a !== z ? ` (Lv.${GRADE_LV}에 ${z})` : ''}`; };
 const graded = (s, id, lv, k = gradeMul(id, lv)) => { for (const i of ['hp', 'atk', 'def', 'int', 'agi']) s[i] = Math.round(s[i] * k); return s; };
+/* 병사의 활약(아군과 적이 같다): th 맷집, both 장수와 함께 칠 때 병사가 보태는 몫, solo 병사만 닿을 때, sweep 장수에게 휩쓸리는 몫 */
+const TRUP = { th: 1.15, both: .64, solo: .72, sweep: .82 };
 /* 병사 능력: 1명 = 병력 1. nm 최대 인원, th 한 명의 맷집, ta 공격 배율 */
-const troopStats = (id, lv) => { const t = TR[id]; return { nm: t.nm, th: (6.2 + lv * .72) * t.h * HPX, ta: t.a }; };
+const troopStats = (id, lv) => { const t = TR[id]; return { nm: t.nm, th: (6.2 + lv * .72) * t.h * HPX * TRUP.th, ta: t.a }; };
 /* ───── 장수가 병사를 이끄는 힘 ─────
    같은 병사라도 누가 이끄느냐에 따라 다르다. 장수의 공격(술법 병과는 지력)은 병사의 공격 배율에, 방어는 병사 한 명의 맷집에 실린다
    같은 병과·레벨의 보통 장수를 1로 보고, 앞서는 만큼 더하고 모자란 만큼 뺀다. 폭은 LEAD: [차이의 몇 할을 받나, 최소, 최대]
-   그 위에 장수의 레벨마다 LEAD.lv 만큼 더 세진다. 이름 없는 적 부대는 그 절반(LEAD.mob)만 */
-const LEAD = { ta: [.7, .8, 1.6], th: [.8, .78, 1.6], lv: .01, mob: .005 }, leadLv = (lv, r = LEAD.lv) => 1 + (lv - 1) * r;
+   그 위에 장수의 레벨마다 LEAD.lv 만큼(1.4%) 더 세진다. 이름 없는 적 부대는 그 절반(LEAD.mob)만 */
+const LEAD = { ta: [.7, .8, 1.6], th: [.8, .78, 1.6], lv: .014, mob: .006 }, leadLv = (lv, r = LEAD.lv) => 1 + (lv - 1) * r;
 const leadOf = (own, s, cl, lv) => { const mg = isMage(CL[cl].k), r = baseStats(mg ? [128, 24, 34, 56, 30, 8] : [172, 54, 46, 34, 36, 8], 1, cl, lv), f = ([k, a, b], q) => clamp(1 + (q - 1) * k, a, b); const z = leadLv(lv); return [z * f(LEAD.ta, mg ? Math.max(s.int / r.int, s.atk / r.int * .9) : s.atk / r.atk), z * f(LEAD.th, s.def / r.def)]; };
 const leadOn = (s, [a, h]) => { s.ta *= a; s.th *= h; s.la = a; s.lh = h; return s; };
+/* ───── 마법 방어(마방) ─────
+   지력으로 때리는 공격과 계략을 막는 힘. 지력과 방어의 절반씩에서 나오고, 병종마다 배율이 다르다(MDK). 도포와 '항마의' 장비가 더 올려 준다
+   책사와 무희는 계략에 강하고, 기병과 공병은 약하다 */
+const MDK = { mage: 1.45, dance: 1.3, thief: 1.05, bow: 1, foot: 1, spear: .95, siege: .9, cav: .85 }, mdfOf = (int, def, k) => Math.round((int * .5 + def * .5) * (MDK[k] || 1)), mdfV = u => u.st.mdf ?? mdfOf(u.st.int, u.st.def, u.k);
 /* 화면에 보이는 한 줄: 공격 +12% · 맷집 -4% */
 const leadT = s => s.la ? [['공격', s.la], ['맷집', s.lh]].map(([n, v]) => { const p = Math.round((v - 1) * 100); return `${n} <b class="${p > 0 ? 'up' : p < 0 ? 'dn' : ''}">${p > 0 ? '+' : ''}${p}%</b>`; }).join(' · ') : '';
 function calc(c, over = {}) { // 아군 장수의 최종 능력치
@@ -64,10 +70,10 @@ function calc(c, over = {}) { // 아군 장수의 최종 능력치
   for (const L of [c.alloc, c.gift || {}]) for (const a in L) s[a] += L[a] * (a === 'hp' ? 6 * HPX : 1); const lead = leadOf(C.s, s, id, c.lv); s.mov = cl.mov; s.rng = cl.rng; s.mp = 0;
   for (const [q] of SLOTS) { const i = inv(over.eq && over.eq[q] !== undefined ? over.eq[q] : c.eq[q]); if (i && canWear(c, i, id)) { const b = itemStat(i); for (const n in b) s[n] = (s[n] || 0) + b[n]; } }
   for (const S of gearSet(c, id, over.eq)) for (const n in S.b) s[n] = Math.round((s[n] || 0) * (1 + S.b[n]));
-  /* 장비로 늘어나는 이동력은 둘까지 */ s.mov = Math.min(s.mov, cl.mov + 2); s.mp = mpCap(s.mp + 20 + s.int * .45 + c.lv * .8); const ps = passives(c); if (ps.includes('swift')) s.mov++; if (ps.includes('reach') && ['bow', 'siege'].includes(cl.k)) s.rng = [s.rng[0], s.rng[1] + 1]; const t = troopStats(over.tr || c.tr.id, c.tr.lv); return leadOn({ ...s, ...t, th: t.th * k }, lead);
+  /* 장비로 늘어나는 이동력은 둘까지 */ s.mov = Math.min(s.mov, cl.mov + 2); s.mp = mpCap(s.mp + 20 + s.int * .45 + c.lv * .8); const ps = passives(c); if (ps.includes('swift')) s.mov++; if (ps.includes('reach') && ['bow', 'siege'].includes(cl.k)) s.rng = [s.rng[0], s.rng[1] + 1]; s.mdf = mdfOf(s.int, s.def, cl.k) + (s.mdf || 0); const t = troopStats(over.tr || c.tr.id, c.tr.lv); return leadOn({ ...s, ...t, th: t.th * k }, lead);
 }
 const passives = c => { const a = [...c.ps]; if (CH[c.id].ps) a.push(CH[c.id].ps); if (G && c.id === G.me) a.push('drifter'); if (CL[c.cl].t >= 3) a.push(CL[c.cl].ps); /* 3단계부터 병과 특성이 바로 발휘된다 */ if (typeof Mount === 'object' && G && G.chars[c.id] === c) { const p = Mount.ps(c); if (p) a.push(p); } if (c.tr) a.push(...trPs(c.tr.id)); if (c.aw >= 3) a.push(AWPS[CL[c.cl].k]); for (const [q] of SLOTS) { const i = c.eq[q] && inv(c.eq[q]); if (i && canWear(c, i)) a.push(...iPs(i)); } return [...new Set(a)]; };
-const power = c => { const s = calc(c); return Math.round(s.hp * .4 / HPX + s.atk * 2 + s.def * 1.6 + s.int * 1.6 + s.agi + c.sk.length * 8 + s.nm * s.th * .4 / HPX * s.ta); };
+const power = c => { const s = calc(c); return Math.round(s.hp * .4 / HPX + s.atk * 2 + s.def * 1.6 + s.int * 1.6 + s.mdf * .5 + s.agi + c.sk.length * 8 + s.nm * s.th * .4 / HPX * s.ta); };
 
 /* ---------- 저장 ---------- */
 function save() { if (!G) return; settle(); try { localStorage.setItem(SAVE, JSON.stringify(G)); return 1; } catch (e) { return 0; } }

@@ -43,7 +43,7 @@ const GH = {
 };
 const A2 = { ht: ['hp', 'atk', 'hp', 'def', 'hp'], lt: ['agi', 'hp', 'luk', 'agi', 'agi'], cl: ['mp', 'int', 'mp', 'int', 'hp'] };
 for (const c in GA) for (const [T, s, pre] of [[GA, 'a', 'a_'], [GH, 'h', 'h_']]) T[c].forEach((q, i) => {
-  const [n, ico] = q.split('|'), L = GLV[i], f = s === 'a' ? 1 : .42, x = A2[c][(i + (s === 'h' ? 2 : 0)) % 5], b = { def: _R((3 + L * ({ ht: .92, lt: .7, cl: .58 }[c])) * f + .3), hp: _R((5 + L * ({ ht: 3.1, lt: 2, cl: 1.5 }[c])) * f) }; b[x] = (b[x] || 0) + _R({ hp: 6 + L * 1.6, mp: 4 + L * .7, def: 1 + L * .2 }[x] || 1 + L * .3); if (c === 'cl') b.int = (b.int || 0) + _R((1 + L * .35) * f); put_(`${pre}${c}${i}`, n, s, b, ico, L, { ac: c });
+  const [n, ico] = q.split('|'), L = GLV[i], f = s === 'a' ? 1 : .42, x = A2[c][(i + (s === 'h' ? 2 : 0)) % 5], b = { def: _R((3 + L * ({ ht: .92, lt: .7, cl: .58 }[c])) * f + .3), hp: _R((5 + L * ({ ht: 3.1, lt: 2, cl: 1.5 }[c])) * f) }; b[x] = (b[x] || 0) + _R({ hp: 6 + L * 1.6, mp: 4 + L * .7, def: 1 + L * .2 }[x] || 1 + L * .3); if (c === 'cl') b.int = (b.int || 0) + _R((1 + L * .35) * f); /* 마방: 도포가 가장 높고 중갑이 가장 낮다 */ b.mdf = _R((2 + L * { ht: .22, lt: .45, cl: .72 }[c]) * f); put_(`${pre}${c}${i}`, n, s, b, ico, L, { ac: c });
 });
 /* 장신구: 이름|아이콘|레벨|능력 또는 특기 */
 `구리 반지|ring|1|atk2 def1
@@ -121,7 +121,7 @@ for (const c in GA) for (const [T, s, pre] of [[GA, 'a', 'a_'], [GH, 'h', 'h_']]
 ].forEach(([id, n, s, b, ico, k, d, ps]) => IT[id] = { id, n, s, b, cost: 0, ico, k, u: 1, d, ps });
 /* 붙는 능력: 앞에 붙는 이름, 능력(레벨에 따라 커짐), 특기는 높은 등급에만 */
 const AFX = [['날카로운', { atk: 1 }], ['단단한', { def: .9 }], ['슬기로운', { int: 1 }], ['재빠른', { agi: .8 }], ['행운의', { luk: 1 }], ['튼튼한', { hp: 6 }], ['맑은', { mp: 2 }], ['맹렬한', { atk: .7, agi: .5 }], ['수호하는', { def: .5, hp: 3.5 }], ['별빛 어린', { int: .7, mp: 1.2 }], ['균형 잡힌', { atk: .4, def: .4, int: .4 }], ['용맹한', { atk: .7, hp: 3 }],
-  ['필살의', { luk: .6 }, 'crit', 3], ['흡혈의', { atk: .4 }, 'life', 4], ['재생의', { hp: 3 }, 'hpr', 3], ['명상의', { mp: 1.5 }, 'mpr', 3], ['꿰뚫는', { atk: .5 }, 'pierce', 3], ['철벽의', { def: .6 }, 'tough', 4], ['잔상의', { agi: .6 }, 'evade', 4], ['질풍의', { agi: .5 }, 'swift', 5], ['연격의', { agi: .6 }, 'chase', 4], ['불굴의', { hp: 3 }, 'iron', 4]];
+  ['필살의', { luk: .6 }, 'crit', 3], ['흡혈의', { atk: .4 }, 'life', 4], ['재생의', { hp: 3 }, 'hpr', 3], ['명상의', { mp: 1.5 }, 'mpr', 3], ['꿰뚫는', { atk: .5 }, 'pierce', 3], ['철벽의', { def: .6 }, 'tough', 4], ['잔상의', { agi: .6 }, 'evade', 4], ['질풍의', { agi: .5 }, 'swift', 5], ['연격의', { agi: .6 }, 'chase', 4], ['불굴의', { hp: 3 }, 'iron', 4], ['항마의', { mdf: 1.3 }], ['부적 두른', { mdf: .8, hp: 3 }]];
 /* 예전 장비도 같은 규칙으로: 등급을 매기고, 병종 전용 +20% 는 기본 능력에 합친다 */
 { const Q = { w1: 0, a1: 0, w2: 1, w4: 1, w6: 1, w8: 1, w10: 1, w12: 1, w13: 1, w14: 1, a2: 1, r1: 1, r5: 2, r4: 2, r6: 2, a5: 2, w3: 2, w5: 2, w7: 2, w9: 2, w11: 2, w15: 2, a3: 2, r2: 3, r3: 3, a4: 3, a6: 3 }, AC = { a3: 'ht', a4: 'ht', a5: 'cl', a6: 'cl', q10: 'lt', q11: 'ht', q12: 'cl' };
   for (const id in IT) { const I = IT[id]; if (I.g || /^s\d/.test(id)) continue; I.q = I.u && !I.rare ? 5 : I.rare ? (I.rare >= 20 ? 5 : I.rare >= 12 ? 4 : 3) : Q[id] || 0; if (AC[id]) I.ac = AC[id]; if (I.k) for (const b in I.b) if (b !== 'mov') I.b[b] = Math.round(I.b[b] * 1.2); I.lv = I.rare || Math.max(1, Math.round(Math.pow((I.cost || 9000) / 60, .62))); } for (const id in IT) if (/^s\d/.test(id)) { IT[id].q = 5; IT[id].lv = 12; } }
@@ -134,6 +134,8 @@ const wearT = I => I.s === 'w' ? (I.k ? WKIND[I.k] + ' · ' + KIND[I.k].n : '누
 /* 물려받은 장비는 주인공의 레벨을 따라 깨어난다 */ const legMul = i => i.leg && G && G.chars[G.me] ? clamp((G.chars[G.me].lv + 3) / i.leg, .1, 1) : 1;
 const canWear = (c, i, cl) => { const I = IT[i.id], k = CL[cl || c.cl].k, wk = wkOf(cl || c.cl); /* 활잡이는 활만, 활이 아닌 병과는 활을 못 쥔다. 손에 익은 자기 무기도 마찬가지 */ if (I.s === 'w' && I.k && (I.k === 'bow') !== (wk === 'bow')) return false; if (I.own) return I.own === c.id; return !(I.k || I.ac) || Object.values(CH[c.id].eq || {}).includes(i.id) && I.u || (I.k ? I.s === 'r' || I.k === (I.s === 'w' ? wk : k) : WEAR[I.ac].k.includes(k)); };
 const icost = i => { const I = IT[i.id]; return I.g ? _R(I.cost * GRADE[qOf(i)][3] / 10) * 10 : I.price || I.cost || 0; };
+/* 가게에서 사는 값: 등급이 높을수록 가파르게 비싸진다(일반~신화). 되파는 값, 강화와 제작의 값은 본래 값(icost)을 따른다 */
+const SHOPX = [1, 1.1, 1.4, 1.9, 2.6, 3.6, 5], scost = i => _R(icost(i) * SHOPX[qOf(i)] / 10) * 10;
 const sellP = i => i.leg ? 0 : Math.round((icost(i) * .18 || 0) * (1 + i.lv * .15));
 /* 무작위 장비: lv 이야기 레벨, src 얻는 곳. o.q 최소 등급, o.s 칸 */
 function rollQ(src, lv, min = 0) { let r = Math.random() * 100, q = 0; /* 난이도가 높으면 높은 등급 쪽으로 */ if (G && !['market', 'secret'].includes(src)) r += (100 - r) * DIFF[G.diff].luck; for (const p of ODDS[src]) { if (r < p) break; r -= p; q++; } return Math.min(6, Math.max(min, Math.min(q, gradeCap(lv)))); }
@@ -143,7 +145,7 @@ function rollGear(lv, src = 'drop', o = {}) {
 }
 const gainGear = i => { const u = G.uid++; const o = { ...i, u }; G.inv.push(o); return o; };
 /* 장비 점수: 자동 장착이 쓰는 값 */
-const gscore = (i, k) => { const s = itemStat(i), m = isMage(k) ? { int: 2, atk: .3 } : { atk: 2, int: .2 }; let v = 0; for (const n in s) v += s[n] * ({ ...m, def: 1.5, hp: .32 / HPX, agi: .9, luk: .6, mp: isMage(k) ? .6 : .2, mov: 26 }[n] || 0); return v + iPs(i).length * 14; };
+const gscore = (i, k) => { const s = itemStat(i), m = isMage(k) ? { int: 2, atk: .3 } : { atk: 2, int: .2 }; let v = 0; for (const n in s) v += s[n] * ({ ...m, def: 1.5, mdf: 1, hp: .32 / HPX, agi: .9, luk: .6, mp: isMage(k) ? .6 : .2, mov: 26 }[n] || 0); return v + iPs(i).length * 14; };
 const wearing = i => G.order.some(id => Object.values(G.chars[id].eq).includes(i.u)), wearer = i => G.order.find(id => Object.values(G.chars[id].eq).includes(i.u));
 /* 못 쓰게 된 장비를 벗긴다 (전직 뒤, 예전 기록을 불러올 때) */
 /* 새 병과에 맞는 무기로 바꿔 든다. 남는 무기가 없으면 그 부류의 가장 기본 무기를 하나 받는다 */
