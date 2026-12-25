@@ -28,12 +28,30 @@
   let pid = ls.get('semini_hub_pid'); if (!/^[a-z0-9]{8,24}$/.test(pid || '')) { pid = rid(); ls.set('semini_hub_pid', pid); }
   const SID = rid();
   const here = (() => { let p = location.href.split(/[?#]/)[0]; try { p = decodeURIComponent(p); } catch (e) {} let root = SITE; try { root = decodeURIComponent(SITE); } catch (e) {} p = p.slice(root.length); return Object.keys(GAMES).find(k => p.startsWith(GAMES[k].path.replace('index.html', ''))) || 'hub'; })();
-  const xmas = (() => { const q = /[?&]season=(\w+)/.exec(location.search); return q ? q[1] === 'xmas' : new Date().getMonth() === 11; })();
-  const pic = c => DIR + 'ch/' + (xmas ? 'x' : 'n') + '_' + (CHARS.includes(c) ? c : 'rabbit') + '.webp';
+  /* 계절 : 12월 크리스마스(xmas), 1월 1일 ~ 설 연휴 겨울 축제(snow), 그 밖은 평소(none). 설 연휴 마지막 날을 해마다 적어 둠 */
+  const SEOL_END = { 2027: 209, 2028: 128, 2029: 214, 2030: 205 };
+  const season = d => { const m = d.getMonth() + 1, k = m * 100 + d.getDate(); return m === 12 ? 'xmas' : k <= (SEOL_END[d.getFullYear()] || 210) ? 'snow' : 'none'; };
+  const SEASON = (() => { const q = /[?&]season=(xmas|snow|none)/.exec(location.search); return q ? q[1] : season(new Date()); })();
+  const FIT = { xmas: 'x', snow: 'h', none: 'n' }[SEASON];
+  const okChar = c => CHARS.includes(c) ? c : 'rabbit';
+  const pic = (c, hat) => DIR + 'ch/' + (hat && FIT === 'x' ? 'n' : FIT) + '_' + okChar(c) + '.webp';
+  /* 꾸미기 : 모자.안경.등 순서로 적은 짧은 글자로 주고받음 (예: crown.sun.cape) */
+  const DECO = [['party', 'beanie', 'flower', 'wizard', 'gat', 'crown'], ['round', 'sun', 'heart'], ['cape', 'starcape', 'wings']];
+  const deco = s => { const v = String(s || '').split('.'); return DECO.map((L, i) => L.includes(v[i]) ? v[i] : ''); };
+  const decoStr = s => { const v = deco(s).join('.'); return v === '..' ? '' : v; };
+  // 캐릭터 한 명을 그림 (망토 - 몸 - 안경 - 모자 순서로 겹침). act 가 있으면 네 동작이 든 그림을 씀
+  function figure(o, act) {
+    const [hat, eye, bk] = deco(o.d), box = document.createElement('span'); box.className = 'fig' + (act ? ' act' : '');
+    const add = (src, c) => { const i = new Image(); i.src = src; i.alt = ''; i.draggable = false; i.className = c; i.onerror = () => i.remove(); box.append(i); };
+    if (bk) add(DIR + 'ac/' + bk + '.webp', 'bk');
+    if (act) { const s = document.createElement('span'), i = document.createElement('i'); s.className = 'sp'; i.style.backgroundImage = `url("${DIR}ch/s_${hat && FIT === 'x' ? 'n' : FIT}_${okChar(o.c)}.webp")`; s.append(i); box.append(s); } else add(pic(o.c, hat), 'bd');
+    if (eye) add(DIR + 'ac/' + eye + '.webp', 'ey'); if (hat) add(DIR + 'ac/' + hat + '.webp', 'ht');
+    return box;
+  }
   const gameUrl = (g, r) => SITE + GAMES[g].path + (r && GAMES[g].room ? GAMES[g].room(r) : '');
 
-  const me = { n: '', c: '' };
-  function readMe() { me.n = txt(ls.get('jg_permanent_nickname'), 14) || '손님'; const c = ls.get('semini_hub_char') || ls.get('semini_hub_char0'); let h = 0; for (const x of pid) h = (h * 31 + x.charCodeAt(0)) >>> 0; me.c = CHARS.includes(c) ? c : CHARS[h % CHARS.length]; }
+  const me = { n: '', c: '', d: '' };
+  function readMe() { me.n = txt(ls.get('jg_permanent_nickname'), 14) || '손님'; const c = ls.get('semini_hub_char') || ls.get('semini_hub_char0'); let h = 0; for (const x of pid) h = (h * 31 + x.charCodeAt(0)) >>> 0; me.c = CHARS.includes(c) ? c : CHARS[h % CHARS.length]; me.d = decoStr(ls.get('semini_hub_deco')); }
   readMe();
 
   /* ---------- 방 번호 알아내기 (게임이 방을 열고 기다리는 중일 때만) ---------- */
@@ -59,16 +77,16 @@
   let room = '', stay = 0, emitT = 0;
   const emit = () => { clearTimeout(emitT); emitT = setTimeout(() => subs.forEach(f => f()), 60); };
   const pub = (k, o, retain) => { const s = JSON.stringify(o); clients.forEach(c => { if (c.connected) c.publish(T + k, s, { qos: retain ? 1 : 0, retain: !!retain }); }); };
-  const beat = () => pub('p/' + pid, { p: pid, s: SID, n: me.n, c: me.c, g: here, r: room, v: document.hidden ? 0 : 1 });
-  const profile = away => { if (ls.get('semini_hub_char') || ls.get('jg_nick_is_custom') === 'true') pub('f/' + pid, { p: pid, n: me.n, c: me.c, t: Date.now(), ...away }, true); };
+  const beat = () => pub('p/' + pid, { p: pid, s: SID, n: me.n, c: me.c, d: me.d, g: here, r: room, v: document.hidden ? 0 : 1 });
+  const profile = away => { if (ls.get('semini_hub_char') || ls.get('jg_nick_is_custom') === 'true') pub('f/' + pid, { p: pid, n: me.n, c: me.c, d: me.d, t: Date.now(), ...away }, true); };
   const online = () => clients.some(c => c.connected);
   let bootAt = 0, failed = false;
   const state = () => online() ? 'on' : failed || (bootAt && Date.now() - bootAt > 14000) ? 'off' : 'wait';
   const retry = () => { bootAt = Date.now(); failed = false; if (clients.length) clients.forEach(c => { if (!c.connected) try { c.reconnect(); } catch (e) {} }); else boot(); emit(); setTimeout(emit, 14200); };
   function list() {
     const out = {}, now = Date.now();
-    Object.values(known).forEach(k => { if (k.n !== me.n && now - k.t < 30 * 864e5 && (!out[k.n] || out[k.n].t < k.t)) out[k.n] = k.u > now ? { n: k.n, c: k.c, t: k.t, on: true, g: 'pinball', r: '', v: 1 } : { n: k.n, c: k.c, t: k.t, on: false }; });
-    live.forEach(l => { if (l.n !== me.n && (!out[l.n] || !out[l.n].on || (l.v && !out[l.n].v))) out[l.n] = { n: l.n, c: l.c, t: now, on: true, g: l.g, r: l.r, v: l.v }; });
+    Object.values(known).forEach(k => { if (k.n !== me.n && now - k.t < 30 * 864e5 && (!out[k.n] || out[k.n].t < k.t)) out[k.n] = k.u > now ? { n: k.n, c: k.c, d: k.d || '', t: k.t, on: true, g: 'pinball', r: '', v: 1 } : { n: k.n, c: k.c, d: k.d || '', t: k.t, on: false }; });
+    live.forEach(l => { if (l.n !== me.n && (!out[l.n] || !out[l.n].on || (l.v && !out[l.n].v))) out[l.n] = { n: l.n, c: l.c, d: l.d, t: now, on: true, g: l.g, r: l.r, v: l.v }; });
     return Object.values(out).sort((a, b) => (b.on - a.on) || (b.t - a.t));
   }
   function onPresence(o) {
@@ -77,12 +95,12 @@
     if (o.bye) { if (old && old.s === o.s && !old.stay) { old.at = Date.now() - 31000; } return; } // 게임으로 옮겨 가는 중일 수 있어 잠깐 기다림
     const n = txt(o.n, 14); if (!n) return;
     const g = GAMES[o.g] ? o.g : 'hub', st = Math.min(1800, Number(o.stay) || 0) * 1000;
-    live.set(o.p, { s: o.s, n, c: CHARS.includes(o.c) ? o.c : 'rabbit', g, r: g !== 'hub' && GAMES[g].room ? txt(o.r, 40) : '', v: o.v ? 1 : 0, stay: st, at: Date.now() + (st ? st - 40000 : 0) });
+    live.set(o.p, { s: o.s, n, c: okChar(o.c), d: decoStr(o.d), g, r: g !== 'hub' && GAMES[g].room ? txt(o.r, 40) : '', v: o.v ? 1 : 0, stay: st, at: Date.now() + (st ? st - 40000 : 0) });
     emit();
   }
   function onProfile(o) {
     const n = txt(o.n, 14); if (!n || o.p === pid || typeof o.t !== 'number' || o.t > Date.now() + 864e5) return;
-    if (!known[o.p] || known[o.p].t < o.t || known[o.p].n !== n) { known[o.p] = { n, c: CHARS.includes(o.c) ? o.c : 'rabbit', t: o.t, u: Math.min(Number(o.u) || 0, o.t + 12e5) }; ls.set('semini_hub_friends', JSON.stringify(Object.fromEntries(Object.entries(known).sort((a, b) => b[1].t - a[1].t).slice(0, 40)))); emit(); }
+    if (!known[o.p] || known[o.p].t < o.t || known[o.p].n !== n) { known[o.p] = { n, c: okChar(o.c), d: decoStr(o.d), t: o.t, u: Math.min(Number(o.u) || 0, o.t + 12e5) }; ls.set('semini_hub_friends', JSON.stringify(Object.fromEntries(Object.entries(known).sort((a, b) => b[1].t - a[1].t).slice(0, 40)))); emit(); }
   }
   setInterval(() => {
     const now = Date.now(); let ch = false;
@@ -96,23 +114,23 @@
   if (here !== 'hub' && GAMES[here].room) setInterval(() => {
     const r = roomNow(), host = ss.get('semini_friend_host');
     if (r !== room) { room = r; beat(); }
-    if (r && host && host.g === here && Date.now() - host.t < 9e5) { host.k = (host.k || 0) + 1; ss.set('semini_friend_host', host.k > 12 ? null : host); if (host.k % 3 === 1) pub('o', { i: host.i, p: pid, n: me.n, c: me.c, g: here, r }); if (host.k === 1) banner(`${host.to.join(', ')}님에게 방 번호를 보냈어요`); }
+    if (r && host && host.g === here && Date.now() - host.t < 9e5) { host.k = (host.k || 0) + 1; ss.set('semini_friend_host', host.k > 12 ? null : host); if (host.k % 3 === 1) pub('o', { i: host.i, p: pid, n: me.n, c: me.c, d: me.d, g: here, r }); if (host.k === 1) banner(`${host.to.join(', ')}님에게 방 번호를 보냈어요`); }
   }, 1500);
 
   /* ---------- 호출 주고받기 ---------- */
   let out = null; // 내가 보낸 호출
   function call(to, g, m) {
     out = { i: rid(), g, t: Date.now(), to: [] };
-    pub('c', { i: out.i, p: pid, n: me.n, c: me.c, to: to || '', g, m: txt(m, 40) });
+    pub('c', { i: out.i, p: pid, n: me.n, c: me.c, d: me.d, to: to || '', g, m: txt(m, 40) });
     return online();
   }
   function onCall(o) {
     const n = txt(o.n, 14); if (o.p === pid || n === me.n || !GAMES[o.g] || !n || (o.to && o.to !== me.n)) return;
     if (root && root.getElementById('a').firstChild) { banner(`${n}님도 ${GAMES[o.g].short} 한판을 신청했어요`); return; }
-    const G = GAMES[o.g], reply = ok => pub('a', { i: o.i, p: pid, n: me.n, c: me.c, ok: ok ? 1 : 0 });
+    const G = GAMES[o.g], reply = ok => pub('a', { i: o.i, p: pid, n: me.n, c: me.c, d: me.d, ok: ok ? 1 : 0 });
     horn(); try { navigator.vibrate && navigator.vibrate([120, 60, 120, 60, 260]); } catch (e) {}
     alertBox({
-      c: o.c, title: `${n}님의 한판 신청!`, text: G.name, quote: txt(o.m, 40), secs: 40,
+      c: o.c, d: o.d, title: `${n}님의 한판 신청!`, text: G.name, quote: txt(o.m, 40), secs: 40,
       note: here !== 'hub' ? '수락하면 지금 하던 게임에서 나가요' : '',
       yes: ['좋아, 붙자!', () => { reply(1); if (G.room) { ss.set('semini_friend_wait', { i: o.i, n, g: o.g, t: Date.now() }); banner(`${n}님이 방을 여는 중이에요. 열리면 바로 들어가요`, 25000); } else go(gameUrl(o.g)); }],
       no: ['다음에', () => reply(0)]
@@ -124,13 +142,13 @@
     out.to.push(n); const cur = out;
     const start = () => { ss.set('semini_friend_host', { i: cur.i, g: cur.g, to: cur.to, t: Date.now() }); if (here === cur.g) tryHost(); else go(gameUrl(cur.g)); };
     horn(true);
-    alertBox({ c: o.c, title: `${n}님이 수락했어요!`, text: G.name, note: G.room ? (cur.g === 'score' ? '점수방을 열면 친구에게 바로 전해져요' : '게임에 들어가면 방이 저절로 열리고 친구가 들어와요') : '게임 화면으로 이동해요', secs: 60, yes: ['게임으로 가기', start], no: ['취소', () => {}] });
+    alertBox({ c: o.c, d: o.d, title: `${n}님이 수락했어요!`, text: G.name, note: G.room ? (cur.g === 'score' ? '점수방을 열면 친구에게 바로 전해져요' : '게임에 들어가면 방이 저절로 열리고 친구가 들어와요') : '게임 화면으로 이동해요', secs: 60, yes: ['게임으로 가기', start], no: ['취소', () => {}] });
   }
   function onOpen(o) {
     const w = ss.get('semini_friend_wait'); if (!w || w.i !== o.i || Date.now() - w.t > 9e5 || !GAMES[o.g] || !GAMES[o.g].room) return;
     const r = txt(o.r, 40); if (!r) return; ss.set('semini_friend_wait', null);
     horn(true); const join = () => go(gameUrl(o.g, r));
-    alertBox({ c: o.c, title: '방이 열렸어요!', text: `${w.n}님의 ${GAMES[o.g].name}`, secs: 5, auto: true, yes: ['바로 들어가기', join], no: ['안 갈래요', () => {}] });
+    alertBox({ c: o.c, d: o.d, title: '방이 열렸어요!', text: `${w.n}님의 ${GAMES[o.g].name}`, secs: 5, auto: true, yes: ['바로 들어가기', join], no: ['안 갈래요', () => {}] });
   }
   function go(u) { const same = u.split('#')[0] === location.href.split('#')[0]; location.href = u; if (same) setTimeout(() => location.reload(), 50); }
   function tryHost() { const h = ss.get('semini_friend_host'); if (!h || h.g !== here || Date.now() - h.t > 6e5) return; const made = openRoom(); banner(made ? `${h.to.join(', ')}님과 할 방을 여는 중이에요` : here === 'score' ? '점수방을 열면 친구에게 바로 알려줘요' : '방을 만들면 친구에게 바로 알려줘요', 7000); }
@@ -144,11 +162,11 @@
   let pokes = [], pokeT = 0;
   function said(n, t) { says[n] = { t, at: Date.now() }; emit(); setTimeout(emit, 5100); if (API.onsay) API.onsay(n, t); }
   function say(k) { if (!SAY[k]) return; pub('e', { i: rid(), p: pid, n: me.n, k }); said(me.n, SAY[k]); return online(); }
-  function poke(name) { const i = rid(); let hit = 0; Object.entries(known).forEach(([p, v]) => { if (v.n === name) { hit++; pub('k/' + p + '/' + pid, { i, n: me.n, c: me.c, t: Date.now() }, true); } }); return online() && hit > 0; }
+  function poke(name) { const i = rid(); let hit = 0; Object.entries(known).forEach(([p, v]) => { if (v.n === name) { hit++; pub('k/' + p + '/' + pid, { i, n: me.n, c: me.c, d: me.d, t: Date.now() }, true); } }); return online() && hit > 0; }
   function onPoke(o, clear) {
     if (here !== 'hub') return; // 게임 중에는 그대로 두었다가 메인 화면에서 알려줌
     const n = txt(o.n, 14); clear(); if (!n || !once('k' + o.i) || typeof o.t !== 'number' || Date.now() - o.t > 14 * 864e5 || pokes.some(x => x.n === n)) return;
-    pokes.push({ n, c: o.c, t: o.t }); clearTimeout(pokeT); pokeT = setTimeout(() => { const L = pokes; pokes = []; if (API.onpoke) API.onpoke(L); }, 1500);
+    pokes.push({ n, c: o.c, d: o.d, t: o.t }); clearTimeout(pokeT); pokeT = setTimeout(() => { const L = pokes; pokes = []; if (API.onpoke) API.onpoke(L); }, 1500);
   }
 
   /* ---------- 알림 창 (게임 화면과 섞이지 않게 따로 그림) ---------- */
@@ -162,7 +180,7 @@
       *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
       .veil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,4,30,.66);pointer-events:auto;font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
       .box{position:relative;width:min(100%,360px);margin-top:70px;padding:78px 20px 20px;border-radius:24px;border:2px solid transparent;text-align:center;color:#fff6d8;background:radial-gradient(90% 90% at 100% 0,rgba(214,24,72,.75),transparent 70%) padding-box,linear-gradient(165deg,#34195f,#150a33 72%) padding-box,linear-gradient(135deg,#fff3c4,#d9972f 22%,#7a4710 46%,#f3c765 70%,#8a5212 88%,#ffe9a8) border-box;box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 70px rgba(255,170,60,.45);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-      .box img{position:absolute;left:50%;top:-92px;width:98px;margin-left:-49px;animation:hop .7s ease-in-out infinite alternate;filter:drop-shadow(0 8px 8px rgba(0,0,0,.5))}
+      .fig{position:absolute;left:50%;top:-92px;width:98px;height:161px;margin-left:-49px;animation:hop .7s ease-in-out infinite alternate}.fig img{position:absolute;inset:0;width:100%;height:100%}
       h3{margin:0;font-size:25px;font-weight:400;line-height:1.25;text-shadow:0 2px 4px #12052c;word-break:keep-all}
       p{margin:6px 0 0;font-size:18px;color:#ffd43b}.q{color:#fff;font-size:17px}.nt{font-size:14px;color:#ffd9c8}
       .row{display:flex;gap:9px;margin-top:18px}button{flex:1;min-height:52px;padding:10px 8px 7px;border-radius:14px;border:2px solid #fff0b8;font:inherit;font-size:18px;cursor:pointer;color:#ffe9d8;background:rgba(0,0,0,.35)}
@@ -176,7 +194,7 @@
   function alertBox(o) {
     const a = ui().getElementById('a'); a.textContent = ''; clearTimeout(boxTimer);
     const el = (t, c, s) => { const n = document.createElement(t); if (c) n.className = c; if (s != null) n.textContent = s; return n; };
-    const v = el('div', 'veil'), b = el('div', 'box'), im = new Image(); im.src = pic(o.c); im.alt = ''; im.onerror = () => im.remove(); b.setAttribute('role', 'alertdialog');
+    const v = el('div', 'veil'), b = el('div', 'box'), im = figure(o); b.setAttribute('role', 'alertdialog');
     b.append(im, el('h3', '', o.title), el('p', '', o.text)); if (o.quote) b.append(el('p', 'q', '“' + o.quote + '”')); if (o.note) b.append(el('p', 'nt', o.note));
     const row = el('div', 'row'), close = f => { clearTimeout(boxTimer); a.textContent = ''; f && f(); };
     const n = el('button', '', o.no[0]), y = el('button', 'y', o.yes[0]); n.onclick = () => close(o.no[1]); y.onclick = () => close(o.yes[1]); row.append(n, y); b.append(row);
@@ -195,7 +213,7 @@
   /* ---------- 새해 5분 전 : 게임 중인 친구에게도 알림 ---------- */
   if (here !== 'hub') setInterval(() => {
     const d = new Date(); if (d.getMonth() !== 11 || d.getDate() !== 31 || d.getHours() !== 23 || d.getMinutes() < 55 || ss.get('semini_ny_told')) return; ss.set('semini_ny_told', 1);
-    alertBox({ c: me.c, title: '곧 새해 카운트다운!', text: '친구들과 함께 새해를 맞이해요', note: '메인 화면으로 이동해요', secs: 60, yes: ['메인으로 가기', () => go(SITE + 'index.html')], no: ['계속 게임하기', () => {}] });
+    alertBox({ c: me.c, d: me.d, title: '곧 새해 카운트다운!', text: '친구들과 함께 새해를 맞이해요', note: '메인 화면으로 이동해요', secs: 60, yes: ['메인으로 가기', () => go(SITE + 'index.html')], no: ['계속 게임하기', () => {}] });
   }, 20000);
 
   /* ---------- 서버 연결 ---------- */
@@ -225,10 +243,10 @@
     const s = document.createElement('script'); s.src = DIR + 'mqtt.min.js'; s.onload = connect; s.onerror = () => { s.remove(); failed = true; emit(); }; document.head.appendChild(s);
   }
   const API = window.SeminiFriends = {
-    GAMES, CHARS, SAY, SITE, me, pic, list, call, online, state, retry, say, poke, alertBox, says, onsay: null, onpoke: null, gameUrl, go, banner,
+    GAMES, CHARS, SAY, SITE, DECO, SEASON, me, pic, figure, deco, decoStr, list, call, online, state, retry, say, poke, alertBox, says, onsay: null, onpoke: null, gameUrl, go, banner,
     on(f) { subs.push(f); }, hook(f) { hooks.push(f); clients.forEach(f); },
     update() { readMe(); beat(); profile(); emit(); },
-    leaveFor(g) { stay = 1; pub('p/' + pid, { p: pid, s: SID, n: me.n, c: me.c, g, v: 1, stay: 1200 }); profile({ u: Date.now() + 12e5 }); }, // 다른 사이트로 가는 게임(핀볼)은 20분 동안 하는 중으로 표시
+    leaveFor(g) { stay = 1; pub('p/' + pid, { p: pid, s: SID, n: me.n, c: me.c, d: me.d, g, v: 1, stay: 1200 }); profile({ u: Date.now() + 12e5 }); }, // 다른 사이트로 가는 게임(핀볼)은 20분 동안 하는 중으로 표시
     cheer(x) { pub('x', { i: rid(), p: pid, n: me.n, c: me.c, x }); }, oncheer: null
   };
   window.addEventListener('pageshow', () => { if (stay) { stay = 0; profile(); } readMe(); beat(); });

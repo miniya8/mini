@@ -312,7 +312,7 @@ const cl = back ? dk(col, .25) : col, ex = UP ? -4.4 : -.6, ey = len * .52;
     face(L, ex, t); beard(L); if (L.hair && L.hair.front) capHair(L.hair); hat(L, t); if (L.sweat || ex === 'sweat') P('#9be0ff', Q(-18, -84, -23, -76, -18, -74, -13, -76, -18, -84), { lw: 1.1 }); c.restore();
     const sx = -9, sy = -40; // 앞쪽 팔
     const hx = sx - Math.sin(aF) * 15, hy = sy + Math.cos(aF) * 15; if (act === 'atk') { smear(w, p, L.sm || L.aura || '#bfe4ff', sv_, ws, WLEN[L.wa]); if (L.rk >= 4 && !L.troop) { c.save(); c.translate(0, -5); c.scale(1.09, 1.09); c.globalAlpha = .5; smear(w, p - .05, L.arm && L.arm.c2 || '#ffe08a', sv_, ws, WLEN[L.wa]); c.restore(); } }
-    c.save(); c.translate(hx, hy); c.rotate(wr); if ((L.rk > 2 || L.wg) && Regalia.on) Regalia.weapon(c, L, w, t, WLEN[L.wa] || WLEN[w] || 40); if (w === 'fan') c.scale(.8, .8); if (ws !== 1) c.scale(ws, ws); (W[L.wa] || W[w] || W.sword)(L, t, draw_); c.restore();
+    c.save(); c.translate(hx, hy); c.rotate(wr); if ((L.rk > 2 || L.wg) && Regalia.on) Regalia.weapon(c, L, w, t, WLEN[L.wa] || WLEN[w] || 40); if (w === 'fan') c.scale(.8, .8); if (ws !== 1) c.scale(ws, ws); (W[L.wa] || W[w] || W.sword)(L, t, draw_); if (L.ag && Art.relic) Art.relic(c, L, t, WLEN[L.wa] || WLEN[w] || 40, w); c.restore();
     arm(L, sx, sy, aF, 14, 0); pad(-10, -42, L); if (L.rk > 1 && Regalia.on) Regalia.front(c, L, t, act);
     c.restore(); UP = SW = 0;
   }
@@ -328,7 +328,7 @@ const cl = back ? dk(col, .25) : col, ex = UP ? -4.4 : -.6, ey = len * .52;
   const cache = {};
   /* 병사/지도용 프레임 캐시 */
   function frame(key, L, pose, S = 2) {
-    const k = key + '|' + pose.act + '|' + (pose.f | 0) + '|' + S; if (cache[k]) return cache[k];
+    const k = key + '|' + pose.act + '|' + (pose.f | 0) + '|' + S; if (cache[k]) return cache[k]; /* 키가 큰 이의 왕관과 뿔이 그림 칸 위로 잘리지 않게 한다 */ { const mx = L.hat && L.hat.s === 'dcrown' ? .98 : 1.24; if ((L.sc || 1) > mx) L = { ...L, sc: mx }; }
     const W0 = 170, H0 = 170, cv = document.createElement('canvas'); cv.width = W0 * S; cv.height = H0 * S; const x = cv.getContext('2d'); x.scale(S, S); x.translate(80, 150); draw(x, L, pose); if (S > 1) light(x, cv.width, cv.height, Art.warm, Art.cool); return cache[k] = cv;
   }
   function blit(ctx, key, L, pose, x, y, s, flip, S = 2) { const f = frame(key, L, pose, S); ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s); ctx.drawImage(f, -80, -150, 170, 170); ctx.restore(); }

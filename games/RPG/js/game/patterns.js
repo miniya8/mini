@@ -31,7 +31,7 @@ const OWNKIT = {
 };
 const Pat = (() => {
   const P = {}, at = v => PLV[G.diff] || PLV[1], own = () => B.units.filter(u => !u.side && u.hp > 0), life = u => u.hp + u.n * u.th * .5, solid = (x, y) => walkable(x, y);
-  const nameOf = (u, i) => { const O = OWNKIT[u.id]; if (O) { const [k, n, col, st] = O[i % O.length]; return { k, n, col, st }; } const k = KIT[u.k][i % 3]; return { k, n: PT[k].n, col: { mage: '#b08aff', bow: '#ffb45a', dance: '#ff8ac0', thief: '#9a8ad0' }[u.k] || '#ff6a4a' }; };
+  const nameOf = (u, i) => { const O = OWNKIT[u.form2 || u.id]; if (O) { const [k, n, col, st] = O[i % O.length]; return { k, n, col, st }; } const k = KIT[u.k][i % 3]; return { k, n: PT[k].n, col: { mage: '#b08aff', bow: '#ffb45a', dance: '#ff8ac0', thief: '#9a8ad0' }[u.k] || '#ff6a4a' }; };
   /* 큰 기술을 쓰는 적장: 이름난 적장 가운데 깨어 있고 아군이 가까운 하나 */
   const leader = () => B.units.filter(u => u.side && u.hp > 0 && u.boss && !u.mon && !u.buffs.stun && !u.buffs.conf && !u.buffs.seal && (CH[u.id] || 0).n && (u.ai !== 'h' || u.hp < u.mhp) && own().some(m => dist(m, u) <= 7)).sort((a, b) => ((CH[b.id].boss || 0) - (CH[a.id].boss || 0)) || (b.id === B.S.win.id) - (a.id === B.S.win.id) || b.lv - a.lv)[0];
   const disc = (x, y, r) => { const o = []; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.abs(i) + Math.abs(j) <= r && solid(x + i, y + j)) o.push([x + i, y + j]); return o; };
@@ -49,8 +49,8 @@ const Pat = (() => {
   /* 아군 차례의 시작: 다음 기술을 준비한다 */
   P.ready = () => {
     B.pat = null; const L = at(), S = B.S; if (S.lv < 2 || S.noPat) return; focusFire(L);
-    const u = leader(); if (!u) return; const low = u.hp < u.mhp * .5, ev = low && L.fast ? 2 : L.ev; u.pc = u.pc === undefined ? Math.max(0, L.from - 2) : u.pc - 1; if (u.pc > 0) return;
-    const kit = OWNKIT[u.id], pool = low ? (kit ? kit.length : 3) : 2; let made = []; for (let i = 0; i < 4 && made.length < (low && L.twin ? 2 : 1); i++) { u.pi = (u.pi || 0) + 1; const q = nameOf(u, (u.pi - 1) % (G.diff ? pool : 2)); if (made.some(m => m.k === q.k || m.k === 'safe' || q.k === 'safe' || ['spread', 'stack'].includes(m.k) && ['spread', 'stack'].includes(q.k))) continue; if (shape(u, q, L)) made.push(q); }
+    const u = leader(); if (!u) return; const low = u.hp < u.mhp * .5, ev = u.form2 ? Math.max(2, L.ev - 1) : low && L.fast ? 2 : L.ev; u.pc = u.pc === undefined ? Math.max(0, L.from - 2) : u.pc - 1; if (u.pc > 0) return;
+    const kit = OWNKIT[u.form2 || u.id], pool = u.form2 ? kit.length : low ? (kit ? kit.length : 3) : 2; let made = []; for (let i = 0; i < 4 && made.length < (low && L.twin ? 2 : 1); i++) { u.pi = (u.pi || 0) + 1; const q = nameOf(u, (u.pi - 1) % (G.diff ? pool : 2)); if (made.some(m => m.k === q.k || m.k === 'safe' || q.k === 'safe' || ['spread', 'stack'].includes(m.k) && ['spread', 'stack'].includes(q.k))) continue; if (shape(u, q, L)) made.push(q); }
     if (!made.length) return; u.pc = ev; B.pat = { u: u.uid, q: made, h0: life(u), need: Math.round(u.mhp * L.br) }; text(u, made.map(q => q.n).join(' + '), made[0].col, 1); fieldFx.cast(u, { el: '' }); Snd.sfx('roar', .45);
   };
   /* 집중 공격: 어려움부터 적군이 한 부대를 함께 노린다 */

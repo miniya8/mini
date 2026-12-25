@@ -1,4 +1,4 @@
-# 대전 영웅전 v21
+# 대전 영웅전 v22
 
 ## 실행
 - 압축을 푼 뒤 `index.html`을 크롬 같은 브라우저로 엽니다. 설치할 것은 없습니다.
@@ -89,3 +89,9 @@
 - `js/game/skillpick.js` 어울리는 스킬 여덟 개 고르기. 직접 고른 장수(c.sm)는 건드리지 않음
 - `js/game/ai.js` 지켜야 할 사람(ward), 호위 대상(wary), 목적지로 가는 걸음(prog), 끝을 보는 판단(bold)
 - `js/story/32-tune.js` 전 전장 재측정 보정값(F)
+
+## 두 번째 모습과 성장 (v22)
+- `js/game/phase.js` 두 단계로 싸우는 적장(XFORM 표) / `js/story/39-joscomp.js` 조선 동료 이야기 여섯
+- `js/game/learn.js` 애병의 성장(Arm.NEED, MULT), 장수별 손질(ADJ) / `js/ui/armory.js` 애병·고유기 갈래 화면
+- `js/scene/peek.js` 기술 미리보기 / `js/game/smooth.js` 그래픽 품질 자동 조절
+- `js/game/units.js` 적의 힘(BAL.hard), `js/game/rules.js` 직접 지휘 효과(inCmd)

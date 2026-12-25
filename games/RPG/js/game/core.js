@@ -5,7 +5,7 @@ const SAVE = 'semini_hero_v3'; let G = null;
 const isMage = k => k === 'mage' || k === 'dance';
 /* 장수 생성: 시작 병과까지의 앞선 병과를 모두 거친 것으로 친다 */
 function newChar(id, lv) {
-  const C = CH[id], c = { id, lv, exp: 0, cl: C.cl, hist: [], mast: {}, known: [], sk: [], ps: [], alloc: {}, pt: (lv - 1) * 3, eq: { w: 0, a: 0, r: 0 }, reb: 0, kills: 0, heals: 0 }; const q = [HEROES.includes(id) ? 'returnee' : npcClass(id, C.cl, lv)]; while (CL[q[0]].pr.length) q.unshift(CL[q[0]].pr[0]); for (const k of q) enterClass(c, k); if (HEROES.includes(id) && lv > 6) c.tick = 1 + (lv >= 7) + (lv >= 14) + (lv >= 22); newTroop(c, lv); learnLine(c); return c;
+  const C = CH[id], c = { id, lv, exp: 0, cl: C.cl, hist: [], mast: {}, known: [], sk: [], ps: [], alloc: {}, pt: (lv - 1) * 3, eq: { w: 0, a: 0, r: 0 }, reb: 0, kills: 0, heals: 0 }; const q = [HEROES.includes(id) ? 'returnee' : npcClass(id, C.cl, lv)]; while (CL[q[0]].pr.length) q.unshift(CL[q[0]].pr[0]); for (const k of q) enterClass(c, k); if (HEROES.includes(id) && lv > 6) c.tick = 1 + (lv >= 7) + (lv >= 14) + (lv >= 22); newTroop(c, lv); c.wx = Math.round(Math.max(0, lv - 4) * 1.4); learnLine(c); return c;
 }
 function newTroop(c, lv) { const T_ = C_TROOP[c.id] || TR_BASE[CL[c.cl].k] || 'militia', q = [T_]; while (TR[q[0]].pr.length) q.unshift(TR[q[0]].pr[0]); c.tr = { id: T_, lv, exp: 0, hist: q, mast: {}, kills: 0 }; }
 /* 합류할 때 이끌고 오는 병사 */
@@ -16,7 +16,7 @@ const grOf = id => id === G.me ? Math.max(1.25, CH[id].gr) : CH[id].gr;
 /* 다른 주인공 셋 */
 const rivals = g => HEROES.filter(h => h !== (g || G).me);
 function newGame(diff, me = 'semini') {
-  G = { v: 3, me, diff, chars: {}, inv: [], use: { bun: 3, wine: 1 }, gold: START[me].gold, node: START[me].node, route: '', flags: {}, shard: 0, path: [], visited: [], cleared: [], endings: G && G.endings || [], bond: {}, seen: {}, form: 'fish', gv: 5, tower: 0, uid: 1, round: 1, order: [], opt: G && G.opt || { duel: 1, spd: 1, bgm: 1, sfx: 1 }, stat: { kill: 0, battle: 0 } };
+  G = { v: 3, me, diff, chars: {}, inv: [], use: { bun: 3, wine: 1 }, gold: START[me].gold, node: START[me].node, route: '', flags: {}, shard: 0, path: [], visited: [], cleared: [], endings: G && G.endings || [], bond: {}, seen: {}, form: 'fish', gv: 6, tower: 0, uid: 1, round: 1, order: [], opt: G && G.opt || { duel: 1, spd: 1, bgm: 1, sfx: 1 }, stat: { kill: 0, battle: 0 } };
   recruit(me, 1);
   for (const k of START[me].with) recruit(k, 1);
 }
@@ -53,4 +53,5 @@ const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))), decode =
 function migrate(g) { if (!g || g.v !== 3) throw Error('다른 판의 기록'); if (!g.gv) { g.gv = 1; const G0 = G; G = g; for (const id in g.chars) fixGear(g.chars[id]); G = G0; if (g.susp) g.susp = null; } if (g.gv < 2) { g.gv = 2; /* 새로 생긴 스킬을 거쳐 온 병과에 맞춰 익힌다 */ for (const id in g.chars) { const c = g.chars[id]; for (const k of c.hist) if (CL[k]) for (const s of CL[k].sk) if (!c.known.includes(s)) { c.known.push(s); if (c.sk.length < 8) c.sk.push(s); } } g.susp = null; }
   /* gv3: 비기·오의 추가, 전장에 방어 시설이 생겨 하던 전투는 처음부터 */ if (g.gv < 3) { g.gv = 3; for (const id in g.chars) { const c = g.chars[id]; for (const k of c.hist) if (CL[k]) for (const s of CL[k].sk) if (!c.known.includes(s)) { c.known.push(s); if (c.sk.length < 8) c.sk.push(s); else if (SK[s].ult && k === c.cl) c.sk[0] = s; } } g.susp = null; }
   /* gv4: 계열 무예. 지금 레벨까지의 것을 한꺼번에 익힌다 */ if (g.gv < 4) { g.gv = 4; for (const id in g.chars) learnLine(g.chars[id]); for (const id in g.away || {}) learnLine(g.away[id]); }
-  /* gv5: 스킬 자동 장착. 하던 이야기의 구성은 직접 고른 것으로 보고 건드리지 않는다 */ if (g.gv < 5) { g.gv = 5; for (const L of [g.chars, g.away || {}]) for (const id in L) L[id].sm = 1; } return g; }
+  /* gv5: 스킬 자동 장착. 하던 이야기의 구성은 직접 고른 것으로 보고 건드리지 않는다 */ if (g.gv < 5) { g.gv = 5; for (const L of [g.chars, g.away || {}]) for (const id in L) L[id].sm = 1; }
+  /* gv6: 애병의 성장. 지금까지 함께한 만큼 어느 정도 길들어 있다 */ if (g.gv < 6) { g.gv = 6; for (const L of [g.chars, g.away || {}]) for (const id in L) if (L[id].wx === undefined) L[id].wx = Math.round(Math.max(0, L[id].lv - 4) * 1.8); } return g; }
