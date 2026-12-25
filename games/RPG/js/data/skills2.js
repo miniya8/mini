@@ -24,7 +24,7 @@ Object.assign(SK, {
   swapfate: { n: '금선탈각', ico: 'cycle', tp: 'act', act: 'swap', mp: 10, rng: [1, 5], d: '아군과 자리를 바꾸고 둘 다 보호막을 얻는다' },
   mastermindplan: { n: '필승의 계', ico: 'scroll-unfurled', tp: 'buff', mp: 26, rng: [0, 0], ar: 3, st: ['focus', 3, 1], st2: ['flow', 3, 1], fx: 'light2', d: '반경 3칸 아군의 필살 +25%, 매턴 책략 +5' },
   /* ── 치유 ── */
-  firstaid: { n: '응급 처치', ico: 'first-aid-kit', tp: 'heal', mp: 11, mul: .55, troop: .1, rng: [0, 1], ar: 0, nox: 1, fx: 'nature', d: '옆 칸까지, 체력을 조금 회복한다. 경험치는 얻지 못한다' },
+  firstaid: { n: '응급 처치', ico: 'first-aid-kit', tp: 'heal', mp: 11, mul: .55, troop: .1, rng: [0, 1], ar: 0, xr: .7, fx: 'nature', d: '옆 칸까지, 체력을 조금 회복한다. 회복한 만큼 경험치를 얻는다' },
   herbs: { n: '탕약', ico: 'herbs-bundle', tp: 'heal', mp: 10, mul: .55, rng: [0, 3], ar: 0, clean: 1, up: ['regen', 3], fx: 'nature', d: '상태이상을 풀고 3턴 동안 계속 회복' },
   lifelink: { n: '생명 나눔', ico: 'hearts', tp: 'heal', mp: 6, self: .18, mul: 2, rng: [1, 4], ar: 0, fx: 'heart', d: '내 체력 18%를 덜어 아군을 크게 살린다' },
   sanctuary: { n: '성역', ico: 'temple-gate', tp: 'heal', mp: 24, mul: .7, rng: [0, 3], ar: 2, up: ['ward', 2], fx: 'light2', d: '반경 2칸 회복, 2턴 동안 보호막' },

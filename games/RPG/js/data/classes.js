@@ -38,15 +38,15 @@ const CL = {};
 ['sagitta', '신궁', 'bow', 3, 'archer,xbow', 5, [1, 3], [12, 16, 11, 10, 14], 'starbow,backstab', 'chase', '별도 맞히는 활'],
 ['bowgod', '천궁', 'bow', 4, 'sagitta', 6, [1, 4], [14, 19, 13, 12, 17], 'dragon,assassin', 'act2', '하늘이 내린 사수'],
 
-['strat', '책사', 'mage', 1, '', 4, [1, 1], [8, 5, 8, 12, 8], 'fire,bait', 'mpr', '불과 거짓 정보를 다룬다'],
+['strat', '책사', 'mage', 1, '', 4, [1, 2], [8, 5, 8, 12, 8], 'fire,bait', 'mpr', '불과 거짓 정보를 다룬다'],
 ['advisor', '군사', 'mage', 2, 'strat', 4, [1, 2], [9, 6, 10, 14, 9], 'fire2,water,confuse,rock', 'save', '지형을 무기로 쓰는 전술가'],
 ['sorcerer', '술사', 'mage', 2, 'strat', 4, [1, 2], [9, 6, 9, 15, 10], 'thunder,wind,ice', 'trick', '바람과 벼락을 부르는 자'],
 ['grand', '대군사', 'mage', 3, 'advisor', 5, [1, 2], [11, 8, 12, 17, 11], 'fire3,water2,bagua,seal', 'leader', '천 리 밖의 승부를 정한다'],
 ['stormer', '뇌법사', 'mage', 3, 'sorcerer', 5, [1, 2], [11, 8, 10, 19, 12], 'thunder2,weather,poison', 'mpr', '하늘을 다스리는 도술사'],
 ['wolong', '와룡', 'mage', 4, 'grand,stormer', 6, [1, 3], [13, 10, 14, 22, 14], 'meteor,rally2,trap', 'iron', '잠에서 깬 용'],
 
-['doctor', '의원', 'mage', 1, '', 4, [1, 1], [9, 5, 8, 11, 8], 'heal', 'healer', '전장의 치료사'],
-['healer', '선의', 'mage', 2, 'doctor', 5, [1, 1], [10, 6, 10, 13, 9], 'heal2,cleanse', 'hpr', '병도 마음도 낫게 한다'],
+['doctor', '의원', 'mage', 1, '', 4, [1, 2], [9, 5, 8, 11, 8], 'heal', 'healer', '전장의 치료사'],
+['healer', '선의', 'mage', 2, 'doctor', 5, [1, 2], [10, 6, 10, 13, 9], 'heal2,cleanse', 'hpr', '병도 마음도 낫게 한다'],
 ['taoist', '도인', 'mage', 2, 'doctor', 5, [1, 2], [10, 8, 9, 14, 10], 'regen,wind,heal2', 'trick', '치유와 공격을 겸한다'],
 ['saint', '천사', 'mage', 3, 'healer,taoist', 5, [1, 2], [13, 8, 12, 17, 12], 'heal3,guard', 'leader', '기적을 부르는 손'],
 ['divine', '생명의 성인', 'mage', 4, 'saint', 6, [1, 3], [16, 10, 15, 20, 14], 'rally2,thunder2', 'iron', '죽음조차 물러선다'],
@@ -109,7 +109,7 @@ const CL = {};
 ['skydragon', '승천한 용', 'mage', 5, 'wolong,mastermind', 7, [1, 4], [17, 14, 18, 24, 18], 'meteor,bagua,rally2', 'leader', '깨어난 용이 하늘로 오르다', 0, 'h'],
 ['primal', '태초의 술법사', 'mage', 5, 'elementalist,wolong', 6, [1, 4], [16, 11, 16, 26, 15], 'meteor,fire3,water2', 'trick', '세상이 처음 만들어질 때의 힘'],
 
-['warpriest', '전투의원', 'mage', 3, 'healer,taoist', 5, [1, 1], [15, 13, 13, 14, 11], 'heal2,reinforce,smash', 'hpr', '고치고, 때리고, 다시 고친다'],
+['warpriest', '전투의원', 'mage', 3, 'healer,taoist', 5, [1, 2], [15, 13, 13, 14, 11], 'heal2,reinforce,smash', 'hpr', '고치고, 때리고, 다시 고친다'],
 ['bishop', '성녀·성자', 'mage', 4, 'saint', 5, [1, 3], [15, 9, 15, 21, 14], 'resurrect,heal3,blessing', 'healer', '쓰러진 자를 다시 일으키는 기적', 0, 'h'],
 ['battlesage', '활인검', 'foot', 4, 'warpriest', 6, [1, 1], [19, 17, 16, 16, 14], 'reinforce,moonslash,heal2', 'hpr', '살리기 위해 드는 검'],
 ['lifegod', '생명의 여명', 'mage', 5, 'bishop,divine', 7, [1, 4], [20, 12, 19, 25, 18], 'resurrect,heal3,blessing', 'leader', '그 곁에서는 아무도 죽지 않는다', 0, 'h'],

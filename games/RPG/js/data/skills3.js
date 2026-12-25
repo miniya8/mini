@@ -15,7 +15,7 @@ const LINESK = {
     [34, 5, 'f_thunder', '천뢰검', 'lightning-storm', { tp: 'atk', mp: 28, mul: 2.15, noc: 1, st: ['stun', 1, .35] }, '벼락을 두른 칼. 215%, 반격 불가, 35% 기절', 'thunderblade']],
   spear: [
     [3, 1, 'p_double', '이단 찌르기', 'spears', { tp: 'atk', mp: 9, mul: .72, hits: 2 }, '72%로 두 번', 'spearflower'],
-    [7, 2, 'p_hook', '걸어 당기기', 'thrown-spear', { tp: 'atk', mp: 10, mul: 1.3, rng: [1, 2], st: ['slow', 2, 1] }, '사거리 2, 130%, 느려짐', 'leapslash'],
+    [7, 2, 'p_hook', '걸어 당기기', 'thrown-spear', { tp: 'atk', mp: 10, mul: 1.3, rng: [1, 1], st: ['slow', 2, 1] }, '130%, 느려짐', 'leapslash'],
     [10, 2, 'p_circle', '창막 두르기', 'spinning-sword', { tp: 'aoe', mp: 14, mul: 1.25, rng: [0, 0], ar: 1, push: 1, fx: 'light4' }, '인접한 적 125%, 한 칸 밀친다', 'musou'],
     [14, 3, 'p_phalanx', '밀집 창진', 'shield-opposition', { tp: 'buff', mp: 15, rng: [0, 0], ar: 1, st: ['defUp', 3, 1], st2: ['thorn', 2, 1], fx: 'light2' }, '인접 아군까지 방어가 오르고 가시를 두른다', 'drums'],
     [18, 3, 'p_heart', '심장 꿰기', 'spear-feather', { tp: 'atk', mp: 17, mul: 1.6, crit: 15, st: ['defDn', 2, .8] }, '160%, 필살 +15%, 80% 방어 감소', 'spearflower'],

@@ -10,7 +10,7 @@ const SK = {
   drain: { n: '흡혈참', ico: 'bloody-sword', tp: 'atk', mp: 12, mul: 1.3, drain: .5, d: '위력 130%, 피해의 절반 회복' },
   flash: { n: '일섬', ico: 'sword-slice', tp: 'atk', mp: 18, mul: 1.9, noc: 1, d: '위력 190%, 반격 불가' },
   duel: { n: '일기토', ico: 'crossed-swords', tp: 'atk', mp: 14, mul: 1.35, duel: 1, noc: 1, d: '무력 차이가 클수록 강해지는 1대1 승부. 반격 불가' },
-  pierce: { n: '관통창', ico: 'thrown-spear', tp: 'atk', mp: 9, mul: 1.2, rng: [1, 2], line: 2, d: '위력 120%, 뒤의 적까지 관통. 사거리 1~2' },
+  pierce: { n: '관통창', ico: 'thrown-spear', tp: 'atk', mp: 9, mul: 1.2, rng: [1, 1], line: 2, deep: 3, d: '옆 칸의 적에게 위력 120%. 3단계 전직부터 뒤의 적까지 관통' },
   sweep: { n: '횡소천군', ico: 'sharp-halberd', tp: 'aoe', mp: 14, mul: 1.15, rng: [0, 0], ar: 1, fx: 'light1', d: '인접한 적 전부에게 115%' },
   dragon: { n: '용아신격', ico: 'dragon-head', tp: 'aoe', mp: 26, mul: 1.7, rng: [1, 4], line: 4, fx: 'water2', d: '직선 4칸을 꿰뚫는 용의 창. 170%' },
   charge: { n: '돌격', ico: 'cavalry', tp: 'atk', mp: 9, mul: 1.1, run: .1, push: 1, d: '이동한 칸마다 위력 +10%, 적을 밀어낸다' },

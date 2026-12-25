@@ -17,7 +17,7 @@ const tri = (a, d) => clamp((kindTri(a.k, d.k) + (a.n > 0 && d.n > 0 ? kindTri(T
 /* who: 'g' 장수만, 't' 병사만 손이 닿을 때. 닿는 쪽의 힘만 실린다 */
 const troopMul = (u, who) => { const r = u.n / u.nm; if (who === 'g') return has(u, 'drillmaster') ? .76 : .62; /* 병사만 닿을 때: 활·술법·포 병사는 그 거리가 제자리라 힘이 더 실린다 */ if (who === 't') return (has(u, 'drillmaster') ? .4 : .58) * (['bow', 'mage', 'siege', 'dance'].includes((TR[u.tr] || {}).k) ? 1.24 : 1) * r * (1 + (u.ta - 1) * r); return (has(u, 'drillmaster') ? .7 + .3 * r : .52 + .48 * r) * (1 + (u.ta - 1) * r); };
 /* 피해 v 를 병사(k명)와 장수(g)로 나눈다. 병사가 많을수록 장수를 더 많이 감싼다 */
-function split(u, v, roll) { if (roll) v = Path.absorb(u, v); const s = u.n > 0 ? BAL.share0 + BAL.share1 * u.n / u.nm : 0; let k = v * s / u.th; if (roll) k = Math.floor(k) + (Math.random() < k % 1 ? 1 : 0); const g = k >= u.n ? Math.max(v * (1 - s), v - u.n * u.th) : v * (1 - s); return { k: Math.min(k, u.n), g: Math.max(1, Math.round(g)) }; }
+function split(u, v, roll, arc = 0) { if (roll) v = Path.absorb(u, v); const s = u.n > 0 ? (BAL.share0 + BAL.share1 * u.n / u.nm) * (1 - arc) : 0; let k = v * s / u.th; if (roll) k = Math.floor(k) + (Math.random() < k % 1 ? 1 : 0); const g = k >= u.n ? Math.max(v * (1 - s), v - u.n * u.th) : v * (1 - s); return { k: Math.min(k, u.n), g: Math.max(1, Math.round(g)) }; }
 function elMul(sk, x, y) { const t = tch(x, y), T_ = TER[t] || {}; let m = 1; if (sk.el === 'fire') m *= (T_.flam ? 1.45 : 1) * (B.wx === 'wind' ? 1.15 : B.wx === 'snow' ? .75 : B.wx === 'rain' ? .75 : 1); if (sk.el === 'thunder') m *= B.wx === 'rain' ? 1.5 : 1; if (sk.el === 'water') m *= B.wx === 'rain' ? 1.2 : 1; if (sk.el === 'wind') m *= B.wx === 'wind' ? 1.4 : 1; return m; }
 const cmdOf = u => u.side ? 2 + (u.lv > 20) : 4 + (CL[u.cl].t >= 4);
 const inCmd = u => !(!u.side && !u.ally && (B.auto && !B.man || cmdOf_(u))) && B.units.some(c => c !== u && c.hp > 0 && c.side === u.side && (c.id === G.me || (c.side && c.boss)) && dist(c, u) <= cmdOf(c));
@@ -33,6 +33,9 @@ const hitG = (u, d) => d >= u.st.rng[0] && d <= u.st.rng[1], hitT = (u, d, n = u
 const whoHits = (u, d, n = u.n) => { if (!(n > 0)) return 'b'; const g = hitG(u, d), t = hitT(u, d, n); return g === t ? 'b' : g ? 'g' : 't'; };
 /* 장수와 병사를 합친 사거리 [가장 가까운 칸, 가장 먼 칸] */
 const atkRng = u => { if (!(u.n > 0)) return u.st.rng; const r = trRng(u); return [Math.min(r[0], u.st.rng[0]), Math.max(r[1], u.st.rng[1])]; }, maxR = u => atkRng(u)[1], minR = u => atkRng(u)[0];
+/* 곡사: 활 든 병사들의 화살은 앞줄 병사의 머리 위로 넘어가 장수에게 꽂힌다. 병사가 대신 맞아 주는 몫이 그만큼 준다(멀리서 ARC.far, 바로 앞에서 ARC.near)
+   장수도 함께 쏘거나 칠 때는 병사들이 낸 힘의 몫만큼만. 기술은 장수의 것이라 해당하지 않는다. 적의 활 병사도 같다 */
+const ARC = { far: .45, near: .2 }, bowMenOf = u => u.n > 0 && !u.mon && !!TR[u.tr] && (TR[u.tr].k === 'bow' || menArch(u)), arcOf = (a, d, sk = {}, who = whoHits(a, dist(a, d))) => sk.tp || who === 'g' || !bowMenOf(a) ? 0 : (dist(a, d) > 1 ? ARC.far : ARC.near) * (who === 't' ? 1 : clamp(1 - troopMul(a, 'g') / troopMul(a), 0, 1));
 const partMul = (u, d) => { const w = whoHits(u, d); return w === 'b' ? 1 : troopMul(u, w) / troopMul(u); };
 const FAR_K = ['bow', 'mage', 'siege'], pointBlank = u => (FAR_K.includes(u.k) ? .65 : 0) + (u.n > 0 && FAR_K.includes(TR[u.tr].k) ? .35 : 0);
 /* 장수가 병사들 사이를 지나며 싸운다. SWEEP = 한 번에 휩쓰는 병사의 몫, CHIP = 그 사이 병사들에게 베이는 정도
