@@ -642,8 +642,8 @@
     .t-day .welcome, .t-dusk .welcome { text-shadow: 0 1px 3px #12032e, 0 0 10px #12032e, 0 0 18px #12032e; }
     @media (max-width: 699px) { .snow .board { margin-top: 34px; padding-top: 34px; } }
 
-    /* 놀이마당 (자세한 모양은 assets/hub/yard.css) */
-    .train { height: 128px; margin: 0 calc(50% - 50vw) -6px; } .yard { min-height: 420px; }
+    /* 축제 열차 (자세한 모양은 assets/hub/yard.css) */
+    .train { height: 128px; margin: 0 calc(50% - 50vw) -6px; }
 
     /* ===== 핸드폰 최적화 ===== */
     a, button, input, textarea { touch-action: manipulation; }
@@ -775,9 +775,6 @@
       <button type="button" id="plaza-invite">친구 초대하기</button>
     </section>
 
-    <!-- 놀이마당 : 미니게임, 드론 글자, 간식 쏘기, 숨은 별 (assets/hub/yard.js) -->
-    <section class="yard" id="yard" aria-label="놀이마당"></section>
-
     <!-- 메뉴 간판 -->
     <section class="board lit">
       <span class="chain c1"></span><span class="chain c2"></span>
@@ -796,23 +793,23 @@
 
     <!-- ================= 게임 부스 ================= -->
     <div id="game-grid">
-      <!-- 1. 대전 영웅전 -->
-      <div data-scene="rpg" class="game-item" data-category="strategy" style="--n:0; --c1:#0fb5b0; --c2:#6ff5e6; --c3:#0a7480; --dk:#06363f; --pt:#22c4bd;">
+      <!-- 1. 미니 스코어보드 -->
+      <div data-scene="score" class="game-item" data-category="party" style="--n:0; --c1:#0f9d6b; --c2:#8fe86a; --c3:#0a6b50; --dk:#063a35; --pt:#2fd08a;">
+        <span class="lucky-tag">오늘의 픽!</span>
+        <a class="ticket" href="games/점수/index.html" target="_self" draggable="false">
+          <span class="tag">파티 랭킹</span>
+          <div class="stage"><img data-a="b3" alt=""><div class="bfx" aria-hidden="true"><i class="gl" style="--x:50;--y:64;--w:36;--h:46;--c:255,220,110"></i><i class="bit" style="--x:26;--c:#ffd43b;--d:-0.2s"></i><i class="bit" style="--x:38;--c:#ff5f94;--d:-1.5s"></i><i class="bit" style="--x:58;--c:#8fe86a;--d:-2.2s"></i><i class="bit" style="--x:67;--c:#ffffff;--d:-0.5s"></i><i class="tw big" style="--x:44;--y:56"></i></div></div>
+          <div class="counter"><h3 class="t-title">미니 스코어보드</h3><p class="t-desc">점수 계산과 승패 기록을 한눈에 간편하게!</p><span class="t-cta">스코어보드 열기</span></div>
+        </a>
+      </div>
+
+      <!-- 2. 대전 영웅전 -->
+      <div data-scene="rpg" class="game-item" data-category="strategy" style="--n:1; --c1:#0fb5b0; --c2:#6ff5e6; --c3:#0a7480; --dk:#06363f; --pt:#22c4bd;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/RPG/index.html" target="_self" draggable="false">
           <span class="tag">신규 오픈</span>
           <div class="stage"><img data-a="b6" alt=""><div class="bfx" aria-hidden="true"><i class="gl" style="--x:52;--y:60;--w:34;--h:62;--c:120,240,255"></i><i class="mote" style="--x:46;--y:70"></i><i class="mote" style="--x:55;--y:66;--d:-1s"></i><i class="tw" style="--x:70;--y:77"></i></div></div>
           <div class="counter"><h3 class="t-title">대전 영웅전</h3><p class="t-desc">영웅들과 함께 마왕군을 물리치는 모험!</p><span class="t-cta">모험 시작</span></div>
-        </a>
-      </div>
-
-      <!-- 2. 세미니 삼국장기 -->
-      <div data-scene="samguk" class="game-item" data-category="strategy" style="--n:1; --c1:#f0284a; --c2:#ff7a59; --c3:#a5143a; --dk:#5c0a2a; --pt:#ff4a5e;">
-        <span class="lucky-tag">오늘의 픽!</span>
-        <a class="ticket" href="games/삼국장기/index.html" target="_self" draggable="false">
-          <span class="tag">인기 추천</span>
-          <div class="stage"><img data-a="b0" alt=""><div class="bfx" aria-hidden="true"><i class="gl" style="--x:59;--y:67;--w:40;--h:48;--c:255,120,80"></i><i class="tw big" style="--x:37;--y:41"></i><i class="tw big" style="--x:63;--y:41;--d:-.4s"></i><i class="clash" style="--x:49.5;--y:54"></i></div></div>
-          <div class="counter"><h3 class="t-title">세미니 삼국장기</h3><p class="t-desc">삼국지의 호걸들과 펼치는 두뇌 전략 장기 대결!</p><span class="t-cta">대국실 입장</span></div>
         </a>
       </div>
 
@@ -837,33 +834,33 @@
         </a>
       </div>
 
-      <!-- 5. 미니 스코어보드 -->
-      <div data-scene="score" class="game-item" data-category="party" style="--n:4; --c1:#0f9d6b; --c2:#8fe86a; --c3:#0a6b50; --dk:#063a35; --pt:#2fd08a;">
-        <span class="lucky-tag">오늘의 픽!</span>
-        <a class="ticket" href="games/점수/index.html" target="_self" draggable="false">
-          <span class="tag">파티 랭킹</span>
-          <div class="stage"><img data-a="b3" alt=""><div class="bfx" aria-hidden="true"><i class="gl" style="--x:50;--y:64;--w:36;--h:46;--c:255,220,110"></i><i class="bit" style="--x:26;--c:#ffd43b;--d:-0.2s"></i><i class="bit" style="--x:38;--c:#ff5f94;--d:-1.5s"></i><i class="bit" style="--x:58;--c:#8fe86a;--d:-2.2s"></i><i class="bit" style="--x:67;--c:#ffffff;--d:-0.5s"></i><i class="tw big" style="--x:44;--y:56"></i></div></div>
-          <div class="counter"><h3 class="t-title">미니 스코어보드</h3><p class="t-desc">점수 계산과 승패 기록을 한눈에 간편하게!</p><span class="t-cta">스코어보드 열기</span></div>
-        </a>
-      </div>
-
-      <!-- 6. 복불복 핀볼 -->
-      <div data-scene="pinball" class="game-item" data-category="party" style="--n:5; --c1:#e0369c; --c2:#ff8fd0; --c3:#971f7c; --dk:#4d0d55; --pt:#ff5cb8;">
-        <span class="lucky-tag">오늘의 픽!</span>
-        <a class="ticket" href="games/pinball/index.html" target="_self" draggable="false">
-          <span class="tag">내기 · 추첨</span>
-          <div class="stage"><img data-a="b4" alt=""><div class="bfx" aria-hidden="true"><i class="hit" style="--x:41;--y:47.5;--c:255,60,150;--d:0s"></i><i class="hit" style="--x:58.5;--y:47.5;--c:60,190,255;--d:.42s"></i><i class="hit" style="--x:50;--y:58;--c:255,190,50;--d:.84s"></i><i class="pball"></i></div></div>
-          <div class="counter"><h3 class="t-title">복불복 핀볼</h3><p class="t-desc">구슬 낙하 핀볼로 즐기는 심장 쫄깃 추첨 게임!</p><span class="t-cta">추첨장 입장</span></div>
-        </a>
-      </div>
-
-      <!-- 7. 미니멀티디펜스 -->
-      <div data-scene="defense" class="game-item" data-category="party" style="--n:6; --c1:#7a3df0; --c2:#b79bff; --c3:#4e22b0; --dk:#260f6b; --pt:#9a6cff;">
+      <!-- 5. 미니멀티디펜스 -->
+      <div data-scene="defense" class="game-item" data-category="party" style="--n:4; --c1:#7a3df0; --c2:#b79bff; --c3:#4e22b0; --dk:#260f6b; --pt:#9a6cff;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/미니디펜스/index.html" target="_self" draggable="false">
           <span class="tag">기지 방어</span>
           <div class="stage"><img data-a="b5" alt=""><div class="bfx" aria-hidden="true"><i class="gl" style="--x:50;--y:75;--w:22;--h:34;--c:110,225,255"></i><i class="shot" style="--x:27;--y:74;--k:-1"></i><i class="shot" style="--x:73;--y:74;--k:1;--d:-1.3s"></i></div></div>
           <div class="counter"><h3 class="t-title">미니멀티디펜스</h3><p class="t-desc">적들의 공세를 막아내고 기지를 끝까지 지켜라!</p><span class="t-cta">방어선 입장</span></div>
+        </a>
+      </div>
+
+      <!-- 6. 세미니 삼국장기 -->
+      <div data-scene="samguk" class="game-item" data-category="strategy" style="--n:5; --c1:#f0284a; --c2:#ff7a59; --c3:#a5143a; --dk:#5c0a2a; --pt:#ff4a5e;">
+        <span class="lucky-tag">오늘의 픽!</span>
+        <a class="ticket" href="games/삼국장기/index.html" target="_self" draggable="false">
+          <span class="tag">인기 추천</span>
+          <div class="stage"><img data-a="b0" alt=""><div class="bfx" aria-hidden="true"><i class="gl" style="--x:59;--y:67;--w:40;--h:48;--c:255,120,80"></i><i class="tw big" style="--x:37;--y:41"></i><i class="tw big" style="--x:63;--y:41;--d:-.4s"></i><i class="clash" style="--x:49.5;--y:54"></i></div></div>
+          <div class="counter"><h3 class="t-title">세미니 삼국장기</h3><p class="t-desc">삼국지의 호걸들과 펼치는 두뇌 전략 장기 대결!</p><span class="t-cta">대국실 입장</span></div>
+        </a>
+      </div>
+
+      <!-- 7. 복불복 핀볼 -->
+      <div data-scene="pinball" class="game-item" data-category="party" style="--n:6; --c1:#e0369c; --c2:#ff8fd0; --c3:#971f7c; --dk:#4d0d55; --pt:#ff5cb8;">
+        <span class="lucky-tag">오늘의 픽!</span>
+        <a class="ticket" href="games/pinball/index.html" target="_self" draggable="false">
+          <span class="tag">내기 · 추첨</span>
+          <div class="stage"><img data-a="b4" alt=""><div class="bfx" aria-hidden="true"><i class="hit" style="--x:41;--y:47.5;--c:255,60,150;--d:0s"></i><i class="hit" style="--x:58.5;--y:47.5;--c:60,190,255;--d:.42s"></i><i class="hit" style="--x:50;--y:58;--c:255,190,50;--d:.84s"></i><i class="pball"></i></div></div>
+          <div class="counter"><h3 class="t-title">복불복 핀볼</h3><p class="t-desc">구슬 낙하 핀볼로 즐기는 심장 쫄깃 추첨 게임!</p><span class="t-cta">추첨장 입장</span></div>
         </a>
       </div>
     </div>
@@ -911,8 +908,6 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <!-- 게임에 들어갈 때 닫히는 커튼 -->
   <div id="wipe" aria-hidden="true"><i class="l"></i><i class="r"></i><div class="plate-sign"><img id="wipe-img" alt=""><b id="wipe-name"></b><span>곧 시작해요</span></div></div>
-  <!-- 미니게임 화면 -->
-  <div id="play" hidden></div>
   <!-- 선물 여는 장면 -->
   <div id="unbox" hidden><div class="ub-rays"></div><div class="ub-got"></div><div class="ub-box"><img data-src="gift-body.webp" alt=""><i></i><img class="lid" data-src="gift-lid.webp" alt=""></div><div class="ub-flash"></div><p>톡 누르면 바로 열려요</p></div>
 
@@ -976,7 +971,7 @@
       const viewH = (() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none'; document.body.appendChild(d); return () => Math.max(innerHeight, d.offsetHeight); })();
       const onResize = f => { let w = innerWidth, h = innerHeight; window.addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 170) return; w = innerWidth; h = innerHeight; f(); }); };
       /* 화면 밖으로 나간 부분의 움직임 멈추기 */
-      if (window.IntersectionObserver) { const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('rest', !e.isIntersecting)), { rootMargin: '120px' }); $$('.hero, .ticker, .train, .yard, .gift, .plaza, .board, #guest, footer, .game-item').forEach(n => io.observe(n)); }
+      if (window.IntersectionObserver) { const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('rest', !e.isIntersecting)), { rootMargin: '120px' }); $$('.hero, .ticker, .train, .gift, .plaza, .board, #guest, footer, .game-item').forEach(n => io.observe(n)); }
       window.goTo = sel => { const t = $(sel); if (t) t.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); };
 
       /* 메인 영상 (재생이 막힌 기기에서는 정지 화면이 그대로 보임). 핸드폰은 화면에 보이는 가운데만 잘라 만든 작은 영상을 씀 */
@@ -1071,9 +1066,6 @@
           tick() { if (ok()) tone(1250, ctx.currentTime, .05, .10, 'triangle'); },
           bell() { if (ok()) chime(1568, ctx.currentTime, .09); },
           gate() { if (!on) return; start(); setTimeout(() => { if (!ok()) return; const t = ctx.currentTime; hiss(t, 1.3, .12, 300, 2600, 'bandpass'); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => chime(f, t + .25 + i * .09, .1)); }, 60); },
-          pop() { if (!ok()) return; const t = ctx.currentTime; hiss(t, .09, .22, 5200, 900); tone(rand(620, 900), t, .09, .12, 'triangle'); },
-          bad() { if (!ok()) return; const t = ctx.currentTime; tone(150, t, .3, .2, 'sawtooth'); tone(98, t + .1, .35, .2, 'sawtooth'); },
-          coin() { if (!ok()) return; const t = ctx.currentTime; tone(988, t, .09, .1, 'square'); tone(1319, t + .08, .3, .1, 'square'); },
           whistle() { if (!ok()) return; const t = ctx.currentTime; [[0, .22], [.32, .7]].forEach(([a, d]) => { [622, 740, 932].forEach(f => tone(f, t + a, d, .07, 'triangle')); hiss(t + a, d, .05, 2600, 1800, 'bandpass'); }); },
           swoosh() { if (ok()) hiss(ctx.currentTime, .9, .08, 400, 3200, 'bandpass'); },
           drum(k) { if (!ok()) return; const t = ctx.currentTime; tone(k ? 92 : 130, t, .28, .3); hiss(t, .12, .14, 1800, 200); tone(k ? 880 : 1320, t, .12, .08, 'triangle'); },
@@ -1349,9 +1341,9 @@
         layBooths();
       };
       window.addEventListener('resize', () => moveIndicator($('.filter-tab.active')));
-      function layBooths() { // 홀수 개일 때 맨 앞 부스를 크게. 마지막으로 논 게임이 있으면 맨 앞으로
-        const all = $$('.game-item'); all.forEach(i => { i.style.order = i.classList.contains('is-recent') ? -1 : ''; i.classList.remove('wide'); });
-        const on = all.filter(i => i.style.display !== 'none').sort((a, b) => (a.style.order || 0) - (b.style.order || 0)); if (on.length % 2) { const w = on[0]; w.classList.add('wide'); if (innerWidth < 700) whenInside(() => w.style.setProperty('--scene', `url("${new URL(HUB + 'scene/' + w.dataset.scene + '.webp', location.href).href}")`)); }
+      function layBooths() { // 홀수 개일 때 맨 앞 부스를 크게. 순서는 위에 적힌 차례 그대로
+        const all = $$('.game-item'); all.forEach(i => { i.classList.remove('wide'); });
+        const on = all.filter(i => i.style.display !== 'none'); if (on.length % 2) { const w = on[0]; w.classList.add('wide'); if (innerWidth < 700) whenInside(() => w.style.setProperty('--scene', `url("${new URL(HUB + 'scene/' + w.dataset.scene + '.webp', location.href).href}")`)); }
       }
 
       /* ============ 8. 부스 3D 틸트 ============ */
@@ -1615,7 +1607,7 @@
         return { open, close, get shown() { return !box.hidden; } };
       })();
       /* 입장이 끝나고 다른 창이 없을 때 실행 */
-      const whenFree = f => { (function t() { if (document.hidden || document.body.classList.contains('at-gate') || document.body.classList.contains('arrive') || SHEET.shown || !$('#ny').hidden || !$('#play').hidden) setTimeout(t, 600); else f(); })(); };
+      const whenFree = f => { (function t() { if (document.hidden || document.body.classList.contains('at-gate') || document.body.classList.contains('arrive') || SHEET.shown || !$('#ny').hidden) setTimeout(t, 600); else f(); })(); };
 
       /* ============ 12. 친구 광장 ============ */
       (function plaza() {
@@ -1783,22 +1775,17 @@
           const [it, fresh] = got[i], [k, name, rare] = it, c = el('div', 'prize-card'), b = el('div', 'big'); b.append(art(it, 'got')); c.append(b, el('b', rare ? 'rare-t' : '', `${rare ? '희귀! ' : ''}${name} 스티커`), el('small', '', fresh ? '새로운 스티커예요!' : `벌써 ${G.have[k]}장째예요`));
           if (i < got.length - 1) { const m = el('button', 'hello-go', '하나 더 열기'); m.type = 'button'; m.onclick = () => { SND.win(); FX.confetti(60); show(got, i + 1); }; c.append(m); }
           else { if (got.fresh && got.fresh.length && FRIENDS) { const u = el('button', 'unlock', `새 꾸미기를 받았어요 : ${got.fresh.map(a => a.name).join(', ')}`); u.type = 'button'; u.onclick = () => window.dressUp(); c.append(u); } c.append(el('q', '', xmasDay ? '메리 크리스마스! 올해도 함께 놀아줘서 고마워요.' : pick(LINE))); const t = pick($$('.game-item')), a = $('a.ticket', t), l = el('a', '', `오늘은 ${$('.t-title', t).textContent.trim()} 어때요?`); l.href = a.getAttribute('href'); l.onclick = () => { store.set('semini_hub_recent', l.getAttribute('href')); if (FRIENDS && l.href.includes('pinball')) FRIENDS.leaveFor('pinball'); }; c.append(l); if (own() === S.length) c.append(el('small', '', '스티커를 모두 모았어요. 정말 대단해요!')); }
-          SHEET.open(got.title || (xmasDay ? '크리스마스 선물이에요!' : '오늘의 선물이에요!'), [c]);
+          SHEET.open(xmasDay ? '크리스마스 선물이에요!' : '오늘의 선물이에요!', [c]);
         }
-        // 놀이마당에서 스티커를 받을 때 : key 가 없으면 아무거나
-        window.hubPrize = (key, title) => {
-          const had = DRESS.filter(a => a.ok()).map(a => a.id), left = COMMON.filter(([k]) => !G.have[k]), it = S.find(x => x[0] === key) || pick(left.length && Math.random() < .7 ? left : Math.random() < .12 ? RARE : COMMON), got = [[it, !G.have[it[0]]]];
-          G.have[it[0]] = (G.have[it[0]] || 0) + 1; store.set('semini_hub_gift', JSON.stringify(G)); got.fresh = DRESS.filter(a => a.ok() && !had.includes(a.id)); got.title = title; render(); SND.win(); FX.confetti(120); show(got, 0);
-        };
         function book() { const g = el('div', 'book'); S.forEach(it => { const has = G.have[it[0]], d = el('div', (has ? '' : 'no') + (it[2] ? ' rare' : '')); d.append(has ? art(it) : art([it[0], ''])); d.append(document.createTextNode(has ? it[1] : it[2] ? '희귀' : '???')); g.append(d); }); SHEET.open(`스티커 모음 ${own()}/${S.length}`, [g]); }
         $('#gift-open').onclick = $('#gift-box').onclick = open; $('#gift-book').onclick = book; render();
         document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); }); // 밤 12시가 지나면 다시 열 수 있게
       })();
 
-      /* ============ 15. 놀이마당, 축제 열차, 드론 쇼 ============ 입구가 다 보인 뒤에 따로 불러옴 (파일이 없으면 그 부분만 숨김) */
-      window.HUBKIT = { $, $$, HUB, SND, FX, SHEET, FRIENDS, store, rand, pick, COLORS, showToast, whenFree, reduceMotion, heroVideo };
+      /* ============ 15. 축제 열차, 드론 쇼 ============ 입구가 다 보인 뒤에 따로 불러옴 (파일이 없으면 그 부분만 숨김) */
+      window.HUBKIT = { $, HUB, SND, FX, SHEET, FRIENDS, rand, pick, reduceMotion };
       whenInside(() => {
-        const l = document.createElement('link'), j = document.createElement('script'), gone = () => ['#train', '#yard'].forEach(k => { $(k).style.display = 'none'; });
+        const l = document.createElement('link'), j = document.createElement('script'), gone = () => { $('#train').style.display = 'none'; };
         l.rel = 'stylesheet'; l.href = HUB + 'yard.css'; l.onload = () => document.body.append(j); l.onerror = j.onerror = gone; j.src = HUB + 'yard.js'; document.head.append(l);
       });
 

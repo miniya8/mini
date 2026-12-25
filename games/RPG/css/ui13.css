@@ -10,3 +10,6 @@
 #mini .mw p{display:flex;align-items:center;gap:6px;margin:2px 0 0}#mini .mw small{font-size:12px;color:#c3cad8;white-space:nowrap}#mini .mw p b{margin-left:auto;font-weight:700;color:#fff;white-space:nowrap}#mini .mw p.hot b{color:#ff8a7a}
 #mini .mw i{flex:1;height:6px;border-radius:3px;background:#0009;overflow:hidden}#mini .mw u{display:block;height:100%;border-radius:3px;background:#ffcf4a}
 @media(max-width:759px){#mini .mw{padding:5px 7px 6px;font-size:11.5px}#mini .mw small{font-size:11px}#mini .mw i{display:none}}
+/* 의뢰 게시판: 뜻밖의 사정과 이어지는 의뢰(js/story/37-errands.js) */
+.qtw{display:flex!important;flex-wrap:wrap;align-items:center;gap:2px 5px;margin-top:4px;color:#ffc6a8!important}.qtw b{color:#ff9f6e}.qtw .ic{width:15px;height:15px;color:#ff9f6e}.qtw.gd{color:#c4f2cf!important}.qtw.gd b,.qtw.gd .ic{color:#7fe08f}
+.tagk.chn{background:linear-gradient(90deg,#8a4ad8,#c86ab0)}.chm{font:700 12.5px/18px "Noto Sans KR",sans-serif;color:#d8b0ff}

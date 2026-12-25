@@ -34,18 +34,25 @@ function baseStats(s, gr, cl, lv) {
   const K = CL[cl], g = K.g, dm = diffMul(K.diff), m = (b, i, r) => Math.round((b * (.62 + g[i] * .038) + (lv - 1) * r * gr * g[i] / 10) * dm);
   return { hp: Math.round(m(s[0], 0, 9.5) * .68 * HPX), atk: m(s[1], 1, 2.05), def: m(s[2], 2, 1.75), int: m(s[3], 3, 2.05), agi: m(s[4], 4, 1.25), luk: Math.round(s[5] + lv * .35) };
 }
+/* ───── 소질 등급의 힘 ─────
+   등급(js/ui/grade.js)마다 기본 능력(체력·공격·방어·지력·민첩)에 곱한다. 레벨 1에서는 GRADE_AT 만큼만 드러나고, 레벨 GRADE_LV 에서 다 드러난다. 장비와 능력 포인트에는 곱하지 않는다. 적의 이름난 장수도 같다 */
+const GRADE_PW = { SS: 1.34, S: 1.2, A: 1.1, B: 1, C: .94, D: .88, '★': 1.06 }, GRADE_AT = .5, GRADE_LV = 20;
+const gradeMul = (id, lv) => { const g = Grade.of(id); return g ? 1 + (GRADE_PW[g[0]] - 1) * (GRADE_AT + (1 - GRADE_AT) * clamp((lv - 1) / (GRADE_LV - 1), 0, 1)) : 1; };
+/* 화면에 보이는 한 줄: 소질 S 등급 · 기본 능력 +15% (Lv.20에 +20%) */ const gradeT = (id, lv) => { const g = Grade.of(id); if (!g) return ''; const f = k => (k >= 1 ? '+' : '') + Math.round((k - 1) * 100) + '%', a = f(gradeMul(id, lv)), z = f(GRADE_PW[g[0]]); return `${g[0] === '★' ? '주인공' : `소질 ${g[0]} 등급`}: 타고난 능력 <b class="${GRADE_PW[g[0]] > 1 ? 'up' : GRADE_PW[g[0]] < 1 ? 'dn' : ''}">${a}</b>${a !== z ? ` (Lv.${GRADE_LV}에 ${z})` : ''}`; };
+const graded = (s, id, lv, k = gradeMul(id, lv)) => { for (const i of ['hp', 'atk', 'def', 'int', 'agi']) s[i] = Math.round(s[i] * k); return s; };
 /* 병사 능력: 1명 = 병력 1. nm 최대 인원, th 한 명의 맷집, ta 공격 배율 */
 const troopStats = (id, lv) => { const t = TR[id]; return { nm: t.nm, th: (6.2 + lv * .72) * t.h * HPX, ta: t.a }; };
 /* ───── 장수가 병사를 이끄는 힘 ─────
    같은 병사라도 누가 이끄느냐에 따라 다르다. 장수의 공격(술법 병과는 지력)은 병사의 공격 배율에, 방어는 병사 한 명의 맷집에 실린다
-   같은 병과·레벨의 보통 장수를 1로 보고, 앞서는 만큼 더하고 모자란 만큼 뺀다. 폭은 LEAD: [차이의 몇 할을 받나, 최소, 최대] */
-const LEAD = { ta: [.35, .9, 1.18], th: [.45, .86, 1.25] };
-const leadOf = (own, s, cl, lv) => { const mg = isMage(CL[cl].k), r = baseStats(mg ? [128, 24, 34, 56, 30, 8] : [172, 54, 46, 34, 36, 8], 1, cl, lv), f = ([k, a, b], q) => clamp(1 + (q - 1) * k, a, b); return [f(LEAD.ta, mg ? Math.max(s.int / r.int, s.atk / r.int * .9) : s.atk / r.atk), f(LEAD.th, s.def / r.def)]; };
+   같은 병과·레벨의 보통 장수를 1로 보고, 앞서는 만큼 더하고 모자란 만큼 뺀다. 폭은 LEAD: [차이의 몇 할을 받나, 최소, 최대]
+   그 위에 장수의 레벨마다 LEAD.lv 만큼 더 세진다. 이름 없는 적 부대는 그 절반(LEAD.mob)만 */
+const LEAD = { ta: [.7, .8, 1.6], th: [.8, .78, 1.6], lv: .01, mob: .005 }, leadLv = (lv, r = LEAD.lv) => 1 + (lv - 1) * r;
+const leadOf = (own, s, cl, lv) => { const mg = isMage(CL[cl].k), r = baseStats(mg ? [128, 24, 34, 56, 30, 8] : [172, 54, 46, 34, 36, 8], 1, cl, lv), f = ([k, a, b], q) => clamp(1 + (q - 1) * k, a, b); const z = leadLv(lv); return [z * f(LEAD.ta, mg ? Math.max(s.int / r.int, s.atk / r.int * .9) : s.atk / r.atk), z * f(LEAD.th, s.def / r.def)]; };
 const leadOn = (s, [a, h]) => { s.ta *= a; s.th *= h; s.la = a; s.lh = h; return s; };
 /* 화면에 보이는 한 줄: 공격 +12% · 맷집 -4% */
 const leadT = s => s.la ? [['공격', s.la], ['맷집', s.lh]].map(([n, v]) => { const p = Math.round((v - 1) * 100); return `${n} <b class="${p > 0 ? 'up' : p < 0 ? 'dn' : ''}">${p > 0 ? '+' : ''}${p}%</b>`; }).join(' · ') : '';
 function calc(c, over = {}) { // 아군 장수의 최종 능력치
-  const C = CH[c.id], id = over.cl || c.cl, cl = CL[id], s = baseStats(C.boss ? [C.s[0] * .5, ...C.s.slice(1)] : C.s, grOf(c.id), id, c.lv), k = (1 + .15 * c.reb) * (1 + .03 * (c.aw || 0)); for (const i in s) s[i] = Math.round(s[i] * k);
+  const C = CH[c.id], id = over.cl || c.cl, cl = CL[id], s = baseStats(C.boss ? [C.s[0] * .5, ...C.s.slice(1)] : C.s, grOf(c.id), id, c.lv), k = (1 + .15 * c.reb) * (1 + .03 * (c.aw || 0)); for (const i in s) s[i] = Math.round(s[i] * k); graded(s, c.id, c.lv);
   for (const a in c.alloc) s[a] += c.alloc[a] * (a === 'hp' ? 6 * HPX : 1); const lead = leadOf(C.s, s, id, c.lv); s.mov = cl.mov; s.rng = cl.rng; s.mp = 0;
   for (const [q] of SLOTS) { const i = inv(over.eq && over.eq[q] !== undefined ? over.eq[q] : c.eq[q]); if (i && canWear(c, i, id)) { const b = itemStat(i); for (const n in b) s[n] = (s[n] || 0) + b[n]; } }
   for (const S of gearSet(c, id, over.eq)) for (const n in S.b) s[n] = Math.round((s[n] || 0) * (1 + S.b[n]));

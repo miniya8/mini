@@ -34,7 +34,7 @@ const xpNeed = lv => 100 + Math.max(0, lv - 4) * 6;
 /* 이 싸움에서 실제로 쌓이는 배율. 화면의 숫자, 예상 창, 적립이 모두 이것 하나를 쓴다
    기준은 전장 레벨이되 이야기보다 한 레벨 넘게 앞서지 않는다. 앞서더라도 다섯 레벨까지는 레벨마다 5%씩만 줄고, 그보다 더 앞서면 10%씩 준다. 아무리 앞서도 1/4은 받는다 */
 const xpBase = () => { const r = (G.round - 1) * 30, S = B.S; return r + (S.tower ? Math.min(S.lv, chapLv() + (G.node === 'END' ? 99 : 3)) : Math.min(S.lv, chapLv() + 1)); };
-const xpGap = (lv, base = xpBase()) => { const g = base - lv; return (B && B.S.quest && !B.S.comp ? .45 : 1) * (g > 0 ? 1 + Math.min(g, 8) * .25 : Math.max(.25, 1 + Math.max(g, -5) * .05 + Math.min(0, g + 5) * .1)); };
+const xpGap = (lv, base = xpBase()) => { const g = base - lv; return (B && B.S.quest && !B.S.comp ? .36 : 1) * (g > 0 ? 1 + Math.min(g, 8) * .25 : Math.max(.25, 1 + Math.max(g, -5) * .05 + Math.min(0, g + 5) * .1)); };
 let xpMe = c => c.id === G.me ? 1.6 : 1;
 function gainExp(c, n) { let up = 0; c.exp += Math.round(n); while (c.exp >= xpNeed(c.lv) && c.lv < 99) { c.exp -= xpNeed(c.lv); c.lv++; c.pt += 3; up++; } if (c.lv >= 99) c.exp = 0; c.fresh = up ? learnLine(c) : []; return up; }
 function gainTroopExp(c, n) { const t = c.tr; let up = 0; t.exp += Math.round(n); while (t.exp >= xpNeed(t.lv) && t.lv < 99) { t.exp -= xpNeed(t.lv); t.lv++; up++; } return up; }
