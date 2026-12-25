@@ -3,10 +3,10 @@
 'use strict';
 const KTRAIT = {
   foot: { n: '방진', ico: 'shield-echoes', d: '붙어 선 아군 하나마다 받는 피해 -7%, 주는 피해 +14% (최대 셋). 보루·성문에서 방어가 더 오르고, 시설 안의 적에게 피해 +15%', w: '혼자 떨어지면 평범하다' },
-  spear: { n: '창벽', ico: 'spears', d: '기병과 달려든 적(3칸 이상)에게 받는 피해 -28%, 반격 피해 +40%. 긴 창으로 주는 피해 +50%', w: '활과 계략에 약하다' },
-  cav: { n: '돌격', ico: 'cavalry', d: '이동한 칸마다 피해 +7% (최대 +35%). 평지와 길에서 길게 달려가 칠 때 가장 강하다', w: '두 칸도 달리지 못하면 피해 -20%. 3칸 이상 달려가 친 뒤에는 다음 차례까지 받는 피해 +12%. 숲·산·참호·바리케이드의 적에게 피해 -18%, 험한 지형의 방어를 절반만 받는다' },
-  bow: { n: '선제 사격', ico: 'archer', d: '엄폐물 없는 적에게 피해 +18%. 망루와 고지에서 더 강하다. 옆에 아군이 있으면 받는 피해 -18%', w: '바로 옆의 적을 쏘면 피해 -25%' },
-  mage: { n: '영창', ico: 'spell-book', d: '움직이지 않고 쓴 계략 피해 +18%. 지형 방어를 절반 무시한다', w: '근접 공격에 받는 피해 +12%' },
+  spear: { n: '창벽', ico: 'spears', d: '기병과 달려든 적(3칸 이상)에게 받는 피해 -28%, 반격 피해 +40%. 긴 창으로 주는 피해 +65%', w: '활과 계략에 약하다' },
+  cav: { n: '돌격', ico: 'cavalry', d: '이동한 칸마다 피해 +7% (최대 +35%). 평지와 길에서 길게 달려가 칠 때 가장 강하다', w: '두 칸도 달리지 못하면 피해 -13%. 3칸 이상 달려가 친 뒤에는 다음 차례까지 받는 피해 +6%. 숲·산·참호·바리케이드의 적에게 피해 -18%, 험한 지형의 방어를 절반만 받는다' },
+  bow: { n: '선제 사격', ico: 'archer', d: '엄폐물 없는 적에게 피해 +10%. 망루와 고지에서 더 강하다. 옆에 아군이 있으면 받는 피해 -18%', w: '바로 옆의 적을 쏘면 피해 -25%' },
+  mage: { n: '영창', ico: 'spell-book', d: '움직이지 않고 쓴 계략 피해 +12%. 지형 방어를 절반 무시한다', w: '근접 공격에 받는 피해 +12%' },
   thief: { n: '기습', ico: 'hood', d: '민첩이 높을수록 피해가 커진다. 적의 옆에 다른 아군이 있으면 피해 +26%, 필살 +10%. 치고 빠지므로 되받아치는 피해 -35%. 추격이 쉽게, 더 세게 나온다. 견제를 무시하고 지나가며 지형 회피가 1.5배', w: '맞으며 버티는 싸움에는 약하다' },
   dance: { n: '사기', ico: 'lotus', d: '2칸 안의 아군 피해 +10%, 받는 피해 -7%, 매턴 책략 +2. 아군이 곁에 있으면 무희의 공격도 +25%', w: '직접 공격은 약하다' },
   siege: { n: '공성', ico: 'catapult', d: '방어 시설과 지형의 방어를 70% 무시하고, 그 안의 적에게 피해 +25%. 두 칸 안에서 움직였으면 피해 +15%. 옆에 아군이 있으면 받는 피해 -18%', w: '3칸 이상 움직인 뒤 공격하면 피해 -20%' }
@@ -23,14 +23,14 @@ const Tac = {
     v *= (1 - .7 * Math.min(1, Tac.w(a, 'siege'))) * Path.tpen(a); return Math.min(58, mag ? v * .5 : v);
   },
   kind(a, d, sk, o, mag) {
-    const D = dist(a, d), ta = ter(a.x, a.y), td = ter(d.x, d.y), ran = o.ran || 0, w = Tac.w; let m = 1, k;
-    if (k = w(a, 'foot')) m *= (1 + .32 * k) * (td.d >= 20 ? 1 + .15 * k : 1) * (1 + .14 * k * Math.min(3, Tac.near(a, a.side, d))); if (k = w(d, 'foot')) m *= 1 - .07 * k * Math.min(3, Tac.near(d, d.side, a));
-    if ((k = w(d, 'spear')) && !mag && (a.k === 'cav' || ran >= 3) && D === 1) m *= 1 - .28 * k; if ((k = w(a, 'spear')) && !mag) m *= 1 + .5 * k; if ((k = w(a, 'spear')) && o.counter && (d.k === 'cav' || a.wall === B.turn)) m *= 1 + .4 * k;
-    if (k = w(a, 'cav')) { if (td.mv[1] > 1) m *= 1 - .18 * k; else if (!mag && D > 1) m *= 1 - .1 * k; /* 멀리서 쏠 때는 돌격이 아니다 */ else if (!mag) m *= 1 + Math.min(.35, .07 * ran) * k - (ran < 2 && !o.counter ? .2 : .1) * k; } if (d.k === 'cav' && d.loose && d.loose >= B.turn - (d.side ? 1 : 0)) m *= 1.12; if (o.counter && D === 1 && (k = w(d, 'thief'))) m *= 1 - .35 * Math.min(1, k);
-    if (k = w(a, 'bow')) m *= D === 1 ? 1 - .25 * k : td.d <= 5 ? 1 + .18 * k : 1;
-    if ((k = w(a, 'mage')) && mag && !ran && !o.counter) m *= 1 + .18 * k; if ((k = w(d, 'mage')) && !mag && D === 1) m *= 1 + .12 * k;
+    const D = dist(a, d), ta = ter(a.x, a.y) || TER['.'], td = ter(d.x, d.y) || TER['.'], ran = o.ran || 0, w = Tac.w; let m = 1, k;
+    if (k = w(a, 'foot')) m *= (1 + .54 * k) * (td.d >= 20 ? 1 + .15 * k : 1) * (1 + .14 * k * Math.min(3, Tac.near(a, a.side, d))); if (k = w(d, 'foot')) m *= 1 - .07 * k * Math.min(3, Tac.near(d, d.side, a));
+    if ((k = w(d, 'spear')) && !mag && (a.k === 'cav' || ran >= 3) && D === 1) m *= 1 - .28 * k; if ((k = w(a, 'spear')) && !mag) m *= 1 + .65 * k; if ((k = w(a, 'spear')) && o.counter && (d.k === 'cav' || a.wall === B.turn)) m *= 1 + .4 * k;
+    if (k = w(a, 'cav')) { if (td.mv[1] > 1) m *= 1 - .18 * k; else if (!mag && D > 1) m *= 1 - .1 * k; /* 멀리서 쏠 때는 돌격이 아니다 */ else if (!mag) m *= 1 + Math.min(.35, .07 * ran) * k - (ran < 2 && !o.counter ? .13 : .04) * k; } if (d.k === 'cav' && d.loose && d.loose >= B.turn - (d.side ? 1 : 0)) m *= 1.06; if (o.counter && D === 1 && (k = w(d, 'thief'))) m *= 1 - .35 * Math.min(1, k);
+    if (k = w(a, 'bow')) m *= D === 1 ? 1 - .25 * k : td.d <= 5 ? 1 + .1 * k : 1;
+    if ((k = w(a, 'mage')) && mag && !ran && !o.counter) m *= 1 + .12 * k; if ((k = w(d, 'mage')) && !mag && D === 1) m *= 1 + .12 * k;
     if ((k = w(a, 'siege'))) { if (td.d >= 15) m *= 1 + .25 * k; m *= ran >= 3 ? 1 - .2 * k : o.counter ? 1 : 1 + .15 * k; }
-    if ((k = Math.max(w(d, 'bow'), w(d, 'siege'))) && Tac.near(d, d.side, a)) m *= 1 - .18 * Math.min(1.2, k); if (k = w(a, 'dance')) m *= 1 + .2 * k; if ((k = w(a, 'dance')) && Tac.near(a, a.side, d)) m *= 1 + .25 * k;
+    if ((k = Math.max(w(d, 'bow'), w(d, 'siege'))) && Tac.near(d, d.side, a)) m *= 1 - .18 * Math.min(1.2, k); if (k = w(a, 'dance')) m *= 1 + .3 * k; if ((k = w(a, 'dance')) && Tac.near(a, a.side, d)) m *= 1 + .25 * k;
     if (ta.high && D > 1) m *= 1 + ta.high;
     if (!o.counter) { const f = Tac.flank(a, d); m *= 1 + f; if (f && (k = w(a, 'thief'))) m *= 1 + .26 * k; }
     for (const u of B.units) if (u.k === 'dance' && u.hp > 0) { if (u !== a && u.side === a.side && dist(u, a) <= 2) { m *= 1.1; break; } } for (const u of B.units) if (u.k === 'dance' && u.hp > 0 && u !== d && u.side === d.side && dist(u, d) <= 2) { m *= .93; break; }

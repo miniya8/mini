@@ -29,18 +29,18 @@ function paintMap(M0, th, seed = 7, LM = [], reg = 'old') { // M0: 문자열 배
   }
   /* 유기적인 덩어리 레이어 */
   function blob(set, fill, o = {}) {
-    let any = 0; const m = document.createElement('canvas'); m.width = cv.width; m.height = cv.height; const k = m.getContext('2d'); k.scale(S, S); const join = o.join || set, rr = o.r || .5; k.fillStyle = '#000';
+    /* 그 지형이 있는 만큼만 따로 그린다. 전장 크기의 그림을 층마다 만들면 휴대폰의 기억 공간이 모자란다 */ let x0 = W_, y0 = H_, x1 = -1, y1 = -1; tile((x, y, t) => { if (set.includes(t)) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } }); if (x1 < 0) return; const bx = Math.max(0, x0 - 1) * T, by = Math.max(0, y0 - 1) * T, bw = Math.min(W, (x1 + 2) * T) - bx, bh = Math.min(Hh, (y1 + 2) * T) - by; let any = 0; const m = document.createElement('canvas'); m.width = Math.ceil(bw * S); m.height = Math.ceil(bh * S); const k = m.getContext('2d'); k.scale(S, S); k.translate(-bx, -by); const join = o.join || set, rr = o.r || .5; k.fillStyle = '#000';
     tile((x, y, t) => {
       if (!set.includes(t)) return; any = 1; const cx = (x + .5) * T, cy = (y + .5) * T, q = mulberry(x * 71 + y * 131 + 5);
       if (o.sq) { k.fillRect(x * T - .5, y * T - .5, T + 1, T + 1); return; }
       k.beginPath(); k.arc(cx, cy, T * rr, 0, TAU); k.fill(); for (let i = 0; i < 7; i++) { const a = q() * TAU, d = T * rr * .55; k.beginPath(); k.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, T * rr * (.48 + q() * .25), 0, TAU); k.fill(); }
       for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const nx = x + dx, ny = y + dy, out = nx < 0 || ny < 0 || nx >= W_ || ny >= H_; if (out || is(nx, ny, join)) { const w = T * rr * 1.7; k.fillRect(cx + (dx < 0 ? -T * .55 : dx ? 0 : -w / 2), cy + (dy < 0 ? -T * .55 : dy ? 0 : -w / 2), dx ? T * .55 : w, dy ? T * .55 : w); if (dx && !out) for (const e of [1, -1]) if (is(x, y + e, join) && is(nx, y + e, join)) k.fillRect(cx + (dx < 0 ? -T * .55 : 0), cy + (e < 0 ? -T * .55 : 0), T * .56, T * .56); } }
     });
-    if (!any) return; const tint = (col, g) => { const z = document.createElement('canvas'); z.width = m.width; z.height = m.height; const e = z.getContext('2d'); e.drawImage(m, 0, 0); e.globalCompositeOperation = 'source-in'; e.scale(S, S); e.fillStyle = col; e.fillRect(0, 0, W, Hh); if (g) { e.globalCompositeOperation = 'source-atop'; e.fillStyle = g; e.fillRect(0, 0, W, Hh); } return z; };
-    const put = (z, dx = 0, dy = 0) => c.drawImage(z, dx, dy, W, Hh);
-    if (o.edge) { const e = tint(o.edge), n = o.ew || 5; c.globalAlpha = o.ea || 1; for (let i = 0; i < 14; i++) put(e, Math.cos(i * TAU / 14) * n, Math.sin(i * TAU / 14) * n); c.globalAlpha = 1; }
-    if (o.edge2) { const e = tint(o.edge2), n = o.ew2 || 2; for (let i = 0; i < 10; i++) put(e, Math.cos(i * TAU / 10) * n, Math.sin(i * TAU / 10) * n); }
-    if (o.drop) put(tint(o.dropC || '#1a1030'), 0, o.drop); put(tint(fill, o.tint));
+    if (!any) return; const tint = (col, g) => { const z = document.createElement('canvas'); z.width = m.width; z.height = m.height; const e = z.getContext('2d'); e.drawImage(m, 0, 0); e.globalCompositeOperation = 'source-in'; e.scale(S, S); e.translate(-bx, -by); e.fillStyle = col; e.fillRect(0, 0, W, Hh); if (g) { e.globalCompositeOperation = 'source-atop'; e.fillStyle = g; e.fillRect(0, 0, W, Hh); } return z; };
+    const put = (z, dx = 0, dy = 0) => c.drawImage(z, bx + dx, by + dy, m.width / S, m.height / S), free = z => { z.width = z.height = 0; };
+    if (o.edge) { const e = tint(o.edge), n = o.ew || 5; c.globalAlpha = o.ea || 1; for (let i = 0; i < 14; i++) put(e, Math.cos(i * TAU / 14) * n, Math.sin(i * TAU / 14) * n); c.globalAlpha = 1; free(e); }
+    if (o.edge2) { const e = tint(o.edge2), n = o.ew2 || 2; for (let i = 0; i < 10; i++) put(e, Math.cos(i * TAU / 10) * n, Math.sin(i * TAU / 10) * n); free(e); }
+    if (o.drop) { const e = tint(o.dropC || '#1a1030'); put(e, 0, o.drop); free(e); } { const e = tint(fill, o.tint); put(e); free(e); } free(m);
   }
   if (th !== 'void') { if (th !== 'city' && th !== 'night') blob('f', pat(D.tex, .8), { join: 'fm', r: .6, tint: th === 'grass' ? 'rgba(34,64,34,.62)' : dk(D.dark, .1) + '99', edge: dk(D.dark, .25), ew: 7, ea: .1 }); blob('m', pat('stone', .7), { r: .6, tint: D.rock + 'b0', edge: dk(D.rock, .35), ew: 6, ea: .13 }); }
   blob('s', pat('sand', .9), { edge: 'rgba(120,90,50,.10)', ew: 7, ea: .5, tint: th === 'dark' ? 'rgba(60,40,70,.55)' : th === 'demon' ? 'rgba(96,30,44,.62)' : th === 'snow' ? 'rgba(186,204,236,.72)' : th === 'night' ? 'rgba(50,50,100,.5)' : 'rgba(190,140,80,.25)' });

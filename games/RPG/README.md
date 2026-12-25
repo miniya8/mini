@@ -108,4 +108,5 @@
 - `js/game/squads.js` 적의 자리: 두세 부대씩 무리 짓기, 출발지에서 목표까지 길을 따라 벌여 세우기, 지킬 인물의 자리
 - `js/story/30-town.js` 넓어진 전장을 지역에 맞는 건물·공원·주차장·숲·논밭으로 채우기 (소품 그림은 `js/engine/props.js`)
 - `js/ui/scout.js` 정찰 보고, `js/ui/place.js` 부대 직접 배치, `js/ui/minimap.js` 미니맵, `js/ui/effects.js` 싸울 때 받고 있는 효과
+- `js/ui/simple.js` 심플 모드(전투 장면 안 보기)
 - `css/ui11.css` 위 화면들의 모양

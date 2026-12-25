@@ -23,3 +23,6 @@ for (const [k, n] of [['q_chef', 3], ['b_doan', 4], ['l_subway', 4], ['l_roof', 
 for (const [k, n] of [['b_race', 4], ['k_sea', 4], ['q_gate', 3], ['q_loan', 5], ['q_arrow', 3]]) if (STG[k] && STG[k].limit) STG[k].limit += n;
 /* 적의 자리를 넓은 지도에 맞춰 다시 벌인 뒤의 측정(여섯 판에서 한 판 이하) */
 { const F = {"a_mkt": 0.86, "b_redcliff": 0.86, "x5": 0.9, "x1b": 0.9, "k2": 0.9, "l_march": 0.9, "k_muryeong": 0.86, "k_stone": 0.86, "j_chil": 0.86}; for (const k in F) if (STG[k]) STG[k].tune = +((STG[k].tune || 1) * F[k]).toFixed(3); }
+/* v26: AI 와 적의 몸집을 고친 뒤의 측정(여덟 판에서 두 판도 못 이긴 곳) */
+{ const F = {"shu1": 0.9, "a_mkt": 0.84, "a_pan": 0.9, "z0": 0.9, "q_concert": 0.9, "q_shelter": 0.84, "al1": 0.9, "k_tan": 0.84, "k_gaya": 0.84, "cr_semini": 0.9, "cr_honggu": 0.84, "x2b": 0.84, "cs_yunchorong": 0.84, "cs_baekseolhwa": 0.9, "cs_honggu": 0.84, "cs_jaun": 0.9, "cs_jojo": 0.9, "cs_juyu": 0.9, "cs_heojun": 0.84}; for (const k in F) if (STG[k]) STG[k].tune = +((STG[k].tune || 1) * F[k]).toFixed(3); }
+for (const k of ["k_tan", "x2b"]) if (STG[k]) STG[k].tune = +(STG[k].tune * .84).toFixed(3);

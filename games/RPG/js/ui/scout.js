@@ -10,7 +10,7 @@ const Scout = (() => {
     const E = S.en.map(e => npcUnit(e, 1, S)); B.units.push(...E); const M = p.filter(i => G.chars[i]).map((i, n) => { const a = S.al[n] || S.al[0]; const u = heroUnit(i, a[0], a[1]); B.units.push(u); return u; });
     /* 가까이 붙은 적끼리 한 무리 */ const left = new Set(E), GR = [], home = S.al[0], dm = walkMap(S, home); for (const e of E) { if (!left.has(e)) continue; left.delete(e); const g = [e]; for (let i = 0; i < g.length; i++) for (const o of [...left]) if (dist(g[i], o) <= 3) { left.delete(o); g.push(o); } GR.push(g); }
     const far = g => Math.min(...g.map(e => dm[e.x + ',' + e.y] ?? 99)); GR.sort((a, b) => far(a) - far(b));
-    const bulk = u => u.mhp + u.nm * u.th, avg = (u, L) => { let s = 0; const x = u.x, y = u.y; for (const e of L) { u.x = e.x + u.st.rng[1]; u.y = e.y; s += dmg(u, e, {}, { ran: u.k === 'cav' ? 3 : 0 }) * hitP(u, e) / 100; } u.x = x; u.y = y; return L.length ? s / L.length : 0; };
+    const bulk = u => u.mhp + u.nm * u.th, avg = (u, L) => { let s = 0; const x = u.x, y = u.y; for (const e of L) { u.x = e.x + u.st.rng[1] < B.W ? e.x + u.st.rng[1] : e.x - u.st.rng[1]; u.y = e.y; s += dmg(u, e, {}, { ran: u.k === 'cav' ? 3 : 0 }) * hitP(u, e) / 100; } u.x = x; u.y = y; return L.length ? s / L.length : 0; };
     let edge = 0; if (M.length && E.length) { const tU = E.reduce((s, e) => s + bulk(e), 0) / Math.max(1, M.reduce((s, u) => s + avg(u, E), 0)), tF = M.reduce((s, u) => s + bulk(u), 0) / Math.max(1, E.reduce((s, e) => s + avg(e, M), 0) * .42); edge = tF / tU; }
     return { E, M, GR: GR.map(g => ({ g, far: far(g), go: g.filter(e => e.ai === 'a').length * 2 >= g.length })), edge, lvF: E.reduce((s, e) => s + e.lv, 0) / Math.max(1, E.length), lvM: M.reduce((s, u) => s + u.lv, 0) / Math.max(1, M.length), tr: M.map(u => ({ id: u.id, s: E.reduce((s, e) => s + tri(u, e), 0) / Math.max(1, E.length) })) };
   });
@@ -68,3 +68,5 @@ const Scout = (() => {
   Object.assign(ACT, { sctab(k) { Z.tab = k; redo(); }, scg(i, map) { i = +i; Z.g = Z.g === i ? -1 : i; if (map && Z.g >= 0) Z.tab = 'foe'; redo(); if (!map && Z.g >= 0) { const c = scr.querySelector('.sct2'); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } } });
   return Z;
 })();
+/* 정찰에서 그린 전장 그림을 전투가 그대로 이어 쓴다. 큰 지도를 두 번 그리지 않아 출진이 빨라진다. 한 장만 들고 있다가 넘겨준 뒤 놓는다 */
+{ const p0 = paintMap; let last = null; paintMap = (M, th, seed, LM, reg) => { const k = [M.join(''), M.length, th, seed, reg, JSON.stringify(LM || [])].join('|'); if (last && last.k === k) { const c = last.c; last = null; return c; } last = null; const c = p0(M, th, seed, LM, reg); if (!B) last = { k, c }; return c; }; }

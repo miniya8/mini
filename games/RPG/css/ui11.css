@@ -48,3 +48,7 @@
 .efs span{font-size:12px;line-height:1.35;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.07);color:#d5dcea}
 .efs .up{background:rgba(74,190,110,.17);color:#a8f0b8}
 .efs .dn{background:rgba(230,90,70,.18);color:#ffb7a8}
+/* 심플 모드(js/ui/simple.js) */
+#dsk{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,226,150,.5);background:rgba(20,17,34,.86);color:#ffe9b8;font:600 14px "Noto Sans KR",sans-serif;cursor:pointer}
+#dsk[hidden]{display:none}
+.smp small{display:block;font-size:12.5px;color:#b3bdd2;font-weight:400}

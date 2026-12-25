@@ -65,9 +65,9 @@ const CL = {};
 
 ['engineer', '공병', 'siege', 1, '', 4, [1, 1], [13, 11, 11, 5, 6], 'trap,smash', 'power', '망치를 든 힘꾼'],
 ['bomber', '벽력병', 'siege', 2, 'engineer', 4, [2, 3], [12, 13, 11, 7, 6], 'boulder', 'reach', '돌과 화약을 날린다'],
-['strong', '역사', 'siege', 2, 'engineer', 4, [1, 1], [16, 13, 13, 5, 6], 'quake,shieldbash', 'tough', '성문도 맨손으로 연다'],
+['strong', '역사', 'siege', 2, 'engineer', 4, [1, 1], [15, 13, 12, 5, 6], 'quake,shieldbash', 'tough', '성문도 맨손으로 연다'],
 ['thunderer', '벽력거장', 'siege', 3, 'bomber,strong', 5, [1, 4], [15, 17, 13, 8, 8], 'fire2,volley', 'power', '전장을 뒤흔드는 포격'],
-['mountain', '산을 뽑는 자', 'siege', 4, 'thunderer', 5, [1, 4], [21, 19, 18, 8, 9], 'meteor,sweep', 'iron', '걸어 다니는 요새'],
+['mountain', '산을 뽑는 자', 'siege', 4, 'thunderer', 5, [1, 4], [20, 18, 16, 8, 9], 'meteor,sweep', 'iron', '걸어 다니는 요새'],
 /* ── 갈림길 병과: 마지막 값 h 는 '어려운 길'. 조건이 까다로운 만큼 강하다 ── */
 ['trickster', '시간도둑', 'thief', 3, 'musou,sagehero', 7, [1, 2], [13, 15, 11, 12, 17], 'assassin,haste,encore', 'evade', '찰나를 훔쳐 두 번 움직이는 자', 1],
 ['sovereign', '천하의 군주', 'cav', 4, 'overlord', 7, [1, 2], [19, 19, 18, 15, 16], 'rally2,stampede,dragon', 'leader', '모든 깃발이 그의 뒤를 따른다', 1],
@@ -78,10 +78,10 @@ const CL = {};
 
 ['berserk', '광전사', 'foot', 3, 'sword', 6, [1, 1], [15, 17, 8, 5, 14], 'drain,tempest', 'life', '다칠수록 웃는 자', 0, 'h'],
 ['crusader', '성벽의 기사', 'foot', 3, 'guard', 5, [1, 1], [16, 13, 16, 11, 7], 'heal,guard,taunt', 'hpr', '방패로 막고 손으로 고친다'],
-['ironwall', '불멸장군', 'foot', 4, 'royal,crusader', 5, [1, 1], [22, 15, 22, 11, 9], 'quake,wall,reinforce', 'cover', '그가 선 자리가 곧 성벽이다'],
+['ironwall', '불멸장군', 'foot', 4, 'royal,crusader', 5, [1, 1], [21, 15, 20, 11, 9], 'quake,wall,reinforce', 'cover', '그가 선 자리가 곧 성벽이다'],
 ['bladedemon', '수라', 'foot', 4, 'berserk,kensei', 6, [1, 1], [17, 21, 11, 7, 18], 'execute,tempest,musou', 'life', '전장에서 태어나 전장에서 웃는다', 0, 'h'],
 ['swordsaint', '검의 화신', 'foot', 5, 'swordgod,bladedemon', 7, [1, 2], [19, 22, 16, 13, 20], 'moonslash,flash,heaven', 'act2', '검을 들지 않아도 벤다', 0, 'h'],
-['aegis', '천하의 방패', 'foot', 5, 'ironwall', 6, [1, 1], [28, 18, 27, 13, 11], 'guard,reinforce,roar', 'cover', '천만 군사도 넘지 못한 사나이'],
+['aegis', '천하의 방패', 'foot', 5, 'ironwall', 6, [1, 1], [27, 18, 25, 13, 11], 'guard,reinforce,roar', 'cover', '천만 군사도 넘지 못한 사나이'],
 
 ['lanceguard', '철창위', 'spear', 3, 'pike', 4, [1, 1], [16, 13, 17, 7, 9], 'wall,sweep,taunt', 'anticav', '창으로 짠 담장'],
 ['spdragon', '용기창', 'spear', 4, 'spgeneral', 7, [1, 2], [15, 20, 14, 10, 18], 'dragon,charge,tempest', 'act2', '용의 등에 탄 듯 달리는 창', 0, 'h'],
@@ -89,10 +89,10 @@ const CL = {};
 ['spearlord', '창천의 용', 'spear', 5, 'spdragon,spgod', 7, [1, 3], [24, 26, 22, 13, 21], 'dragon,moonslash,flash', 'chase', '하늘을 꿰어 비를 내린다', 0, 'h'],
 ['phalanx', '대군벽', 'spear', 5, 'spwall,spgod', 6, [1, 2], [28, 24, 28, 11, 14], 'guard,sweep,reinforce', 'anticav', '한 사람이 곧 진이다'],
 
-['raider', '질풍기', 'cav', 3, 'lancer', 8, [1, 1], [13, 15, 10, 7, 17], 'charge,backstab,smash', 'swift', '바람보다 먼저 도착한다'],
+['raider', '질풍기', 'cav', 3, 'lancer', 8, [1, 1], [14, 16, 11, 7, 17], 'charge,backstab,smash', 'swift', '바람보다 먼저 도착한다'],
 ['tigercav', '호표기장', 'cav', 4, 'ironcav,raider', 7, [1, 1], [20, 20, 18, 9, 14], 'stampede,roar,execute', 'power', '범과 표범의 이름을 받은 기병', 0, 'h'],
 ['skyrider', '천마장군', 'cav', 4, 'flygen,raider', 8, [1, 2], [15, 19, 13, 10, 20], 'starbow,assassin,haste', 'evade', '하늘을 나는 말의 주인'],
-['wargod', '전신', 'cav', 5, 'cavgod,tigercav', 8, [1, 1], [28, 27, 24, 11, 18], 'stampede,tempest,duel', 'power', '전쟁이 사람의 모습을 했다', 0, 'h'],
+['wargod', '전신', 'cav', 5, 'cavgod,tigercav', 8, [1, 1], [26, 27, 22, 11, 18], 'stampede,tempest,duel', 'power', '전쟁이 사람의 모습을 했다', 0, 'h'],
 ['sunrider', '태양의 기수', 'cav', 5, 'skyrider,cavgod', 9, [1, 3], [19, 22, 16, 13, 23], 'starbow,barrage,rally2', 'act2', '해가 뜨는 쪽에서 나타난다'],
 
 ['trapper', '추적자', 'bow', 3, 'archer', 5, [1, 3], [12, 14, 11, 11, 15], 'trap,poison,snipe', 'terrain', '숲에서 만나면 이미 늦었다'],
@@ -115,23 +115,23 @@ const CL = {};
 ['lifegod', '생명의 여명', 'mage', 5, 'bishop,divine', 7, [1, 4], [20, 12, 19, 25, 18], 'resurrect,heal3,blessing', 'leader', '그 곁에서는 아무도 죽지 않는다', 0, 'h'],
 ['avatar', '구원의 화신', 'foot', 5, 'battlesage,divine', 7, [1, 2], [24, 21, 20, 20, 17], 'heal3,heaven,guard', 'iron', '한 손에 검, 한 손에 등불'],
 
-['bandit', '의적', 'thief', 3, 'ranger', 7, [1, 1], [14, 14, 12, 10, 16], 'backstab,trap,haste', 'rich', '훔친 것은 모두 백성에게'],
+['bandit', '의적', 'thief', 3, 'ranger', 7, [1, 1], [15, 15, 12, 10, 16], 'backstab,trap,haste', 'rich', '훔친 것은 모두 백성에게'],
 ['nightblade', '밤의 칼날', 'thief', 4, 'shadow', 8, [1, 1], [13, 20, 10, 10, 23], 'assassin,execute,ambush', 'crit', '달이 구름에 가린 그 순간', 0, 'h'],
 ['robinhood', '녹림대왕', 'thief', 4, 'bandit,shadow', 7, [1, 3], [17, 17, 14, 12, 18], 'barrage,lure,rally2', 'rich', '숲의 모든 사람이 그의 군대다'],
 ['phantom', '환영왕', 'thief', 5, 'nightblade,shadowking', 9, [1, 2], [17, 24, 13, 13, 27], 'moonslash,assassin,flash', 'act2', '그림자에게도 그림자가 있다면', 0, 'h'],
-['freelord', '바람의 왕', 'thief', 5, 'robinhood,shadowking', 8, [1, 3], [20, 21, 17, 15, 22], 'haste,musou,barrage', 'swift', '아무것도 갖지 않아 모두를 가진 자'],
+['freelord', '바람의 왕', 'thief', 5, 'robinhood,shadowking', 8, [1, 3], [21, 23, 17, 15, 22], 'haste,musou,barrage', 'swift', '아무것도 갖지 않아 모두를 가진 자'],
 
 ['idol', '만인의 연인', 'dance', 3, 'singer', 6, [1, 2], [12, 9, 12, 17, 14], 'charm,encore,blessing', 'assist', '적도 응원하게 만드는 노래'],
 ['swordidol', '검의 무녀', 'dance', 3, 'bladedance', 6, [1, 1], [14, 16, 11, 12, 17], 'moonslash,whirl,cleanse', 'crit', '춤으로 신을 부르는 검'],
 ['songstress', '전장의 노래', 'dance', 4, 'idol,diva', 6, [1, 3], [15, 10, 15, 21, 16], 'charm,rally2,resurrect', 'mpr', '노래가 멎지 않는 한 지지 않는다', 0, 'h'],
-['stormdance', '폭풍의 춤', 'dance', 4, 'swordidol,diva', 7, [1, 2], [16, 19, 13, 14, 20], 'tempest,moonslash,encore', 'evade', '꽃잎과 칼날이 함께 흩날린다'],
+['stormdance', '폭풍의 춤', 'dance', 4, 'swordidol,diva', 7, [1, 2], [17, 21, 14, 14, 20], 'tempest,moonslash,encore', 'evade', '꽃잎과 칼날이 함께 흩날린다'],
 ['muse', '영원의 뮤즈', 'dance', 5, 'songstress,goddess', 7, [1, 4], [19, 13, 19, 25, 20], 'resurrect,charm,encore,blessing', 'leader', '천 년 뒤에도 불릴 노래', 0, 'h'],
-['bloomdancer', '만개', 'dance', 5, 'stormdance,goddess', 8, [1, 2], [19, 23, 16, 17, 24], 'tempest,barrage,musou', 'act2', '전장에 봄이 온다'],
+['bloomdancer', '만개', 'dance', 5, 'stormdance,goddess', 8, [1, 2], [21, 25, 17, 17, 24], 'tempest,barrage,musou', 'act2', '전장에 봄이 온다'],
 
-['wrecker', '파성퇴장', 'siege', 3, 'strong', 5, [1, 1], [20, 17, 17, 6, 7], 'quake,armorbreak,taunt', 'tough', '성문 앞에 서면 성문이 떤다'],
-['colossus', '금강역사', 'siege', 4, 'wrecker', 5, [1, 1], [26, 20, 22, 7, 8], 'quake,tempest,wall', 'hpr', '산이 걸어온다', 0, 'h'],
+['wrecker', '파성퇴장', 'siege', 3, 'strong', 5, [1, 1], [18, 17, 15, 6, 7], 'quake,armorbreak,taunt', 'tough', '성문 앞에 서면 성문이 떤다'],
+['colossus', '금강역사', 'siege', 4, 'wrecker', 5, [1, 1], [23, 19, 18, 7, 8], 'quake,tempest,wall', 'hpr', '산이 걸어온다', 0, 'h'],
 ['cannoneer', '화포대장', 'siege', 4, 'thunderer', 5, [2, 5], [18, 21, 15, 12, 9], 'boulder,fire3,barrage', 'reach', '아직 태어나지 않은 병기를 쏘는 자'],
-['titan', '거신', 'siege', 5, 'colossus,mountain', 6, [1, 2], [32, 26, 28, 9, 10], 'quake,tempest,meteor', 'iron', '신화에서 걸어 나온 거인', 0, 'h'],
+['titan', '거신', 'siege', 5, 'colossus,mountain', 6, [1, 2], [28, 25, 23, 9, 10], 'quake,tempest,meteor', 'iron', '신화에서 걸어 나온 거인', 0, 'h'],
 ['starcannon', '별을 쏘는 자', 'siege', 5, 'cannoneer,mountain', 6, [1, 6], [22, 25, 19, 15, 11], 'meteor,barrage,boulder', 'power', '포성이 울리면 밤하늘이 비워진다'],
 /* ── 히든 전직: 네 주인공만, 최종 병과를 숙련한 뒤에 열린다 ── */
 ['h_foot', '무명검신', 'foot', 6, 'swordsaint,aegis', 8, [1, 3], [27, 26, 23, 17, 23], 'heaven,moonslash,musou,guard', 'act2', '이름을 버리고 검이 된 자', 1, 'h'],
@@ -142,7 +142,7 @@ const CL = {};
 ['h_doctor', '생사의 주인', 'mage', 6, 'lifegod,avatar', 8, [1, 4], [28, 20, 25, 31, 21], 'resurrect,heal3,heaven,blessing', 'leader', '삶과 죽음이 그의 허락을 구한다', 1, 'h'],
 ['h_thief', '무영', 'thief', 6, 'phantom,freelord', 10, [1, 3], [22, 29, 18, 17, 31], 'assassin,flash,moonslash,encore', 'act2', '존재한 적조차 없는 자', 1, 'h'],
 ['h_dancer', '천상의 지휘자', 'dance', 6, 'muse,bloomdancer', 9, [1, 4], [29, 29, 26, 31, 28], 'encore,resurrect,tempest,blessing', 'leader', '온 전장이 그의 악보다', 1, 'h'],
-['h_engineer', '파괴와 창조의 신', 'siege', 6, 'titan,starcannon', 7, [1, 6], [32, 25, 27, 15, 12], 'meteor,quake,barrage,boulder', 'iron', '부수고, 다시 짓는다', 1, 'h'],
+['h_engineer', '파괴와 창조의 신', 'siege', 6, 'titan,starcannon', 7, [1, 6], [29, 25, 23, 15, 12], 'meteor,quake,barrage,boulder', 'iron', '부수고, 다시 짓는다', 1, 'h'],
 ['h_drift', '차원의 왕', 'foot', 6, 'chrono,emperor,starlord', 8, [1, 4], [22, 21, 19, 20, 20], 'heaven,meteor,resurrect,tempest', 'ruler', '두 세계가 그의 이름을 안다', 1, 'h']
 ].forEach(([id, n, k, t, pr, mov, rng, g, sk, ps, d, hero, hard]) => CL[id] = { id, n, k, t, pr: pr ? pr.split(',') : [], mov, rng, g, sk: sk.split(','), ps, d, hero, hard: hard ? 1 : 0, diff: t + (hard ? 1 : 0) });
 /* 단계별 필요 레벨 / 금 */
@@ -153,3 +153,5 @@ const TIERUP = [1, 1, 1.05, 1.12, 1.21, 1.32, 1.46, 1.62], diffMul = d => TIERUP
 const TPOW = [1, 1, 1.04, 1.09, 1.15, 1.22, 1.3], tierPow = u => TPOW[(CL[u.cl] || { t: 1 }).t];
 /* 지원 계열: 회복·보조로도 넉넉한 경험치를 얻는다 */
 const SUPPORT = new Set(['doctor', 'healer', 'taoist', 'saint', 'divine', 'warpriest', 'bishop', 'battlesage', 'lifegod', 'avatar', 'dancer', 'singer', 'idol', 'songstress', 'diva', 'goddess', 'muse', 'crusader']);
+/* 넓어진 전장에서 느린 병과가 싸움에 끼지 못하던 것을 고친다: 보병·창병은 적어도 5(4단계부터 6), 붙어 싸우는 공병도 5 */
+for (const k in CL) { const K = CL[k]; if (['foot', 'spear'].includes(K.k)) K.mov = Math.max(K.mov, K.t >= 4 ? 6 : 5); else if (K.k === 'siege' && K.t > 1 && K.rng[1] === 1) K.mov = Math.max(K.mov, 5); }
