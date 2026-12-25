@@ -968,6 +968,7 @@ MJ.Game = (function () {
     startTurn();
   }
 
+  function undoAsk() { const me = st; MJ.Net.send({ t: 'undo-req', ply: st.ply }); setTimeout(() => { if (st === me && st.waitingUndo) { st.waitingUndo = false; MJ.UI.toast('대답이 없어 그대로 진행해요'); } }, 40000); }
   function coopUndoN() { for (let k = st.history.length - 1, n = 1; k >= 0; k--, n++) if (st.history[k].side === st.mySide) return n; return 0; }
   function undo() {
     if (!st || st.over || st.thinking || rd.busy()) return;
@@ -977,7 +978,7 @@ MJ.Game = (function () {
       if (!n) { MJ.UI.toast('무를 수가 없어요'); return; }
       if (aiTurn()) { MJ.UI.toast('AI가 둔 다음에 무를 수 있어요'); return; }
       if (st.waitingUndo) return;
-      st.waitingUndo = true; MJ.Net.send({ t: 'undo-req', ply: st.ply }); MJ.UI.toast(`${st.coop.friend}님에게 무르기를 물어봤어요…`, 3000);
+      st.waitingUndo = true; undoAsk(); MJ.UI.toast(`${st.coop.friend}님에게 무르기를 물어봤어요…`, 3000);
       return;
     }
     if (st.mode === 'online') {
@@ -985,7 +986,7 @@ MJ.Game = (function () {
       if (last.side !== st.mySide) { MJ.UI.toast('방금 내가 둔 수만 무를 수 있어요'); return; }
       if (st.waitingUndo) return;
       st.waitingUndo = true;
-      MJ.Net.send({ t: 'undo-req', ply: st.ply });
+      undoAsk();
       MJ.UI.toast('상대에게 무르기를 요청했어요…', 3000);
       return;
     }
@@ -1011,7 +1012,7 @@ MJ.Game = (function () {
     }
     const loser = st.mode === 'local' ? st.turn : st.mySide;
     MJ.UI.confirm('기권', `${MJ.josa(sideName(loser), '이', '가')} 기권할까요?`, () => {
-      if (st.mode === 'online') MJ.Net.send({ t: 'resign' });
+      if (st.mode === 'online') { st.gaveUp = true; MJ.Net.send({ t: 'resign', gid: st.setup.gid }); }
       end(MJ.other(loser), st.coop ? '우리 팀 기권' : `${sideName(loser)} 기권`);
     });
   }
@@ -1022,6 +1023,7 @@ MJ.Game = (function () {
   function pumpInbox() {
     while (inbox.length && st && !st.over && !rd.busy() && !localTurn()) {
       const msg = inbox.shift();
+      if (msg.ply != null && msg.ply !== st.ply) { if (msg.ply < st.ply) continue; inbox = []; MJ.Lobby.desync(); return; }   // v4.85 이미 처리한 수는 넘기고, 건너뛴 수가 있으면 판을 맞춤
       if (msg.t === 'move') {
         const m = R.legalFrom(st.board, st.turn, msg.f).find(x => x.to === msg.to);
         if (m) doMove(m, true); else { inbox = []; MJ.Lobby.desync(); }
@@ -1037,18 +1039,22 @@ MJ.Game = (function () {
     if (msg.t === 'move' || msg.t === 'pass') { if (!st.over) { inbox.push(msg); pumpInbox(); } return; }
     switch (msg.t) {
       case 'ping-at': if (st.coop) showPing(msg.i); break;
-      case 'resign': if (!st.over && st.coop) end(st.aiSide, `${st.coop.friend} 기권`); else if (!st.over) end(st.mySide, `${st.nicks[MJ.other(st.mySide)]} 기권`); break;
-      case 'undo-req':
+      case 'resign': if (msg.gid && st.setup.gid && msg.gid !== st.setup.gid) break; if (!st.over && st.coop) end(st.aiSide, `${st.coop.friend} 기권`); else if (!st.over) end(st.mySide, `${st.nicks[MJ.other(st.mySide)]} 기권`); break;
+      case 'undo-req': {
+        if (st.over) { MJ.Net.send({ t: 'undo-no' }); break; }
+        const me = st; let done = false; const ans = f => () => { if (done) return; done = true; clearTimeout(to); f(); };
+        const no = ans(() => MJ.Net.send({ t: 'undo-no' })), to = setTimeout(() => { if (st === me && !done) { MJ.UI.closeModal(); no(); } }, 25000);   // v4.85 대답이 없으면 거절로 (상대가 끝없이 기다리던 것)
         MJ.UI.modal({
           title: '무르기 요청', text: st.coop ? `${st.coop.friend}님이 우리 팀의 마지막 수를 무르자고 해요.` : `${st.nicks[MJ.other(st.mySide)]}님이 한 수 무르기를 요청했어요.`,
           buttons: [
-            { label: '허락', cls: 'primary', fn: () => { if (st.over || (msg.ply != null && msg.ply !== st.ply) || (st.coop && aiTurn())) { MJ.Net.send({ t: 'undo-no' }); return; } MJ.Net.send({ t: 'undo-ok' }); popPly(st.coop ? coopUndoN() : 1); } },
-            { label: '거절', fn: () => MJ.Net.send({ t: 'undo-no' }) },
+            { label: '허락', cls: 'primary', fn: ans(() => { if (st !== me || st.over || (msg.ply != null && msg.ply !== st.ply) || (st.coop && aiTurn())) { MJ.Net.send({ t: 'undo-no' }); return; } MJ.Net.send({ t: 'undo-ok', ply: st.ply }); popPly(st.coop ? coopUndoN() : 1); }) },
+            { label: '거절', fn: no },
           ],
         });
         break;
+      }
       case 'emote': showEmote(st.coop ? st.mySide : MJ.other(st.mySide), msg.e); break;
-      case 'undo-ok': st.waitingUndo = false; popPly(st.coop ? coopUndoN() : 1); break;
+      case 'undo-ok': st.waitingUndo = false; if (st.over) break; if (msg.ply != null && msg.ply !== st.ply) { MJ.Lobby.desync(); break; } popPly(st.coop ? coopUndoN() : 1); break;
       case 'undo-no': st.waitingUndo = false; MJ.UI.toast(st.coop ? '친구가 그대로 두자고 해요' : '상대가 무르기를 거절했어요'); break;
     }
   }
@@ -1558,10 +1564,10 @@ MJ.Game = (function () {
     setTimeout(() => { const ol = document.querySelector('.movelog'); if (ol) ol.scrollTop = ol.scrollHeight; }, 30);
   }
   function quitToMenu(drop) {   // v4.71 drop: 저장하지 않고 완전히 끝냄
-    stopTimer(); keepAwake(false);
+    stopTimer(); keepAwake(false); const S = MJ.Store.get();
     if (st) {
-      if (st.mode === 'online' && !st.over) MJ.Net.send({ t: 'resign' });
-      else if (drop) { S.resume = null; MJ.Store.save(); }
+      if (st.mode === 'online' && !st.over) MJ.Net.send({ t: 'resign', gid: st.setup.gid });
+      else if (drop) { S.resume = null; MJ.Store.save(); }   // v4.85 여기 S 가 없어서 '로비로·대국 종료'가 안 되던 것
       else if (!st.over) { saveResume(); if (S.resume) { S.resume.asked = 1; MJ.Store.save(); } } // 로비로 나가도 이어하기 가능 (스스로 나온 판은 다음에 다시 묻지 않음)
       st.over = true;
     }
@@ -1586,7 +1592,8 @@ MJ.Game = (function () {
     const gs = scr.querySelector('.gside');
     if (gs) { const h = gs.clientHeight; if (MJ.SidePanel) setTimeout(() => MJ.SidePanel.update(), 0); }
   }
-  function setNetLost(v) { if (v && MJ.Hunsu) MJ.Hunsu.reset(); if (st) { st.netLost = v; document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; }); hud(); } }
+  function setNetLost(v) { if (v && MJ.Hunsu) MJ.Hunsu.reset(); if (st) { st.netLost = v; if (v) st.waitingUndo = false;   // v4.85 무르기·훈수 대답을 기다리다 끊기면 판이 멈춰 있던 것
+    document.querySelectorAll('.pcard').forEach(el => { el.dataset.key = ''; }); hud(); } }
 
   function resume() {
     const R0 = MJ.Store.get().resume;

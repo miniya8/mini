@@ -49,7 +49,7 @@ MJ.Hunsu = (function () {
     if (!(v[0] > 4 || (v[0] === 4 && v[1] >= 62))) { MJ.UI.toast(`${nick()}님 게임이 예전 버전이라 훈수를 쓸 수 없어요. 새로고침해 달라고 해 주세요`, 4000); return; }
     if (s.turn !== s.mySide || !lastBy(MJ.other(s.mySide))) { MJ.UI.toast('상대가 방금 둔 수에만 훈수를 둘 수 있어요'); return; }
     if (s.waitingUndo || s.thinking || rd().busy()) { MJ.UI.toast('잠깐만요, 움직임이 끝난 뒤에 눌러 주세요'); return; }
-    ask = Date.now(); s.waitingUndo = true; send({ t: 'hs-req', ply: s.ply }); MJ.UI.toast(`${nick()}님에게 훈수를 둬도 되는지 물어봤어요…`, 3500); sfx('select');
+    const at = ask = Date.now(); s.waitingUndo = true; setTimeout(() => { if (ask === at) { ask = 0; s.waitingUndo = false; MJ.UI.toast('대답이 없어 그대로 진행해요'); } }, 40000); send({ t: 'hs-req', ply: s.ply }); MJ.UI.toast(`${nick()}님에게 훈수를 둬도 되는지 물어봤어요…`, 3500); sfx('select');
   }
   function gotReq(d) {
     const s = G(), no = why => send({ t: 'hs-no', why });

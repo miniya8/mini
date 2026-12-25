@@ -42,7 +42,8 @@ MJ.FirstMove = (function () {
   const ROULETTE_MS = 1700;
   let S = null, root = null, timers = [], raf = 0;
 
-  const send = m => MJ.Net.send(Object.assign({ t: 'fs' }, m));
+  let seq = 0;   // v4.85 몇 번째 게임인지: 상대가 늦게 보낸 답이 다음 게임의 답으로 들어가지 않게
+  const send = m => MJ.Net.send(Object.assign({ t: 'fs', n: S && S.n }, m));
   const role = () => MJ.Net.role();
   const later = (ms, f) => { const id = setTimeout(f, ms); timers.push(id); return id; };
   const clearAll = () => { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); raf = 0; stopPack(); };
@@ -145,7 +146,7 @@ MJ.FirstMove = (function () {
     root.appendChild(el('div', 'fm-rays'));
     const top = el('div', 'fm-top');
     top.appendChild(el('span', 'fm-title', S.bo ? `⚔️ 선공 정하기 <em>${S.set}판째</em>` : '⚔️ 선공 정하기'));
-    top.appendChild(el('span', 'fm-game', `${GAMES[game].icon} ${GAMES[game].name}` + (S.round > 1 ? ' · 재경기' : '')));
+    top.appendChild(el('span', 'fm-game', `${GAMES[game].icon} ${GAMES[game].name}` + (S.round > 1 || S.tie ? ' · 재경기' : '')));
     const skip = el('button', 'fm-skip', '건너뛰기');
     skip.onclick = () => { sfx('button'); if (role() === 'host') hostSkip(); else { send({ k: 'skip' }); msg('건너뛰기를 요청했어요…'); } };
     top.appendChild(skip);
@@ -185,12 +186,11 @@ MJ.FirstMove = (function () {
   const recent = [];
   function hostBegin(o) {
     o = o || {};
-    if (o.game && o.round > 3 && S) { recent.push(o.game); o = { redo: true }; }   // v4.63 같은 게임이 세 번 비기면 다른 게임으로
-    const again = o.game && S, old = o.old != null ? !!o.old : !!(S && S.old);   // old: 상대가 옛 버전이면 예전 게임 한 판으로
-    const keep = (o.game || o.next || o.redo) && S;
+    const old = o.old != null ? !!o.old : !!(S && S.old);   // old: 상대가 옛 버전이면 예전 게임 한 판으로
+    const keep = (o.next || o.redo) && S, last = S && S.game;
     const wins = keep ? S.wins : { host: 0, guest: 0 }, used = keep ? S.used : [];
-    const set = o.next && S ? S.set + 1 : (again || o.redo) ? S.set : 1;
-    let pool = (old ? OLD : Object.keys(GAMES)).filter(k => !used.includes(k) && !recent.includes(k)); if (!pool.length) pool = OLD;
+    const set = o.next && S ? S.set + 1 : o.redo && S ? S.set : 1;
+    let pool = (old ? OLD : Object.keys(GAMES)).filter(k => !used.includes(k) && !recent.includes(k)); if (!pool.length) pool = OLD.filter(k => k !== last);
     const game = o.game || pool[Math.floor(Math.random() * pool.length)];
     if (!used.includes(game)) used.push(game);
     recent.push(game); if (recent.length > 24) recent.shift();   // 요즘 나온 게임은 당분간 안 나오게
@@ -215,16 +215,23 @@ MJ.FirstMove = (function () {
     if (game === 'pairs') extra.d = ['車', '車', '馬', '馬', '象', '象', '包', '包'].sort(() => Math.random() - 0.5);
     if (game === 'chest') extra.v = [10, 30, 50, 80, 100].sort(() => Math.random() - 0.5);
     if (game === 'race') { extra.sp = [0, 1, 2, 3].map(() => [rnd(0.8, 1.2), rnd(0.7, 1.3), rnd(0.7, 1.3)]); }
-    S = { role: 'host', game, round, onDecide: o.onDecide || (S && S.onDecide), vals: {}, extra, wins, used, set, old, bo: !old };
+    S = { role: 'host', game, round, onDecide: o.onDecide || (S && S.onDecide), vals: {}, extra, wins, used, set, old, bo: !old, tie: !!(o.redo && keep), n: ++seq };
     if (game === 'card') { const deck = shuffle(Object.keys(CARDS)); S.hands = { host: deck.slice(0, 3), guest: deck.slice(3, 6) }; }
-    send({ k: 'begin', game, round, extra, wins, set, bo: old ? 0 : 1 });
+    send({ k: 'begin', game, round, extra, wins, set, bo: old ? 0 : 1, tie: S.tie ? 1 : 0 });
     run();
   }
   function guestBegin(d) {
     if (!GAMES[d.game]) return;
     const w = d.wins || {};
-    S = { role: 'guest', game: d.game, round: d.round || 1, vals: {}, extra: d.extra || {}, wins: { host: w.host | 0, guest: w.guest | 0 }, set: d.set | 0 || 1, bo: !!d.bo };
+    S = { role: 'guest', game: d.game, round: d.round || 1, vals: {}, extra: d.extra || {}, wins: { host: w.host | 0, guest: w.guest | 0 }, set: d.set | 0 || 1, bo: !!d.bo, tie: !!d.tie, n: d.n };
     run();
+  }
+  /* v4.85 비기면 같은 게임을 되풀이하지 않고 다른 게임을 새로 뽑음 (판 수·이긴 수는 그대로) */
+  function tieNext(ms) { msg('비겼어요! 다른 게임으로 다시 해요', 'tie'); stamp('무승부', 'tie'); if (S.role === 'host') later(ms || 1500, () => hostBegin({ redo: true })); }
+  /* v4.85 방장이 냈는데 상대 답이 끝내 안 오면 이번 판은 방장 승리 (끝없이 기다리던 것) */
+  function waitGuest(sec) {
+    if (S.lateT || S.done || S.role !== 'host') return; S.lateT = 1; const me = S;
+    later(sec * 1000, () => { if (S !== me || S.done) return; S.done = true; msg('상대의 답이 없어요', 'win'); send({ k: 'late' }); result('host'); });
   }
   function run() {
     clearAll();
@@ -248,7 +255,7 @@ MJ.FirstMove = (function () {
     order.forEach(x => strip.appendChild(el('div', 'fm-ritem', `<i>${GAMES[x].icon}</i><span>${GAMES[x].name}</span>`)));
     wrap.appendChild(strip); wrap.appendChild(el('div', 'fm-rsel'));
     st.appendChild(wrap);
-    msg(S.bo ? `3판 2선승! ${S.set}판째 게임은…?` : '이번 선공 게임은…?');
+    msg(S.tie ? '🤝 비겼으니 다른 게임으로! 이번에는…?' : S.bo ? `3판 2선승! ${S.set}판째 게임은…?` : '이번 선공 게임은…?');
     const target = 34;
     const itemH = 64;
     const anim = strip.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-target * itemH}px)` }],
@@ -378,6 +385,7 @@ MJ.FirstMove = (function () {
   }
   function hostTiming() {
     const V = S.vals;
+    if (V.host != null && V.guest == null) waitGuest(25);
     if (V.host == null || V.guest == null || S.done) return;
     S.done = true;
     const tie = Math.abs(V.host - V.guest) < 0.004;
@@ -392,7 +400,7 @@ MJ.FirstMove = (function () {
     if (nd) nd.classList.add('stopped');
     status('opp', `중심에서 ${Math.round(theirs * 100)}% · ${grade(theirs)[0]}`);
     status('me', `중심에서 ${Math.round(mine * 100)}% · ${grade(mine)[0]}`);
-    if (!winner) { msg('완전 똑같아요! 한 번 더!', 'tie'); if (S.role === 'host') later(1600, () => hostBegin({ game: 'timing', round: S.round + 1 })); return; }
+    if (!winner) { tieNext(1600); return; }
     later(600, () => result(winner));
   }
 
@@ -419,6 +427,7 @@ MJ.FirstMove = (function () {
   }
   function hostRps() {
     const V = S.vals;
+    if (V.host && !V.guest) waitGuest(25);
     if (!V.host || !V.guest || S.done) return;
     S.done = true;
     const winner = V.host === V.guest ? null : (BEATS[V.host] === V.guest ? 'host' : 'guest');
@@ -441,7 +450,7 @@ MJ.FirstMove = (function () {
       [me, op].forEach(x => x && x.classList.add('reveal'));
       sfx('slam'); buzz(40); shake();
       FX.ring($('.fm-rps .vs'), '#ffe3a3', true);
-      if (!winner) { msg('비겼어요! 한 번 더!', 'tie'); stamp('무승부', 'tie'); if (S.role === 'host') later(1500, () => hostBegin({ game: 'rps', round: S.round + 1 })); return; }
+      if (!winner) { tieNext(1500); return; }
       const iWon = winner === S.role, W = iWon ? me : op;
       W.classList.add('win'); (iWon ? op : me).classList.add('lose');
       FX.burst(W, GOLD, 36, { speed: 9 });
@@ -482,6 +491,7 @@ MJ.FirstMove = (function () {
   }
   function hostCard() {
     const V = S.vals;
+    if (V.host != null && V.guest == null) waitGuest(25);
     if (V.host == null || V.guest == null || S.done) return;
     S.done = true;
     const hc = S.hands.host[V.host], gc = S.hands.guest[V.guest];
@@ -552,7 +562,7 @@ MJ.FirstMove = (function () {
       S.done = true;
     }
     send({ k: 'dice', who, a, b, done: both ? 1 : 0, winner });
-    diceShow(who, a, b, both, winner);
+    diceShow(who, a, b, both, winner); if (!both && who === 'host') waitGuest(25);
   }
   function diceShow(who, a, b, done, winner) {
     const mine = who === S.role, R = $(`.fm-dice.${mine ? 'me' : 'opp'}`); if (!R) return;
@@ -569,7 +579,7 @@ MJ.FirstMove = (function () {
       if (mine) msg(`${sc}점!${dbl ? ' (더블 보너스)' : ''} · ${done ? '' : '상대를 기다리는 중…'}`);
       else status('opp', `${sc}점`);
       if (done) later(dbl ? 1100 : 700, () => {
-        if (!winner) { msg('같은 점수! 한 번 더!', 'tie'); stamp('무승부', 'tie'); if (S.role === 'host') later(1500, () => hostBegin({ game: 'dice', round: S.round + 1 })); return; }
+        if (!winner) { tieNext(1500); return; }
         const iWon = winner === S.role; const Wr = $(`.fm-dice.${iWon ? 'me' : 'opp'}`);
         Wr.classList.add('win'); FX.ring(Wr, '#ffd34d', true);
         later(500, () => result(winner));
@@ -611,6 +621,7 @@ MJ.FirstMove = (function () {
   }
   function hostReact() {
     const V = S.vals;
+    if (V.host != null && V.guest == null) waitGuest(25);
     if (V.host == null || V.guest == null || S.done) return;
     S.done = true;
     const bothFoul = V.host >= 9000 && V.guest >= 9000, tie = V.host === V.guest;
@@ -622,7 +633,7 @@ MJ.FirstMove = (function () {
     const mine = S.role === 'host' ? h : g, theirs = S.role === 'host' ? g : h;
     const fmt = v => (v >= 9000 ? '부정 출발' : v >= 3000 ? '시간 초과' : v + 'ms');
     status('opp', fmt(theirs)); status('me', fmt(mine));
-    if (!winner) { msg('승부가 안 났어요! 한 번 더!', 'tie'); if (S.role === 'host') later(1600, () => hostBegin({ game: 'react', round: S.round + 1 })); return; }
+    if (!winner) { tieNext(1600); return; }
     msg(`나 ${fmt(mine)} · 상대 ${fmt(theirs)}`, winner === S.role ? 'win' : 'lose');
     later(800, () => result(winner));
   }
@@ -647,15 +658,14 @@ MJ.FirstMove = (function () {
   };
   Object.keys(PACK).forEach(k => { BETTER[k] = (a, b) => (+a.s || 0) - (+b.s || 0) || (Math.abs(a.t - b.t) < 30 ? 0 : b.t - a.t); });   // 점수가 같으면 빠른 쪽
   function submit(v) {
+    if (S.done) return;
     S.vals[S.role] = v;
     if (S.role === 'guest') send({ k: 'sc', v }); else hostScore();
   }
   function hostScore() {
     const V = S.vals;
     if (S.done) return;
-    if (V.host != null && V.guest == null && !S.lateT) {   // v4.63 상대가 끝까지 안 내면 내가 이긴 것으로
-      const me = S; S.lateT = 1; later(48000, () => { if (S !== me || S.done || S.vals.guest != null) return; S.done = true; msg('상대의 답이 없어요', 'win'); send({ k: 'late' }); result('host'); });
-    }
+    if (V.host != null && V.guest == null) waitGuest(48);   // v4.63
     if (V.host == null || V.guest == null) return;
     S.done = true;
     const c = BETTER[S.game](V.host, V.guest), winner = c > 0 ? 'host' : c < 0 ? 'guest' : null;
@@ -675,7 +685,7 @@ MJ.FirstMove = (function () {
     act([]);
     const delay = R ? R(mine, theirs, winner) || 0 : 0;
     later(delay, () => {
-      if (!winner) { msg('승부가 안 났어요! 한 번 더!', 'tie'); stamp('무승부', 'tie'); if (S.role === 'host') later(1500, () => hostBegin({ game: S.game, round: S.round + 1 })); return; }
+      if (!winner) { tieNext(1500); return; }
       const eq = PACK[S.game] && mine.s === theirs.s;
       msg(eq ? `둘 다 ${fmt(mine)}! 더 빠른 쪽이 승리` : `나 ${fmt(mine)} · 상대 ${fmt(theirs)}`, winner === S.role ? 'win' : 'lose');
       later(1200, () => result(winner));
@@ -1057,6 +1067,7 @@ MJ.FirstMove = (function () {
   function onMsg(d) {
     if (d.k === 'begin') { if (role() === 'guest') guestBegin(d); return; }
     if (!S) return;
+    if (d.n != null && S.n != null && d.n !== S.n && d.k !== 'skip') return;   // v4.85 지난 게임의 늦은 답
     if (role() === 'host') {
       if (d.k === 'call' && S.game === 'toss') hostToss(d.face === 'han' ? 'han' : 'cho');
       else if (d.k === 'stop' && S.game === 'timing') { S.vals.guest = +d.v || 0; status('opp', '멈췄어요!'); hostTiming(); }
@@ -1074,7 +1085,7 @@ MJ.FirstMove = (function () {
       else if (d.k === 'card') cardReveal(d.hh, d.gh, d.hi, d.gi, d.winner);
       else if (d.k === 'dice') diceShow(d.who, d.a, d.b, !!d.done, d.winner);
       else if (d.k === 'react') reactReveal(d.host, d.guest, d.winner);
-      else if (d.k === 'late') { act([]); msg('시간이 지나 이번 판은 졌어요', 'lose'); result('host'); }
+      else if (d.k === 'late') { S.done = true; clearAll(); act([]); msg('시간이 지나 이번 판은 졌어요', 'lose'); result('host'); }
       else if (d.k === 'scr') scoreReveal(d.host, d.guest, d.winner);
     }
   }

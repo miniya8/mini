@@ -59,6 +59,7 @@ MJ.Net = (function () {
     return '연결 오류: ' + (t || (e && e.message) || '알 수 없음');
   }
 
+  function uid() { try { let u = localStorage.getItem('mj-net-uid'); if (!u) { u = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('mj-net-uid', u); } return u; } catch (e) { return ''; } }
   function attach(c) {
     if (conn && conn !== c) { try { conn.close(); } catch (e) {} }
     conn = c;
@@ -94,7 +95,12 @@ MJ.Net = (function () {
         code = fixed || newCode();
         peer = makePeer(C.prefix + code);
         peer.on('open', () => res(code));
-        peer.on('connection', c => { attach(c); });
+        peer.on('connection', c => {
+          // v4.85 이미 상대와 이어져 있는데 다른 사람이 같은 코드로 들어오면 돌려보냄 (두던 상대가 쫓겨나던 것). 같은 사람이 다시 들어온 것은 받음
+          const id = (c.metadata || {}).uid, cur = conn && (conn.metadata || {}).uid;
+          if (alive && conn && conn.open && id && cur && id !== cur) { c.on('open', () => { try { c.send({ t: 'full' }); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 1200); }); return; }
+          attach(c);
+        });
         peer.on('error', e => {
           if (e.type === 'unavailable-id' && fixed && tries++ < 20) { peer.destroy(); setTimeout(tryOpen, 3000); return; }
           if (e.type === 'unavailable-id' && tries++ < 5) { peer.destroy(); tryOpen(); return; }
@@ -108,6 +114,7 @@ MJ.Net = (function () {
 
   /* 코드로 참가 */
   async function join(roomCode) {
+    role = 'guest'; code = roomCode.toUpperCase().trim();   // v4.85 먼저 적어 둬야 첫 연결이 실패해도 다시 시도함
     await loadLib();
     const target = C.prefix + roomCode.toUpperCase().trim();
     if (peer && !peer.destroyed && peer.disconnected) { try { peer.destroy(); } catch (e) {} peer = null; }   // v4.26 중개 서버와 끊긴 peer 는 새로 만듦
@@ -119,9 +126,8 @@ MJ.Net = (function () {
       });
       peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
     }
-    role = 'guest'; code = roomCode.toUpperCase().trim();
     return new Promise((res, rej) => {
-      const c = peer.connect(target, { reliable: true });
+      const c = peer.connect(target, { reliable: true, metadata: { uid: uid() } });
       let ok = false;
       const to = setTimeout(() => { if (!ok) rej(new Error('방에 연결하지 못했어요. 코드를 확인하거나 잠시 후 다시 시도하세요.')); }, 15000);
       peer.once && peer.once('error', e => { if (!ok) { clearTimeout(to); rej(new Error(errText(e))); } });
