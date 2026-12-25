@@ -143,7 +143,7 @@ function rollGear(lv, src = 'drop', o = {}) {
 }
 const gainGear = i => { const u = G.uid++; const o = { ...i, u }; G.inv.push(o); return o; };
 /* 장비 점수: 자동 장착이 쓰는 값 */
-const gscore = (i, k) => { const s = itemStat(i), m = isMage(k) ? { int: 2, atk: .3 } : { atk: 2, int: .2 }; let v = 0; for (const n in s) v += s[n] * ({ ...m, def: 1.5, hp: .32, agi: .9, luk: .6, mp: isMage(k) ? .6 : .2, mov: 26 }[n] || 0); return v + iPs(i).length * 14; };
+const gscore = (i, k) => { const s = itemStat(i), m = isMage(k) ? { int: 2, atk: .3 } : { atk: 2, int: .2 }; let v = 0; for (const n in s) v += s[n] * ({ ...m, def: 1.5, hp: .32 / HPX, agi: .9, luk: .6, mp: isMage(k) ? .6 : .2, mov: 26 }[n] || 0); return v + iPs(i).length * 14; };
 const wearing = i => G.order.some(id => Object.values(G.chars[id].eq).includes(i.u)), wearer = i => G.order.find(id => Object.values(G.chars[id].eq).includes(i.u));
 /* 못 쓰게 된 장비를 벗긴다 (전직 뒤, 예전 기록을 불러올 때) */
 function fixGear(c) { for (const q in c.eq) { const i = c.eq[q] && G.inv.find(z => z.u === c.eq[q]); if (c.eq[q] && (!i || !canWear(c, i))) c.eq[q] = 0; } }

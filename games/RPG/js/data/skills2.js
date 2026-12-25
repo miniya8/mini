@@ -22,7 +22,7 @@ Object.assign(SK, {
   phantom_army: { n: '초목개병', ico: 'backup', tp: 'act', act: 'summon', mp: 16, rng: [1, 2], d: '풀과 나무를 병사로 보이게 한다. 허수 부대 하나가 스스로 싸운다' },
   blink: { n: '축지법', ico: 'portal', tp: 'act', act: 'blink', mp: 8, rng: [1, 6], d: '여섯 칸 안의 빈 곳으로 순식간에 옮겨 간다' },
   swapfate: { n: '금선탈각', ico: 'cycle', tp: 'act', act: 'swap', mp: 10, rng: [1, 5], d: '아군과 자리를 바꾸고 둘 다 보호막을 얻는다' },
-  mastermindplan: { n: '필승의 계', ico: 'scroll-unfurled', tp: 'buff', mp: 26, rng: [0, 0], ar: 3, st: ['focus', 3, 1], st2: ['flow', 3, 1], fx: 'light2', d: '반경 3칸 아군의 필살 +25%, 매턴 책략 +8' },
+  mastermindplan: { n: '필승의 계', ico: 'scroll-unfurled', tp: 'buff', mp: 26, rng: [0, 0], ar: 3, st: ['focus', 3, 1], st2: ['flow', 3, 1], fx: 'light2', d: '반경 3칸 아군의 필살 +25%, 매턴 책략 +5' },
   /* ── 치유 ── */
   firstaid: { n: '응급 처치', ico: 'first-aid-kit', tp: 'heal', mp: 11, mul: .55, troop: .1, rng: [0, 1], ar: 0, nox: 1, fx: 'nature', d: '옆 칸까지, 체력을 조금 회복한다. 경험치는 얻지 못한다' },
   herbs: { n: '탕약', ico: 'herbs-bundle', tp: 'heal', mp: 10, mul: .55, rng: [0, 3], ar: 0, clean: 1, up: ['regen', 3], fx: 'nature', d: '상태이상을 풀고 3턴 동안 계속 회복' },
@@ -36,7 +36,7 @@ Object.assign(SK, {
   oath: { n: '불사의 맹세', ico: 'heart-wings', tp: 'buff', mp: 16, rng: [0, 3], ar: 0, st: ['undying', 2, 1], fx: 'light2', d: '아군 하나가 쓰러질 공격을 한 번 견딘다' },
   /* ── 보조 ── */
   chant: { n: '집중의 노래', ico: 'lyre', tp: 'buff', mp: 10, rng: [0, 3], ar: 1, st: ['focus', 3, 1], fx: 'light3', d: '십자 범위 아군의 필살 +25%' },
-  tempo: { n: '전장의 박자', ico: 'drum', tp: 'buff', mp: 14, rng: [0, 0], ar: 2, st: ['flow', 3, 1], st2: ['spd', 1, 1], fx: 'firesign', d: '반경 2칸 아군이 매턴 책략 +8, 이번 턴 이동 +2' },
+  tempo: { n: '전장의 박자', ico: 'drum', tp: 'buff', mp: 14, rng: [0, 0], ar: 2, st: ['flow', 3, 1], st2: ['spd', 1, 1], fx: 'firesign', d: '반경 2칸 아군이 매턴 책략 +5, 이번 턴 이동 +2' },
   givemp: { n: '기운 나눔', ico: 'concentration-orb', tp: 'buff', mp: 16, mpg: 22, rng: [1, 3], ar: 0, st: ['flow', 2, 1], fx: 'spark', d: '아군 하나의 책략을 22 채워 준다' },
   lullaby: { n: '자장가', ico: 'musical-notes', tp: 'buff', foe: 1, mp: 16, rng: [1, 4], ar: 1, st: ['stun', 1, .5], st2: ['dull', 2, .8], fx: 'heart', d: '십자 범위 적을 50% 재우고 지력을 낮춘다' },
   jeer: { n: '야유', ico: 'shouting', tp: 'buff', foe: 1, mp: 8, rng: [1, 4], ar: 0, st: ['atkDn', 3, 1], st2: ['mark', 2, 1], fx: 'cross', d: '적 하나의 기를 꺾고 표적으로 만든다' },
@@ -59,7 +59,7 @@ Object.assign(SK, {
 /* 인물 고유 특기 */
 Object.assign(PS, {
   drifter: ['각성의 인', '경험치 1.6배. 적을 쓰러뜨리면 한 번 더 행동한다. 그 행동의 피해는 25% 줄고, 다시 쓰려면 3턴이 지나야 한다'], conquer: ['정복자', '적을 쓰러뜨릴 때마다 공격 +6% (최대 +30%)'], laststand: ['결사', '체력이 낮을수록 강해진다. 최대 +35%'], fortress: ['난공불락', '방어 지형 위에서 받는 피해 -20%'], salsu: ['살수의 지혜', '물가의 적에게 피해 +25%'],
-  hwarang: ['화랑의 기상', '나보다 강한 적에게 피해 +18%'], unite: ['삼한일통', '2칸 안의 아군 하나마다 피해 +4%'], grace: ['자비의 덕', '2칸 안의 아군이 매턴 책략 +4, 체력 5% 회복'], devotion: ['일편단심', '주인공 2칸 안에서 받는 피해 -18%'], tide: ['바다의 왕', '물가에 있을 때 공격 +15%, 방어 +10%']
+  hwarang: ['화랑의 기상', '나보다 강한 적에게 피해 +18%'], unite: ['삼한일통', '2칸 안의 아군 하나마다 피해 +4%'], grace: ['자비의 덕', '2칸 안의 아군이 매턴 책략 +2, 체력 5% 회복'], devotion: ['일편단심', '주인공 2칸 안에서 받는 피해 -18%'], tide: ['바다의 왕', '물가에 있을 때 공격 +15%, 방어 +10%']
 });
 /* 병과별로 더 배우는 스킬 */
 const GIVE = {

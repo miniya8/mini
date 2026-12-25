@@ -2,7 +2,7 @@
    나무와 땅의 빛깔, 흩날리는 것, 날씨가 나오는 비율, 하루의 길이, 작은 효과가 함께 바뀐다. 효과는 적에게도 같다 */
 'use strict';
 const SEASON = {
-  spring: { n: '봄', ico: 'flower-emblem', col: '#ffb8d0', d: '벚꽃이 피었다', fx: '모든 부대가 매턴 책략 +2', say: '목척교 아래 벚꽃이 물 위로 떨어진다. 골목마다 문이 하나둘 열린다.' }, summer: { n: '여름', ico: 'sun', col: '#8ae07a', d: '장마와 매미', fx: '비가 자주 온다. 해가 길어 밤이 늦게 온다', say: '갑천 물이 불었다. 비가 그치면 매미가 울고, 매미가 그치면 비가 온다.' },
+  spring: { n: '봄', ico: 'flower-emblem', col: '#ffb8d0', d: '벚꽃이 피었다', fx: '모든 부대가 매턴 책략 +1', say: '목척교 아래 벚꽃이 물 위로 떨어진다. 골목마다 문이 하나둘 열린다.' }, summer: { n: '여름', ico: 'sun', col: '#8ae07a', d: '장마와 매미', fx: '비가 자주 온다. 해가 길어 밤이 늦게 온다', say: '갑천 물이 불었다. 비가 그치면 매미가 울고, 매미가 그치면 비가 온다.' },
   autumn: { n: '가을', ico: 'wheat', col: '#ffb04a', d: '은행잎이 쌓인다', fx: '전투에서 얻는 금 +10%. 바람이 잦다', say: '만년동 은행나무가 한꺼번에 노래졌다. 빗자루 소리에 아침이 온다.' }, winter: { n: '겨울', ico: 'snowflake-1', col: '#bfe0ff', d: '첫눈이 내렸다', fx: '비 대신 눈이 온다. 해가 짧아 밤이 일찍 온다', say: '계룡산 머리가 하얗다. 연탄불 곁으로 세 나라 사람이 모여 앉는다.' }
 };
 const Season = (() => {
@@ -21,7 +21,7 @@ const Season = (() => {
       else { const n = k === 'autumn' ? (t === 'p' || t === 'f' ? 9 : 4) : k === 'spring' ? (t === 'p' || t === 'f' ? 6 : 2) : 0; for (let i = 0; i < n; i++) { c.fillStyle = Z.petal(R()); c.globalAlpha = .55 + R() * .4; c.save(); c.translate(X + R() * T, Y + R() * T); c.rotate(R() * 6.3); c.beginPath(); c.ellipse(0, 0, k === 'autumn' ? 3 : 2.2, 1.5, 0, 0, TAU); c.fill(); c.restore(); } c.globalAlpha = 1; } }
     c.restore(); return cv_; }; }
   /* 작은 효과: 봄 책략, 가을 금 */
-  { const p0 = phaseStart; phaseStart = async side => { await p0(side); if (B && Z.k() === 'spring') for (const u of B.units) if (u.side === side && u.hp > 0) u.mp = Math.min(u.mmp, u.mp + 2); }; const g0 = goldMul; goldMul = lv => g0(lv) * (G && Z.k() === 'autumn' ? 1.1 : 1); }
+  { const p0 = phaseStart; phaseStart = async side => { await p0(side); if (B && Z.k() === 'spring') for (const u of B.units) if (u.side === side && u.hp > 0) u.mp = Math.min(u.mmp, u.mp + 1); }; const g0 = goldMul; goldMul = lv => g0(lv) * (G && Z.k() === 'autumn' ? 1.1 : 1); }
   /* 계절이 바뀌면 본진에서 한 번 알리고, 작은 잔치를 연다 */
   const FEST = {
     spring: ['꽃놀이', '돗자리를 깔고 도시락을 편다', ['꽃잎을 맞으며 함께 먹는다', '모두의 인연 +0.4', g => bondAll(g, .4)], ['꽃잎 띄운 술을 담근다', '매실주 3', g => { g.use.wine = (g.use.wine || 0) + 3; }]], summer: ['냇가 천렵', '바지를 걷고 갑천에 들어간다', ['매운탕을 끓인다', '황제의 만찬 1', g => { g.use.feast = (g.use.feast || 0) + 1; }], ['물놀이로 더위를 잊는다', '모두의 능력 포인트 +1', g => ptAll(g, 1)]],

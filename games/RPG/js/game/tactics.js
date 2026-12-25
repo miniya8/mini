@@ -8,7 +8,7 @@ const KTRAIT = {
   bow: { n: '선제 사격', ico: 'archer', d: '엄폐물 없는 적에게 피해 +18%. 망루와 고지에서 더 강하다. 옆에 아군이 있으면 받는 피해 -18%', w: '바로 옆의 적을 쏘면 피해 -25%' },
   mage: { n: '영창', ico: 'spell-book', d: '움직이지 않고 쓴 계략 피해 +18%. 지형 방어를 절반 무시한다', w: '근접 공격에 받는 피해 +12%' },
   thief: { n: '기습', ico: 'hood', d: '적의 옆에 다른 아군이 있으면 피해 +20%. 적의 견제를 무시하고 지나가며 지형 회피가 1.5배', w: '정면으로 혼자 붙으면 약하다' },
-  dance: { n: '사기', ico: 'lotus', d: '2칸 안의 아군 피해 +10%, 받는 피해 -7%, 매턴 책략 +3. 아군이 곁에 있으면 무희의 공격도 +25%', w: '직접 공격은 약하다' },
+  dance: { n: '사기', ico: 'lotus', d: '2칸 안의 아군 피해 +10%, 받는 피해 -7%, 매턴 책략 +2. 아군이 곁에 있으면 무희의 공격도 +25%', w: '직접 공격은 약하다' },
   siege: { n: '공성', ico: 'catapult', d: '방어 시설과 지형의 방어를 70% 무시하고, 그 안의 적에게 피해 +25%. 옆에 아군이 있으면 받는 피해 -18%', w: '3칸 이상 움직인 뒤 공격하면 피해 -20%' }
 };
 const Tac = {
@@ -40,7 +40,7 @@ const Tac = {
   spot(u, n) { const t = ter(n.x, n.y); let v = 0; if (t.high && u.st.rng[1] > 1) v += t.high * 40; if (t.arm && !B.visited[n.x + ',' + n.y]) v += 9; if (u.k === 'cav' && t.mv[1] > 1) v -= t.d * .15; if (u.k === 'foot') v += Math.min(3, B.units.filter(m => m !== u && m.hp > 0 && m.side === u.side && dist(m, n) === 1).length) * 1.2; if ((u.k === 'bow' || u.k === 'siege' || u.k === 'dance') && B.units.some(m => m !== u && m.hp > 0 && m.side === u.side && dist(m, n) === 1)) v += 2.5; if (u.k === 'bow' || u.k === 'mage') v -= B.units.filter(m => m.hp > 0 && m.side !== u.side && dist(m, n) === 1).length * 4; return v; },
   /* 차례가 시작될 때: 무희의 사기, 다친 적장의 격노 */
   phase(side) {
-    for (const u of B.units) { if (u.side !== side || u.hp <= 0) continue; if (B.units.some(m => m.k === 'dance' && m.hp > 0 && m.side === side && m !== u && dist(m, u) <= 2)) u.mp = Math.min(u.mmp, u.mp + 3);
+    for (const u of B.units) { if (u.side !== side || u.hp <= 0) continue; if (B.units.some(m => m.k === 'dance' && m.hp > 0 && m.side === side && m !== u && dist(m, u) <= 2)) u.mp = Math.min(u.mmp, u.mp + 2);
       if (side && u.boss && !u.rage && u.hp < u.mhp * .5 && G.diff) { u.rage = 1; for (const b of BAD) delete u.buffs[b]; u.buffs.atkUp = 4; u.buffs.defUp = 3; u.mp = Math.min(u.mmp, u.mp + Math.round(u.mmp * .5)); text(u, '격노!', '#ff5a3a', 1); fieldFx.buff(u.x, u.y, '#ff4a2a'); for (const m of mates(u)) if (m !== u && dist(m, u) <= 3) m.buffs.atkUp = 2; UI.toast(`적장 ${u.name} — 격노! 공격과 방어가 오른다`); Snd.sfx('roar', .6); } }
   }
 };

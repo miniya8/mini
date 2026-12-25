@@ -12,6 +12,7 @@ function growStage(S, f, more = .55) {
   const all = (L, n) => L.flatMap((v, i) => n.includes(v) ? [i] : []); S.gim = (S.gim || []).map(g => { const o = { ...g }; if (o.pts) o.pts = o.pts.map(pt); if (Array.isArray(o.at)) o.at = o.at.map(pt); if (o.tiles) o.tiles = o.tiles.map(pt); if (o.row) o.row = all(Y, o.row); if (o.col) o.col = all(X, o.col); if (o.rand) o.rand = Math.round(o.rand * f * f); if (o.cap) o.cap = Math.round(o.cap * (1 + (f * f - 1) * more)); return o; });
   if (S.mod) { const m0 = S.mod; S.mod = g => { const m = m0(g); return m && { ...m, ...(m.en ? { en: m.en.map(e_) } : {}), ...(m.guest ? { guest: m.guest.map(e_) } : {}) }; }; } if (S.army) { const a0 = S.army; S.army = typeof a0 === 'function' ? g => a0(g).map(e_) : a0.map(e_); }
   if (S.limit) S.limit += Math.max(1, Math.round(S.limit * (f - 1) * .8));
+  /* 넓어진 만큼 적이 늦게 닿으므로 버티는 턴도 조금 늘린다 */ if (w.n && ['survive', 'base', 'protect'].includes(w.t) && f > 1.45) { const n0 = w.n; w.n += Math.round(n0 * (f - 1.4) * .35); if (w.d) w.d = w.d.replace(`${n0}턴`, `${w.n}턴`); }
   /* 아군 자리 다시 잡기 */
   const Wn = X.length, Hn = Y.length, ok = (x, y) => S.map[y] && S.map[y][x] && TER[S.map[y][x]].mv[0] < 99, s0 = [px(S.al[0][0]), py(S.al[0][1])], seen = new Set([s0 + '']), q = [s0], al = []; while (q.length) { const c = q.shift(); if (al.length < 34) al.push(c); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = [c[0] + a, c[1] + b]; if (ok(...p) && !seen.has(p + '')) { seen.add(p + ''); q.push(p); } } } /* 처음부터 뭉쳐 있지 않게 한 칸씩 띄운다 */ al.sort((a, b) => ((a[0] + a[1] - s0[0] - s0[1]) & 1) - ((b[0] + b[1] - s0[0] - s0[1]) & 1)); S.al = al.slice(0, 16); for (const g of S.gim) if (g.k === 'warp') for (const p0 of g.pts) if (ok(...p0) && !seen.has(p0 + '')) { seen.add(p0 + ''); const z = [p0]; while (z.length) { const c = z.shift(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = [c[0] + a, c[1] + b]; if (ok(...p) && !seen.has(p + '')) { seen.add(p + ''); z.push(p); } } } } S.reach = seen.size / (Wn * Hn);
   const pals = typeof S.army === 'function' ? S.army({ route: 'shu', flags: {}, chars: {} }) : S.army || [];
@@ -20,9 +21,12 @@ function growStage(S, f, more = .55) {
   for (let i = 0; i < n && far.length; i++) { if (i % 3 === 0) c = far[R() * far.length | 0]; const p = far.filter(p => !used.has(p + '')).sort((a, b) => Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) - Math.abs(b[0] - c[0]) - Math.abs(b[1] - c[1]))[0]; if (!p) break; used.add(p + ''); const ai = R() < .28 ? 'a' : 'h'; if (mp.length && R() < beastly) S.en.push([mp[R() * mp.length | 0][0], 0, ...p, ai]); else S.en.push([hu.length ? 'FPBCMTH'.split('')[i % 3 === 0 ? (R() * 2 | 0) : i % 3 === 1 ? 2 + (R() * 2 | 0) : 4 + (R() * 3 | 0)] : 'F', 0, ...p, ai]); }
   return S;
 }
-/* 배율: 서막 1.2 → 2막 1.4 → 3막 1.5 → 마왕성 1.55 */
+/* 배율: 부대의 이동력에 견주어 전장이 좁지 않게 크게 넓힌다. 서막 1.7 → 2막 1.95 → 3막 2.05 → 마왕성 2.1
+   f0 는 적의 수를 정하던 예전 배율. 땅은 넓어져도 적은 조금(ENMORE)만 늘린다 */
+const ENMORE = 1.12;
 for (const S of ST_) {
-  const lv = S.lv, f = S.quest ? 1.12 : !lv ? (ACT3.includes(S.id) ? 1.5 : 1.4) : lv <= 1 ? 1.2 : lv <= 4 ? 1.26 : lv <= 7 ? 1.32 : lv <= 11 ? 1.38 : lv <= 25 ? 1.48 : 1.55, big = S.map[0].length >= 24; growStage(S, big ? 1.22 : f, S.quest ? .45 : ['z2', 'k1'].includes(S.id) ? .2 : S.army ? .4 : lv >= 28 ? .45 : !lv || lv > 7 ? .62 : .5);
+  const lv = S.lv, f = S.quest ? 1.12 : !lv ? (ACT3.includes(S.id) ? 1.5 : 1.4) : lv <= 1 ? 1.2 : lv <= 4 ? 1.26 : lv <= 7 ? 1.32 : lv <= 11 ? 1.38 : lv <= 25 ? 1.48 : 1.55, big = S.map[0].length >= 24, f0 = big ? 1.22 : f, f1 = S.quest ? 1.5 : big ? 1.6 : !lv ? (ACT3.includes(S.id) ? 2.05 : 1.95) : lv <= 1 ? 1.65 : lv <= 4 ? 1.8 : lv <= 11 ? 1.85 : lv <= 25 ? 2 : 2.1; growStage(S, f1, ENMORE * (f0 * f0 - 1) / (f1 * f1 - 1) * (S.quest ? .45 : ['z2', 'k1'].includes(S.id) ? .2 : S.army ? .4 : lv >= 28 ? .45 : !lv || lv > 7 ? .62 : .5));
+  /* 쓰러뜨리면 이기는 적장은 앞장서 뛰어들지 않고 천천히 나온다. 크게 다치면 그때부터 달려든다 */ if (['boss', 'bosses'].includes(S.win.t)) for (const e of S.en) if ((e[0] === S.win.id || (S.win.ids || []).includes(e[0])) && (e[4] || 'a') === 'a') e[4] = 'd';
   S.max += S.quest ? (S.max > 1 && S.max < 6 ? 1 : 0) : !lv || lv > 7 ? 2 : 1; S.max = Math.min(S.max, S.al.length);
 }
 /* 마왕성 회랑: 배반한 장수들이 한꺼번에 덤비지 않고 자리를 지킨다 */
@@ -33,3 +37,5 @@ for (const k in STORYGEAR) if (STG[k]) (STG[k].gear = STG[k].gear || []).push(['
 for (const S of ST_) if (!S.quest && !S.gear) S.gear = [[S.lv >= 28 || ACT3.includes(S.id) ? 'hunt' : S.lv && S.lv < 8 ? 'chest' : 'boss', S.lv >= 28 ? 3 : ACT3.includes(S.id) ? 2 : S.lv && S.lv < 5 ? 0 : 1]];
 /* 스테이지의 보상 장비를 실제 물건으로 */
 const stageGear = S => (S.gear || []).map(([k, v]) => k === 'id' ? (G.inv.some(i => i.id === v) ? rollGear(S.lv, 'boss', { q: 2 }) : { id: v, lv: 0 }) : rollGear(S.lv, k, { q: v }));
+/* 무한전장도 넓힌다 */
+{ const t0 = towerStage; towerStage = f => { const S = t0(f), al = S.al.length; growStage(S, 1.7, 0); S.max = Math.min(S.max, al); return S; }; }

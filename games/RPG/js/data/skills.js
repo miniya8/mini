@@ -1,6 +1,7 @@
 /* skills.js — 스킬·계략, 상태이상, 패시브 */
 'use strict';
 /* 스킬: tp atk(전투연출) aoe(필드 물리) mag(계략) buff heal act */
+/* 연출의 크기와 스킬 추천은 본래 책략(mp0)을 본다. 실제 소모는 js/data/balance.js 가 올린다 */ const mp0 = q => q.mp0 || q.mp;
 const SK = {
   smash: { n: '맹공', ico: 'sword-clash', tp: 'atk', mp: 6, mul: 1.4, d: '온 힘을 실은 일격. 위력 140%' },
   armorbreak: { n: '파갑', ico: 'cracked-shield', tp: 'atk', mp: 8, mul: 1.15, st: ['defDn', 2, 1], d: '위력 115%, 2턴간 방어 감소' },
@@ -66,7 +67,7 @@ const SK = {
   cleanse: { n: '정화', ico: 'holy-water', tp: 'heal', mp: 6, mul: .4, rng: [0, 4], ar: 1, clean: 1, fx: 'light2', d: '십자 범위 상태이상 해제와 소량 회복' },
   regen: { n: '활력의 기운', ico: 'lotus-flower', tp: 'buff', mp: 12, rng: [0, 3], ar: 1, st: ['regen', 3, 1], fx: 'nature', d: '3턴간 매턴 체력 12% 회복' },
   encore: { n: '앙코르', ico: 'musical-notes', tp: 'act', mp: 15, rng: [1, 1], d: '행동을 마친 옆 아군을 다시 움직이게 한다' },
-  meditate: { n: '명상', ico: 'meditation', tp: 'act', mp: 0, rng: [0, 0], d: '책략 30% 회복' }
+  meditate: { n: '명상', ico: 'meditation', tp: 'act', mp: 0, rng: [0, 0], d: '책략 20% 회복' }
 };
 const ST = { atkUp: ['공격↑', '#ff8a5a'], atkDn: ['공격↓', '#8a8aa8'], defUp: ['방어↑', '#6ab8ff'], defDn: ['방어↓', '#c08a6a'], spd: ['신속', '#8affc0'], slow: ['둔화', '#5a8ac0'], poison: ['독', '#a868e0'], stun: ['기절', '#ffe05a'], conf: ['혼란', '#ff7ad0'], root: ['봉쇄', '#b0a080'], seal: ['봉책', '#7a6ad0'], stealth: ['매복', '#5a9a6a'], taunt: ['도발', '#ff5a5a'], regen: ['활력', '#7ae07a'] };
 const BAD = ['atkDn', 'defDn', 'slow', 'poison', 'stun', 'conf', 'root', 'seal', 'taunt'];
@@ -74,9 +75,9 @@ const BAD = ['atkDn', 'defDn', 'slow', 'poison', 'stun', 'conf', 'root', 'seal',
 const PS = {
   /* 병사 특성 */
   pierce: ['갑옷 관통', '상대 방어의 18%를 무시'], medic: ['위생병', '매턴 병사 1명 보충'], burner: ['화공대', '공격이 맞으면 35%로 그 칸에 불'], venom: ['독날', '공격이 맞으면 30%로 중독'], charger: ['돌파', '이동한 칸마다 피해 +3%'], shieldwall: ['방패벽', '원거리·계략 피해 -22%'], fear: ['위압', '공격이 맞으면 30%로 공격 감소'], drillmaster: ['정예 훈련', '병사가 줄어도 공격력이 덜 떨어진다'],
-  drifter: ['각성의 인', '경험치 1.6배. 적을 쓰러뜨리면 한 번 더 행동(3턴마다)'], counter: ['반격 강화', '반격 위력 +30%'], chase: ['추격', '민첩이 1.2배만 넘어도 2회 공격'], life: ['흡혈', '준 피해의 15% 회복'], mpr: ['기 순환', '매턴 책략 +5'], hpr: ['재생', '매턴 체력 8% 회복'],
+  drifter: ['각성의 인', '경험치 1.6배. 적을 쓰러뜨리면 한 번 더 행동(5턴마다)'], counter: ['반격 강화', '반격 위력 +30%'], chase: ['추격', '민첩이 1.2배만 넘어도 2회 공격'], life: ['흡혈', '준 피해의 15% 회복'], mpr: ['기 순환', '매턴 책략 +3'], hpr: ['재생', '매턴 체력 8% 회복'],
   crit: ['급소 포착', '필살 확률 +15%'], evade: ['잔상', '회피 +15%'], iron: ['불굴', '상태이상 면역'], trick: ['책략가', '계략 위력 +20%'], healer: ['명의', '회복량 +30%'], leader: ['통솔자', '인접 아군이 주는 피해 +10%'], rich: ['황금 손', '금 획득 +50%'], assist: ['환상의 호흡', '협공 확률 +25%'],
   cover: ['수호자', '인접 아군이 받는 피해 -15%'], terrain: ['지형 달인', '모든 지형 이동비 1'], anticav: ['대기병', '기병 상대 상성 +15% (최대 30%)'], save: ['절약', '책략 소모 -30%'], reach: ['매의 눈', '사거리 +1 (궁병·공병)'], power: ['괴력', '공격 피해 +16%'], tough: ['강골', '받는 피해 -10%'], swift: ['경쾌', '이동력 +1'],
-  first: ['선제', '방어할 때 먼저 반격할 확률 35%'], act2: ['질풍신뢰', '필살이 터지면 한 번 더 행동. 그 행동의 피해 -25%, 3턴마다 한 번'], ruler: ['시공의 지배자', '모든 피해 +12%, 받는 피해 -12%']
+  first: ['선제', '방어할 때 먼저 반격할 확률 35%'], act2: ['질풍신뢰', '필살이 터지면 한 번 더 행동. 그 행동의 피해 -25%, 5턴마다 한 번'], ruler: ['시공의 지배자', '모든 피해 +12%, 받는 피해 -12%']
 };
 

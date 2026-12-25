@@ -7,7 +7,7 @@
 
   /* 기 모으기: 발밑이 갈라지고 돌이 떠오르며, 사방의 빛이 무기로 빨려 든다 */
   Z.prelude = async x => {
-    const { g, K, col } = x, big = x.sk.ult || x.sk.mp >= 18, d = big ? .52 : .3, X = g.x, Y = g.y; Duel.dark(big ? .62 : .42); if (!Duel.split) Duel.cam(big ? 1.3 : 1.16, X, Y - 60 * K); g.act = 'cast'; g.t0 = now(); g.guard = 0;
+    const { g, K, col } = x, big = x.sk.ult || mp0(x.sk) >= 18, d = big ? .52 : .3, X = g.x, Y = g.y; Duel.dark(big ? .62 : .42); if (!Duel.split) Duel.cam(big ? 1.3 : 1.16, X, Y - 60 * K); g.act = 'cast'; g.t0 = now(); g.guard = 0;
     V.spr('magic_02', X, Y, { s: 60 * K, s1: (big ? 300 : 200) * K, ay: .36, vr: 2.4, col, d: d + .3, back: 1 }).spr('light_03', X, Y - 50 * K, { s: 60 * K, s1: (big ? 330 : 220) * K, col, d: d + .1, a: .5, back: 1 }).crack(X, Y + 4 * K, (big ? 210 : 120) * K, '#1c1210', { back: 1, d: 1.4 });
     for (let i = 0; i < (big ? 26 : 13); i++) { const a = Math.random() * TAU, r = rnd(90, 210) * K, q = rnd(.2, .34); V.spr('light_01', X + Math.cos(a) * r, Y - 50 * K + Math.sin(a) * r, { s: rnd(10, 26) * K, s1: 3, vx: -Math.cos(a) * r / q, vy: -Math.sin(a) * r / q, col: i % 3 ? col : '#ffffff', d: q, delay: rnd(0, d * .7), hold: .9 }); }
     for (let i = 0; i < (big ? 12 : 5); i++) V.shard(X + rnd(-80, 80) * K, Y + rnd(-8, 12) * K, 1, { dir: -Math.PI / 2, spread: .2, v: 120 * K, g: -60, s: rnd(3, 8) * K, d: 1, col: rocks, delay: rnd(0, d * .5) });

@@ -14,7 +14,8 @@ const kindTri = (a, d) => KIND[a].beats.includes(d) ? 1 : KIND[d].beats.includes
 /* 상성: 장수끼리 절반 + 병사끼리 절반 → -1 ~ 1 */
 const tri = (a, d) => clamp((kindTri(a.k, d.k) + (a.n > 0 && d.n > 0 ? kindTri(TR[a.tr].k, TR[d.tr].k) : 0) + (has(a, 'anticav') && (d.k === 'cav' || TR[d.tr].k === 'cav') ? 1 : 0)) / 2, -1, 1);
 /* 병사가 줄면 공격력도 준다 */
-const troopMul = u => { const r = u.n / u.nm; return (has(u, 'drillmaster') ? .7 + .3 * r : .52 + .48 * r) * (1 + (u.ta - 1) * r); };
+/* who: 'g' 장수만, 't' 병사만 손이 닿을 때. 닿는 쪽의 힘만 실린다 */
+const troopMul = (u, who) => { const r = u.n / u.nm; if (who === 'g') return has(u, 'drillmaster') ? .76 : .62; if (who === 't') return (has(u, 'drillmaster') ? .36 : .52) * r * (1 + (u.ta - 1) * r); return (has(u, 'drillmaster') ? .7 + .3 * r : .52 + .48 * r) * (1 + (u.ta - 1) * r); };
 /* 피해 v 를 병사(k명)와 장수(g)로 나눈다. 병사가 많을수록 장수를 더 많이 감싼다 */
 function split(u, v, roll) { if (roll) v = Path.absorb(u, v); const s = u.n > 0 ? BAL.share0 + BAL.share1 * u.n / u.nm : 0; let k = v * s / u.th; if (roll) k = Math.floor(k) + (Math.random() < k % 1 ? 1 : 0); const g = k >= u.n ? Math.max(v * (1 - s), v - u.n * u.th) : v * (1 - s); return { k: Math.min(k, u.n), g: Math.max(1, Math.round(g)) }; }
 function elMul(sk, x, y) { const t = tch(x, y), T_ = TER[t] || {}; let m = 1; if (sk.el === 'fire') m *= (T_.flam ? 1.45 : 1) * (B.wx === 'wind' ? 1.15 : B.wx === 'snow' ? .75 : B.wx === 'rain' ? .75 : 1); if (sk.el === 'thunder') m *= B.wx === 'rain' ? 1.5 : 1; if (sk.el === 'water') m *= B.wx === 'rain' ? 1.2 : 1; if (sk.el === 'wind') m *= B.wx === 'wind' ? 1.4 : 1; return m; }
@@ -22,6 +23,17 @@ const cmdOf = u => u.side ? 2 + (u.lv > 20) : 4 + (CL[u.cl].t >= 4);
 const inCmd = u => !(!u.side && !u.ally && (B.auto && !B.man || cmdOf_(u))) && B.units.some(c => c !== u && c.hp > 0 && c.side === u.side && (c.id === G.me || (c.side && c.boss)) && dist(c, u) <= cmdOf(c));
 const nearWet = u => [[0, 0], ...D4].some(([x, y]) => (ter(u.x + x, u.y + y) || {}).wet);
 /* 활·계략·포 부대가 바로 앞의 적을 되받아 쏠 때: 원래 무기를 쓰되 힘이 덜 실린다. 장수 65% + 병사 35% */
+/* ───── 장수와 병사의 사거리는 따로다 ─────
+   장수는 병과의 사거리(u.st.rng), 병사는 병사 병과의 사거리(trRng). 둘 가운데 하나라도 닿으면 공격할 수 있고, 닿는 쪽만 싸운다
+   기술은 장수의 것이므로 장수의 사거리만 따른다. 마물 무리는 우두머리와 같다 */
+const TRNG = { bow: [0, 2, 2, 3, 4, 4], mage: [0, 2, 2, 2, 3, 3], dance: [0, 2, 2, 2, 2, 2], siege: [0, 2, 2, 3, 3, 4] };
+const trRngOf = id => { const t = TR[id]; return [1, TRNG[t.k] ? TRNG[t.k][t.t] : 1]; }, trRng = u => u.mon ? u.st.rng : trRngOf(u.tr);
+const hitG = (u, d) => d >= u.st.rng[0] && d <= u.st.rng[1], hitT = (u, d, n = u.n) => { if (!(n > 0)) return false; const r = trRng(u); return d >= r[0] && d <= r[1]; };
+/* 이 거리에서 누가 닿나: 'b' 둘 다, 'g' 장수만, 't' 병사만. 아무도 닿지 않는 거리는 따지지 않는다('b') */
+const whoHits = (u, d, n = u.n) => { if (!(n > 0)) return 'b'; const g = hitG(u, d), t = hitT(u, d, n); return g === t ? 'b' : g ? 'g' : 't'; };
+/* 장수와 병사를 합친 사거리 [가장 가까운 칸, 가장 먼 칸] */
+const atkRng = u => { if (!(u.n > 0)) return u.st.rng; const r = trRng(u); return [Math.min(r[0], u.st.rng[0]), Math.max(r[1], u.st.rng[1])]; }, maxR = u => atkRng(u)[1], minR = u => atkRng(u)[0];
+const partMul = (u, d) => { const w = whoHits(u, d); return w === 'b' ? 1 : troopMul(u, w) / troopMul(u); };
 const FAR_K = ['bow', 'mage', 'siege'], pointBlank = u => (FAR_K.includes(u.k) ? .65 : 0) + (u.n > 0 && FAR_K.includes(TR[u.tr].k) ? .35 : 0);
 /* 장수가 병사들 사이를 지나며 싸운다. SWEEP = 한 번에 휩쓰는 병사의 몫, CHIP = 그 사이 병사들에게 베이는 정도
    기병은 꿰뚫고 지나가 가장 많이 쓰러뜨리고, 경보는 뛰어넘어 가장 적게 다친다. 활은 머리 위로 넘어간다 */
@@ -30,7 +42,7 @@ const sweepOf = (a, d, n = d.n) => n > 0 ? Math.min(n, SWEEP[a.k] * d.nm * (.35 
 const chipOf = (a, d, n = d.n) => n > 0 && dist(a, d) === 1 && CHIP[a.k] && !a.mon ? Math.min(a.mhp * .07, dmg(d, a, {}, { counter: 1 }) * CHIP[a.k] * n / d.nm) : 0;
 function dmg(a, d, sk = {}, o = {}) {
   const mag = sk.tp === 'mag' || ((!sk.tp || sk.own || sk.sig) && isMag(a)), t = ter(d.x, d.y); const ip = sk.tp === 'mag' && !isMag(a) ? Math.max(a.st.int, a.st.atk * .92) : a.st.int; /* 무력으로 싸우는 병과가 계략을 쓰면 무력도 실린다 */ let v = mag ? ip * 1.45 - (d.st.int * .5 + d.st.def * .42) : Math.max(a.st.atk, a.st.int * .8) * 1.5 - d.st.def * .95; if (has(a, 'pierce')) v += d.st.def * .16; v += Path.pen(a, d); v = Math.max(v, (mag ? ip : a.st.atk) * .18);
-  v *= sk.mul === undefined ? 1 : sk.mul; v *= 1 + tri(a, d) * .3; if (!mag && has(a, 'power')) v *= 1.16; if (mag && has(a, 'trick')) v *= 1.2; if (sk.el) v *= elMul(sk, d.x, d.y); if (sk.run) v *= 1 + sk.run * (o.ran || 0); if (has(a, 'charger')) v *= 1 + .03 * (o.ran || 0); if (sk.exec) v *= 1 + (1 - d.hp / d.mhp); if ((mag || dist(a, d) > 1) && has(d, 'shieldwall')) v *= .78; v *= o.n0 === undefined ? troopMul(a) : troopMul({ ...a, n: Math.max(a.n, o.n0) }); if (a.extra) v *= .75; if (a.n > 0 && d.n <= 0) v *= 1.1; if (o.counter && dist(a, d) === 1) v *= 1 - .28 * pointBlank(a); if (sk.duel) v *= clamp(1 + (a.st.atk - d.st.atk) / 160, .8, 1.7);
+  v *= sk.mul === undefined ? 1 : sk.mul; v *= 1 + tri(a, d) * .3; if (!mag && has(a, 'power')) v *= 1.16; if (mag && has(a, 'trick')) v *= 1.2; if (sk.el) v *= elMul(sk, d.x, d.y); if (sk.run) v *= 1 + sk.run * (o.ran || 0); if (has(a, 'charger')) v *= 1 + .03 * (o.ran || 0); if (sk.exec) v *= 1 + (1 - d.hp / d.mhp); if ((mag || dist(a, d) > 1) && has(d, 'shieldwall')) v *= .78; { const q = o.n0 === undefined ? a : { ...a, n: Math.max(a.n, o.n0) }; v *= troopMul(q, sk.tp ? 'b' : whoHits(a, o.d0 ?? dist(a, d), q.n)); } if (a.extra) v *= .75; if (a.n > 0 && d.n <= 0) v *= 1.1; if (o.counter && dist(a, d) === 1) v *= 1 - .28 * pointBlank(a); if (sk.duel) v *= clamp(1 + (a.st.atk - d.st.atk) / 160, .8, 1.7);
   v *= 1 - Tac.def(a, d, t, mag) / 100; v *= Tac.kind(a, d, sk, o, mag) * Path.mul(a, d, sk, o, mag); if (sk.mul) v *= tierPow(a); if (a.buffs.atkUp) v *= 1.3; if (a.buffs.atkDn) v *= .75; if (d.buffs.defUp) v *= .74; if (d.buffs.defDn) v *= 1.28; if (d.buffs.ward) v *= .7; if (d.buffs.mark) v *= 1.2; if (mag && a.buffs.dull) v *= .75;
   /* 인물 특기 */ if (has(a, 'conquer')) v *= 1 + Math.min(.3, (a.kills || 0) * .06); if (has(a, 'laststand')) v *= 1 + .35 * (1 - a.hp / a.mhp); if (has(d, 'fortress') && t.d >= 10) v *= .8; if (has(a, 'salsu') && nearWet(d)) v *= 1.25; if (has(a, 'hwarang') && d.lv > a.lv) v *= 1.18; if (has(a, 'unite')) v *= 1 + .04 * Math.min(6, B.units.filter(m => m !== a && m.hp > 0 && m.side === a.side && dist(m, a) <= 2).length); if (has(a, 'tide') && nearWet(a)) v *= 1.15; if (has(d, 'tide') && nearWet(d)) v *= .9; if (has(d, 'devotion') && B.units.some(m => m !== d && m.hp > 0 && m.side === d.side && (m.id === G.me || m.boss) && dist(m, d) <= 2)) v *= .82; if (a.buffs.stealth) v *= 1.6; if (has(d, 'tough')) v *= .9; if (has(a, 'ruler')) v *= 1.12; if (has(d, 'ruler')) v *= .88;
   for (const m of B.units) { if (m.hp <= 0) continue; if (m !== a && m.side === a.side && has(m, 'leader') && dist(m, a) === 1) v *= 1.1; if (m !== d && m.side === d.side && has(m, 'cover') && dist(m, d) === 1) v *= .85; }
@@ -39,11 +51,11 @@ function dmg(a, d, sk = {}, o = {}) {
   /* 지휘 범위: 주인공 4칸 안의 아군은 공격 +18%, 피해 -15%. 자동 전투와 위임 중에는 붙지 않는다 (적은 이름난 대장 곁에서) */ if (inCmd(a)) v *= a.side ? 1.08 : 1.18; if (inCmd(d)) v *= d.side ? .94 : .85;
   if (mag && B.S.lv >= 9) v *= .82; if (a.side && !d.side) v *= clamp(1 - (B.S.lv - 12) * BAL.soft, BAL.softMin, 1);
   v *= Arm.mul(a, d, sk, mag);
-  if (o.counter) v *= has(a, 'counter') ? 1.04 : .8; if (o.assist) v *= .45; if (o.soft) v *= o.soft; return Math.max(1, v);
+  if (o.counter) v *= has(a, 'counter') ? 1.04 : .8; if (o.assist) v *= .45; if (o.soft) v *= o.soft; v = skSoft(a, d, sk, v); return Math.max(1, v);
 }
 function hitP(a, d, sk = {}) { if (sk.tp === 'mag') return 97; let h = 96 + (a.st.agi - d.st.agi) * .35 - ter(d.x, d.y).av * (d.k === 'thief' ? 1.5 : 1) + (ter(a.x, a.y).high && dist(a, d) > 1 ? 8 : 0) - (has(d, 'evade') ? 15 : 0) - (!d.side && G.form === 'bagua' ? 10 : 0) - (B.wx === 'rain' && a.k === 'bow' ? 12 : 0) - (B.wx === 'snow' ? 4 : 0) - (B.wx === 'fog' && dist(a, d) > 1 ? 10 : 0); h += Path.hit(a) - Path.eva(d) + Arm.hit(a, d); if (d.buffs.stun) h = 100; return clamp(h, 35, 100); }
 function critP(a, d, sk = {}) { return clamp(5 + (a.st.luk - d.st.luk * .4) * .35 + (has(a, 'crit') ? 15 : 0) + (sk.crit || 0) + (a.buffs.stealth ? 25 : 0) + (a.buffs.focus ? 25 : 0) + Path.crit(a) + Arm.crit(a), 1, 75); }
-const inRng = (u, d, r = u.st.rng) => d >= r[0] && d <= r[1];
+const inRng = (u, d, r) => r ? d >= r[0] && d <= r[1] : hitG(u, d) || hitT(u, d);
 const skRng = (u, s) => s.rng || (s.tp === 'atk' ? u.st.rng : [1, 1]);
 const mpOf = (u, s) => Math.ceil(s.mp * (u.id === G.me && G.me === 'hadori' ? 1.1 : 1) * (has(u, 'save') ? .7 : 1));
 const canCounter = (a, d, sk) => !(sk && sk.noc) && !d.buffs.stun && !d.buffs.conf && inRng(d, dist(a, d)) && !a.buffs.stealth;

@@ -6,7 +6,7 @@ const Wave = (() => {
   const Z = {}; Z.size = (lv, n) => Math.max(2, Math.ceil(n * (lv <= 6 ? .5 : lv <= 12 ? .7 : lv <= 20 ? .9 : 1.15) * [.85, 1, 1.15, 1.3][G.diff]));
   Z.set = () => { const mine = B.units.filter(u => !u.side), L = B.units.filter(u => u.side && u.ai === 'a' && !u.boss).map(u => [u, Math.min(...mine.map(m => dist(u, m)))]).sort((a, b) => a[1] - b[1]), n = Z.size(B.S.lv, mine.length); L.forEach(([u], i) => { const w = Math.floor(i / n); if (w) u.wake = 1 + w * 2; }); };
   { const s0 = startBattle; startBattle = (S, p, r, q) => { s0(S, p, r, q); if (!r && !S.trial) Z.set(); }; const a0 = aiUnit; aiUnit = async u => {
-    if (u.side && u.wake > B.turn && !u.buffs.conf && !u.buffs.stun) { const near = Math.min(99, ...foes(u).filter(v => !v.buffs.stealth).map(e => dist(u, e))); if (near > mvOf(u) + u.st.rng[1] + 1 && u.hp >= u.mhp && u.n >= u.nm) return endAct(u); u.wake = 0; for (const m of mates(u)) if (m.wake > B.turn && dist(m, u) <= 2) m.wake = B.turn; }
+    if (u.side && u.wake > B.turn && !u.buffs.conf && !u.buffs.stun) { const near = Math.min(99, ...foes(u).filter(v => !v.buffs.stealth).map(e => dist(u, e))); if (near > mvOf(u) + maxR(u) + 1 && u.hp >= u.mhp && u.n >= u.nm) return endAct(u); u.wake = 0; for (const m of mates(u)) if (m.wake > B.turn && dist(m, u) <= 2) m.wake = B.turn; }
     return a0(u); }; }
   return Z;
 })();
@@ -24,4 +24,4 @@ const UNDON = [5, 4, 3, 3], Undo = (() => {
   return Z;
 })();
 /* 이동하자마자 뜨는 단추를 겹쳐 누르지 않게 잠깐 막는다 */
-{ const g0 = goTo; goTo = async (x, y) => { await g0(x, y); UI.ringAt = performance.now(); }; hudEl.addEventListener('click', e => { if (e.target.closest('.acts') && performance.now() - (UI.ringAt || 0) < 380) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); }
+{ const g0 = goTo; goTo = async (x, y) => { await g0(x, y); UI.ringAt = performance.now(); }; hudEl.addEventListener('click', e => { if (e.target.closest('.acts,.ring') && performance.now() - (UI.ringAt || 0) < 380) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); }

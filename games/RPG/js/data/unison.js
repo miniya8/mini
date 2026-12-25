@@ -2,7 +2,7 @@
    주인공과 동료는 인연 3부터, 옛 의형제와 부부처럼 이름난 짝(PAIRS)은 처음부터 가능하다. 적의 이름난 짝도 쓴다
    새 짝: PAIRS 에 '아이디+아이디': [이름, 속성, 첫째의 말, 둘째의 말] 한 줄. 속성은 UTHEME 에서 고른다 */
 'use strict';
-const UMP = 14, UBOND = 3;
+const UMP = 20, UBOND = 3;
 const UTHEME = {
   dragon: { n: '용', c: ['#5ac8ff', '#ffe08a'], sig: 'own_semini2', st: ['slow', 2, 1] }, fire: { n: '불', c: ['#ff7a2a', '#ffd84a'], sig: 'phoenix', st: ['defDn', 2, 1], burn: 1 }, leaf: { n: '숲', c: ['#7fe07a', '#ffb05a'], sig: 'own_honggu2', st: ['mark', 2, 1] }, earth: { n: '땅', c: ['#ffb05a', '#c8a070'], sig: 'own_hadori4', st: ['stun', 1, .4] },
   thunder: { n: '벼락', c: ['#a88aff', '#8ad8ff'], sig: 'thundergod', st: ['stun', 1, .4] }, moon: { n: '달', c: ['#c8d8ff', '#ff8ab0'], sig: 'moondance', st: ['atkDn', 2, 1] }, light: { n: '빛', c: ['#ffe9a0', '#a8ffb8'], sig: 'grace', st: ['atkDn', 2, .7], heal: .18 }, flower: { n: '꽃', c: ['#ff9ac8', '#ffe9a0'], sig: 'petals', st: ['conf', 1, .5] },

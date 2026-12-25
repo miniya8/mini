@@ -11,6 +11,6 @@ function wildify(S) {
   if (!['demon', 'snow', 'dark'].includes(S.th)) for (let n = Math.max(1, Math.round(W * H / 210)); n--;) { const p = put('Y'); if (p) for (const [a, b] of D4) { const x = p[0] + a, y = p[1] + b; if (L.some(q => q[0] === x && q[1] === y) && '.p'.includes(g[y][x]) && R() < .55) g[y][x] = 'Y'; } }
   S.map = g.map(r => r.join('')); return S;
 }
-for (const i of ['a_arb', 'c4a', 'k_muryeong', 'al3', 'k_gaya', 'q_letter', 'b_soje', 'h2b']) if (STG[i]) STG[i].wx = 'fog';
+for (const i of ['a_arb', 'c4a', 'k_muryeong', 'al3', 'k_gaya', 'q_letter', 'b_soje']) if (STG[i]) STG[i].wx = 'fog';
 for (const S of ST_) wildify(S);
 { const t0 = towerStage; towerStage = f => wildify(t0(f)); if (typeof huntStage === 'function') { const h0 = huntStage; huntStage = id => { const S = h0(id); return S && wildify(S); }; } }

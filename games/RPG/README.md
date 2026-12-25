@@ -1,4 +1,4 @@
-# 대전 영웅전 v22
+# 대전 영웅전 v24
 
 ## 실행
 - 압축을 푼 뒤 `index.html`을 크롬 같은 브라우저로 엽니다. 설치할 것은 없습니다.
@@ -95,3 +95,11 @@
 - `js/game/learn.js` 애병의 성장(Arm.NEED, MULT), 장수별 손질(ADJ) / `js/ui/armory.js` 애병·고유기 갈래 화면
 - `js/scene/peek.js` 기술 미리보기 / `js/game/smooth.js` 그래픽 품질 자동 조절
 - `js/game/units.js` 적의 힘(BAL.hard), `js/game/rules.js` 직접 지휘 효과(inCmd)
+
+## 균형과 사거리 (v24)
+- `js/data/balance.js` 스킬 책략 소모·위력·한 방 상한을 한곳에서 조정(COST, POW, SKCAP, HITCAP)
+- `js/game/rules.js`의 TRNG 병사 병과별 사거리. 장수와 병사 가운데 닿는 쪽만 싸운다(whoHits)
+- `js/game/core.js`의 HPX 전체 HP 배율, `js/game/battle.js`의 AGAIN 주인공 재행동 간격
+- `js/game/ai.js`의 Vary 자동·위임 부대가 상황에 맞는 기술을 번갈아 쓰게 하는 규칙
+- `js/story/30-scale.js` 전장 크기, `js/story/32-tune.js` 전장별 난이도 보정
+- `js/story/40-talks.js` 동료와의 문답(대답에 따라 유대가 오르내림), `js/ui/town2.js`의 SEED 씨앗과 수확

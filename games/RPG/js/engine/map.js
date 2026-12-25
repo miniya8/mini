@@ -15,7 +15,7 @@ const THEME = {
 };
 function paintMap(M0, th, seed = 7, LM = [], reg = 'old') { // M0: 문자열 배열
   /* 방어 시설 밑바닥은 둘레의 땅을 따라간다 */ const M = M0.map((r, y) => [...r].map((t, x) => { if (!'FWKGAOYQ'.includes(t)) return t; const n = {}; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { let q = (M0[y + b] || '')[x + a]; if (q === 'g' || q === 'h' || q === 'w') q = 'c'; if (q && '.-+pcsj'.includes(q)) n[q] = (n[q] || 0) + ('-+'.includes(q) ? (a && b ? 0 : 1.7) : 1); } return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || (th === 'void' ? 'c' : '.'); }).join(''));
-  const H_ = M.length, W_ = M[0].length, S = W_ * H_ > 620 ? 1.15 : W_ * H_ > 400 ? 1.3 : 1.5, cv = document.createElement('canvas'); cv.width = W_ * T * S; cv.height = H_ * T * S;
+  const H_ = M.length, W_ = M[0].length, S = W_ * H_ > 1000 ? 1 : W_ * H_ > 620 ? 1.15 : W_ * H_ > 400 ? 1.3 : 1.5, cv = document.createElement('canvas'); cv.width = W_ * T * S; cv.height = H_ * T * S;
   const c = cv.getContext('2d'); c.scale(S, S); const R = mulberry(seed * 977 + 13), D = THEME[th] || THEME.grass, W = W_ * T, Hh = H_ * T;
   const at = (x, y) => (M[y] || '')[x], is = (x, y, s) => { const k = at(x, y); return k !== undefined && s.includes(k); };
   const pat = (n, sc = 1) => { const im = IMG['t_' + n]; if (!im || !im.width) return '#888'; const p = c.createPattern(im, 'repeat'); p.setTransform(new DOMMatrix().scale(sc)); return p; };
