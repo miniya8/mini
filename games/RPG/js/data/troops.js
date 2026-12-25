@@ -6,6 +6,8 @@ const TR = {};
 const TR_N = [0, 10, 12, 14, 16, 20];          // 단계별 병사 수
 const TR_A = [0, 1, 1.13, 1.3, 1.52, 1.8];   // 단계별 공격 배율
 const TR_T = [0, 1, 1.13, 1.32, 1.56, 1.88];    // 단계별 맷집 배율
+/* 계열별 조정 [공격, 맷집]. 멀리서 싸우는 병사는 붙었을 때 약한 대신 쏘는 힘을 온전히 갖게 한다 */
+const TR_K = { foot: [1, 1.02], spear: [1.08, 1.04], cav: [1, 1], bow: [1.2, 1.08], mage: [1.2, 1.12], siege: [1.14, 1.02], thief: [1.05, 1.03], dance: [1.16, 1.08] };
 const TRLV = [0, 1, 8, 16, 24, 31], TRCOST = [0, 100, 300, 900, 2500, 6000];
 [['militia', '민병', 'foot', 1, '', 1, 1, 'drillmaster', '괭이 대신 칼을 든 백성'],
 ['swordman', '도부수', 'foot', 2, 'militia', 1.08, .98, 'crit', '큰 칼을 휘두르는 공격 보병'],
@@ -88,7 +90,7 @@ const TRLV = [0, 1, 8, 16, 24, 31], TRCOST = [0, 100, 300, 900, 2500, 6000];
 ['petals', '낙화검무단', 'dance', 4, 'flowerguard', 1.32, 1, 'chase', '꽃잎이 지면 적도 진다', 'h'],
 ['celestial', '천녀군', 'dance', 5, 'petals,choir', 1.4, 1.1, 'evade', '달에서 내려온 무용수들', 'h'],
 ['orchestra', '구천의 악단', 'dance', 5, 'choir', 1.16, 1.36, 'leader', '하늘 아홉 층에 울리는 합주']
-].forEach(([id, n, k, t, pr, a, h, ps, d, hard]) => TR[id] = { id, n, k, t, pr: pr ? pr.split(',') : [], a: TR_A[t] * a, h: TR_T[t] * h, nm: TR_N[t], ps, d, hard: hard ? 1 : 0, diff: t + (hard ? 1 : 0) });
+].forEach(([id, n, k, t, pr, a, h, ps, d, hard]) => TR[id] = { id, n, k, t, pr: pr ? pr.split(',') : [], a: TR_A[t] * a * TR_K[k][0], h: TR_T[t] * h * TR_K[k][1], nm: TR_N[t], ps, d, hard: hard ? 1 : 0, diff: t + (hard ? 1 : 0) });
 /* 4단계부터는 앞선 병과의 특성도 함께 지닌다 */
 const trPs = id => { const t = TR[id]; return t.t >= 4 && TR[t.pr[0]].ps !== t.ps ? [t.ps, TR[t.pr[0]].ps] : [t.ps]; };
 const TR_BASE = { foot: 'militia', spear: 'pikeman', cav: 'rider', bow: 'hunter', mage: 'acolyte', thief: 'thug', siege: 'porters', dance: 'fans' };

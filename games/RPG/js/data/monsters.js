@@ -27,4 +27,4 @@ const MONS = {};
 const MONPOOL = { bandit: [['wolf', 1], ['boar', 3], ['bat', 4], ['tigerb', 9]], yellow: [['wolf', 1], ['skel', 3], ['treant', 7]], dong: [['warhound', 1], ['ogre', 8], ['boar', 3]], qun: [['boar', 1], ['bat', 3], ['serpent', 12], ['tigerb', 7]], magic: [['wisp', 1], ['slime', 1], ['skel', 4], ['icewisp', 7], ['golem', 9]], demon: [['imp', 1], ['spider', 1], ['golem', 10], ['ogre', 10], ['griffin', 16], ['wisp', 1], ['skel', 1]], wei: [['warhound', 3], ['griffin', 18]], shu: [['warhound', 4]], wu: [['bat', 5], ['serpent', 16]], yuan: [['warhound', 2], ['ogre', 12]] };
 /* 병사 표시 */
 const trName = u => u.mon ? CH[u.id].n + ' 무리' : TR[u.tr].n;
-const menLook = u => u.mon ? LOOK[u.id] : troopLook(u.tr, menFac(u)), menFac = u => u.side ? u.fac || 'dong' : u.guest ? u.fac || 'shu' : 'ally', menKey = u => u.mon ? 'B' + u.id : 'T' + u.tr + menFac(u);
+const menLook = u => u.mon ? LOOK[u.id] : menArch(u) ? bowMen(troopLook(u.tr, menFac(u))) : troopLook(u.tr, menFac(u)), menFac = u => u.side ? u.fac || 'dong' : u.guest ? u.fac || 'shu' : 'ally', menKey = u => u.mon ? 'B' + u.id : 'T' + u.tr + menFac(u) + (menArch(u) ? 'bow' : '');

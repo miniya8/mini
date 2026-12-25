@@ -25,7 +25,7 @@ function growStage(S, f, more = .55) {
    f0 는 적의 수를 정하던 예전 배율. 땅은 넓어져도 적은 조금(ENMORE)만 늘린다 */
 const ENMORE = 1.12;
 for (const S of ST_) {
-  const lv = S.lv, f = S.quest ? 1.12 : !lv ? (ACT3.includes(S.id) ? 1.5 : 1.4) : lv <= 1 ? 1.2 : lv <= 4 ? 1.26 : lv <= 7 ? 1.32 : lv <= 11 ? 1.38 : lv <= 25 ? 1.48 : 1.55, big = S.map[0].length >= 24, f0 = big ? 1.22 : f, f1 = S.quest ? 1.5 : big ? 1.6 : !lv ? (ACT3.includes(S.id) ? 2.05 : 1.95) : lv <= 1 ? 1.65 : lv <= 4 ? 1.8 : lv <= 11 ? 1.85 : lv <= 25 ? 2 : 2.1; growStage(S, f1, ENMORE * (f0 * f0 - 1) / (f1 * f1 - 1) * (S.quest ? .45 : ['z2', 'k1'].includes(S.id) ? .2 : S.army ? .4 : lv >= 28 ? .45 : !lv || lv > 7 ? .62 : .5));
+  const lv = S.lv, f = S.quest ? 1.12 : !lv ? (ACT3.includes(S.id) ? 1.5 : 1.4) : lv <= 1 ? 1.2 : lv <= 4 ? 1.26 : lv <= 7 ? 1.32 : lv <= 11 ? 1.38 : lv <= 25 ? 1.48 : 1.55, big = S.map[0].length >= 24, f0 = big ? 1.22 : f, f1 = S.quest ? 1.72 : big ? 1.82 : !lv ? (ACT3.includes(S.id) ? 2.32 : 2.22) : lv <= 1 ? 1.85 : lv <= 4 ? 2.02 : lv <= 11 ? 2.1 : lv <= 25 ? 2.28 : 2.38; growStage(S, f1, ENMORE * (f0 * f0 - 1) / (f1 * f1 - 1) * (S.quest ? .45 : ['z2', 'k1'].includes(S.id) ? .2 : S.army ? .4 : lv >= 28 ? .45 : !lv || lv > 7 ? .62 : .5));
   /* 쓰러뜨리면 이기는 적장은 앞장서 뛰어들지 않고 천천히 나온다. 크게 다치면 그때부터 달려든다 */ if (['boss', 'bosses'].includes(S.win.t)) for (const e of S.en) if ((e[0] === S.win.id || (S.win.ids || []).includes(e[0])) && (e[4] || 'a') === 'a') e[4] = 'd';
   S.max += S.quest ? (S.max > 1 && S.max < 6 ? 1 : 0) : !lv || lv > 7 ? 2 : 1; S.max = Math.min(S.max, S.al.length);
 }
@@ -38,4 +38,4 @@ for (const S of ST_) if (!S.quest && !S.gear) S.gear = [[S.lv >= 28 || ACT3.incl
 /* 스테이지의 보상 장비를 실제 물건으로 */
 const stageGear = S => (S.gear || []).map(([k, v]) => k === 'id' ? (G.inv.some(i => i.id === v) ? rollGear(S.lv, 'boss', { q: 2 }) : { id: v, lv: 0 }) : rollGear(S.lv, k, { q: v }));
 /* 무한전장도 넓힌다 */
-{ const t0 = towerStage; towerStage = f => { const S = t0(f), al = S.al.length; growStage(S, 1.7, 0); S.max = Math.min(S.max, al); return S; }; }
+{ const t0 = towerStage; towerStage = f => { const S = t0(f), al = S.al.length; growStage(S, 1.9, 0); S.max = Math.min(S.max, al); return S; }; }

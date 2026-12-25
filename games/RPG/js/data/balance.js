@@ -11,4 +11,4 @@ for (const k of Object.keys(SK)) {
   const o = Math.round(s.mul * 100), n = Math.round(s.mul * POW[skReach(s)] * 100); s.mul = n / 100; if (s.exec && s.d.includes(o * 2 + '%')) s.d = s.d.replace(o * 2 + '%', n * 2 + '%'); else if (s.d.includes(o + '%')) s.d = s.d.replace(o + '%', n + '%');
 }
 /* 한 방의 상한을 넘은 피해를 눌러 준다. 적장과 이미 다친 부대도 '본래의 몸집'을 기준으로 한다 */
-const skSoft = (a, d, sk, v) => { if (!sk || !sk.tp) { const c = HITCAP * (d.mhp + d.nm * d.th); return v <= c ? v : c + (v - c) * SKOVER; } if (!sk.mul || sk.uni) return v; const q = skReach(sk), c = (SKCAP[q] || SKCAP.near) * (d.mhp + d.nm * d.th) / (sk.hits || 1); return v <= c ? v : c + (v - c) * SKOVER; };
+const skSoft = (a, d, sk, v) => { if (!sk || !sk.tp) { const c = HITCAP * (d.mhp + d.nm * d.th); return v <= c ? v : c + (v - c) * SKOVER; } if (sk.raw) return v; if (sk.uni) { const [x, y] = sk.at || (sel && sel.sk === 'uni' && sel.tx !== undefined ? [sel.tx, sel.ty] : []); return Unison.soft(d, v * Unison.at(d, x, y)); } if (!sk.mul) return v; const q = skReach(sk), c = (SKCAP[q] || SKCAP.near) * (d.mhp + d.nm * d.th) / (sk.hits || 1); return v <= c ? v : c + (v - c) * SKOVER; };

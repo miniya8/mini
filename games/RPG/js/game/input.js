@@ -18,13 +18,13 @@ async function tapTile(x, y) {
   const s = sel; if (s.mode === 'info') { sel = null; if (u && u !== s.u) return tapTile(x, y); return UI.hud(); }
   if (s.slip) { const n = s.R[x + ',' + y]; return n && !n.block && n.c ? goTo(x, y) : UI.toast('초록 칸으로 옮기거나 아래의 「제자리에서 끝내기」를 누르세요'); }
   if (s.mode === 'move') {
-    /* 고른 부대를 한 번 더 누르면 고르기만 풀린다. 제자리 행동은 아래 「행동」 단추로 */ if (u === s.u) return desel();
+    /* 고른 부대를 한 번 더 누르면 제자리에서 행동 메뉴가 열린다. 메뉴에서 또 누르면 고르기가 풀린다 */ if (u === s.u) { s.mode = 'menu'; UI.ringAt = performance.now(); Snd.sfx('tap', .4); return UI.hud(); }
     if (u && u.side === 0 && !u.ally && u !== s.u && !u.acted) return select(u); if (u && u.ally) { sel = { u, R: reach(u), mode: 'info' }; return UI.hud(); } if (u && u.side === 1) { // 바로 공격: 자동 접근
       const c = Object.values(s.R).filter(n => !n.block && inRng(s.u, dist(n, u))).sort((a, b) => dist(b, u) - dist(a, u) || ter(b.x, b.y).d - ter(a.x, a.y).d || a.c - b.c)[0]; if (c) { await goTo(c.x, c.y); if (sel && sel.mode === 'menu') { sel.mode = 'target'; sel.sk = ''; aim(u.x, u.y); } return; } sel = { u, R: reach(u), mode: 'info' }; return UI.hud(); }
     const n = s.R[x + ',' + y]; if (n && !n.block) return goTo(x, y); return desel();
   }
   if (['skills', 'items', 'cmd'].includes(s.mode)) { s.mode = s.mode === 'cmd' && s.back === 'move' ? 'move' : 'menu'; return UI.hud(); }
-  if (s.mode === 'menu') { if (u === s.u) return; if (u && u.side === 1 && inRng(s.u, dist(s.u, u))) { s.mode = 'target'; s.sk = ''; return aim(x, y); } return cancel(); }
+  if (s.mode === 'menu') { const still = !s.u.moved && s.u.x === s.from[0] && s.u.y === s.from[1] && !s.ran; if (u === s.u) return still ? desel() : undefined; if (u && u.side === 1 && inRng(s.u, dist(s.u, u))) { s.mode = 'target'; s.sk = ''; return aim(x, y); } /* 제자리 메뉴를 연 채로 갈 수 있는 칸이나 다른 부대를 누르면 곧바로 이어진다 */ if (still) { s.mode = 'move'; return tapTile(x, y); } return cancel(); }
   if (s.mode === 'target') return aim(x, y);
 }
 async function goTo(x, y) { const s = sel; Keep.put(s.slip ? { k: 'slip', uid: s.u.uid } : { k: 'go', uid: s.u.uid, x, y }); B.mode = 'busy'; UI.hud(); s.ran = await walk(s.u, pathTo(s.R, x, y)); B.mode = 'idle'; if (s.u.trapped) { s.u.trapped = 0; sel = null; await finish(s.u); return; } s.u.halted = 0; if (s.slip) { sel = null; return finish(s.u); } s.mode = 'menu'; Keep.put({ k: 'menu', uid: s.u.uid, from: s.from, ran: s.ran }); Snd.sfx('tap', .4); UI.hud(); }
@@ -42,7 +42,7 @@ function endSlip() { const u = sel.u; sel = null; return finish(u); }
 const restU = (u, rest) => { u.mp = Math.min(u.mmp, u.mp + (rest ? 4 : 1)); if (rest) { const k = Math.min(u.nm - u.n, inCmd(u) || u.id === G.me ? 2 : 1); u.n += k; if (k) text(u, `병사 +${k}`, '#b8ffb0'); if (u.hp < u.mhp) healU(u, u.mhp * .08); } };
 async function waitAct() { const u = sel.u, rest = !sel.ran && !u.extra; Keep.put({ k: 'wait', uid: u.uid, from: sel.from, ran: sel.ran || 0 }); sel = null; restU(u, rest); await finish(u); }
 async function useItem(id) { const u = sel.u, I = USE[id]; if (!G.use[id]) return; Keep.put({ k: 'item', uid: u.uid, id, from: sel.from, ran: sel.ran || 0 }); G.use[id]--; sel = null; B.mode = 'busy'; UI.hud(); fieldFx.buff(u.x, u.y, I.mp ? '#7fb8ff' : '#8aff9a'); Snd.sfx('heal'); if (I.hp) healU(u, u.mhp * I.hp, I.hp >= 1 ? 1 : I.hp); if (I.mp) { u.mp = Math.min(u.mmp, u.mp + I.mp); text(u, '책략 +' + I.mp, '#8ac8ff'); } if (I.clean) for (const b of BAD) delete u.buffs[b]; if (I.up) for (const [k, n] of I.up) addSt(u, k, n); if (I.bread) Snd.sfx('crunch', .9); await sleep(500); await finish(u); }
-async function finish(u) { B.mode = 'busy'; if (await endAct(u)) return; B.mode = 'idle'; Keep.put(); if (!Relay.mine().length && (G.opt.relay !== 0 && B.stopR !== B.turn || !Relay.left())) return endTurn(); UI.hud(); }
+async function finish(u) { B.mode = 'busy'; /* 내가 직접 옮긴 자리가 방어·사수의 새 기준 자리 */ u.home = [u.x, u.y]; if (await endAct(u)) return; B.mode = 'idle'; Keep.put(); if (!Relay.mine().length && (G.opt.relay !== 0 && B.stopR !== B.turn || !Relay.left())) return endTurn(); UI.hud(); }
 {
   const pt = new Map(); let mv = 0, pd = 0, st = null, lp = 0, pk = '';
   /* 길게 누르기(손가락)와 오른쪽 단추(마우스): 부대의 상세 정보 */ const deep = (x, y) => { if (!B || Duel.on || !modalEl.hidden || B.mode !== 'idle' && !Place.on) return 0; const u = unitAt(...toTile(x, y)); if (!u || !Gim.seen(u) || u.side && u.buffs.stealth) return 0; UI.unitInfo(u); return 1; };

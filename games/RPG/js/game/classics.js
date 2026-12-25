@@ -39,7 +39,8 @@ const farFoe = u => u.side && !B.auto && !B.units.some(m => !m.side && m.hp > 0 
 
 /* ---------- 배치: 첫 턴이 시작되기 전에 자리를 바꾼다 ---------- */
 const Place = { on: 0, sel: null, tiles: null,
-  run: S => new Promise(res => { const L = S.al.filter(([x, y]) => walkable(x, y)).slice(0, S.max + 6); Place.tiles = L; Place.on = 1; Place.fit = 0; Place.fold = 0; Place.sel = null; Place.res = () => { Place.on = 0; UI.pad = 0; Place.sel = null; UI.hud(); res(); }; UI.hud(); }),
+  can: () => B && B.turn === 1 && !B.side && !B.over && B.mode === 'idle' && !B.auto && !Place.on && !B.S.trial && B.units.every(u => u.side || u.ally || !u.acted && !u.moved) && !(sel && sel.ran),
+  run: S => new Promise(res => { const L = S.al.filter(([x, y]) => walkable(x, y)).slice(0, S.max + 6); Place.tiles = L; Place.on = 1; Place.fit = 0; Place.fold = 0; Place.sel = null; Place.res = () => { Place.on = 0; for (const u of B.units) u.home = 0; /* 지키는 자리는 배치가 끝난 곳부터 */ UI.pad = 0; Place.sel = null; UI.hud(); res(); }; UI.hud(); }),
   /* 전장에 나온 우리 장수들, 아직 나오지 않은 장수들 */
   out: () => B.units.filter(u => u.hero && !u.side), bench: () => { const S = B.S; return S.trial || S.raidx ? [] : G.order.filter(id => G.chars[id] && !B.units.some(u => u.id === id) && !Dispatch.away(id) && !S.en.some(e => e[0] === id)); },
   /* 꼭 나가야 하는 사람 */ must: id => id === G.me || id === B.S.lead || id === B.S.comp || id === B.S.win.id || [].concat(B.S.lose || []).includes(id),

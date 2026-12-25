@@ -132,7 +132,7 @@ const iPs = i => [IT[i.id].ps, ...(i.af || []).map(a => AFX[a][2])].filter(Boole
 const wearT = I => I.s === 'w' ? (I.k ? WKIND[I.k] + ' · ' + KIND[I.k].n : '누구나') : I.ac ? WEAR[I.ac].n + ' · ' + WEAR[I.ac].k.map(k => KIND[k].n).join(' ') : '누구나';
 /* 착용할 수 있나. 처음부터 손에 익은 자기 무기는 직업이 바뀌어도 쓴다 */
 /* 물려받은 장비는 주인공의 레벨을 따라 깨어난다 */ const legMul = i => i.leg && G && G.chars[G.me] ? clamp((G.chars[G.me].lv + 3) / i.leg, .1, 1) : 1;
-const canWear = (c, i, cl) => { const I = IT[i.id], k = CL[cl || c.cl].k; if (I.own) return I.own === c.id; return !(I.k || I.ac) || Object.values(CH[c.id].eq || {}).includes(i.id) && I.u || (I.k ? I.s === 'r' || I.k === k : WEAR[I.ac].k.includes(k)); };
+const canWear = (c, i, cl) => { const I = IT[i.id], k = CL[cl || c.cl].k, wk = wkOf(cl || c.cl); /* 활잡이는 활만, 활이 아닌 병과는 활을 못 쥔다. 손에 익은 자기 무기도 마찬가지 */ if (I.s === 'w' && I.k && (I.k === 'bow') !== (wk === 'bow')) return false; if (I.own) return I.own === c.id; return !(I.k || I.ac) || Object.values(CH[c.id].eq || {}).includes(i.id) && I.u || (I.k ? I.s === 'r' || I.k === (I.s === 'w' ? wk : k) : WEAR[I.ac].k.includes(k)); };
 const icost = i => { const I = IT[i.id]; return I.g ? _R(I.cost * GRADE[qOf(i)][3] / 10) * 10 : I.price || I.cost || 0; };
 const sellP = i => i.leg ? 0 : Math.round((icost(i) * .18 || 0) * (1 + i.lv * .15));
 /* 무작위 장비: lv 이야기 레벨, src 얻는 곳. o.q 최소 등급, o.s 칸 */
@@ -146,6 +146,8 @@ const gainGear = i => { const u = G.uid++; const o = { ...i, u }; G.inv.push(o);
 const gscore = (i, k) => { const s = itemStat(i), m = isMage(k) ? { int: 2, atk: .3 } : { atk: 2, int: .2 }; let v = 0; for (const n in s) v += s[n] * ({ ...m, def: 1.5, hp: .32 / HPX, agi: .9, luk: .6, mp: isMage(k) ? .6 : .2, mov: 26 }[n] || 0); return v + iPs(i).length * 14; };
 const wearing = i => G.order.some(id => Object.values(G.chars[id].eq).includes(i.u)), wearer = i => G.order.find(id => Object.values(G.chars[id].eq).includes(i.u));
 /* 못 쓰게 된 장비를 벗긴다 (전직 뒤, 예전 기록을 불러올 때) */
+/* 새 병과에 맞는 무기로 바꿔 든다. 남는 무기가 없으면 그 부류의 가장 기본 무기를 하나 받는다 */
+function refit(c) { const w0 = G.inv.find(z => z.u === c.eq.w); fixGear(c); if (!w0 || c.eq.w) return ''; const k = CL[c.cl].k; let b = G.inv.filter(i => IT[i.id].s === 'w' && canWear(c, i) && !wearing(i)).sort((x, y) => gscore(y, k) - gscore(x, k))[0]; if (!b) { const I = Object.values(IT).filter(I => I.g && I.s === 'w' && I.k === wkOf(c.cl)).sort((x, y) => x.lv - y.lv)[0]; if (I) b = gainGear({ id: I.id, lv: 0, q: 0 }); } if (b) c.eq.w = b.u; return `${josa(IT[w0.id].n, '을', '를')} 벗고 ${b ? josa(IT[b.id].n, '을', '를') + ' 들었다' : '빈손이 되었다'}`; }
 function fixGear(c) { for (const q in c.eq) { const i = c.eq[q] && G.inv.find(z => z.u === c.eq[q]); if (c.eq[q] && (!i || !canWear(c, i))) c.eq[q] = 0; } }
 /* 남는 장비 가운데 가장 좋은 것으로 */
 function autoGear(c) { let n = 0; for (const [q, , s] of SLOTS) { const cur = G.inv.find(i => i.u === c.eq[q]), k = CL[c.cl].k, b = G.inv.filter(i => IT[i.id].s === s && canWear(c, i) && (!wearing(i) || i.u === c.eq[q])).sort((x, y) => gscore(y, k) - gscore(x, k))[0]; if (b && (!cur || gscore(b, k) > gscore(cur, k) + .5)) { c.eq[q] = b.u; n++; } } return n; }
