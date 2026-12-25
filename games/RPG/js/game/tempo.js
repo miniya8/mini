@@ -24,4 +24,4 @@ const UNDON = [5, 4, 3, 3], Undo = (() => {
   return Z;
 })();
 /* 이동하자마자 뜨는 단추를 겹쳐 누르지 않게 잠깐 막는다 */
-{ const g0 = goTo; goTo = async (x, y) => { await g0(x, y); UI.ringAt = performance.now(); }; hudEl.addEventListener('click', e => { if (e.target.closest('.ring') && performance.now() - (UI.ringAt || 0) < 380) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); }
+{ const g0 = goTo; goTo = async (x, y) => { await g0(x, y); UI.ringAt = performance.now(); }; hudEl.addEventListener('click', e => { if (e.target.closest('.acts') && performance.now() - (UI.ringAt || 0) < 380) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); }

@@ -132,6 +132,6 @@ const Gim = (() => {
   };
   G_.setTile = setTile; let dkC = null; G_.shade = (c) => { const d = first('dark'); if (!d) return; if (!dkC) dkC = document.createElement('canvas'); const s = .25, W = Math.ceil(VW * s), H = Math.ceil(VH * s); if (dkC.width !== W || dkC.height !== H) { dkC.width = W; dkC.height = H; } const x = dkC.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H); x.fillStyle = d.col || 'rgba(8,8,28,.86)'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'destination-out'; const hole = (px, py, r) => { const [X, Y] = toScr(px, py), g = x.createRadialGradient(X * s, Y * s, 0, X * s, Y * s, r * T * cam.z * s); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.65, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }; for (const u of B.units) if (!u.side && u.hp > 0) hole(u.px, u.py, d.r + .8); for (const k in B.fires) { const [a, b] = k.split(',').map(Number); hole(a, b, 2); } for (const o of B.obj) hole(o.x, o.y, 1.6); c.imageSmoothingEnabled = true; c.drawImage(dkC, 0, 0, VW, VH); };
   /* 어둠 속의 적은 가까이 가야 보인다 */
-  G_.seen = u => { const d = first('dark'); return !d || !u.side || B.units.some(v => !v.side && v.hp > 0 && dist(u, v) <= d.r) || B.fires[KT(u.x, u.y)]; };
+  G_.seen = u => { const d = first('dark'); return !d || !u.side || B.units.some(v => !v.side && (v.hp > 0 || v.show) && dist(u, v) <= d.r) || B.fires[KT(u.x, u.y)]; };
   return G_;
 })();
