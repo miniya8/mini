@@ -56,7 +56,7 @@ function paintMap(M0, th, seed = 7, LM = [], reg = 'old') { // M0: 문자열 배
   if (th === 'city' || th === 'night') Forts.paving(c, M, D.night, mulberry(seed + 5)); if (th !== 'void') Forts.hills(c, M, D, pat(D.tex, .8), W, Hh);
   if (th !== 'void') Ground.road(c, M, mulberry(seed + 91), th);
   const crx = th === 'void' ? { drop: 16, dropC: '#3a2468', edge: '#a88aff', ew: 2.5 } : {};
-  blob(th === 'void' ? 'cghaR' : 'cgha', pat(th === 'void' ? 'stone_brick' : 'cobble', .6), { sq: 1, tint: th === 'dark' ? 'rgba(60,40,90,.5)' : th === 'void' ? 'rgba(90,60,170,.45)' : 'rgba(200,180,140,.3)', ...crx });
+  /* 공허의 전장: 걸을 수 있는 칸은 모두 바닥이 있어야 한다. 빠뜨리면 낭떠러지처럼 보인다 */ blob(th === 'void' ? 'cghaR.spfj-+kvCEmB' : 'cgha', pat(th === 'void' ? 'stone_brick' : 'cobble', .6), { sq: 1, tint: th === 'dark' ? 'rgba(60,40,90,.5)' : th === 'void' ? 'rgba(90,60,170,.45)' : 'rgba(200,180,140,.3)', ...crx });
   if (th === 'void') Ground.rune(c, M, mulberry(seed + 77));
   const oh = (x, y) => { const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => is(x + a, y + b, 'cw')); return n; };
   if (th !== 'void') tile((x, y, t) => { if (t === 'h' && !oh(x, y)) { c.fillStyle = pat(D.tex, .8); c.fillRect(x * T, y * T, T, T); c.fillStyle = D.tint; c.fillRect(x * T, y * T, T, T); } });

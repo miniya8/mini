@@ -22,3 +22,5 @@
 .arl{display:flex!important;align-items:center;gap:7px;margin-top:3px}.arl span{min-width:0}.arg{flex:none;vertical-align:middle}.arg rect{fill:none;stroke:#ffffff66;stroke-width:.8}.arg .o{fill:#ff8a5a;stroke:none}.arg.fr .o{fill:#6fdc8f}.arg .c{stroke:#fff;stroke-width:1.2}
 .pkl button{height:auto;flex:none}.pkl{grid-auto-rows:max-content}.pick .pka{display:flex;align-items:center;gap:5px;overflow:visible}.pick .arg{max-width:18px;max-height:18px}
 #hud .pick:not(.its){width:236px}@media(max-width:560px){#hud .pick:not(.its){width:214px}}
+.uc .pwr{color:var(--gold2);font-size:11.5px}
+.rkb{margin:10px 0 4px}.rkb>div{display:flex;height:9px;border-radius:5px;overflow:hidden;gap:1px}.rkb p{display:flex;flex-wrap:wrap;gap:3px 11px;margin:7px 0 2px;font-size:12.5px}.rkb span{color:var(--k);font-weight:700}.rkb small{color:var(--mut);font-size:12.5px}

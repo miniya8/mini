@@ -44,7 +44,7 @@ const Supply = (() => {
   return Z;
 })();
 /* 추천 편성: 전투력이 높은 순으로 담되, 치유 하나와 원거리 둘은 챙긴다 */
-ACT.deprec = () => { const S = dep.S, O = G.order.filter(i => i !== G.me).sort((a, b) => power(G.chars[b]) - power(G.chars[a])), P = [G.me], put = (f, n) => { for (const i of O) { if (n <= 0 || P.length >= S.max) return; if (!P.includes(i) && f(G.chars[i])) { P.push(i); n--; } } }; if (S.max >= 5) { put(c => lineOf(c.cl) === 'doctor', 1); put(c => ['bow', 'mage', 'siege'].includes(CL[c.cl].k) && lineOf(c.cl) !== 'doctor', 2); put(c => ['foot', 'spear'].includes(CL[c.cl].k), 2); } put(() => 1, 99); dep.p = P; Snd.sfx('tap', .4); UI.toast('전투력과 병종을 고려해 편성했습니다'); UI.depShow(); };
+ACT.deprec = () => { const S = dep.S, O = G.order.filter(i => i !== G.me).sort((a, b) => power(G.chars[b]) - power(G.chars[a])), P = [G.me], put = (f, n) => { for (const i of O) { if (n <= 0 || P.length >= S.max) return; if (!P.includes(i) && f(G.chars[i])) { P.push(i); n--; } } }; if (S.max >= 5) { put(c => lineOf(c.cl) === 'doctor', 1); put(c => ['bow', 'mage', 'siege'].includes(CL[c.cl].k) && lineOf(c.cl) !== 'doctor', 2); put(c => ['foot', 'spear'].includes(CL[c.cl].k), 2); } put(() => 1, 99); dep.p = P; dep.L = Muster.list(P); Snd.sfx('tap', .4); UI.toast('전투력과 병종을 고려해 편성했습니다'); UI.depShow(); };
 
 /* ───── 소리 크기 ───── */
 const volRow = () => ['bv', 'sv'].map((k, i) => `<div class="opt vol"><span>${['음악 크기', '효과음 크기'][i]}</span><input type="range" min="0" max="100" step="5" value="${G.opt[k] ?? 70}" data-vol="${k}" aria-label="${['음악 크기', '효과음 크기'][i]}"><b>${G.opt[k] ?? 70}</b></div>`).join('');

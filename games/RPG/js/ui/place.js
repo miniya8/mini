@@ -6,9 +6,9 @@
   const P = Place, run0 = Place.run, bench0 = Place.bench; let pre = {};
   const FARS = ['bow', 'mage', 'dance', 'siege'], pool = () => B.pool || [], placed = id => P.out().find(u => u.id === id), stored = id => pool().find(u => u.id === id);
   /* 카드에 보일 부대: 전장에 있거나, 기다리거나, 아직 부르지 않은 장수 */ const look = id => placed(id) || stored(id) || pre[id] || (pre[id] = (n => { const u = heroUnit(id, -9, -9); B.uid = n; return u; })(B.uid));
-  P.ids = () => { const S = B.S, a = [...P.out(), ...pool()].map(u => u.id), rest = S.trial || S.raidx ? [] : bench0().filter(i => !a.includes(i)); const must = [...a, ...rest].filter(P.must); return [...new Set([...must, ...a, ...rest])]; };
+  P.ids = () => { const S = B.S, a = [...P.out(), ...pool()].map(u => u.id), rest = S.trial || S.raidx ? [] : Muster.sort(bench0().filter(i => !a.includes(i))); const must = [...a, ...rest].filter(P.must); return [...new Set([...must, ...a, ...rest])]; };
   P.bench = () => bench0().filter(i => !stored(i));
-  P.run = S => { pre = {}; if (!B.pooled) { B.pooled = 1; const H = B.units.filter(u => u.hero && !u.side); B.pool = H; B.units = B.units.filter(u => !H.includes(u)); } B.pool = B.pool || []; const r = run0(S), res = P.res; P.sel = null; P.pick = P.next(); P.res = () => { B.pool = []; pre = {}; G.last = P.out().map(u => u.id); res(); }; UI.hud(); return r; };
+  P.run = S => { pre = {}; if (!B.pooled) { B.pooled = 1; const H = B.units.filter(u => u.hero && !u.side); B.pool = H; B.units = B.units.filter(u => !H.includes(u)); } B.pool = B.pool || []; const r = run0(S), res = P.res; P.sel = null; P.pick = P.next(); P.res = () => { B.pool = []; pre = {}; Muster.again(P.out().map(u => u.id)); res(); }; UI.hud(); return r; };
   P.next = () => { const L = P.ids().filter(i => !placed(i)); return P.out().length >= B.S.max ? '' : L.find(P.must) || pool().map(u => u.id).find(i => L.includes(i)) || ''; };
   const free = () => P.tiles.filter(([x, y]) => walkable(x, y) && !unitAt(x, y));
   /* 세우기: 새로 부른 장수는 모두가 받은 힘(식사, 군자금)을 함께 받는다 */

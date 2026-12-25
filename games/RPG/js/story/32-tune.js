@@ -26,3 +26,6 @@ for (const [k, n] of [['b_race', 4], ['k_sea', 4], ['q_gate', 3], ['q_loan', 5],
 /* v26: AI 와 적의 몸집을 고친 뒤의 측정(여덟 판에서 두 판도 못 이긴 곳) */
 { const F = {"shu1": 0.9, "a_mkt": 0.84, "a_pan": 0.9, "z0": 0.9, "q_concert": 0.9, "q_shelter": 0.84, "al1": 0.9, "k_tan": 0.84, "k_gaya": 0.84, "cr_semini": 0.9, "cr_honggu": 0.84, "x2b": 0.84, "cs_yunchorong": 0.84, "cs_baekseolhwa": 0.9, "cs_honggu": 0.84, "cs_jaun": 0.9, "cs_jojo": 0.9, "cs_juyu": 0.9, "cs_heojun": 0.84}; for (const k in F) if (STG[k]) STG[k].tune = +((STG[k].tune || 1) * F[k]).toFixed(3); }
 for (const k of ["k_tan", "x2b"]) if (STG[k]) STG[k].tune = +(STG[k].tune * .84).toFixed(3);
+/* v34: 6장부터 적이 늘어난 만큼 한 부대의 힘을 낮춘다. 출전 한도가 늘어난 몫은 뺀 값(S.cw)이고, 아래 F34 는 그 뒤에 다시 잰 전장별 값 */
+const F34 = { l_grido: .84, z0: .93, free3: .95, zb: .9, nw_radio: .94, x3: .86, r_hadori: .82, k4: .9, wei2: .88, shu3: .94, l_velga: .95, k_star: .95, z1: .95, z3: .95, dk: .95, l_roof: .95, l_plague: .95, l_bakery: .95 };
+for (const S of ST_) if (S.cw) S.tune = +((S.tune || 1) * Math.pow(S.cw, S.n >= 9 ? -.55 : -.5) * (F34[S.id] || 1)).toFixed(3);

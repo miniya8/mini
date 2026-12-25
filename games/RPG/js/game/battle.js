@@ -10,9 +10,9 @@ function startBattle(S, picks, resume, plan) {
   else {
     B = { S, sid: S.id, tower: S.tower || 0, map: [...S.map], units: [], uid: 1, turn: 1, side: 0, wx: S.wx, wind: pick([[1, 0], [-1, 0], [0, -1], [0, 1]]), fires: {}, traps: [], t0: Date.now(), visited: {}, loot: { gold: 0 }, killed: [], lv0: {}, reinDone: [] };
     B.adj = foeAdj(S, picks); picks.forEach((id, i) => { const a = S.al[i]; if (a) { B.units.push(heroUnit(id, a[0], a[1])); B.lv0[id] = G.chars[id].lv; } });
-    for (const g of S.guest || []) { if (picks.includes(g[0])) continue; const p = freeNear(g[2], g[3]); if (p) B.units.push(npcUnit([g[0], g[1], ...p, 'a', g[5], g[6]], 0, S)); }
-    /* 동맹군: 스스로 판단해 싸우는 우군 */ for (const g of S.army || []) { if (!LETTER[g[0]] && (picks.includes(g[0]) || S.en.some(e => e[0] === g[0]))) continue; const p = freeNear(g[2], g[3]); if (p) B.units.push(npcUnit([g[0], g[1], ...p, 'a', g[5], g[6], 1], 0, S)); }
-    for (const e of S.en) { const p = freeNear(e[2], e[3]); if (p) B.units.push(npcUnit([e[0], e[1], ...p, e[4], e[5], e[6]], 1, S)); }
+    for (const g of S.guest || []) { if (picks.includes(g[0])) continue; const p = freeNear(g[2], g[3], g[0]); if (p) B.units.push(npcUnit([g[0], g[1], ...p, 'a', g[5], g[6]], 0, S)); }
+    /* 동맹군: 스스로 판단해 싸우는 우군 */ for (const g of S.army || []) { if (!LETTER[g[0]] && (picks.includes(g[0]) || S.en.some(e => e[0] === g[0]))) continue; const p = freeNear(g[2], g[3], g[0]); if (p) B.units.push(npcUnit([g[0], g[1], ...p, 'a', g[5], g[6], 1], 0, S)); }
+    for (const e of S.en) { const p = freeNear(e[2], e[3], e[0]); if (p) B.units.push(npcUnit([e[0], e[1], ...p, e[4], e[5], e[6]], 1, S)); }
     /* 요충지 근처의 창병·궁병·골렘은 자리를 지킨다 */ if (['boss', 'bosses', 'seize', 'collect', 'gates', 'reach', 'all'].includes(S.win.t)) { const K_ = [...B.units.filter(u => u.side && u.boss), ...(S.win.pts || []).map(([x, y]) => ({ x, y })), ...(S.win.x !== undefined ? [S.win] : [])]; for (const u of B.units) if (u.side && !u.boss && u.ai !== 'a' && u.ai !== 'f' && (u.ai === 'd' || u.role === 'guard' || u.role === 'snipe') && K_.some(k => dist(k, u) <= 4)) { u.ai = 'g'; u.post = [u.x, u.y]; } }
     /* 갇힌 사람은 몇 턴 동안 몸을 숨기고 있다. hide: [id, 턴] */ if (S.hide) { const u = B.units.find(q => q.id === S.hide[0]); if (u) u.buffs.stealth = S.hide[1]; }
     if (plan && plan.go) plan.go(B);
@@ -24,9 +24,10 @@ function startBattle(S, picks, resume, plan) {
 /* 지형이 바뀌면 지도를 다시 그린다 */
 function repaint() { B.canvas = paintMap(B.map, B.S.th, B.S.n * 7 + B.S.id.length + B.S.id.charCodeAt(B.S.id.length - 1), B.S.lm, regOf(B.S)); }
 /* 아군의 출발지에서 걸어서 닿는 칸을 먼저 고른다. 성벽이나 건물에 갇힌 칸은 마지막 수단 */
-let openKey = '', openSet = null; const openTiles = () => { const k = B.sid + B.map.join(''); if (k !== openKey) { openKey = k; openSet = reachSet({ ...B.S, map: B.map }); } return openSet; };
-function freeNear(x, y) { return freeNear_(x, y, B.S.al && B.S.al[0] && !(B.S.gim || []).some(g => g.k === 'warp') ? openTiles() : null) || freeNear_(x, y); }
-function freeNear_(x, y, O) { for (let r = 0; r < 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.abs(dx) + Math.abs(dy) === r) { const t = ter(x + dx, y + dy); if (t && t.mv[0] < 99 && !unitAt(x + dx, y + dy) && (!O || O.has((x + dx) + ',' + (y + dy)))) return [x + dx, y + dy]; } return null; }
+/* 그다음으로, 서 있어도 자연스러운 칸(siting.js 의 Site.stand)을 고른다: 산·강·상가 위나 높은 건물 뒤가 아니고 그 병종이 드나들 수 있는 곳 */
+let openKey = '', openSet = null, openGood = null; const openTiles = () => { const k = B.sid + B.map.join(''); if (k !== openKey) { openKey = k; openSet = reachSet({ ...B.S, map: B.map }); openGood = {}; } return openSet; };
+function freeNear(x, y, who) { const O = B.S.al && B.S.al[0] ? openTiles() : null, m = who && Site.kind(who) === 1 ? 1 : 0; if (O) { const G_ = openGood[m] || (openGood[m] = Site.stand({ ...B.S, map: B.map }, m)), p = freeNear_(x, y, G_, 14); if (p) return p; } return freeNear_(x, y, O) || freeNear_(x, y); }
+function freeNear_(x, y, O, far = 6) { for (let r = 0; r < far; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.abs(dx) + Math.abs(dy) === r) { const t = ter(x + dx, y + dy); if (t && t.mv[0] < 99 && !unitAt(x + dx, y + dy) && (!O || O.has((x + dx) + ',' + (y + dy)))) return [x + dx, y + dy]; } return null; }
 async function walk(u, path) {
   const s0 = [u.x, u.y]; u.act = 'run'; if (path.length && u.k === 'cav') Snd.sfx('trot', .35);
   for (const [x, y] of path) { if (x !== u.x) u.flip = x < u.x; const x0 = u.px, y0 = u.py, d = (B.auto || u.side ? 85 : 100) / G.opt.spd; const t0 = performance.now(); await new Promise(r => { const f = t => { const k = clamp((t - t0) / d, 0, 1); u.px = lerp(x0, x, k); u.py = lerp(y0, y, k); k < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); }); const X0 = u.x, Y0 = u.y; u.x = x; u.y = y; u.px = x; u.py = y; const ti = B.traps.findIndex(t => t.x === x && t.y === y && t.side !== u.side); if (ti >= 0) { B.traps.splice(ti, 1); fieldFx.boom(x, y); Snd.sfx('rock'); hurtHp(u, u.mhp * .14); u.n = Math.max(0, u.n - 2); u.buffs.root = 2; u.trapped = 1; break; } if (await Path.step(u, X0, Y0)) break; }
@@ -96,7 +97,7 @@ function addMast(u) {
 /* 재행동: 한 번 쓰면 5턴 동안 다시 쓸 수 없다 */
 const AGAIN = 5, againCd = u => Math.max(0, (u.agT || -9) + AGAIN - B.turn), again = a => { if (a.hp <= 0 || a.extra || a.again || againCd(a)) return; a.again = 1; a.agT = B.turn; };
 async function afterKill(a, d) {
-  if (d.hp > 0 || d.gone) return; if (Path.revive(d)) return; d.gone = 1; d.dying = d.dying || performance.now(); Snd.sfx('hurt', .5); a.kills++; if (d.side === 1 && !d.goneBy) B.kc = (B.kc || 0) + 1; if (d.id === 'goblin' && a.side === 0) { const g = 600 + B.S.lv * 160; B.loot.gold += g; UI.toast(`황금 도깨비를 잡았다! 금 ${g.toLocaleString()}`); Snd.sfx('coin'); } if (a.side === 0) { G.stat.kill++; B.loot.gold += Math.round((22 + d.lv * 4) * (d.boss ? 3.5 : 1) * (has(a, 'rich') ? 1.5 : 1) * ({ honggu: 1.2, changgwoni: 1.2 }[G.me] || 1)); } await sleep(320 / G.opt.spd);
+  if (d.hp > 0 || d.gone) return; if (Path.revive(d)) return; d.gone = 1; d.dying = d.dying || performance.now(); Snd.sfx('hurt', .5); a.kills++; if (d.side === 1 && !d.goneBy) B.kc = (B.kc || 0) + 1; if (d.id === 'goblin' && a.side === 0) { const g = 600 + B.S.lv * 160; B.loot.gold += g; UI.toast(`황금 도깨비를 잡았다! 금 ${g.toLocaleString()}`); Snd.sfx('coin'); } if (a.side === 0) { G.stat.kill++; B.loot.gold += Math.round((22 + d.lv * 4) / Math.max(1, B.S.cw || 1) * (d.boss ? 3.5 : 1) * (has(a, 'rich') ? 1.5 : 1) * ({ honggu: 1.2, changgwoni: 1.2 }[G.me] || 1)); } await sleep(320 / G.opt.spd);
   if (d.side === 1) { B.killed.push(d.id || d.cl); if (!a.side) dropGear(d); } if (has(a, 'drifter')) again(a); if (d.boss && d.side) UI.toast(`적장 ${d.name}, 물리쳤다!`); else if (!d.side) UI.toast(`${d.name} 퇴각…`);
 }
 /* 되살릴 수 있는 퇴각한 아군 */
@@ -159,5 +160,5 @@ async function endTurn() {
 async function worldTick() {
   const f = {}; for (const k in B.fires) { const [x, y] = k.split(',').map(Number); if (B.fires[k] > 1 && B.wx !== 'rain') f[k] = B.fires[k] - 1; if (B.wx !== 'rain') { const a = x + B.wind[0], b = y + B.wind[1], t = ter(a, b); if (t && t.flam && !B.fires[a + ',' + b] && chance(B.wx === 'wind' ? 75 : 35)) f[a + ',' + b] = 3; } } B.fires = f;
   Sky.tick();
-  const R = B.S.rein || []; for (let i = 0; i < R.length; i++) if (!B.reinDone.includes(i) && B.turn + 1 >= R[i].turn) { B.reinDone.push(i); for (const e of R[i].en) { const p = freeNear(e[2], e[3]); if (p) { const u = npcUnit([e[0], e[1], p[0], p[1], e[4]], 1, B.S); B.units.push(u); fx('smoke', p[0], p[1], 1.5); FV.ring((p[0] + .5) * T, (p[1] + .7) * T, 120, '#ff7a5a'); focus(u); } } Snd.sfx('roar'); await sleep(500); await UI.talk(R[i].say); }
+  const R = B.S.rein || []; for (let i = 0; i < R.length; i++) if (!B.reinDone.includes(i) && B.turn + 1 >= R[i].turn) { B.reinDone.push(i); for (const e of R[i].en) { const p = freeNear(e[2], e[3], e[0]); if (p) { const u = npcUnit([e[0], e[1], p[0], p[1], e[4]], 1, B.S); B.units.push(u); fx('smoke', p[0], p[1], 1.5); FV.ring((p[0] + .5) * T, (p[1] + .7) * T, 120, '#ff7a5a'); focus(u); } } Snd.sfx('roar'); await sleep(500); await UI.talk(R[i].say); }
 }

@@ -125,3 +125,9 @@
 - `js/game/ai.js`의 Loot·Goal(위임 「목표」: 보물과 승리 조건만), Split(「목표」 부대끼리 길 나누기), Rouse(기다리는 적이 나서는 턴)
 - `js/ui/battle-hud.js`의 areaT·areaG·areaL 스킬의 사거리와 범위 표시(모든 화면이 함께 쓴다). 모양은 `css/ui13.css`
 - `js/ui/town2.js`의 FAVN(등급별 필요한 호감과 예물 배율), TALKF(이야기 호감), GIFTQ(선물 호감), joinGold(예물)
+
+## 후반 전장 확대와 배치 점검 (v34)
+- `js/story/30-scale.js`의 LATEN(장마다 적 부대·땅·출전 한도), LATESZ(작은 싸움 0, 보통 1, 큰 싸움 2), LateF.waves(증원) / 난이도는 `js/story/32-tune.js` 맨 아래의 F34
+- `js/game/siting.js`의 Site.stand(부대가 서도 되는 칸), Site.settle(모든 부대의 자리 고치기) / `js/game/battle.js`의 freeNear
+- `js/story/37-errands.js`의 PER·QPAY·QXP 의뢰 횟수와 보수, 경험치 / RKN·RKTOWN·RKCAP 의뢰 등급 일곱과 마을 단계별 확률
+- `js/ui/camp.js`의 Muster 출진할 장수의 차례와 처음 고르는 사람
