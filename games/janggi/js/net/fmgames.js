@@ -70,7 +70,7 @@ MJ.FMPack = (function () {
     const ro = window.ResizeObserver ? new ResizeObserver(fit) : null; cv.width = Math.round(wpx * dpr); cv.height = Math.round(wpx * H / W * dpr);
     wrap.appendChild(cv); st.appendChild(wrap); fit(); if (ro) ro.observe(st);
     const g = cv.getContext('2d'), k = cv.width / W, bg = scene(def.bg), hh = helpers(g);
-    let raf = 0, last = 0, live = true, over = false, parts = [], pops = [], shk = 0, hold = 0;
+    let t0 = 0, raf = 0, last = 0, live = true, over = false, parts = [], pops = [], shk = 0, hold = 0;
     const c = Object.assign({
       g, W, H, R, t: 0, score: null, hud: '', held: false, px: W / 2, py: H / 2, on: false,
       ri: n => Math.floor(R() * n), rr: (a, b) => a + R() * (b - a), pick: a => a[Math.floor(R() * a.length)],
@@ -85,8 +85,9 @@ MJ.FMPack = (function () {
       bad(x, y, s) { A.sfx('pass'); A.buzz(60); c.shake(8); if (x != null) c.pop(x, y - 14, s || '앗!', '#ff8a8a'); },
       btns(list, fn, cls) { A.act(list.map((s, i) => A.btn(s, cls || 'big sm', () => { if (live && !over) fn(i); }))); },
       noBtns() { A.act([]); },
-      end(s, lb) {
-        if (over) return; over = true; s = parseFloat(s) || 0; c.noBtns(); const v = { s: Math.round(s * 100) / 100, t: Math.round(c.t * 1000), lb: String(lb == null ? Math.round(s) + '점' : lb).slice(0, 24) };
+      end(s, lb, ms) {
+        if (over) return; over = true; s = parseFloat(s) || 0; if (c.t >= def.limit) ms = def.limit * 1000;   // 둘 다 시간이 다 된 것은 같은 시간으로
+        c.noBtns(); const v = { s: Math.round(s * 100) / 100, t: Math.round(ms != null ? ms : t0 ? performance.now() - t0 : 0), lb: String(lb == null ? Math.round(s) + '점' : lb).slice(0, 24) };
         A.later(650, () => { live = false; cancelAnimationFrame(raf); done(v); });
       },
       isOver: () => over,
@@ -115,7 +116,8 @@ MJ.FMPack = (function () {
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    A.ready(wrap, () => { if (!live) return; c.on = true; if (c.start) c.start(); });
+    A.ready(wrap, () => { if (!live) return; c.on = true; t0 = performance.now();   // v4.86 걸린 시간은 실제 시계로 (느린 폰이 짧게 재지던 것)
+      if (c.start) c.start(); }, def.quick);
     hold = setTimeout(() => { if (live && !over) { c.end(c.score || 0, '시간 초과'); } }, (def.limit + 14) * 1000);
     return { stop() { live = false; if (ro) ro.disconnect(); clearTimeout(hold); cancelAnimationFrame(raf); }, c };
   }
@@ -599,5 +601,5 @@ MJ.FMPack = (function () {
     c.draw = (dt, now) => { const tx = r === 0 && sel[0] == null ? 170 : X(sel[st ? r : r - 1] ?? 1), ty = st ? Y(r) : r ? Y(r - 1) : 268; px += (tx - px) * .25; py += (ty - py) * .25; c.em('🏁', 170, 22, 26); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { const on = i === r && !st, dn = i < r; c.box(X(j) - 37, Y(i) - 16, 74, 32, 9, on ? `rgba(255,220,110,${.7 + Math.sin(now * 6) * .2})` : dn ? (M[i] === j ? '#8a2a20' : '#4a9a4a') : '#6a7a4a', 'rgba(0,0,0,.4)'); if (dn && M[i] === j) c.em('💣', X(j), Y(i), 22); } c.tok(px, py - 4, 16, '卒', 'cho'); };
   }, { limit: 22, bg: 'grass' });
 
-  return { G, run };
+  return { G, run, D, quiz, cl, lerp };
 })();

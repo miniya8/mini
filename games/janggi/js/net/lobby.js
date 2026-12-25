@@ -21,7 +21,15 @@ MJ.Lobby = (function () {
   /* ---------- 네트워크 이벤트 ---------- */
   MJ.Net.on('open', () => { MJ.Net.send(myHello()); if (MJ.Net.role() === 'host') sendRoom(); if (MJ.Puzzle) setTimeout(() => MJ.Puzzle.share(), 600); });
   MJ.Net.on('error', msg => { if (view === 'connecting') { view = 'home'; render(); } MJ.UI.toast(msg, 3500); });
+  /* v4.86 닉네임에 < > & 가 있으면 화면이 깨지던 것 */
+  const cleanNick = v => String(v || '').replace(/[<>&"]/g, '').trim().slice(0, 12) || '상대';
+  /* v4.86 상대가 나갔을 때 준비 창(스킨 고르기·선공 정하기·대기 표시)을 모두 닫음 */
+  function closePrep() {
+    clearTimeout(pickT); between = false; hideWait(); MJ.Preload.closeGate(); if (MJ.FirstMove.active()) MJ.FirstMove.close();
+    if (MJ.SkinPick && MJ.SkinPick.isOpen() && (!inGame || gameOver())) MJ.SkinPick.close();
+  }
   MJ.Net.on('lost', () => {
+    if (oppLeft && inGame) { closePrep(); return; }   // v4.86 스스로 나간 상대를 '재접속 중'으로 계속 기다리던 것
     if (MJ.FirstMove.active()) { MJ.FirstMove.close(); MJ.UI.toast('⚠️ 상대 연결이 끊겨 선공 정하기를 멈췄어요', 3500); }
     clearTimeout(pickT); if (!inGame) between = false;
     if (MJ.SkinPick && MJ.SkinPick.isOpen() && (!inGame || gameOver())) MJ.SkinPick.close();
@@ -38,9 +46,9 @@ MJ.Lobby = (function () {
   MJ.Net.on('alive', () => {
     clearTimeout(rejoinT); netBar(false);
     oppLost = false; rmEmit();
-    if (inGame && MJ.Net.role() === 'host') { if (between) setTimeout(() => { if (between && opp && MJ.Net.connected()) hostStart(); }, 1200); else setTimeout(sendSync, 300); }   // v4.26 다시 연결되면 판을 바로 맞춤
+    if (inGame && MJ.Net.role() === 'host') { if (between) setTimeout(() => { if (between && opp && MJ.Net.connected()) hostStart(); }, 1200); else setTimeout(() => { if (inGame) sendSync(); }, 300); }   // v4.26 다시 연결되면 판을 바로 맞춤
     if (inGame) setTimeout(() => {   // v4.85 끊긴 사이에 한 기권·재대결 신청을 다시 알림
-      const s = MJ.Game.state(); if (!s || !MJ.Net.connected()) return;
+      const s = MJ.Game.state(); if (!s || !inGame || !MJ.Net.connected()) return;
       if (s.over && s.gaveUp && !between) MJ.Net.send({ t: 'resign', gid: ((MJ.Game.state() || {}).setup || {}).gid }); if (rematch.me && !between) MJ.Net.send({ t: 'rematch' });
     }, 900);
     if (inGame) { MJ.Game.setNetLost(false); MJ.UI.toast('✅ 상대와 다시 연결됐어요'); }
@@ -49,13 +57,14 @@ MJ.Lobby = (function () {
   MJ.Net.on('msg', d => {
     switch (d.t) {
       case 'hello':
+        if (oppLeft && inGame && gameOver() && MJ.Net.role() === 'host') { inGame = false; opp = null; view = 'host'; MJ.UI.closeModal(); MJ.UI.show('multi'); }   // v4.86 나갔던 상대가 다시 들어오면 끝난 판 대신 대기실에서 다시 시작
         if (!opp && MJ.Net.role() === 'host' && !inGame) {
           joinedFlash = true;
-          MJ.UI.toast(`🎉 ${String(d.nick || '상대').slice(0, 12)}님이 들어왔어요!`, 2600);
+          MJ.UI.toast(`🎉 ${cleanNick(d.nick)}님이 들어왔어요!`, 2600);
           try { MJ.Audio.sfx('chat'); } catch (e) {}
           if (store().settings.vibrate && navigator.vibrate) try { navigator.vibrate([40, 40, 80]); } catch (e) {}
         }
-        { const wasNew = !opp && !inGame; opp = { nick: String(d.nick || '상대').slice(0, 12), loadout: d.loadout, form: d.form, ver: d.ver }; lastOppNick = opp.nick; oppLeft = false; if (wasNew) { awayJoined(); MJ.Preload.quiet(opp.loadout); } }
+        { const wasNew = !opp && !inGame; opp = { nick: cleanNick(d.nick), loadout: d.loadout, form: d.form, ver: d.ver }; lastOppNick = opp.nick; oppLeft = false; if (wasNew) { awayJoined(); MJ.Preload.quiet(opp.loadout); } }
         if (MJ.Net.role() === 'host' && inGame && !between) sendSync();
         render();
         break;
@@ -98,7 +107,7 @@ MJ.Lobby = (function () {
         tryRematch();
         break;
       case 'bye': {
-        MJ.Preload.closeGate();
+        closePrep();
         const st0 = MJ.Game.state(), resultOpen = inGame && st0 && st0.over;
         oppLeft = true; rematch.opp = false; rmEmit(); clearSession();
         MJ.UI.toast(`🚪 ${opp ? opp.nick : '상대'}님이 방을 나갔어요`, 3000);
@@ -214,7 +223,7 @@ MJ.Lobby = (function () {
     if (!pickReady.opp) return;   // 대기 표시는 showWait 가 띄움
     pickReady.go = true; clearTimeout(pickT); hideWait();
     if (!opp || !MJ.Net.connected()) return;
-    hostPrep(MJ.Game.prepFor(opp.loadout), null, () => MJ.FirstMove.host({ old: !verOk(62), onDecide: side => { if (opp && MJ.Net.connected()) launch(side); } }));
+    hostPrep(MJ.Game.prepFor(opp.loadout), null, () => MJ.FirstMove.host({ old: !verOk(62), easy: verOk(86), onDecide: side => { if (opp && MJ.Net.connected()) launch(side); } }));
   }
   /* v4.65 두 사람 모두 그림이 준비되면 next (상대가 예전 버전이면 내 것만 기다림) */
   function hostPrep(P, extra, next) {
@@ -338,7 +347,7 @@ MJ.Lobby = (function () {
   function desync() { if (MJ.Net.role() === 'host') sendSync(); else MJ.Net.send({ t: 'sync-req' }); }
 
   function leave() {
-    clearTimeout(rejoinT); clearTimeout(pickT); clearSession(); pillOff(); MJ.Preload.closeGate(); if (MJ.FirstMove.active()) MJ.FirstMove.close();
+    clearTimeout(rejoinT); clearSession(); pillOff(); inGame = false; closePrep();
     MJ.Net.send({ t: 'bye' });
     setTimeout(() => MJ.Net.leave(), 150);
     opp = null; roomInfo = null; inGame = false; between = false; view = 'home'; oppLeft = false; oppLost = false; rematch = { me: false, opp: false };
@@ -402,7 +411,7 @@ MJ.Lobby = (function () {
       const me = el('div', 'lb-me');
       me.appendChild(el('span', 'avatar', '🙂'));
       const nick = el('input'); nick.value = P.nick; nick.maxLength = 12; nick.placeholder = '닉네임';
-      nick.onchange = () => { P.nick = nick.value.trim().slice(0, 12) || P.nick; MJ.Store.save(); };
+      nick.onchange = () => { P.nick = nick.value.replace(/[<>&"]/g, '').trim().slice(0, 12) || P.nick; nick.value = P.nick; MJ.Store.save(); };
       me.appendChild(nick);
       me.appendChild(el('small', '', `${m.win}승 ${m.lose}패 ✎`));
       body.appendChild(me);
@@ -529,7 +538,7 @@ MJ.Lobby = (function () {
       const go = el('button', 'btn primary big', opp ? '🤝 같이 시작' : '⏳ 친구가 들어오면 시작할 수 있어요'); go.disabled = !opp; go.onclick = () => hostStart(); body.appendChild(go);
     } else if (view === 'host') {
       label('진영', sec);
-      sec.appendChild(el('div', 'hint-line fm-note', '⚔️ 대국마다 <b>선공 정하기</b> 미니게임(장기알 던지기·가위바위보·풍선·보물 상자·기물 경주 등 72가지, 3판 2선승)에서 이긴 사람이 진영을 골라요'));
+      sec.appendChild(el('div', 'hint-line fm-note', '⚔️ 대국마다 <b>선공 정하기</b> 미니게임(장기알 던지기·가위바위보·풍선·보물 상자·기물 경주 등 짧고 쉬운 90가지, 3판 2선승)에서 이긴 사람이 진영을 골라요'));
       label('내 차림', sec);
       sec.appendChild(MJ.UI.seg(forms, R.form, v => { R.form = v; MJ.Store.save(); sendRoom(); }));
       label('한 수 제한시간', sec);

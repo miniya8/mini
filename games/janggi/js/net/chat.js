@@ -20,7 +20,7 @@ MJ.Chat = (function () {
   let log = [], unread = 0, isOpen = false, lastSend = 0;
 
   function nickMe() { return MJ.Store.get().profile.nick; }
-  function nickOpp() { const st = MJ.Game.state(); return st && st.nicks ? st.nicks[MJ.other(st.mySide)] : '상대'; }
+  function nickOpp() { const st = MJ.Game.state(); if (st && st.coop) return st.coop.friend || '친구'; if (!st || st.mode !== 'online') return MJ.Lobby.peerInfo().opp.nick; return st.nicks ? st.nicks[MJ.other(st.mySide)] : '상대'; }
 
   function send(text) {
     text = String(text || '').trim().slice(0, MAX);

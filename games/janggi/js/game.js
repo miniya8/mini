@@ -968,7 +968,8 @@ MJ.Game = (function () {
     startTurn();
   }
 
-  function undoAsk() { const me = st; MJ.Net.send({ t: 'undo-req', ply: st.ply }); setTimeout(() => { if (st === me && st.waitingUndo) { st.waitingUndo = false; MJ.UI.toast('대답이 없어 그대로 진행해요'); } }, 40000); }
+  let undoN = 0;
+  function undoAsk() { const me = st, n = ++undoN; MJ.Net.send({ t: 'undo-req', ply: st.ply }); setTimeout(() => { if (st === me && n === undoN && st.waitingUndo) { st.waitingUndo = false; MJ.UI.toast('대답이 없어 그대로 진행해요'); } }, 40000); }
   function coopUndoN() { for (let k = st.history.length - 1, n = 1; k >= 0; k--, n++) if (st.history[k].side === st.mySide) return n; return 0; }
   function undo() {
     if (!st || st.over || st.thinking || rd.busy()) return;
@@ -1010,8 +1011,9 @@ MJ.Game = (function () {
       MJ.UI.confirm('정답 보기', '처음부터 정답 수순을 보여 줄까요?', () => MJ.Puzzle.start(st.puzzle.id, true));
       return;
     }
-    const loser = st.mode === 'local' ? st.turn : st.mySide;
+    const loser = st.mode === 'local' ? st.turn : st.mySide, me = st;
     MJ.UI.confirm('기권', `${MJ.josa(sideName(loser), '이', '가')} 기권할까요?`, () => {
+      if (st !== me || st.over) return;   // v4.86 확인 창을 띄워 둔 사이 끝났거나 새 판이 시작됐으면 무시
       if (st.mode === 'online') { st.gaveUp = true; MJ.Net.send({ t: 'resign', gid: st.setup.gid }); }
       end(MJ.other(loser), st.coop ? '우리 팀 기권' : `${sideName(loser)} 기권`);
     });
@@ -1041,13 +1043,14 @@ MJ.Game = (function () {
       case 'ping-at': if (st.coop) showPing(msg.i); break;
       case 'resign': if (msg.gid && st.setup.gid && msg.gid !== st.setup.gid) break; if (!st.over && st.coop) end(st.aiSide, `${st.coop.friend} 기권`); else if (!st.over) end(st.mySide, `${st.nicks[MJ.other(st.mySide)]} 기권`); break;
       case 'undo-req': {
-        if (st.over) { MJ.Net.send({ t: 'undo-no' }); break; }
+        if (st.over || (msg.ply != null && msg.ply < st.ply)) { MJ.Net.send({ t: 'undo-no' }); break; }   // 그사이 내가 이미 둠
         const me = st; let done = false; const ans = f => () => { if (done) return; done = true; clearTimeout(to); f(); };
-        const no = ans(() => MJ.Net.send({ t: 'undo-no' })), to = setTimeout(() => { if (st === me && !done) { MJ.UI.closeModal(); no(); } }, 25000);   // v4.85 대답이 없으면 거절로 (상대가 끝없이 기다리던 것)
+        const no = ans(() => MJ.Net.send({ t: 'undo-no' })), to = setTimeout(() => { if (done) return; MJ.UI.closeIf('무르기 요청'); no(); }, 25000);   // v4.85 대답이 없으면 거절로 (상대가 끝없이 기다리던 것)
         MJ.UI.modal({
           title: '무르기 요청', text: st.coop ? `${st.coop.friend}님이 우리 팀의 마지막 수를 무르자고 해요.` : `${st.nicks[MJ.other(st.mySide)]}님이 한 수 무르기를 요청했어요.`,
           buttons: [
-            { label: '허락', cls: 'primary', fn: ans(() => { if (st !== me || st.over || (msg.ply != null && msg.ply !== st.ply) || (st.coop && aiTurn())) { MJ.Net.send({ t: 'undo-no' }); return; } MJ.Net.send({ t: 'undo-ok', ply: st.ply }); popPly(st.coop ? coopUndoN() : 1); }) },
+            { label: '허락', cls: 'primary', fn: ans(function go(k) { if (st === me && !st.over && (k | 0) < 40 && (rd.busy() || inbox.length)) { setTimeout(() => go((k | 0) + 1), 250); return; }   // v4.86 상대 수가 움직이는 중이면 끝난 뒤에 무름
+              if (st !== me || st.over || (msg.ply != null && msg.ply !== st.ply) || (st.coop && aiTurn())) { MJ.Net.send({ t: 'undo-no' }); return; } MJ.Net.send({ t: 'undo-ok', ply: st.ply }); popPly(st.coop ? coopUndoN() : 1); }) },
             { label: '거절', fn: no },
           ],
         });

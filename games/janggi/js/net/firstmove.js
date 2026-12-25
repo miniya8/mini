@@ -1,7 +1,8 @@
 /* =========================================================
  * 선공 정하기 미니게임 (멀티 대전, 매 판 자동)  v3
  *  - v4.62: 3판 2선승 (라운드마다 다른 게임, 먼저 2승 한 사람이 진영을 고름) · fmgames.js 의 53종을 더해 모두 72종
- *  - 19가지 중 하나가 룰렛으로 뽑힘:
+ *  - v4.86: 룰렛 세 개가 돌아 1·2·3게임을 미리 정함(plan). 짧고 쉬운 90종(EASY)에서 뽑음, 비기면 그 자리만 다른 게임으로 · fmquick.js 64종 추가
+ *  - 예전 19가지:
  *    🪙 장기알 던지기 · 🎯 타이밍 멈추기 · ✊ 가위바위보
  *    🎴 기물 카드 뽑기 · 🎲 주사위 대결 · ⚡ 반응 속도
  *    🥢 장기알 컵 섞기 · 🧠 순서 기억하기 · 🏹 활쏘기 (v4.22, 줄다리기는 v4.23에서 뺌)
@@ -42,6 +43,11 @@ MJ.FirstMove = (function () {
   const ROULETTE_MS = 1700;
   let S = null, root = null, timers = [], raf = 0;
 
+  /* v4.86 룰렛에 나오는 게임: 한 손 콕 게임 전부 + 예전 게임 중 짧고 쉬운 것. 나머지(길거나 어려운 46종)는 상대가 옛 버전일 때만 나옴.
+   다시 넣고 싶은 게임은 아래 목록에 이름만 더하면 됨 */
+  const EASY = ((MJ.FMPack && MJ.FMPack.QUICK) || []).concat(['toss', 'timing', 'rps', 'card', 'dice', 'react', 'archery', 'stopwatch', 'balloon', 'odd', 'count', 'chest', 'race', 'highlow',
+    'hammer', 'hoop', 'bowl', 'wheel', 'mole', 'slice', 'circle', 'scratch', 'cham', 'hue', 'cliff', 'half']).filter(k => GAMES[k]);
+  const Q0 = k => !!(PACK[k] && PACK[k].quick), CLASSIC = Object.keys(GAMES).filter(k => !Q0(k));   // CLASSIC: 4.62~4.85 도 아는 72종
   let seq = 0;   // v4.85 몇 번째 게임인지: 상대가 늦게 보낸 답이 다음 게임의 답으로 들어가지 않게
   const send = m => MJ.Net.send(Object.assign({ t: 'fs', n: S && S.n }, m));
   const role = () => MJ.Net.role();
@@ -145,11 +151,12 @@ MJ.FirstMove = (function () {
     root = el('div', 'fm g-' + game);
     root.appendChild(el('div', 'fm-rays'));
     const top = el('div', 'fm-top');
-    top.appendChild(el('span', 'fm-title', S.bo ? `⚔️ 선공 정하기 <em>${S.set}판째</em>` : '⚔️ 선공 정하기'));
-    top.appendChild(el('span', 'fm-game', `${GAMES[game].icon} ${GAMES[game].name}` + (S.round > 1 || S.tie ? ' · 재경기' : '')));
+    top.appendChild(el('span', 'fm-title', S.bo && !S.plan ? `⚔️ 선공 정하기 <em>${S.set}판째</em>` : '⚔️ 선공 정하기'));
+    if (!S.plan) top.appendChild(el('span', 'fm-game', `${GAMES[game].icon} ${GAMES[game].name}` + (S.round > 1 || S.tie ? ' · 재경기' : '')));
     const skip = el('button', 'fm-skip', '건너뛰기');
     skip.onclick = () => { sfx('button'); if (role() === 'host') hostSkip(); else { send({ k: 'skip' }); msg('건너뛰기를 요청했어요…'); } };
     top.appendChild(skip);
+    if (S.plan && !S.fresh) top.appendChild(planBar());
     root.appendChild(top);
     root.appendChild(playerBox('opp'));
     root.appendChild(el('div', 'fm-stage'));
@@ -159,6 +166,12 @@ MJ.FirstMove = (function () {
     document.body.appendChild(root);
     FX.attach(root);
     void root.offsetWidth; root.classList.add('in');
+  }
+  /* v4.86 맨 위 '1게임 · 2게임 · 3게임' 줄: 이긴 판은 초록 O, 진 판은 빨간 X, 지금 하는 판은 금빛 */
+  function planBar() {
+    const d = el('div', 'fm-plan');
+    S.plan.forEach((k, i) => { const w = S.res[i], c = w ? (w === S.role ? 'win' : 'lose') : i === S.set - 1 ? 'now' : ''; d.appendChild(el('div', c, `<small>${i + 1}게임${w ? (w === S.role ? ' ⭕' : ' ❌') : ''}</small><b><i>${GAMES[k].icon}</i>${GAMES[k].name}</b>`)); });
+    return d;
   }
   const $ = s => root && root.querySelector(s);
   function msg(t, cls) { const m = $('.fm-msg'); if (m) { m.className = 'fm-msg' + (cls ? ' ' + cls : ''); m.textContent = t; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); } }
@@ -184,17 +197,8 @@ MJ.FirstMove = (function () {
 
   /* ---------- 시작 ---------- */
   const recent = [];
-  function hostBegin(o) {
-    o = o || {};
-    const old = o.old != null ? !!o.old : !!(S && S.old);   // old: 상대가 옛 버전이면 예전 게임 한 판으로
-    const keep = (o.next || o.redo) && S, last = S && S.game;
-    const wins = keep ? S.wins : { host: 0, guest: 0 }, used = keep ? S.used : [];
-    const set = o.next && S ? S.set + 1 : o.redo && S ? S.set : 1;
-    let pool = (old ? OLD : Object.keys(GAMES)).filter(k => !used.includes(k) && !recent.includes(k)); if (!pool.length) pool = OLD.filter(k => k !== last);
-    const game = o.game || pool[Math.floor(Math.random() * pool.length)];
-    if (!used.includes(game)) used.push(game);
-    recent.push(game); if (recent.length > 24) recent.shift();   // 요즘 나온 게임은 당분간 안 나오게
-    const round = o.round || 1;
+  /* 게임마다 필요한 문제·운을 미리 정함 (방장) */
+  function mkExtra(game) {
     const extra = PACK[game] ? { seed: 1 + Math.floor(Math.random() * 2e9) } : {};
     if (game === 'react') extra.d = Math.round(rnd(1400, 3600));
     if (game === 'shell') {   // 공이 든 컵, 섞는 순서(자리 두 개씩), 점점 빨라짐
@@ -215,15 +219,34 @@ MJ.FirstMove = (function () {
     if (game === 'pairs') extra.d = ['車', '車', '馬', '馬', '象', '象', '包', '包'].sort(() => Math.random() - 0.5);
     if (game === 'chest') extra.v = [10, 30, 50, 80, 100].sort(() => Math.random() - 0.5);
     if (game === 'race') { extra.sp = [0, 1, 2, 3].map(() => [rnd(0.8, 1.2), rnd(0.7, 1.3), rnd(0.7, 1.3)]); }
-    S = { role: 'host', game, round, onDecide: o.onDecide || (S && S.onDecide), vals: {}, extra, wins, used, set, old, bo: !old, tie: !!(o.redo && keep), n: ++seq };
+    return extra;
+  }
+  function hostBegin(o) {
+    o = o || {};
+    const keep = (o.next || o.redo) && S, last = S && S.game;
+    const old = o.old != null ? !!o.old : !!(S && S.old);     // old: 상대가 4.62 전이면 예전 게임 한 판으로
+    const easy = !old && (o.easy != null ? !!o.easy : !!(S && S.easy));   // easy: 둘 다 4.86 이상 → 세 게임을 미리 정함
+    const wins = keep ? S.wins : { host: 0, guest: 0 }, used = keep ? S.used : [], res = keep ? S.res : [];
+    const set = o.next && S ? S.set + 1 : o.redo && S ? S.set : 1;
+    const draw = () => {
+      const all = old ? OLD : easy ? EASY : CLASSIC; let pool = all.filter(k => !used.includes(k) && !recent.includes(k)); if (!pool.length) pool = all.filter(k => k !== last && !used.includes(k)); if (!pool.length) pool = all.filter(k => k !== last);
+      const k = pool[Math.floor(Math.random() * pool.length)]; used.push(k); recent.push(k); if (recent.length > 30) recent.shift(); return k;   // 요즘 나온 게임은 당분간 안 나오게
+    };
+    let plan = keep ? S.plan : null, game = o.game;
+    if (easy && !plan) plan = [draw(), draw(), draw()];
+    if (plan && game) plan[set - 1] = game; else if (plan && o.redo) plan[set - 1] = draw();
+    game = plan ? plan[set - 1] : game || draw();
+    const extra = mkExtra(game), round = 1, fresh = !!plan && !keep, tie = !!(o.redo && keep);
+    S = { role: 'host', game, round, onDecide: o.onDecide || (S && S.onDecide), vals: {}, extra, wins, used, set, old, easy, plan, res, fresh, bo: !old, tie, n: ++seq };
     if (game === 'card') { const deck = shuffle(Object.keys(CARDS)); S.hands = { host: deck.slice(0, 3), guest: deck.slice(3, 6) }; }
-    send({ k: 'begin', game, round, extra, wins, set, bo: old ? 0 : 1, tie: S.tie ? 1 : 0 });
+    send({ k: 'begin', game, round, extra, wins, set, bo: old ? 0 : 1, tie: tie ? 1 : 0, plan, res, fresh: fresh ? 1 : 0 });
     run();
   }
   function guestBegin(d) {
-    if (!GAMES[d.game]) return;
+    if (!GAMES[d.game]) { MJ.UI.toast('새 게임이 있어요! 새로고침하면 같이 할 수 있어요', 4000); return; }
     const w = d.wins || {};
-    S = { role: 'guest', game: d.game, round: d.round || 1, vals: {}, extra: d.extra || {}, wins: { host: w.host | 0, guest: w.guest | 0 }, set: d.set | 0 || 1, bo: !!d.bo, tie: !!d.tie, n: d.n };
+    S = { role: 'guest', game: d.game, round: d.round || 1, vals: {}, extra: d.extra || {}, wins: { host: w.host | 0, guest: w.guest | 0 }, set: d.set | 0 || 1, bo: !!d.bo, tie: !!d.tie, n: d.n,
+      plan: Array.isArray(d.plan) && d.plan.length === 3 && d.plan.every(k => GAMES[k]) ? d.plan : null, res: Array.isArray(d.res) ? d.res.slice(0, 3) : [], fresh: !!d.fresh };
     run();
   }
   /* v4.85 비기면 같은 게임을 되풀이하지 않고 다른 게임을 새로 뽑음 (판 수·이긴 수는 그대로) */
@@ -237,7 +260,8 @@ MJ.FirstMove = (function () {
     clearAll();
     build(S.game);
     const ui = { toss: tossUI, timing: timingUI, rps: rpsUI, card: cardUI, dice: diceUI, react: reactUI, shell: shellUI, memory: memoryUI, archery: archeryUI, stopwatch: swUI, balloon: balloonUI, math: mathUI, stroop: stroopUI, odd: oddUI, highlow: hlUI, count: countUI, pairs: pairsUI, chest: chestUI, race: raceUI }[S.game] || packUI;
-    if (S.round > 1) { sfx('slam'); stamp('한 번 더!', 'tie'); later(700, ui); }
+    if (S.plan && S.fresh) triple(() => intro(ui));
+    else if (S.plan && !S.tie) intro(ui);
     else roulette(S.game, ui);
   }
 
@@ -247,11 +271,37 @@ MJ.FirstMove = (function () {
     playing = MJ.FMPack.run(S.game, S.extra.seed, { stage: $('.fm-stage'), act, btn, later, msg, sfx, buzz, ready }, v => { msg('끝! 상대를 기다리는 중…'); status('me', v.lb); submit(v); });
   }
 
+  /* v4.86 룰렛 세 개가 함께 돌다가 1게임 → 2게임 → 3게임 차례로 멈춤 */
+  const REEL = [1500, 2150, 2800];
+  function triple(done) {
+    const box = el('div', 'fm-tri'), names = EASY.length ? EASY : Object.keys(GAMES); msg('🎰 3판 2선승! 오늘의 세 게임은…?');
+    const R = S.plan.map((k, i) => {
+      const n = 16 + i * 7, o = shuffle(names.filter(x => x !== k)).slice(0, n); while (o.length < n) o.push(names[o.length % names.length]); o.push(k, names[(i * 5 + 3) % names.length]);
+      const col = el('div', 'fm-reel', `<small>${i + 1}게임</small>`), win = el('div', 'fm-rwin'), st = el('div', 'fm-rs2'); o.forEach(x => st.appendChild(el('div', null, `<i>${GAMES[x].icon}</i><span>${GAMES[x].name}</span>`)));
+      win.appendChild(st); col.appendChild(win); box.appendChild(col); return { col, st, n };
+    });
+    $('.fm-stage').appendChild(box);
+    const h = R[0].st.children[0].offsetHeight || 104;
+    R.forEach((r, i) => {
+      r.st.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-r.n * h}px)` }], { duration: REEL[i], easing: 'cubic-bezier(.15,.55,.25,1)', fill: 'forwards' });
+      later(REEL[i], () => { r.col.classList.add('done'); sfx('slam'); buzz(25); FX.burst(r.col, GOLD, 18, { speed: 6 }); FX.ring(r.col, '#ffd34d'); });
+    });
+    for (let t = 90; t < REEL[2] - 250; t += 110 + t * .03) later(t, () => sfx('select'));
+    later(REEL[2] + 150, () => msg('먼저 두 번 이기면 진영을 골라요!', 'win'));
+    later(REEL[2] + 1300, () => { if (!root) return; box.remove(); $('.fm-top').appendChild(planBar()); done(); });
+  }
+  /* 게임 시작 전 안내 카드: 몇 번째 게임인지 · 이름 · 하는 법 */
+  function intro(done) {
+    const G = GAMES[S.game], d = el('div', 'fm-intro', `<small>${S.set}게임</small><i>${G.icon}</i><b>${G.name}</b><span>${G.tip}</span>`);
+    $('.fm-stage').appendChild(d); msg(S.set === 3 ? '마지막 게임! 이기면 진영을 골라요' : `${S.set}게임 시작!`); sfx('slam'); buzz(20); FX.ring(d, '#ffd34d', true);
+    later(1500, () => { if (!root) return; d.remove(); done(); });
+  }
+
   /* 룰렛: 6가지 게임 아이콘이 돌다가 이번 게임에 멈춤 (양쪽 같은 시간) */
   function roulette(game, done) {
     const st = $('.fm-stage');
     const wrap = el('div', 'fm-roul'), strip = el('div', 'fm-rstrip');
-    const mix = shuffle(Object.keys(GAMES).filter(k => k !== game)), order = mix.slice(0, 34); order.push(game, ...mix.slice(34, 38));   // 72종을 다 늘어놓지 않고 섞어서 35칸만
+    const mix = shuffle((S.plan ? EASY : CLASSIC).filter(k => k !== game)), order = mix.slice(0, 34); order.push(game, ...mix.slice(34, 38));   // 72종을 다 늘어놓지 않고 섞어서 35칸만
     order.forEach(x => strip.appendChild(el('div', 'fm-ritem', `<i>${GAMES[x].icon}</i><span>${GAMES[x].name}</span>`)));
     wrap.appendChild(strip); wrap.appendChild(el('div', 'fm-rsel'));
     st.appendChild(wrap);
@@ -665,7 +715,7 @@ MJ.FirstMove = (function () {
   function hostScore() {
     const V = S.vals;
     if (S.done) return;
-    if (V.host != null && V.guest == null) waitGuest(48);   // v4.63
+    if (V.host != null && V.guest == null) waitGuest(PACK[S.game] ? PACK[S.game].limit + 16 : 30);
     if (V.host == null || V.guest == null) return;
     S.done = true;
     const c = BETTER[S.game](V.host, V.guest), winner = c > 0 ? 'host' : c < 0 ? 'guest' : null;
@@ -692,7 +742,11 @@ MJ.FirstMove = (function () {
     });
   }
   /* 3·2·1 시작 신호 */
-  function ready(st, go) {
+  function ready(st, go, quick) {
+    if (quick) {   // 짧은 게임은 준비 → 시작! 만
+      const b = el('div', 'fm-ready', '준비'); st.appendChild(b); sfx('select');
+      later(750, () => { b.textContent = '시작!'; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop', 'go'); sfx('slam'); buzz(30); later(400, () => b.remove()); go(); }); return;
+    }
     const big = el('div', 'fm-ready', '3'); st.appendChild(big);
     [3, 2, 1].forEach((n, i) => later(i * 650, () => { big.textContent = n; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); sfx('select'); }));
     later(1950, () => { big.textContent = '시작!'; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop', 'go'); sfx('slam'); buzz(30); later(500, () => big.remove()); go(); });
@@ -1016,7 +1070,7 @@ MJ.FirstMove = (function () {
     if (!root) return;
     const iWon = winner === S.role;
     if (S.bo) {
-      S.wins[winner]++;
+      S.wins[winner]++; if (S.plan) { S.res[S.set - 1] = winner; const b = $('.fm-plan'); if (b) b.replaceWith(planBar()); }
       const P = root.querySelectorAll(`.fm-p.${iWon ? 'me' : 'opp'} .fm-pips i`)[S.wins[winner] - 1];
       if (P) { P.classList.add('on', 'new'); FX.burst(P, GOLD, 24, { speed: 6 }); FX.ring(P, '#ffd34d'); }
       if (S.wins[winner] < NEED) {   // 아직 승부가 안 남 → 점수를 보여 주고 다음 게임
@@ -1024,8 +1078,8 @@ MJ.FirstMove = (function () {
         sfx(iWon ? 'skill' : 'pass'); buzz(iWon ? 40 : 60); status(iWon ? 'me' : 'opp', '이번 판 승리!');
         const st = $('.fm-stage'); st.innerHTML = '';
         st.appendChild(el('div', 'fm-score' + (iWon ? ' win' : ''), `<small>${iWon ? '이번 판 승리!' : '이번 판 패배'}</small><b>${me}<i>:</i>${op}</b><span>${me === op ? '마지막 한 판! 이기면 진영을 골라요' : iWon ? '한 번만 더 이기면 진영을 골라요' : '다음 판을 이기면 동점이에요'}</span>`));
-        msg(`${S.set + 1}판째로 넘어가요…`); act([]);
-        if (S.role === 'host') later(2600, () => hostBegin({ next: true }));
+        msg(S.plan ? `다음은 ${S.set + 1}게임 ${GAMES[S.plan[S.set]].icon} ${GAMES[S.plan[S.set]].name}!` : `${S.set + 1}판째로 넘어가요…`); act([]);
+        if (S.role === 'host') later(S.plan ? 2000 : 2600, () => hostBegin({ next: true }));
         return;
       }
     }
@@ -1099,5 +1153,5 @@ MJ.FirstMove = (function () {
   }
   window.addEventListener('resize', () => { if (root) FX.size(); });
 
-  return { host: hostBegin, msg: onMsg, close, active: () => !!root, GAMES };
+  return { EASY, host: hostBegin, msg: onMsg, close, active: () => !!root, GAMES };
 })();

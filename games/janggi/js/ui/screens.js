@@ -68,6 +68,8 @@ MJ.UI = (function () {
     m.classList.add('show'); document.body.classList.add('modal-open');
   }
   function closeModal() { $('#modal').classList.remove('show'); document.body.classList.remove('modal-open'); }
+  /* v4.86 지금 떠 있는 창이 그 제목일 때만 닫음 (늦게 온 자동 닫기가 다른 창을 닫지 않게) */
+  function closeIf(t) { const h = $('#modal.show .box h3'); if (h && h.textContent.includes(t)) closeModal(); }
   function confirm(title, text, yes) {
     modal({ title, text, buttons: [{ label: '예', cls: 'primary', fn: yes }, { label: '아니요' }] });
   }
@@ -331,7 +333,7 @@ MJ.UI = (function () {
     modal({
       title: '닉네임', text: '멀티 대전에서 상대에게 보이는 이름이에요 (최대 12자)',
       buttons: [{ label: '저장', cls: 'primary', fn: () => {
-        const v = (document.getElementById('nickIn').value || '').trim().slice(0, 12);
+        const v = (document.getElementById('nickIn').value || '').replace(/[<>&"]/g, '').trim().slice(0, 12);
         if (v) { P.nick = v; MJ.Store.save(); refreshMenu(); toast('닉네임을 바꿨어요'); }
       } }, { label: '취소' }],
     });
@@ -977,7 +979,7 @@ MJ.UI = (function () {
     MJ.Assets.onLoad(() => { if (current() === 'custom') renderCustom(); });
   }
 
-  return { renderCustom, init, show, back, current, toast, banner, modal, closeModal, confirm, presetPicker, randomCustom, openDex, renderDex, thumbPiece, thumbBoard, openCustom, openSetup, openSettings, seg, help, editNick,
+  return { renderCustom, init, show, back, current, toast, banner, modal, closeModal, closeIf, confirm, presetPicker, randomCustom, openDex, renderDex, thumbPiece, thumbBoard, openCustom, openSetup, openSettings, seg, help, editNick,
            refreshMenu, portraitInto, resetCustom: () => {
              const d = MJ.Store.defaults().loadout; Object.assign(L(), d); saveLoadout();
              prevRd.setBoardDef(MJ.Registry.get('board', L().board)); renderCustom(); toast('기본 꾸미기로 되돌렸어요');

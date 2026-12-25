@@ -55,7 +55,7 @@ MJ.Hunsu = (function () {
     const s = G(), no = why => send({ t: 'hs-no', why });
     if (!s || s.over || s.coop || S || d.ply !== s.ply || !lastBy(s.mySide)) return no('지금은 훈수를 둘 수 없어요');
     let done = false; const ans = f => () => { if (done) return; done = true; clearTimeout(to); f(); };
-    const deny = ans(() => { no(''); }), to = setTimeout(() => { MJ.UI.closeModal(); deny(); }, 25000);   // 대답이 없으면 거절로
+    const deny = ans(() => { no(''); }), to = setTimeout(() => { if (done) return; MJ.UI.closeIf('훈수 요청'); deny(); }, 25000);   // 대답이 없으면 거절로
     sfx('check');
     MJ.UI.modal({ title: '🧓 훈수 요청', text: `${nick()}님이 훈수를 두고 싶대요.\n수락하면 방금 둔 수가 물려지고, 상대가 판에 그림으로 길을 알려 줘요.`,
       buttons: [{ label: '수락', cls: 'primary', fn: ans(() => {
