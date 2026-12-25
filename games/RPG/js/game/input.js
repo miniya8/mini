@@ -2,7 +2,7 @@
 'use strict';
 /* ---------- 카메라 ---------- */
 const cam = { x: 0, y: 0, z: 1, tx: 0, ty: 0 };
-function insets() { const land = VW > VH; return { t: 58, b: Math.max(land ? 20 : 190, UI.pad || 0), r: land && VW > 700 ? 0 : 0 }; }
+function insets() { const land = VW > VH; return { t: 58, b: Math.max(land ? 20 : 190, UI.dockH || 0, UI.pad || 0), r: land && VW > 700 ? 0 : 0 }; }
 function fitCam(first) { if (!B) return; const zmin = Math.max(.45, Math.min(VW / (B.W * T), (VH - 120) / (B.H * T))); cam.min = Math.min(zmin, 1); if (first) cam.z = clamp(VW < 600 ? Math.max(VW / (8.2 * T), Math.min((VH - 20) / (B.H * T), VW / (6.3 * T)), .6) : Math.max(VW / (18 * T), .85), cam.min, 1.6); clampCam(); }
 function clampCam() { const I = insets(), w = B.W * T * cam.z, h = B.H * T * cam.z; const f = (v, s, W, a, b) => s <= W - a - b ? (W - a - b - s) / 2 + a : clamp(v, W - b - s, a); cam.tx = f(cam.tx, w, VW, 0, 0); cam.ty = f(cam.ty, h, VH, I.t, I.b); }
 function focus(u, now) { cam.tx = VW / 2 - (u.x + .5) * T * cam.z; cam.ty = (VH - 90) / 2 - (u.y + .5) * T * cam.z; clampCam(); if (now) { cam.x = cam.tx; cam.y = cam.ty; } }

@@ -70,10 +70,23 @@ const Cull = {
   /* 다가갈 상대: 조금 돌아가더라도(다섯 칸까지) 치기 좋은 부대로 */
   goal(u, E, V) { const L = [...E].sort((a, b) => dist(u, a) - dist(u, b)), d0 = L[0] ? dist(u, L[0]) : 0; return L.filter(e => dist(u, e) <= d0 + 5).sort((a, b) => dist(u, a) - (V[a.uid] || 0) * .25 - dist(u, b) + (V[b.uid] || 0) * .25)[0]; }
 };
-/* 목표 방침: 점령·회수 같은 목표 칸이 없으면 이겨야 할 적장, 그다음 눈에 보이는 보물로 간다 */
+/* ───── 보물 줍기: 위임 「목표」가 맨 먼저 하는 일 ─────
+   보물(상자, 흙더미, 별똥별)과 들르지 않은 마을마다 가장 빨리 닿는 부대 하나를 정한다. 보물은 멀어도, 마을은 열네 걸음 안일 때만 간다
+   보물을 맡은 부대는 가까워지는 칸으로만 움직이고, 싸움은 그 칸에서 닿는 적하고만 한다. 제한 턴이 빠듯하면 보물을 버리고 승리 조건으로 간다 */
+const Loot = {
+  key: '', job: {}, KIND_: ['chest', 'relic', 'star'],
+  list() { const L = (B.evs || []).filter(e => !e.done && !e.hid && Loot.KIND_.includes(e.k)).map(e => ({ x: e.x, y: e.y, w: 0 })); B.map.forEach((r, y) => [...r].forEach((t, x) => { if ((TER[t] || {}).visit && !B.visited[x + ',' + y]) L.push({ x, y, w: 1 }); })); return L; },
+  plan() {
+    const U = B.units.filter(u => !u.side && !u.ally && u.hero && u.hp > 0 && !u.rest && cmdOf_(u) === 'goal'), L = Loot.list(), k = [B.sid, B.t0, B.turn, U.map(u => u.uid + ':' + u.x + ',' + u.y), L.map(o => o.x + ',' + o.y)].join('|'); if (k === Loot.key) return; Loot.key = k; Loot.job = {}; if (!U.length || !L.length) return;
+    const P = []; for (const o of L) { const dm = {}; for (const u of U) { const mt = KIND[u.k].mt, m = dm[mt] || (dm[mt] = distMap(o.x, o.y, mt)), c = m[u.x + ',' + u.y]; if (c === undefined || o.w && c > 14) continue; /* 남은 턴: 줍고 나서 승리 조건까지 갈 여유 셋을 남긴다 */ if (B.S.limit && Math.ceil(c / Math.max(1, mvOf(u))) + 3 > B.S.limit - B.turn) continue; P.push({ u, o, m, c, v: c + o.w * 8 }); } }
+    P.sort((a, b) => a.v - b.v); const got = new Set(); for (const p of P) if (!Loot.job[p.u.uid] && !got.has(p.o)) { Loot.job[p.u.uid] = p; got.add(p.o); }
+  },
+  of(u) { if (u.side || u.ally || !u.hero || cmdOf_(u) !== 'goal') return null; Loot.plan(); return Loot.job[u.uid] || null; }
+};
+/* 목표 방침: 보물을 맡지 않았고 점령·회수 같은 목표 칸도 없으면 이겨야 할 적장이나 가까운 이벤트로 간다 */
 const Goal = {
   is: e => { const w = B.S.win; return w.id === e.id && w.t === 'boss' || (w.ids || []).includes(e.id); },
-  next(u, E) { const T_ = [...(B.evs || []).filter(e => !e.done && !e.hid && dist(u, e) <= 9), ...E.filter(Goal.is)]; return T_.sort((a, b) => dist(u, a) - dist(u, b))[0] || null; }
+  next(u, E) { const T_ = [...(B.evs || []).filter(e => !e.done && !e.hid && !Loot.KIND_.includes(e.k) && dist(u, e) <= 9), ...E.filter(Goal.is)]; return T_.sort((a, b) => dist(u, a) - dist(u, b))[0] || null; }
 };
 /* ───── 목표가 있는 전장: 처치가 승리 조건이 아닐 때 자동·위임(자유, 공격, 목표) 부대가 할 일을 나눈다 ─────
    점령·회수·균열문: 목표마다 맡을 부대를 정해 흩어진다. 지키는 적이 많은 곳에는 여럿이 간다
@@ -84,7 +97,7 @@ const Aim = {
   map(o, mt) { const k = o.x + ',' + o.y + '|' + mt; return Aim.dm[k] || (Aim.dm[k] = distMap(o.x, o.y, mt)); },
   plan() {
     const O = B.obj || [], k = [B.sid, B.t0, B.turn, O.filter(o => o.own).length, B.units.filter(u => u.hp > 0).length].join(); if (k === Aim.key) return; Aim.key = k; Aim.job = {}; Aim.dm = {}; if (!['seize', 'collect', 'gates'].includes(B.S.win.t)) return;
-    const L = O.filter(o => !o.own), foe = B.units.filter(u => u.side && u.hp > 0), U = new Set(B.units.filter(u => !u.side && u.hp > 0 && !u.decoy && !u.rest && ['', 'free', 'atk', 'goal'].includes(cmdOf_(u) || '') && !SUPPORT.has(u.cl) && ![].concat(B.S.lose || []).includes(u.id) && !(u.id === G.me && u.hp < u.mhp * .6))); if (!L.length) return;
+    const L = O.filter(o => !o.own), foe = B.units.filter(u => u.side && u.hp > 0), U = new Set(B.units.filter(u => !u.side && u.hp > 0 && !u.decoy && !u.rest && !Loot.of(u) && ['', 'free', 'atk', 'goal'].includes(cmdOf_(u) || '') && !SUPPORT.has(u.cl) && ![].concat(B.S.lose || []).includes(u.id) && !(u.id === G.me && u.hp < u.mhp * .6))); if (!L.length) return;
     const cost = (u, o) => Aim.map(o, KIND[u.k].mt)[u.x + ',' + u.y] ?? 999, need = o => 1 + Math.min(2, Math.ceil(foe.filter(e => dist(e, o) <= 4).length / 1.5)); for (let i = 0; i < 3; i++) for (const o of [...L].sort((a, b) => need(a) - need(b))) { if (need(o) <= i) continue; let b = null, bv = 998; for (const u of U) { const v = cost(u, o); if (v < bv) { bv = v; b = u; } } if (b) { U.delete(b); Aim.job[b.uid] = o; } }
   },
   /* 지킬 곳 또는 길을 가는 사람 */ post: () => { const w = B.S.win; return w.t === 'base' ? (B.obj || [])[0] : B.units.find(u => u.hp > 0 && !u.side && u.id === (['protect', 'escort'].includes(w.t) ? w.id : ['survive', 'reach'].includes(w.t) ? B.S.lead || G.me : '')); },
@@ -108,11 +121,12 @@ const FoeAim = (u, E) => {
   if (['boss', 'bosses'].includes(t) && !u.boss && near > 10) { const b = B.units.find(b => b.side && b.hp > 0 && Goal.is(b) && dist(b, u) <= 4); if (b && u.uid % 3) return 'stay'; }
   return [...E].sort((a, b) => dist(u, a) - Math.min(3, prey(u, a, 1) * .09) - dist(u, b) + Math.min(3, prey(u, b, 1) * .09))[0];
 };
+const taunted = (u, E) => u.buffs.taunt && E.some(e => e.uid === u.tauntBy);
 async function aiUnit(u) {
   Worth.clear();
   if (u.buffs.stun) { text(u, '기절…', '#ffe05a'); await sleep(200); return endAct(u); }
   if (u.buffs.conf) { focus(u); await sleep(200); const adj = B.units.filter(v => v !== u && v.hp > 0 && inRng(u, dist(u, v))); if (adj.length) { const t = pick(adj); text(u, '혼란!', '#ff7ad0'); fx('light4', t.x, t.y); hurt(t, dmg(u, t) * .8); fieldFx.hit(t.x, t.y); if (t.hp <= 0) await afterKill(u, t); await sleep(400); } return endAct(u); }
-  const E = foes(u).filter(v => !v.buffs.stealth), near = Math.min(99, ...E.map(e => dist(u, e))); if (!E.length && !Gim.goals(u).length) return endAct(u); if (u.ai === 'f') { await Gim.flee(u); return endAct(u); }
+  const E = foes(u).filter(v => !v.buffs.stealth), near = Math.min(99, ...E.map(e => dist(u, e))); if (!E.length && !Gim.goals(u).length && !Loot.of(u)) return endAct(u); if (u.ai === 'f') { await Gim.flee(u); return endAct(u); }
   /* 위임 방식 */ const auto = u.side === 0, key = auto ? cmdOf_(u) || 'free' : '', isMe = u.id === G.me && auto, IQ = auto ? 1.1 : DIFF[G.diff].iq, hero = auto && B.units.find(v => v.id === G.me && v.hp > 0), wk = u.hp < u.mhp * (auto ? .36 : .32), GO = Gim.goals(u), duty = auto && ['free', 'atk', 'goal'].includes(key) ? (Aim.plan(), Aim.job[u.uid]) : null, esc = auto && B.S.win.t === 'escort' && u.id === B.S.win.id, reachGoal = auto && B.S.win.t === 'reach' && isMe;
   const M = auto ? { ...CMD[key] } : { w: 1, h: 1, r: u.boss || u.mon ? 2 * IQ : u.role === 'snipe' ? 20 * IQ : 5 * IQ }, weak = Heal.need(u, key, wk, IQ); if (weak) { M.r = Math.max(M.r, 40); M.w *= .72; } if (isMe) M.r = Math.max(M.r * 1.7, 14); else if (!u.side && B.S.lose && [].concat(B.S.lose).includes(u.id)) M.r = Math.max(M.r * 1.6, 18); /* 쓰러지면 지는 이는 조심한다 */
   /* 싸움이 길어지거나 적이 몇 남지 않으면 아군은 몸을 사리지 않고 끝을 본다 */ const holdW = ['survive', 'base', 'protect'].includes(B.S.win.t), bold = auto && !weak && !holdW ? clamp((B.turn - 12) / 14, 0, 1) * .5 + (E.length <= 3 && mates(u).length >= E.length + 2 ? .4 : 0) : 0; if (bold) M.r *= 1 - bold;
@@ -125,6 +139,11 @@ async function aiUnit(u) {
   if (key === 'esc' && hero && !isMe) keepIn(n => dist(n, hero), 2); if (key === 'def' && !weak) keepIn(hd, 2); if (key === 'hold') keepIn(hd, 0); if (key === 'sup') { const P_ = mates(u).filter(m => m !== u && !m.decoy); if (P_.length) keepIn(n => Math.min(...P_.map(m => dist(n, m))), 2); }
   /* 위험도: 이 칸에 서면 다음 차례에 얼마나 맞을까 */ const T_ = M.r > .5 ? E.map(e => { const q = split(u, dmg(e, u, {}, { d0: -1 }), 0, arcOf(e, u, {}, 'b')); return { e, r: mvOf(e) + maxR(e), p: q.g / u.mhp + q.k / u.nm * .3 }; }) : [], dz = {}, danger = n => { if (!T_.length) return 0; const k = n.x + ',' + n.y; if (dz[k] !== undefined) return dz[k]; let p = 0; for (const t of T_) if (dist(t.e, n) <= t.r) p += t.p; return dz[k] = M.r * (Math.min(2, p) + (p > u.hp / u.mhp ? .9 : 0)) + ((isMe || auto && u.guest && !u.ally) && p > u.hp / u.mhp * (bold > .6 ? 1.3 : .8) ? 46 * (1 - bold * .7) : 0); /* 주인공은 쓰러질 자리에 서지 않는다 */ };
   /* 쓰러지면 지는 이는 적의 손이 닿지 않는 칸에서만 움직인다. 그런 칸이 없으면 원래대로 고른다 */ const ward = auto && !isMe && !esc && (B.S.win.t === 'protect' && B.S.win.id === u.id || [].concat(B.S.lose || []).includes(u.id)); if (ward && T_.length) { const t2 = tiles.filter(n => !T_.some(t => dist(t.e, n) <= t.r)); if (t2.length) tiles = t2; }
+  /* 보물을 맡은 부대: 보물에 가까워지는 칸만 남긴다. 혼자 가면 쓰러질 자리는 두 턴까지 기다려 보고, 크게 다쳤으면 바로 닿는 것만 줍는다 */
+  let loot = u.moved || taunted(u, E) || esc || ward ? null : Loot.of(u), lootOn = 0, loot0 = 0; if (loot) {
+    const lm = n => loot.m[n.x + ',' + n.y] ?? 999, l0 = loot0 = lm(u), hit = tiles.filter(n => n.x === loot.o.x && n.y === loot.o.y); if (hit.length) { tiles = hit; lootOn = 1; } else if (weak) loot = null;
+    else { const die = n => T_.reduce((p, t) => dist(t.e, n) <= t.r ? p + t.p : p, 0) > u.hp / u.mhp * .9, safe = tiles.filter(n => !die(n)), near_ = L => Math.min(999, ...L.map(lm)); let L = safe; if (near_(L) >= l0) { if (near_(tiles) < l0 && (u.lootW || 0) < 2) { u.lootW = (u.lootW || 0) + 1; loot.wait = 1; } else L = tiles; } const b = near_(L); if (b < l0) { u.lootW = 0; loot.wait = 0; tiles = L.filter(n => lm(n) <= b + 1 && lm(n) < l0); lootOn = 1; } else if (L.length) tiles = L; }
+  }
   /* 목적지가 있는 이는 싸우면서도 길을 줄인다. 남은 턴이 빠듯할수록 서두른다 */ const gp = esc ? GO.find(q => q.k === 'goal') || (B.S.win.x !== undefined ? B.S.win : null)   : reachGoal ? B.S.win : duty || null, gm = gp && distMap(gp.x, gp.y, KIND[u.k].mt), g0 = gm ? gm[u.x + ',' + u.y] ?? 60 : 0, gw = gm ? B.S.limit && (B.S.limit - B.turn) * mvOf(u) < g0 * (esc ? 1.3 : duty ? 1.5 : 3) + mvOf(u) ? 11 : esc ? 3 : 2.5 : 0, prog = n => gm ? (g0 - (gm[n.x + ',' + n.y] ?? 60)) * gw * (gw < 9 && danger(n) > 12 ? .3 : 1) : 0;
   /* 호위받는 이는 급하지 않으면 적의 손이 닿지 않는 칸으로만 걷고, 길이 막혔으면 구하러 올 때까지 기다린다 */ const wary = esc && gw < 9; if (wary && T_.length) { const t2 = tiles.filter(n => !T_.some(t => dist(t.e, n) <= t.r)); if (t2.length) tiles = t2; }
   const hurtPal = auto && M.near ? mates(u).filter(m => m !== u).sort((a, b) => a.hp / a.mhp - b.hp / b.mhp)[0] : null;
@@ -134,6 +153,7 @@ async function aiUnit(u) {
   /* 예고된 큰 기술(적장의 붉은 칸, 표적, 붙거나 떨어져야 하는 기술)과 전장의 붉은 칸: 피할 데가 있으면 피한다. 이번에 때려 끊을 수 있으면(brk) 겁내지 않는다 */ const frail = u.hp < u.mhp * .45, hzp = n => { const h = hz(n); return h ? 18 + h * 48 + (frail ? 50 : 0) : 0; }, haven = u.side || tiles.some(n => !hz(n));
   const CV = u.side ? {} : Cull.plan(u, E), cw = { atk: 1.35, sup: .4, def: .6, hold: .6, goal: .7 }[key] || 1; for (const k in CV) CV[k] *= cw; if (auto) Aim.value(E, CV); if (M.goal) for (const e of E) if (Goal.is(e)) CV[e.uid] = 26; const caster = !u.side && B.pat ? Pat.caster() : null; let best = null; const consider = (sc, o) => { const z = o.brk ? 0 : hzp(o.n); sc -= z; if (!best || sc > best.sc) best = { sc, z, ...o }; }, taunt = u.buffs.taunt && E.find(e => e.uid === u.tauntBy), at = (n, f) => { const x = u.x, y = u.y; u.x = n.x; u.y = n.y; const r = f(); u.x = x; u.y = y; return r; }, sks = u.buffs.seal ? [] : u.sk.filter(s => SK[s] && u.mp >= mpOf(u, SK[s]));
   if (!u.moved) for (const o of GO) for (const n of tiles) if (o.k === 'base' || o.k === 'goal' ? dist(n, o) <= 1 : n.x === o.x && n.y === o.y) consider((auto ? (M.goal ? 90 : 62) : 42) + pos(n) * .4, { n, go: 1 }); if (M.goal && B.evs) for (const e of B.evs) if (!e.done && !e.hid) for (const n of tiles) if (n.x === e.x && n.y === e.y) consider(58 + pos(n) * .3, { n, go: 1 });
+  if (lootOn) for (const n of tiles) consider(34 + pos(n) * .3 + (loot0 - (loot.m[n.x + ',' + n.y] ?? 999)) * 2, { n, go: 1 });
   /* 맡은 목표가 있으면 싸울 거리가 시원찮을 때 길을 줄인다 */ if (duty && !u.moved) for (const n of tiles) if (gm && (gm[n.x + ',' + n.y] ?? 60) < g0) consider(4 + pos(n), { n, go: 1 }); /* 차지한 곳을 적이 노리면 비우지 않는다 */ if (auto && B.S.win.t === 'seize' && (B.obj || []).some(o => o.own && o.x === u.x && o.y === u.y && E.some(e => dist(e, o) <= 4))) { const t2 = tiles.filter(n => n.x === u.x && n.y === u.y); if (t2.length && !hz(u)) tiles = t2; }
   if (!esc) for (const e of E) {
     if (taunt && e !== taunt) continue; for (const s of ['', ...sks.filter(q => SK[q].tp === 'atk')]) { const sk = s ? SK[s] : {}, r = s ? skRng(u, sk) : undefined, q = split(e, dmg(u, e, sk, { d0: -1, ran: u.k === 'cav' && !u.moved ? clamp(dist(u, e) - 1, 0, mvOf(u)) : 0 }) * (sk.hits || 1) * hitP(u, e, sk) / 100, 0, arcOf(u, e, sk, 'b')), kill = q.g >= e.hp * .97 && !e.buffs.undying;
@@ -168,10 +188,11 @@ async function aiUnit(u) {
   if (post) { if (u.x !== post[0] || u.y !== post[1]) { const b = [...tiles].sort((a, c) => Math.abs(a.x - post[0]) + Math.abs(a.y - post[1]) - Math.abs(c.x - post[0]) - Math.abs(c.y - post[1]))[0]; if (b && (b.x !== u.x || b.y !== u.y)) await walk(u, pathTo(R, b.x, b.y)); } return done(0); }
   if (!auto && u.ai !== 'a' && u.ai !== 'g') return done(0); if (key === 'hold' || key === 'def' && near <= 7) { if (await evade()) return done(0); if (hd(u) && !u.moved) { const b = Object.values(R).filter(n => !n.block && !hz(n)).sort((a, c) => hd(a) - hd(c))[0]; if (b && hd(b) < hd(u) && (key === 'hold' || hd(u) > 2)) { await walk(u, pathTo(R, b.x, b.y)); u.trapped = u.halted = 0; return done(0); } } return done(1); }
   /* 쓰러지면 지는 이는 맡겨 두어도 앞장서지 않고 뒤에서 기다린다. 목적지가 있는 사람은 간다 */ if (ward) return done(await evade() ? 0 : 1);
+  if (loot && loot.wait) return done(await evade() ? 0 : 1);
   /* 갈 곳: 위임 방식에 따라 목표가 다르다 */
   const foeTo = u.side && !taunt ? FoeAim(u, E) : null; if (foeTo === 'stay') return done(0); const nearest = u.side ? foeTo || [...E].sort((a, b) => dist(u, a) - dist(u, b))[0] : Cull.goal(u, E, CV), gz = GO.length && (auto ? esc || M.goal || !isMe && ['free', 'atk'].includes(key) || isMe && u.hp > u.mhp * .6 : u.uid % 3) ? [...GO].sort((a, b) => dist(u, a) - dist(u, b))[auto && GO.length > 1 ? u.uid % Math.min(2, GO.length) : 0] : null;
-  /* 전장의 목표에 맞춘 갈 곳 */ const aim_ = auto && ['free', 'atk', 'goal'].includes(key) ? Aim.goal(u, E) : null; if (aim_ === 'stay' && !taunt && !(M.goal && Goal.next(u, E))) return done(await evade() ? 0 : 1);
-  let g = taunt || (key === 'esc' && !isMe ? hero : null) || (key === 'def' ? (near > 7 && hero && !isMe ? hero : null) : null) || (key === 'sup' ? (hurtPal && hurtPal.hp < hurtPal.mhp * .7 ? hurtPal : hero && !isMe ? hero : hurtPal) : null) || (M.goal && !gz ? Goal.next(u, E) : null) || (reachGoal ? null : aim_) || gz || (reachGoal ? { x: B.S.win.x, y: B.S.win.y } : null) || (key === 'def' ? null : nearest); if (!g) return done(await evade() ? 0 : 1); /* 방어 부대가 전선을 따라 옮기면 기준 자리도 따라간다 */ const settle = () => { if (key === 'def') u.home = [u.x, u.y]; };
+  /* 전장의 목표에 맞춘 갈 곳 */ const aim_ = auto && ['free', 'atk', 'goal'].includes(key) ? Aim.goal(u, E) : null; if (aim_ === 'stay' && !taunt && !loot && !(M.goal && Goal.next(u, E))) return done(await evade() ? 0 : 1);
+  let g = taunt || (loot ? loot.o : null) || (key === 'esc' && !isMe ? hero : null) || (key === 'def' ? (near > 7 && hero && !isMe ? hero : null) : null) || (key === 'sup' ? (hurtPal && hurtPal.hp < hurtPal.mhp * .7 ? hurtPal : hero && !isMe ? hero : hurtPal) : null) || (M.goal && !gz ? Goal.next(u, E) : null) || (reachGoal ? null : aim_) || gz || (reachGoal ? { x: B.S.win.x, y: B.S.win.y } : null) || (key === 'def' ? null : nearest); if (!g) return done(await evade() ? 0 : 1); /* 방어 부대가 전선을 따라 옮기면 기준 자리도 따라간다 */ const settle = () => { if (key === 'def') u.home = [u.x, u.y]; };
   const dm = distMap(g.x, g.y, KIND[u.k].mt), pals = mates(u).filter(m => m !== u); let to = null, bs = 1e9; for (const n of wary ? tiles : Object.values(R)) { if (n.block) continue; const d = dm[n.x + ',' + n.y]; if (d === undefined) continue; const alone = auto && near < 12 && !pals.some(m => dist(m, n) <= 4) ? 2.5 : 0, s = d + danger(n) * (isMe ? .2 : auto ? .12 : .05) - ter(n.x, n.y).d * .02 + alone + (u.role === 'snipe' && !auto && !u.boss && d < 3 ? 2 : 0) + (['sup', 'esc'].includes(key) && d < 1 ? 3 : 0) + hz(n) * 12 + (M.keep && E.some(e => dist(e, n) <= 1) ? 4 : 0); if (s < bs) { bs = s; to = n; } }
   if (to && (to.x !== u.x || to.y !== u.y)) { focus(to); await walk(u, pathTo(R, to.x, to.y)); u.trapped = u.halted = 0; settle(); return done(0); } return done(1);
 }
