@@ -6,7 +6,7 @@ const HGR = [['S', '#ff9a5a', 6.5], ['A', '#ffd24a', 3.2], ['B', '#8ad0ff', 1.6]
 const Hire = (() => {
   const Z = {}; let RANK = null; const mainOf = C => isMage(CL[C.cl].k) ? 3 : 1;
   /* 소질 점수: 주로 쓰는 공격 능력을 두 배로 치고 성장률을 곱한다 */ Z.score = id => { const C = CH[id], s = C.s, m = mainOf(C); return (s[0] * .34 + s[m] * 2 + s[2] * 1.2 + s[4] * .8 + s[5] * .5 + s[4 - m] * .3) * (.4 + C.gr * .6); };
-  const rank = () => RANK || (RANK = Object.fromEntries([...COMMON].sort((a, b) => Z.score(b) - Z.score(a)).map((id, i, L) => [id, i / L.length]))); Z.gr = id => { const q = rank()[id] ?? .5; return q < .07 ? 0 : q < .24 ? 1 : q < .52 ? 2 : q < .8 ? 3 : 4; };
+  const rank = () => RANK || (RANK = (L => { const o = Object.fromEntries(L.map((id, i) => [id, i / L.length])); /* 새 사람은 예전 등급표 사이에 끼워 본다 */ for (const id of COMMON) if (o[id] === undefined) o[id] = L.filter(q => Z.score(q) > Z.score(id)).length / L.length; return o; })([...COMMON0].sort((a, b) => Z.score(b) - Z.score(a)))); Z.gr = id => { const q = rank()[id] ?? .5; return q < .07 ? 0 : q < .24 ? 1 : q < .52 ? 2 : q < .8 ? 3 : 4; };
   Z.lv = () => Math.max(1, Math.min(G.chars[G.me].lv - 1, chapLv())); Z.n = () => G.hires || 0; Z.up = () => Math.pow(1.38, Z.n());
   Z.cost = id => { const f = rank()[id] ?? .5, base = 90 + Z.lv() * 42; return Math.max(50, Math.round(price(base * HGR[Z.gr(id)][2] * (1.12 - f * .24) * Z.up()) / 10) * 10); };
   const memo = {}; Z.pre = id => { const k = id + Z.lv(); return memo[k] || (memo[k] = (() => { const c = newChar(id, Z.lv()); const e = c.pt; c.pt = e; autoAlloc(c); return { c, pw: power(c), s: calc(c) }; })()); };

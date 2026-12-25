@@ -15,6 +15,7 @@ const Mini = (() => {
   /* ───── 미니맵 아래의 승리 조건 요약: 무엇을 하면 이기고, 얼마나 했고, 무엇을 하면 지는지 ───── */
   Z.goal = () => {
     const S = B.S, w = S.win, al = B.units.filter(u => u.hp > 0), foe = al.filter(u => u.side && Gim.seen(u)).length, nm = id => (B.units.find(u => u.id === id) || CH[id] || {}).name || (CH[id] || {}).n || '', own = (B.obj || []).filter(o => o.own).length, all = (B.obj || []).length, at = id => al.find(u => u.id === id), R = [];
+    if (B.tower) return Endless.mini(foe, nm(S.lead || G.me));
     const win = { all: '적 전멸', boss: `${nm(w.id)} 격파`, survive: `${w.n}턴 버티기`, kills: `적 ${w.k}부대 격파`, seize: '깃발 모두 점령', collect: `${w.it || '물건'} 모두 회수`, gates: '균열문 모두 닫기', protect: `${nm(w.id)} 지키기`, base: '거점 지키기', escort: `${nm(w.id)} 호위` }[w.t] || meT(w.d);
     const bar = (n, v, m) => R.push(`<p><small>${n}</small><i><u style="width:${clamp(v / Math.max(1, m) * 100, 0, 100)}%"></u></i><b>${v}/${m}</b></p>`);
     if (w.t === 'all') R.push(`<p><small>남은 적</small><b>${foe}부대</b></p>`); else if (w.t === 'boss') { const b = at(w.id); if (b && Gim.seen(b)) R.push(`<p><small>적장 체력</small><b>${Math.max(1, Math.round(b.hp / b.mhp * 100))}%</b></p>`); } else if (w.t === 'bosses') { const L = w.ids || []; if (L.length) bar('격파', L.filter(i => !at(i)).length, L.length); } else if (w.t === 'kills') bar('격파', Math.min(w.k, B.kc || 0), w.k); else if (['seize', 'collect', 'gates'].includes(w.t)) bar({ seize: '점령', collect: '회수', gates: '봉인' }[w.t], own, all); else if (w.t === 'base' && B.obj[0]) bar('내구', Math.max(0, B.obj[0].hp), B.obj[0].m);

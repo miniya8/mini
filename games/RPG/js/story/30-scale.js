@@ -28,7 +28,7 @@ const ENMORE = 1.12;
    LATEN 장마다 [적 부대, 땅의 배율, 출전 한도]를 작은 싸움, 보통, 큰 싸움 순서로. 같은 장에서도 작은 기습전과 큰 결전이 섞이도록 전장마다 LATESZ 나 id 로 정한다
    WAVE 큰 싸움과 10장 뒤에 더해지는 증원 [부대 수, 횟수]. 늘어난 만큼(S.cw) 한 부대의 힘은 32-tune.js 맨 아래에서 낮추고, 경험치와 금은 growth.js·battle.js 에서 나눈다 */
 const LATEN = { 6: [[20, .96, 9], [25, 1.02, 10], [30, 1.1, 11]], 7: [[23, 1, 11], [28, 1.06, 12], [32, 1.12, 13]], 8: [[26, 1.05, 12], [31, 1.1, 13], [35, 1.15, 14]], 9: [[26, 1, 12], [32, 1.1, 13], [38, 1.18, 14]], 10: [[30, 1.1, 13], [36, 1.2, 14], [40, 1.25, 15]], 11: [[32, 1.12, 14], [40, 1.25, 15], [44, 1.3, 16]], 12: [[36, 1.2, 15], [44, 1.32, 16], [46, 1.35, 16]] };
-const LATESZ = {}; for (const k of 'b_union b_redcliff b_guando b_nanman k_gwansan k_ansi k_salsu k_stone k_tan k_first k_six j_chil j_lamp j_turtle j_stone nw_radio x3 x5 l_march l_yeopo l_ragnas shu3 wei3 wu3 free3 nw_gate k3 dk0 z1 z3'.split(' ')) LATESZ[k] = 2; for (const k of 'b_zoo b_race b_soje b_mannyeon b_under r_semini r_honggu r_hadori r_changgwoni a_city a_sik wu2 mh_honggu cr_honggu x2b l_subway l_lilien l_bakery rv_semini rv_honggu rv_hadori rv_changgwoni k1 z2 dk'.split(' ')) LATESZ[k] = 0;
+const LATESZ = {}; for (const k of 'b_union b_redcliff b_guando b_nanman k_gwansan k_ansi k_salsu k_stone k_tan k_first k_six j_chil j_lamp j_turtle j_stone n_mother nw_radio x3 x5 l_march l_yeopo l_ragnas shu3 wei3 wu3 free3 nw_gate k3 dk0 z1 z3'.split(' ')) LATESZ[k] = 2; for (const k of 'n_maehwa b_zoo b_race b_soje b_mannyeon b_under r_semini r_honggu r_hadori r_changgwoni a_city a_sik wu2 mh_honggu cr_honggu x2b l_subway l_lilien l_bakery rv_semini rv_honggu rv_hadori rv_changgwoni k1 z2 dk'.split(' ')) LATESZ[k] = 0;
 const LateF = {
   of(S) { if (S.quest || S.trial || !LATEN[S.n]) return null; const k = LATESZ[S.id] ?? 1, [en, f, max] = LATEN[S.n][k]; return { k, en: S.id === 'z2' ? 20 : ['protect', 'escort'].includes(S.win.t) ? Math.round(en * .9) : en, f, max }; },
   waves(S, b) {
@@ -51,6 +51,6 @@ const STORYGEAR = { m1: 's1', m2a: 's2', m2b: 's2', al1: 's3', m4: 's3', h1: 's1
 for (const k in STORYGEAR) if (STG[k]) (STG[k].gear = STG[k].gear || []).push(['id', STORYGEAR[k]]);
 for (const S of ST_) if (!S.quest && !S.gear) S.gear = [[S.lv >= 28 || ACT3.includes(S.id) ? 'hunt' : S.lv && S.lv < 8 ? 'chest' : 'boss', S.lv >= 28 ? 3 : ACT3.includes(S.id) ? 2 : S.lv && S.lv < 5 ? 0 : 1]];
 /* 스테이지의 보상 장비를 실제 물건으로 */
-const stageGear = S => (S.gear || []).map(([k, v]) => k === 'id' ? (G.inv.some(i => i.id === v) ? rollGear(S.lv, 'boss', { q: 2 }) : { id: v, lv: 0 }) : rollGear(S.lv, k, { q: v }));
+const stageGear = S => (S.gear || []).map(([k, v, s]) => k === 'id' ? (G.inv.some(i => i.id === v) ? rollGear(S.lv, 'boss', { q: 2 }) : { id: v, lv: 0 }) : rollGear(S.lv, k, { q: v, ...(s ? { s } : {}) }));
 /* 무한전장도 넓힌다 */
 { const t0 = towerStage; towerStage = f => { const S = t0(f), al = S.al.length; growStage(S, 1.9, 0); S.max = Math.min(S.max, al); return S; }; }

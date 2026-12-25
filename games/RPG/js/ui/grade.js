@@ -4,7 +4,7 @@
 'use strict';
 const Grade = (() => {
   const Z = {}, SS = ['SS', '#ff7ad8'], ME = ['★', '#ffe27a'], TOP = 345, memo = {}; let CUT = null;
-  /* 고용 무장의 등급 경계 점수 */ const cut = () => CUT || (CUT = (L => [.07, .24, .52, .8].map(f => L[Math.min(L.length - 1, Math.ceil(f * L.length) - 1)]))(COMMON.map(Hire.score).sort((a, b) => b - a)));
+  /* 고용 무장의 등급 경계 점수 */ const cut = () => CUT || (CUT = (L => [.07, .24, .52, .8].map(f => L[Math.min(L.length - 1, Math.ceil(f * L.length) - 1)]))(COMMON0.map(Hire.score).sort((a, b) => b - a)));
   Z.of = id => { if (!id || memo[id] !== undefined) return memo[id] || null; const C = CH[id]; let r = null; if (C && START[id]) r = ME; else if (C && C.s && !C.mon && !C.civ && id !== 'goblin') { const p = Hire.score(id), i = COMMON.includes(id) ? Hire.gr(id) : cut().findIndex(q => p >= q); r = p >= TOP ? SS : HGR[i < 0 ? 4 : i]; } return memo[id] = r; };
   Z.tag = id => { const g = Z.of(id); return g ? `<i class="gd1" style="--g:${g[1]}" title="${g[0] === '★' ? '주인공' : `소질 등급 ${g[0]}`}">${g[0]}</i>` : ''; };
   Z.rank = id => { const g = Z.of(id); return g ? ['★', 'SS', 'S', 'A', 'B', 'C', 'D'].indexOf(g[0]) : 9; };

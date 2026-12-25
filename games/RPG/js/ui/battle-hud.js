@@ -3,7 +3,7 @@
 const barH = (v, m, c = '', t = '') => `<div class="hp ${c}"><u style="width:${clamp(v / m * 100, 0, 100)}%"></u><span>${t}${Math.round(v)} / ${m}</span></div>`;
 /* 병사 칸: 한 칸이 병사 한 명 */
 const pips = (n, m, k = 0, foe) => `<div class="pips ${foe ? 'foe' : ''}" style="--c:${Math.min(m, 10)}">${Array.from({ length: m }, (_, i) => `<i class="${i < n - k ? 'on' : i < n ? 'lost' : ''}"></i>`).join('')}</div>`;
-const goalT = S => S.win.t === 'all' ? '적 전멸' : S.win.t === 'survive' ? `${S.win.n}턴 버티기` : S.win.t === 'kills' ? `${S.win.k}부대 격파` + (B ? ` (${B.kc || 0})` : '') : ['seize', 'collect', 'gates'].includes(S.win.t) && B && B.obj ? `${meT(S.win.d)} (${B.obj.filter(o => o.own).length}/${B.obj.length})` : S.win.t === 'boss' ? `적장 ${(S.en.find(e => e[0] === S.win.id) || [])[5] || CH[S.win.id].n} 격파` : meT(S.win.d);
+const goalT = S => S.tower ? '패배할 때까지 층 오르기' : S.win.t === 'all' ? '적 전멸' : S.win.t === 'survive' ? `${S.win.n}턴 버티기` : S.win.t === 'kills' ? `${S.win.k}부대 격파` + (B ? ` (${B.kc || 0})` : '') : ['seize', 'collect', 'gates'].includes(S.win.t) && B && B.obj ? `${meT(S.win.d)} (${B.obj.filter(o => o.own).length}/${B.obj.length})` : S.win.t === 'boss' ? `적장 ${(S.en.find(e => e[0] === S.win.id) || [])[5] || CH[S.win.id].n} 격파` : meT(S.win.d);
 const whoH = u => `<div class="who ${u.side ? 'e' : ''}">${pic(u.id || 'x', `data-u="${u.uid}"`)}<div><h3>${u.name}</h3><p class="cls"><span class="g">장수 Lv.${u.lv} ${CL[u.cl].n}</span><span class="t">병사 Lv.${u.tlv} ${trName(u)}</span></p>${barH(u.hp, u.mhp, '', '장수 ')}<div class="trow"><b>${u.n}</b><small>명</small>${pips(u.n, u.nm, 0, u.side)}</div>${barH(u.mp, u.mmp, 'mp', '책략 ')}</div></div>`;
 /* 부대 정보창: 체력·병사·책략 막대 셋 → 능력치 → 상성 → 상태. 자세한 것은 「상세」(js/ui/unit-view.js) */
 const xpBar = (n, v, lv, c) => `<div class="xpl"><small>${n} 경험치</small><i><u style="width:${v / xpNeed(lv) * 100}%;background:${c}"></u></i><small><b>${xpNeed(lv) - v}</b> 남음</small></div>`;
@@ -103,7 +103,7 @@ ACT.relay = () => { G.opt.relay = G.opt.relay === 0 ? 1 : 0; save(); UI.bmenu();
 /* 첫 턴에 아무도 움직이지 않았으면 배치 화면으로 돌아갈 수 있다 */ ACT.replace = async () => { UI.close(); if (!Place.can()) return UI.toast('첫 턴에 아무도 움직이지 않았을 때만 다시 배치할 수 있습니다'); const S = B.S; sel = null; B.mode = 'busy'; Keep.put({ k: 'place' }); await Place.run(S); if (!B || B.S !== S) return; B.mode = 'idle'; Keep.put(); UI.hud(); };
 ACT.actm = () => { G.opt.actm = ((G.opt.actm || 0) + 1) % 3; save(); UI.hud(); UI.bmenu(); };
 ACT.cmdall = () => { UI.close(); UI.cmdAll(); };
-ACT.quitb = async () => { UI.close(); if (await UI.ask('<h2>후퇴할까요?</h2><p>이번 전투의 진행은 사라지지만 얻은 경험치는 남습니다.</p>', [['n', '계속 싸우기', 'b2'], ['y', '후퇴']]) !== 'y' || !B || B.over) return; B.over = 1; /* 움직이던 부대가 멈출 때까지 잠깐 기다린다 */ if (B.mode === 'busy') { UI.banner('후 퇴', '부대를 거두는 중', '#3a3a5a'); await sleep(1600); if (!B) return; } Keep.free(); G.susp = null; const id = B.tower; B = null; sel = null; UI.close(); save(); id ? UI.tower() : UI.camp(); };
+ACT.quitb = async () => { UI.close(); if (B && B.tower) return Endless.quit(); if (await UI.ask('<h2>후퇴할까요?</h2><p>이번 전투의 진행은 사라지지만 얻은 경험치는 남습니다.</p>', [['n', '계속 싸우기', 'b2'], ['y', '후퇴']]) !== 'y' || !B || B.over) return; B.over = 1; /* 움직이던 부대가 멈출 때까지 잠깐 기다린다 */ if (B.mode === 'busy') { UI.banner('후 퇴', '부대를 거두는 중', '#3a3a5a'); await sleep(1600); if (!B) return; } Keep.free(); G.susp = null; const id = B.tower; B = null; sel = null; UI.close(); save(); id ? UI.tower() : UI.camp(); };
 
 /* ---- 승패 ---- */
 UI.victory = async () => {

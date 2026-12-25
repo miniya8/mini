@@ -27,7 +27,7 @@ const GHINT = { isunsin: '달 밝은 밤이면 맑은 술 한 잔을 찾는다',
 /* 받침에 따라 이/가를 고른다 */
 const jiga = s => s + ((s.charCodeAt(s.length - 1) - 44032) % 28 ? '이' : '가');
 const guestNow = () => {
-  const n = G.stat.battle; if (mainWins() < 3 && G.round < 2) return null; let g = G.gst; if (g && !G.chars[g.id] && n - g.at < 5) return g; const L = GUESTS.filter(i => !G.chars[i] && !(G.away && G.away[i])); if (!L.length) return null; if (g && !G.chars[g.id] && n - g.at < 7) return null; const F = G.fav || {}; L.sort((a, b) => (F[b] || 0) - (F[a] || 0)); const id = F[L[0]] && Math.random() < .6 ? L[0] : pick(L); G.gst = { id, at: n }; save(); return G.gst;
+  const n = G.stat.battle; if (mainWins() < 3 && G.round < 2) return null; let g = G.gst; if (g && !G.chars[g.id] && n - g.at < 5) return g; const L = [...GUESTS, /* 이야기에서 만난 뒤에야 들르는 사람 */ ...Object.keys(STORY5).filter(i => G.cleared.includes(STORY5[i]))].filter(i => !G.chars[i] && !(G.away && G.away[i])); if (!L.length) return null; if (g && !G.chars[g.id] && n - g.at < 7) return null; const F = G.fav || {}; L.sort((a, b) => (F[b] || 0) - (F[a] || 0)); const id = F[L[0]] && Math.random() < .6 ? L[0] : pick(L); G.gst = { id, at: n }; save(); return G.gst;
 };
 const favOf = id => (G.fav || {})[id] || 0, favUp = (id, v) => { G.fav = G.fav || {}; G.fav[id] = clamp(Math.round((favOf(id) + v) * 100) / 100, 0, favN(id)); };
 /* 마음을 여는 데 필요한 호감과 예물: 소질 등급이 높을수록 많다. [필요한 호감, 예물 배율]. 이야기는 좋은 대답 TALKF[0], 어긋난 대답 TALKF[1] */
@@ -127,18 +127,22 @@ const recT = g => { const b = bestFor(g); return b ? `<small class="rec">▲ ${C
 /* 장비를 고르는 차례: 주인공 → 소질 등급 → 전투력 → 최근에 출전한 장수 → 레벨. 전투력은 장비를 벗은 맨몸으로 재서(갈아입을 때마다 차례가 바뀌지 않게) 5% 안쪽이면 같은 것으로 본다 */
 const BARE = { w: 0, h: 0, a: 0, r: 0, r2: 0 }, barePow = c => { const s = calc(c, { eq: BARE }); return s.hp * .4 / HPX + s.atk * 2 + s.def * 1.6 + s.int * 1.6 + s.agi + s.nm * s.th * .4 / HPX * s.ta; };
 const gearOrder = () => { const L = (G.last || []), Q = {}; for (const i of G.order) if (G.chars[i]) Q[i] = [i === G.me ? 0 : 1, Grade.rank(i), -Math.round(Math.log(Math.max(1, barePow(G.chars[i]))) / Math.log(1.05)), L.includes(i) ? 0 : 1, -G.chars[i].lv]; return Object.keys(Q).sort((a, b) => { for (let k = 0; k < 5; k++) if (Q[a][k] !== Q[b][k]) return Q[a][k] - Q[b][k]; return G.order.indexOf(a) - G.order.indexOf(b); }); };
-/* 가진 장비를 모두 꺼내 놓고 다시 나눈다: gearOrder 의 차례로 가장 좋은 것을 고른다. 거의 같으면 차던 것을 그대로 둔다
-   돌려주는 값: [장수, 칸, 앞의 장비, 새 장비] 의 목록. dry 면 바꾸지 않고 세어만 본다 */
+/* 가진 장비를 모두 꺼내 놓고 다시 나눈다: gearOrder 의 차례대로, 남은 것 가운데 가장 좋은 것을 하나씩 고른다
+   지금 누가 무엇을 차고 있는지는 보지 않는다(점수가 똑같을 때만 차던 것을 둔다). 그래서 한 번 나눈 뒤 다시 눌러도 같은 결과가 나온다
+   돌려주는 값: [장수, 칸, 앞의 장비, 새 장비] 의 목록 */
 const gearPlan = () => {
-  const O = gearOrder(), mine = {}; let used, out;
-  /* 남에게 내주고 빈손이 되는 이가 있으면 그 물건은 본래 주인 몫으로 묶고 다시 나눈다 */ for (let turn = 0; turn < 40; turn++) { used = new Set(); out = [];
-  for (const id of O) { const c = G.chars[id], k = CL[c.cl].k; for (const [q, , s] of SLOTS) { const cur = c.eq[q] ? inv(c.eq[q]) : null, sc = i => gscore(i, k) + (cur && i.u === cur.u ? .5 : 0), b = G.inv.filter(i => IT[i.id].s === s && !used.has(i.u) && (!mine[i.u] || mine[i.u] === id) && canWear(c, i)).sort((x, y) => sc(y) - sc(x))[0]; if (b) used.add(b.u); out.push([id, q, cur, b || null]); } }
-    const bare = out.filter(o => o[2] && !o[3] && !mine[o[2].u]); if (!bare.length) break; for (const o of bare) mine[o[2].u] = o[0]; }
-  /* 장신구 두 칸의 자리만 바뀐 것은 바뀐 것으로 치지 않는다 */ for (const id of O) { const [x, y] = ['r', 'r2'].map(q => out.find(o => o[0] === id && o[1] === q)); if (x && y && (x[2] && x[2] === y[3] || y[2] && y[2] === x[3])) [x[3], y[3]] = [y[3], x[3]]; }
+  const O = gearOrder(), used = new Set(), out = [];
+  for (const id of O) {
+    const c = G.chars[id], k = CL[c.cl].k, worn = new Set(Object.values(c.eq).filter(Boolean)), mine = {}; for (const i of G.inv) if (!used.has(i.u) && canWear(c, i)) (mine[IT[i.id].s] = mine[IT[i.id].s] || []).push([i, gscore(i, k), worn.has(i.u) ? 0 : 1]);
+    for (const s in mine) mine[s].sort((a, b) => Math.abs(b[1] - a[1]) > 1e-6 ? b[1] - a[1] : a[2] - b[2] || a[0].u - b[0].u);
+    const row = SLOTS.map(([q, , s]) => { const b = (mine[s] || []).shift(); if (b) used.add(b[0].u); return [id, q, c.eq[q] ? inv(c.eq[q]) || null : null, b ? b[0] : null]; });
+    /* 장신구 두 칸의 자리만 바뀐 것은 바뀐 것으로 치지 않는다 */ const x = row.find(o => o[1] === 'r'), y = row.find(o => o[1] === 'r2'), is = (a, b) => a && b && a.u === b.u; if (is(x[2], y[3]) || is(y[2], x[3])) [x[3], y[3]] = [y[3], x[3]]; out.push(...row);
+  }
   return out;
 };
 const gearDiff = P => P.filter(([, , a, b]) => (a && a.u) !== (b && b.u));
-ACT.eqbest = async () => { const P = gearPlan(), D = gearDiff(P); if (!D.length) return UI.toast('이미 가장 좋은 장비를 나눠 차고 있습니다'); const pw0 = G.order.reduce((s, i) => s + power(G.chars[i]), 0); for (const [id, q, , b] of P) G.chars[id].eq[q] = b ? b.u : 0; const pw1 = G.order.reduce((s, i) => s + power(G.chars[i]), 0), nm = i => i ? `<span style="color:${gcol(i)}">${iname(i)}</span>` : '없음', who = [...new Set(D.map(d => d[0]))]; Snd.sfx('metal'); save(); await UI.ask(`<h2>장비를 새로 나눴습니다</h2><p>${who.length}명 · ${D.length}곳을 바꿨습니다. 부대 전투력 합계 <b class="${pw1 >= pw0 ? 'up' : 'dn'}">${pw1 >= pw0 ? '+' : ''}${(pw1 - pw0).toLocaleString()}</b></p><div class="eqd">${who.map(id => `<div>${pic(id)}<p><b>${CH[id].n}</b>${D.filter(d => d[0] === id).map(([, , a, b]) => `<small>${nm(a)} → ${nm(b)}</small>`).join('')}</p></div>`).join('')}</div>`, [['y', '확인']]); UI.shop(shopT); };
+/* 나눈 대로 갈아입힌다. 바꾼 곳의 수를 돌려준다. 장수 화면과 본진의 「모두」 단추도 이것을 쓴다 */ const gearAll = () => { const P = gearPlan(), n = gearDiff(P).length; for (const [id, q, , b] of P) G.chars[id].eq[q] = b ? b.u : 0; return n; };
+ACT.eqbest = async () => { const P = gearPlan(), D = gearDiff(P); if (!D.length) return UI.toast('이미 가장 좋은 장비를 나눠 차고 있습니다'); const pw0 = G.order.reduce((s, i) => s + power(G.chars[i]), 0); gearAll(); const pw1 = G.order.reduce((s, i) => s + power(G.chars[i]), 0), nm = i => i ? `<span style="color:${gcol(i)}">${iname(i)}</span>` : '없음', who = [...new Set(D.map(d => d[0]))]; Snd.sfx('metal'); save(); await UI.ask(`<h2>장비를 새로 나눴습니다</h2><p>${who.length}명 · ${D.length}곳을 바꿨습니다. 부대 전투력 합계 <b class="${pw1 >= pw0 ? 'up' : 'dn'}">${pw1 >= pw0 ? '+' : ''}${(pw1 - pw0).toLocaleString()}</b></p><div class="eqd">${who.map(id => `<div>${pic(id)}<p><b>${CH[id].n}</b>${D.filter(d => d[0] === id).map(([, , a, b]) => `<small>${nm(a)} → ${nm(b)}</small>`).join('')}</p></div>`).join('')}</div>`, [['y', '확인']]); UI.shop(shopT); };
 /* 장비 창 맨 위: 가진 것부터 갖춰 입고 사야 같은 것을 또 사지 않는다 */
 const eqBar = () => { const n = gearDiff(gearPlan()).length; return `<div class="eqb ${n ? 'on' : ''}">${ic('armor-upgrade' in ICONS ? 'armor-upgrade' : 'breastplate')}<p>${n ? `<b>가진 장비로 더 좋게 바꿀 수 있는 곳이 ${n}곳 있습니다.</b> 주인공, 등급, 전투력, 최근 출전, 레벨 순서로 좋은 것을 나눠 찹니다.` : '<b>가진 장비를 가장 좋게 나눠 차고 있습니다.</b> 아래 ▲ 표시가 있는 물건만 지금보다 낫습니다.'}</p>${n ? '<button class="btn sm" data-a="eqbest">최적 장비 장착</button>' : ''}</div>`; };
 /* 한정 상품: 하루 두 번까지 재료, 수수께끼 상자, 떠돌이 상인의 귀한 물건 */

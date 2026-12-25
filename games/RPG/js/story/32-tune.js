@@ -29,3 +29,6 @@ for (const k of ["k_tan", "x2b"]) if (STG[k]) STG[k].tune = +(STG[k].tune * .84)
 /* v34: 6장부터 적이 늘어난 만큼 한 부대의 힘을 낮춘다. 출전 한도가 늘어난 몫은 뺀 값(S.cw)이고, 아래 F34 는 그 뒤에 다시 잰 전장별 값 */
 const F34 = { l_grido: .84, z0: .93, free3: .95, zb: .9, nw_radio: .94, x3: .86, r_hadori: .82, k4: .9, wei2: .88, shu3: .94, l_velga: .95, k_star: .95, z1: .95, z3: .95, dk: .95, l_roof: .95, l_plague: .95, l_bakery: .95 };
 for (const S of ST_) if (S.cw) S.tune = +((S.tune || 1) * Math.pow(S.cw, S.n >= 9 ? -.55 : -.5) * (F34[S.id] || 1)).toFixed(3);
+
+/* v35 새 이야기 네 곳: 비슷한 자리의 전장(j_lamp, j_stone)과 같은 부대로 견주어 조금 올렸다 */
+for (const [k, v] of Object.entries({ n_seodong: 1.06, n_maehwa: 1.1, n_ferry: 1.05, n_mother: 1.05 })) if (STG[k]) STG[k].tune = +((STG[k].tune || 1) * v).toFixed(3);

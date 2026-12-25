@@ -1,5 +1,11 @@
 # 대전 영웅전 v24
 
+## 무한전장, 의뢰 보수, 새 인물 (v35)
+- `js/game/endless.js` 무한전장: 패배할 때까지 이어지는 층(REST 쉬는 턴, AWAY 적이 나타나는 거리, OLD 이미 넘은 층의 보상), 쌓은 보상의 정산
+- `js/story/37-bounty.js` 의뢰 보수: 갈래(WAY), 물건(POOL), 등급별 장비(GQ, SURE)
+- `js/ui/town2.js` 의 gearPlan 최적 장비 나누기. 「모두」 단추 셋이 gearAll 하나를 쓴다
+- `js/data/people5.js` 새 인물 마흔 사람, `js/story/41-newfaces.js` 이야기 네 편, `js/ui/guests5.js` 귀빈의 물음
+
 ## 실행
 - 압축을 푼 뒤 `index.html`을 크롬 같은 브라우저로 엽니다. 설치할 것은 없습니다.
 - 글꼴은 인터넷에서 받아 옵니다. 연결이 없으면 기기의 기본 글꼴로 나옵니다.
