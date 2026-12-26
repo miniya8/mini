@@ -1,0 +1,13 @@
+/* 바탕: 색, 글꼴, 불러오기 화면 */
+:root { --ink: #140c18; --paper: #fff4dc; --gold: #ffce5a; --red: #d8362a; --blue: #4aa8ff; --t: "Black Han Sans", "Noto Sans KR", sans-serif; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--paper); font: 500 15px/1.5 "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; word-break: keep-all; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#veil { position: fixed; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; transition: opacity .5s; z-index: 30; } #veil.on { opacity: 1; transition: none; }
+#load { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: radial-gradient(circle at 50% 40%, #4a1c24, var(--ink) 70%); text-align: center; z-index: 40; padding: 20px; }
+#load h1 { font: 400 clamp(48px, 13vmin, 96px)/1 var(--t); color: var(--gold); } #load div { width: min(60vw, 320px); height: 6px; background: #0006; border-radius: 3px; overflow: hidden; } #load i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; } #load p { font-size: 14px; opacity: .85; }
+.fps { position: fixed; left: 50%; bottom: 4px; transform: translateX(-50%); font: 11px monospace; color: #bfe; text-shadow: 0 1px 2px #000; pointer-events: none; z-index: 50; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; } }

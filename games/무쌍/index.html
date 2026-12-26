@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>대전무쌍</title>
+<meta name="description" content="대전 영웅전의 장수들로 수백 명과 싸우는 3D 무쌍 액션. 협동과 대전을 지원합니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#140c18">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/portraits/semini.webp">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/menu.css">
+<script type="importmap">{"imports":{"three":"./lib/three.bundle.min.js"}}</script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="ctl"></div>
+<div id="hud" hidden></div>
+<div id="menu" hidden></div>
+<div id="veil"></div>
+<div id="load"><h1>대전무쌍</h1><div><i></i></div><p>불러오는 중</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
