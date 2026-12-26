@@ -892,7 +892,7 @@
                 <label class="block text-sm font-semibold text-gray-300 mb-1.5 flex items-center gap-1.5">
                   <i data-lucide="key" class="w-4 h-4 text-amber-400"></i> 호스트 관리자 비밀번호 (선택)
                 </label>
-                <input id="input-host-pin" type="text" placeholder="예: 1234 (초대받은 친구가 호스트 권한을 얻을 때 사용)" 
+                <input id="input-host-pin" type="text" placeholder="비워 두면 만든 사람만 호스트가 돼요" autocomplete="off" 
                        class="w-full px-4 py-2.5 bg-gray-800/90 border border-gray-700 rounded-xl focus:outline-none focus:border-pink-500 text-white placeholder-gray-500 text-sm transition">
               </div>
             </div>
@@ -1959,14 +1959,90 @@
       effectFunctions[nextIndex]();
     }
 
-    // --- SUPER ADMIN (PIN: 1826) & HOST PERMISSION HELPERS ---
-    var SUPER_ADMIN_KEY = 'GAME_NIGHT_SUPER_ADMIN_ACTIVE';
-    var SUPER_ADMIN_PIN = '1826';
+    // --- 슈퍼관리자(주인장 열쇠) & 호스트 권한 ---
+    // 비밀번호를 코드에 적지 않음. 슈퍼관리자는 메인 화면 방명록의 '주인장 열쇠'로 확인하고,
+    // 호스트 비밀번호는 원래 글자로 되돌리기 어려운 확인값(hostHash)만 저장하고 주고받음
+    var SUPER_ADMIN_KEY = 'GAME_NIGHT_OWNER_MODE';
+    var OWNER_STORE = 'semini_hub_owner'; // 메인 화면과 함께 쓰는 자리
+    var OWNER_PUB = { kty: 'EC', crv: 'P-256', x: 'ZI_VU4OyKxMCC6yQn5400w_iw6FodACZxlWXg9gCPsE', y: '4gugf9L82xzb5k6RrTWdzXnowPEaapNBav6VVCPv1ts' }; // 확인용 공개 열쇠 (이것만으로는 주인장이 될 수 없음)
     var isSuperAdmin = false;
+    var ownerVerified = false;
+    try { localStorage.removeItem('GAME_NIGHT_SUPER_ADMIN_ACTIVE'); } catch (e) {} // 예전 비밀번호로 켜 둔 권한은 해제
+
+    var subtle = window.crypto && window.crypto.subtle;
+
+    // 입력한 열쇠가 진짜 주인장 열쇠인지 서명으로 확인
+    async function verifyOwnerKey(d) {
+      try {
+        d = String(d || '').trim();
+        if (!subtle || !d) return false;
+        var alg = { name: 'ECDSA', namedCurve: 'P-256' }, sg = { name: 'ECDSA', hash: 'SHA-256' };
+        var msg = crypto.getRandomValues(new Uint8Array(32));
+        var priv = await subtle.importKey('jwk', Object.assign({ d: d }, OWNER_PUB), alg, false, ['sign']);
+        var pub = await subtle.importKey('jwk', OWNER_PUB, alg, false, ['verify']);
+        return await subtle.verify(sg, pub, await subtle.sign(sg, priv, msg), msg);
+      } catch (e) { return false; }
+    }
+
+    // 맞으면 슈퍼관리자를 켬
+    async function activateOwner(d) {
+      if (!await verifyOwnerKey(d)) return false;
+      ownerVerified = true;
+      try { localStorage.setItem(OWNER_STORE, String(d).trim()); localStorage.setItem(SUPER_ADMIN_KEY, 'true'); } catch (e) {}
+      isSuperAdmin = true;
+      return true;
+    }
+
+    // 다시 접속했을 때 저장된 열쇠를 확인해 권한을 되살림
+    async function restoreOwner() {
+      var d = '';
+      try { d = localStorage.getItem(OWNER_STORE) || ''; } catch (e) {}
+      if (!d || !await verifyOwnerKey(d)) return;
+      ownerVerified = true;
+      if (!checkIsSuperAdmin()) return;
+      updateSuperAdminLobbyBtn();
+      renderLobbyRooms();
+      if (activeRoomId) { isHost = checkIsHost(activeRoomId); updateRoleUI(); renderTabs(); renderAll(); }
+    }
+
+    var hostHashCache = {};
+    async function hashHostPin(roomId, pin) {
+      var key = roomId + '|' + pin;
+      if (hostHashCache[key]) return hostHashCache[key];
+      var enc = new TextEncoder();
+      var base = await subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
+      var bits = await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('semini-score|' + roomId), iterations: 200000 }, base, 256);
+      return hostHashCache[key] = Array.from(new Uint8Array(bits)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+    }
+
+    // 예전 형식(비밀번호가 그대로 든 모임)을 확인값으로 바꿈. 이미 아는 모임은 이 폰에 있던 확인값을 우선함
+    async function secureRooms(rooms) {
+      var changed = false;
+      for (var i = 0; i < (rooms || []).length; i++) {
+        var r = rooms[i];
+        if (!r || !r.id) continue;
+        var mine = (appData.rooms || []).find(function(x) { return x.id === r.id; });
+        if (mine && mine !== r && mine.hostHash) r.hostHash = mine.hostHash;
+        if (r.hostPin === undefined) continue;
+        if (!r.hostHash) {
+          if (!subtle) continue;
+          r.hostHash = await hashHostPin(r.id, String(r.hostPin));
+        }
+        delete r.hostPin;
+        changed = true;
+      }
+      return changed;
+    }
+
+    async function checkHostPin(room, pin) {
+      if (!pin) return false;
+      if (room.hostPin !== undefined) return pin === String(room.hostPin);
+      return Boolean(room.hostHash && subtle) && (await hashHostPin(room.id, pin)) === room.hostHash;
+    }
 
     function checkIsSuperAdmin() {
       try {
-        return localStorage.getItem(SUPER_ADMIN_KEY) === 'true';
+        return ownerVerified && localStorage.getItem(SUPER_ADMIN_KEY) === 'true';
       } catch (e) {
         return false;
       }
@@ -1986,7 +2062,7 @@
       }
     }
 
-    function promptSuperAdmin() {
+    async function promptSuperAdmin() {
       if (checkIsSuperAdmin()) {
         if (confirm('현재 [⚡ 슈퍼관리자] 모드가 활성화되어 있습니다.\n슈퍼관리자 권한을 해제하시겠습니까?')) {
           localStorage.removeItem(SUPER_ADMIN_KEY);
@@ -2002,11 +2078,16 @@
         }
         return;
       }
-      var pin = prompt('🛡️ 슈퍼관리자 비밀번호를 입력하세요:\n(슈퍼관리자는 모든 모임의 호스트 권한과 즉시 삭제 권한을 가집니다. 종료된 모임은 슈퍼관리자도 열람만 가능합니다)', '');
-      if (pin === null) return;
-      if (pin.trim() === SUPER_ADMIN_PIN) {
-        localStorage.setItem(SUPER_ADMIN_KEY, 'true');
-        isSuperAdmin = true;
+      if (!subtle) { alert('슈퍼관리자는 https 주소로 접속했을 때만 쓸 수 있습니다.'); return; }
+      var saved = '';
+      try { saved = localStorage.getItem(OWNER_STORE) || ''; } catch (e) {}
+      var ok = saved ? await activateOwner(saved) : false; // 메인 화면에서 주인장 모드를 켠 폰은 바로 통과
+      if (!ok) {
+        var pin = prompt('🛡️ 주인장 열쇠를 입력하세요:\n(메인 화면 방명록의 주인장 열쇠와 같습니다. 슈퍼관리자는 모든 모임의 호스트 권한과 즉시 삭제 권한을 가집니다. 종료된 모임은 슈퍼관리자도 열람만 가능합니다)', '');
+        if (pin === null) return;
+        ok = await activateOwner(pin);
+      }
+      if (ok) {
         isHost = true;
         updateSuperAdminLobbyBtn();
         renderLobbyRooms();
@@ -2017,7 +2098,7 @@
         }
         alert('⚡ 슈퍼관리자(SUPER ADMIN) 권한이 활성화되었습니다!\n- 모든 모임방 호스트 상위 권한 획득\n- 7일 대기 없이 모임 즉시 영구 삭제 가능\n- 종료된 모임은 기록 보존을 위해 열람만 가능');
       } else {
-        alert('슈퍼관리자 비밀번호가 일치하지 않습니다.');
+        alert('주인장 열쇠가 맞지 않습니다.');
       }
     }
 
@@ -2079,7 +2160,7 @@
       } catch (e) {}
     }
 
-    function initApp() {
+    async function initApp() {
       deletedRoomIds = getDeletedRoomsMap();
       for (var k = 0; k < STORAGE_KEYS.length; k++) {
         try {
@@ -2102,6 +2183,7 @@
       if (rawHash) {
         try {
           var dec = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(rawHash)))));
+          await secureRooms(Array.isArray(dec.rooms) ? dec.rooms : [dec]);
           mergeRemoteState(dec);
         } catch (e) {}
         try {
@@ -2110,6 +2192,7 @@
         } catch (e) {}
       }
 
+      try { await secureRooms(appData.rooms); } catch (e) {}
       saveLocalOnly();
       rebaselineAll();
       renderLobbyRooms();
@@ -2123,6 +2206,7 @@
 
       // 실시간 글로벌 동기화 네트워크 연결 (초대 링크 없이도 접속한 모든 친구들과 방 목록/점수 즉시 동기화)
       connectGlobalRealtimeSync(sharedRoomId);
+      restoreOwner();
 
       if (window.lucide) lucide.createIcons();
     }
@@ -2158,7 +2242,12 @@
             client.publish(GLOBAL_SYNC_REQ_TOPIC, JSON.stringify({ sender: myClientId, ts: Date.now() }));
           });
 
+          var inbox = Promise.resolve();
           client.on('message', function(topic, message) {
+            inbox = inbox.then(function() { return onSyncMessage(topic, message); });
+          });
+
+          async function onSyncMessage(topic, message) {
             try {
               var payload = JSON.parse(message.toString());
               if (topic === GLOBAL_SYNC_REQ_TOPIC) {
@@ -2168,6 +2257,7 @@
                 return;
               }
               if (topic === GLOBAL_SYNC_TOPIC && payload) {
+                await secureRooms(Array.isArray(payload.rooms) ? payload.rooms : [payload]);
                 var changed = mergeRemoteState(payload);
                 if (changed) {
                   saveLocalOnly();
@@ -2188,7 +2278,7 @@
                 }
               }
             } catch (err) {}
-          });
+          }
 
           mqttClients.push(client);
         } catch (e) {}
@@ -2253,6 +2343,7 @@
             changed = true;
           }
           // 방 본문은 최신 쪽을 따르되, 수정 요청은 양쪽을 합쳐서 유실 방지
+          if (localRoom.hostHash) appData.rooms[eIdx].hostHash = localRoom.hostHash;
           appData.rooms[eIdx].requests = mergedReqs;
           if (reqsChanged) changed = true;
           // 동시에 입력한 점수는 칸 단위로, 새로 추가한 게임과 변경 기록은 양쪽 모두 살림
@@ -2281,7 +2372,7 @@
         updatedAt: Date.now(),
         rooms: appData.rooms || [],
         deletedIds: deletedRoomIds
-      });
+      }, function(k, v) { return k === 'hostPin' ? undefined : v; }); // 비밀번호는 절대 내보내지 않음
       mqttClients.forEach(function(client) {
         try {
           if (client && client.connected) {
@@ -2354,12 +2445,13 @@
       if (!file) return;
 
       var reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = async function(e) {
         try {
           var imported = JSON.parse(e.target.result);
           if (imported && Array.isArray(imported.rooms)) {
             var confirmRestore = confirm('백업 파일을 불러오시겠습니까?\n저장된 모임 개수: ' + imported.rooms.length + '개\n(현재 점수판 데이터가 백업 내용으로 복원됩니다.)');
             if (confirmRestore) {
+              await secureRooms(imported.rooms);
               appData = imported;
               saveData();
               renderLobbyRooms();
@@ -2563,7 +2655,7 @@
     }
 
     // CREATE ROOM
-    function createNewRoom() {
+    async function createNewRoom() {
       var nameInput = document.getElementById('input-room-name');
       var membersInput = document.getElementById('input-members');
       var pinInput = document.getElementById('input-host-pin');
@@ -2605,7 +2697,6 @@
         id: newRoomId,
         name: roomName,
         members: uniqueMembers,
-        hostPin: hostPin || '1234',
         status: 'active',
         games: [], 
         scores: {},
@@ -2614,6 +2705,10 @@
         updatedAt: Date.now()
       };
 
+      if (hostPin) {
+        if (subtle) newRoom.hostHash = await hashHostPin(newRoomId, hostPin);
+        else newRoom.hostPin = hostPin; // http 로 열었을 때: 이 기기에만 두었다가 다음에 바꿈
+      }
       appData.rooms.unshift(newRoom);
       setRoomHost(newRoomId);
       saveData();
@@ -2625,11 +2720,11 @@
       enterRoom(newRoomId);
     }
 
-    function deleteRoom(roomId) {
+    async function deleteRoom(roomId) {
       var room = (appData.rooms || []).find(function(r) { return r.id === roomId; });
       if (!room) return;
 
-      // 1) 슈퍼관리자(1826)인 경우: 대기 없이 즉시 영구 삭제 가능!
+      // 1) 슈퍼관리자인 경우: 대기 없이 즉시 영구 삭제 가능!
       if (checkIsSuperAdmin()) {
         if (confirm('⚡ [슈퍼관리자 권한] "' + room.name + '" 모임을 7일 대기 없이 즉시 영구 삭제하시겠습니까?')) {
           markRoomDeleted(roomId);
@@ -2640,27 +2735,26 @@
         return;
       }
 
-      // 2) 이미 7일 삭제 대기 중인 모임인데 삭제 버튼을 또 누른 경우 -> 슈퍼관리자 비번(1826) 입력 시 즉시 삭제 지원
+      // 2) 이미 7일 삭제 대기 중인 모임인데 삭제 버튼을 또 누른 경우 -> 주인장 열쇠 입력 시 즉시 삭제 지원
       if (room.deleteRequestedAt) {
         var rDays = getRemainingDeleteDays(room);
-        var pinInput = prompt('⏳ 현재 [삭제 대기 중 (남은 일수: ' + rDays + '일)]인 모임입니다.\n7일 후 자동으로 영구 삭제됩니다.\n\n⚡ 즉시 영구 삭제하려면 [슈퍼관리자 비밀번호]를 입력하세요:', '');
+        var pinInput = prompt('⏳ 현재 [삭제 대기 중 (남은 일수: ' + rDays + '일)]인 모임입니다.\n7일 후 자동으로 영구 삭제됩니다.\n\n⚡ 즉시 영구 삭제하려면 [주인장 열쇠]를 입력하세요:', '');
         if (pinInput === null) return;
-        if (pinInput.trim() === SUPER_ADMIN_PIN) {
-          localStorage.setItem(SUPER_ADMIN_KEY, 'true');
-          isSuperAdmin = true;
+        if (await activateOwner(pinInput)) {
+          updateSuperAdminLobbyBtn();
           markRoomDeleted(roomId);
           appData.rooms = appData.rooms.filter(function(r) { return r.id !== roomId; });
           saveData();
           renderLobbyRooms();
           alert('⚡ 슈퍼관리자 권한으로 모임이 즉시 영구 삭제되었습니다!');
         } else if (pinInput.trim() !== '') {
-          alert('비밀번호가 일치하지 않습니다. (슈퍼관리자만 즉시 삭제 가능)');
+          alert('주인장 열쇠가 맞지 않습니다. (슈퍼관리자만 즉시 삭제 가능)');
         }
         return;
       }
 
       // 3) 일반/호스트 모임 삭제 시 -> [종료된 모임] 탭으로 이동하며 7일간의 삭제 대기 부여
-      if (confirm('"' + room.name + '" 모임을 삭제하시겠습니까?\n\n• 일반 삭제 시 [🏆 종료된 모임] 목록으로 이동하여 7일간 삭제 대기 상태(남은 일수 표시)로 보관된 후 자동 삭제됩니다.\n• 슈퍼관리자(비번 1826)는 즉시 영구 삭제가 가능합니다.')) {
+      if (confirm('"' + room.name + '" 모임을 삭제하시겠습니까?\n\n• 일반 삭제 시 [🏆 종료된 모임] 목록으로 이동하여 7일간 삭제 대기 상태(남은 일수 표시)로 보관된 후 자동 삭제됩니다.\n• 슈퍼관리자는 즉시 영구 삭제가 가능합니다.')) {
         room.status = 'completed';
         room.deleteRequestedAt = Date.now();
         room.updatedAt = Date.now();
@@ -2861,16 +2955,15 @@
       }
     }
 
-    function promptSwitchToHost() {
+    async function promptSwitchToHost() {
       var room = getActiveRoom();
       if (!room) return;
 
-      var pin = prompt('🔑 호스트 비밀번호 또는 ⚡ 슈퍼관리자 비밀번호를 입력해주세요:', '');
+      var pin = prompt('🔑 호스트 비밀번호 또는 ⚡ 주인장 열쇠를 입력해주세요:', '');
       if (pin === null) return;
+      pin = pin.trim();
 
-      if (pin.trim() === SUPER_ADMIN_PIN) {
-        localStorage.setItem(SUPER_ADMIN_KEY, 'true');
-        isSuperAdmin = true;
+      if (pin.length > 30 && await activateOwner(pin)) {
         setRoomHost(room.id);
         isHost = true;
         updateSuperAdminLobbyBtn();
@@ -2878,7 +2971,7 @@
         updateRoleUI();
         renderTabs();
         renderAll();
-      } else if (pin === (room.hostPin || '1234') || pin === 'admin') {
+      } else if (await checkHostPin(room, pin)) {
         setRoomHost(room.id);
         isHost = true;
         alert('👑 호스트 권한이 승인되었습니다! 게임 추가, 세트 관리 및 점수 수정이 가능합니다.');

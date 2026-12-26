@@ -459,6 +459,19 @@
     .sheet-close { display: block; margin: 16px auto 0; min-height: 44px; padding: 8px 30px 6px; border-radius: 99px; border: 2px solid rgba(255, 240, 184, .6); background: rgba(0, 0, 0, .3); font-size: 17px; color: #ffe9d8; }
     @media (min-width: 700px) { #sheet { align-items: center; } .sheet-box { border-radius: 26px; border-bottom: 5px solid transparent; padding: 26px 26px 24px; } }
 
+    /* ===== 새 소식 ===== */
+    .news { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 9px 14px 8px 11px; border-radius: 18px; border: 1.5px solid transparent; font-family: var(--font-cute); font-size: 15.5px; line-height: 1.3; text-align: left; color: #fff2d8; background: linear-gradient(120deg, #4a1c70, #1d0d42) padding-box, linear-gradient(135deg, #fff3c4, #c98625 28%, #7a4710 52%, #f3c765 78%, #9a5e16) border-box; box-shadow: 0 10px 18px rgba(0, 0, 20, .4); cursor: pointer; }
+    .news[hidden] { display: none; } .news:active { transform: scale(.985); }
+    .news > b { flex-shrink: 0; padding: 5px 9px 3px; border-radius: 8px; font-weight: 400; font-size: 13.5px; color: #fff; background: linear-gradient(180deg, #ff5f7c, #c40a30); }
+    .news > span { flex: 1; min-width: 0; word-break: keep-all; } .news > i { flex-shrink: 0; font-style: normal; font-size: 14px; color: #ffd968; }
+    .new-badge { display: none; position: absolute; z-index: 7; top: 12px; left: 6px; padding: 5px 10px 3px; border-radius: 99px; border: 1.5px solid #fff2c4; font-family: var(--font-title); font-size: 14px; line-height: 1.1; color: #fff; background: linear-gradient(180deg, #ff5f7c, #c40a30); box-shadow: 0 4px 10px rgba(0, 0, 20, .5); pointer-events: none; }
+    .is-new .new-badge { display: block; } .t-new { display: none; } .is-new .t-desc { display: none; }
+    .is-new .t-new { display: block; flex: 1; margin: 6px 0 11px; font-size: 12.5px; line-height: 1.5; color: #ffe58a; text-wrap: balance; word-break: keep-all; text-shadow: 0 1px 3px rgba(0, 0, 0, .75); }
+    @media (max-width: 699px) { .wide .new-badge { left: auto; right: 14px; top: -10px; } .wide.is-new .t-new { flex: 0 1 auto; font-size: 13.5px; margin: 6px 0 14px; } }
+    @media (min-width: 700px) { .is-new .t-new { font-size: 15px; margin: 8px 0 14px; } .new-badge { font-size: 17px; padding: 7px 14px 5px; } .news { font-size: 18px; } }
+    .news-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; } .news-list .day { margin: 8px 2px 0; font-size: 15px; color: #ffd968; }
+    .news-list a { display: block; padding: 11px 14px 9px; border-radius: 14px; font-size: 16px; line-height: 1.4; color: #fff; text-decoration: none; word-break: keep-all; background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1px rgba(255, 226, 160, .3); } .news-list a b { display: block; font-weight: 400; font-size: 14px; color: #ffcf7a; }
+
     /* ===== 새해 카운트다운 ===== */
     #ny { position: fixed; inset: 0; z-index: 97; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; overflow: hidden; text-align: center; font-family: var(--font-title); background: radial-gradient(90% 60% at 50% 100%, rgba(190, 60, 120, .55), transparent), rgba(8, 5, 38, .82); animation: ny-in .8s both; }
     #ny[hidden] { display: none; }
@@ -775,6 +788,9 @@
       <button type="button" id="plaza-invite">친구 초대하기</button>
     </section>
 
+    <!-- 새 소식 : 내용은 assets/hub/news.js 에 적음 -->
+    <button type="button" class="news" id="news" hidden><b>새 소식</b><span id="news-line"></span><i>더 보기</i></button>
+
     <!-- 메뉴 간판 -->
     <section class="board lit">
       <span class="chain c1"></span><span class="chain c2"></span>
@@ -913,6 +929,7 @@
 
   <!-- ================= 내장 이미지와 영상 (수정할 필요 없음) ================= -->
   <script src="assets/hub/friends.js"></script>
+  <script src="assets/hub/news.js" onerror="this.remove()"></script>
   <script>
     (function () {
       'use strict';
@@ -1368,7 +1385,7 @@
           const href = a.getAttribute('href');
           if (!href) return;
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; // 새 탭 열기는 기본 동작
-          e.preventDefault(); SND.enter(); store.set('semini_hub_recent', href);
+          e.preventDefault(); SND.enter(); store.set('semini_hub_recent', href); if (window.newsSeen) newsSeen(a.closest('.game-item').dataset.scene);
           const item = a.closest('.game-item');
           const c1 = item ? getComputedStyle(item).getPropertyValue('--c1').trim() : '#ec4899';
           const x = e.clientX || window.innerWidth / 2, y = e.clientY || window.innerHeight / 2;
@@ -1781,6 +1798,39 @@
         $('#gift-open').onclick = $('#gift-box').onclick = open; $('#gift-book').onclick = book; render();
         document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); }); // 밤 12시가 지나면 다시 열 수 있게
       })();
+
+      /* ============ 14-1. 새 소식 ============ assets/hub/news.js 의 내용을 부스와 소식 창에 보여 줌. 그 게임에 들어가면 NEW 표시가 사라짐 */
+      (function news() {
+        const DAY = 864e5, at = x => new Date(x.d + 'T00:00:00').getTime(), L = (window.FESTIVAL_NEWS || []).filter(x => x && x.t && at(x) <= Date.now()).sort((a, b) => at(b) - at(a)); if (!L.length) return;
+        let seen = {}; try { seen = JSON.parse(store.get('semini_hub_news')) || {}; } catch (e) {}
+        const item = g => $(`.game-item[data-scene="${g}"]`), nameOf = g => { const i = item(g); return i ? $('.t-title', i).textContent : '메인 화면'; }, sig = x => x.d + x.t;
+        const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+        function paint() {
+          $$('.game-item').forEach(i => {
+            const x = L.find(v => v.g === i.dataset.scene), on = !!x && Date.now() - at(x) < 7 * DAY && seen[x.g] !== sig(x); i.classList.toggle('is-new', on); if (!on) return;
+            if (!$('.new-badge', i)) { i.append(el('span', 'new-badge', 'NEW')); $('.t-desc', i).after(el('p', 't-new')); } $('.t-new', i).textContent = x.t;
+          });
+        }
+        window.newsSeen = g => { const x = L.find(v => v.g === g); if (x) { seen[g] = sig(x); store.set('semini_hub_news', JSON.stringify(seen)); } };
+        window.addEventListener('pageshow', e => { if (e.persisted) paint(); });
+        $('#news-line').textContent = `${nameOf(L[0].g)} · ${L[0].t}`; $('#news').hidden = false;
+        $('#news').onclick = () => {
+          SND.tick(); const u = el('ul', 'news-list'); let day = '';
+          L.slice(0, 20).forEach(x => {
+            if (x.d !== day) { day = x.d; const d = new Date(at(x)); u.append(el('li', 'day', `${d.getMonth() + 1}월 ${d.getDate()}일`)); }
+            const l = el('li'), a = el('a'), i = item(x.g); a.append(el('b', '', nameOf(x.g)), x.t); if (i) { a.href = $('a.ticket', i).getAttribute('href'); a.onclick = () => { store.set('semini_hub_recent', a.getAttribute('href')); newsSeen(x.g); }; } l.append(a); u.append(l);
+          });
+          SHEET.open('새 소식', [u]);
+        };
+        paint();
+      })();
+
+      /* ============ 14-2. 빠른 실행 ============ sw.js 가 메인 화면을 폰에 저장해 두어 다음부터 바로 열림 (https 주소에서만) */
+      if ('serviceWorker' in navigator && window.top === window && (location.protocol === 'https:' || /[?&]sw=1/.test(location.search))) whenInside(() => setTimeout(() => {
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => {
+          const L = performance.getEntriesByType('resource').map(e => e.name); if (r.active) r.active.postMessage({ keep: [...new Set(L)] });
+        }).catch(() => {});
+      }, 4000));
 
       /* ============ 15. 축제 열차, 드론 쇼 ============ 입구가 다 보인 뒤에 따로 불러옴 (파일이 없으면 그 부분만 숨김) */
       window.HUBKIT = { $, HUB, SND, FX, SHEET, FRIENDS, rand, pick, reduceMotion };

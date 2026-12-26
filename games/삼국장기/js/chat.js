@@ -327,8 +327,8 @@ VI={r};ask('🤝 무효판 요청','상대가 이 판을 무효판으로 하자�
 if(d.k==='vx'){if(VI&&VI.r===r){VI=null;cfy=null;cfn=null;el('xcf').style.display='none';toast('상대가 무효판 요청을 취소했어요',2500)}return true}
 if(d.k==='va'){if(!VQ||VQ.r!==r)return true;clearTimeout(VQ.timer);VQ=null;if(d.ok)endVoid();else toast(d.why===3?'상대가 다른 요청을 처리 중이에요':'상대가 무효판을 거절했어요 🙅',2500);return true}
 return true}
-/* ---- BGM: 게임 중 랜덤 연속 재생 (bgm1~6.mp3) ---- */
-const BG=['bgm1.mp3','bgm2.mp3','bgm3.mp3','bgm4.mp3','bgm5.mp3','bgm6.mp3'],BN=['Majiwaru Michi','Kami no Itte','Liyue','Moon in One’s Cup','비익련리','얼음연못'];
+/* ---- BGM: 게임 중 랜덤 연속 재생 (bgm1~6.mp3) · 파일은 커스텀 장기 폴더(games/janggi/assets/audio/bgm)의 것을 함께 씀 ---- */
+const BGMDIR='../janggi/assets/audio/bgm/',BG=[1,2,3,4,5,6].map(n=>BGMDIR+'bgm'+n+'.mp3'),BN=['Majiwaru Michi','Kami no Itte','Liyue','Moon in One’s Cup','비익련리','얼음연못'];
 let bgOn=true,bgWant=false,bgQ=[],bgLast=-1,bgCur=-1,bgFail=0,bgFT=0;try{bgOn=localStorage.getItem('jg_bgm')!=='0'}catch(e){}
 const au=new Audio();au.preload='auto';au.volume=.3;
 function bgBtn(){el('xbg').textContent=bgOn?'🎵':'🔇'}
@@ -344,7 +344,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)au.pause();
 el('xbg').onclick=()=>{bgOn=!bgOn;try{localStorage.setItem('jg_bgm',bgOn?'1':'0')}catch(e){}bgBtn();if(bgOn){if(bgWant)bgPlay()}else au.pause()};
 bgBtn();
 /* bgm7.mp3, bgm8.mp3 … 번호만 이어서 폴더에 넣으면 자동으로 목록에 추가 (연속 2개가 없으면 탐색 종료) */
-(async()=>{let miss=0;for(let n=7;n<=60&&miss<2;n++){const f='bgm'+n+'.mp3';
+(async()=>{let miss=0;for(let n=7;n<=60&&miss<2;n++){const f=BGMDIR+'bgm'+n+'.mp3';
 const ok=await new Promise(r=>{const t=new Audio();let d=0;const fin=v=>{if(d)return;d=1;t.onerror=t.onloadedmetadata=null;try{t.removeAttribute('src');t.load()}catch(e){}r(v)};t.preload='metadata';t.onloadedmetadata=()=>fin(true);t.onerror=()=>fin(false);setTimeout(()=>fin(false),5000);t.src=f});
 if(ok){miss=0;BG.push(f);BN.push('BGM '+n);bgQ=[]}else miss++}})();
 
@@ -3642,4 +3642,4 @@ renderKiboList();
 
 setInterval(upd,300);
 if(inGame){try{jgPanel(cfg.mode);if(cfg.mode==='mp')sysLog('🔄 화면이 다시 불러와져서 대국을 이어갔어요','xs xg');resize()}catch(e){}}
-})();
+})();
