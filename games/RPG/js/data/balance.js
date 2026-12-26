@@ -15,6 +15,8 @@ for (const k of Object.keys(SK)) {
 const SKADJ = { selfharm: [18, 1], lifelink: [15, 1], u_doctor6: [72, .8], herbs: [12, 1.35], h_needle: [12, 1.25], reinforce: [18, 1.3], recruitcall: [21, 1.5], fieldward: [30, 1.15], thunder: [18, 1.25], fire: [12, 1.05], h_light: [15, 1.15], stardoom: [36, 1.2], confuse: [15, 1], estrange: [15, 1], bait: [9, 1], spyglass: [9, 1],
   t_end: [39, 1.15], u_thief6: [60, 1.15], u_cav4: [33, 1.1], haste: [8, 1], shroud: [20, 1], t_smoke: [12, 1], d_step: [8, 1], oath: [21, 1], charm: [17, 1], chant: [12, 1], wall: [9, 1], own_honggu0s: [11, 1] };
 for (const k in SKADJ) { const s = SK[k], [mp, f] = SKADJ[k]; if (!s) continue; s.mp = mp; if (f !== 1 && s.mul) { const o = Math.round(s.mul * 100), n = Math.round(s.mul * f * 100); s.mul = n / 100; s.d = s.d.replace(o + '%', n + '%'); } }
+/* 주인공 전용 무공의 위력(js/data/leads.js 의 LEADP.own). 적으로 나온 주인공도 같다 */
+for (const k in SK) { const s = SK[k]; if (!s.own || !s.mul) continue; const o = Math.round(s.mul * 100), n = Math.round(s.mul * LEADP.own * 100); s.mul = n / 100; s.d = s.d.replace(o + '%', n + '%'); }
 /* 계략은 물리 기술보다 멀리, 여럿에게 닿으므로 책략을 더 쓴다 */
 const MAGC = 1.15; for (const k in SK) if (SK[k].tp === 'mag' && SK[k].mp > 0) SK[k].mp = Math.round(SK[k].mp * MAGC);
 /* 사거리: 일찍 배우는 기술은 짧게, 깊은 기술일수록 멀리. 1·2단계는 3칸(활과 포는 4칸), 3단계는 4칸(5칸), 4단계는 5칸(6칸) 안팎. 5·6단계 오의는 그대로 둔다 */

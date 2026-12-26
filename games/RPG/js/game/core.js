@@ -44,9 +44,9 @@ function baseStats(s, gr, cl, lv) {
 }
 /* ───── 소질 등급의 힘 ─────
    등급(js/ui/grade.js)마다 기본 능력(체력·공격·방어·지력·민첩)에 곱한다. 레벨 1에서는 GRADE_AT 만큼만 드러나고, 레벨 GRADE_LV 에서 다 드러난다. 장비와 수련치에는 곱하지 않는다. 적의 이름난 장수도 같다 */
-const GRADE_PW = { SS: 1.34, S: 1.2, A: 1.1, B: 1, C: .94, D: .88, '★': 1.06 }, GRADE_AT = .5, GRADE_LV = 20;
-const gradeMul = (id, lv) => { const g = Grade.of(id); return g ? 1 + (GRADE_PW[g[0]] - 1) * (GRADE_AT + (1 - GRADE_AT) * clamp((lv - 1) / (GRADE_LV - 1), 0, 1)) : 1; };
-/* 화면에 보이는 한 줄: 소질 S 등급 · 기본 능력 +15% (Lv.20에 +20%) */ const gradeT = (id, lv) => { const g = Grade.of(id); if (!g) return ''; const f = k => (k >= 1 ? '+' : '') + Math.round((k - 1) * 100) + '%', a = f(gradeMul(id, lv)), z = f(GRADE_PW[g[0]]); return `${g[0] === '★' ? '주인공' : `소질 ${g[0]} 등급`}: 타고난 능력 <b class="${GRADE_PW[g[0]] > 1 ? 'up' : GRADE_PW[g[0]] < 1 ? 'dn' : ''}">${a}</b>${a !== z ? ` (Lv.${GRADE_LV}에 ${z})` : ''}`; };
+const GRADE_PW = { SS: 1.34, S: 1.2, A: 1.1, B: 1, C: .94, D: .88, '★': 1 }, GRADE_AT = .5, GRADE_LV = 20;
+const gradeMul = (id, lv) => { if (Grade.pal(id)) return Grade.palMul(id, lv); const g = Grade.of(id); return g ? 1 + (GRADE_PW[g[0]] - 1) * (GRADE_AT + (1 - GRADE_AT) * clamp((lv - 1) / (GRADE_LV - 1), 0, 1)) : 1; };
+/* 화면에 보이는 한 줄: 소질 S 등급 · 기본 능력 +15% (Lv.20에 +20%) */ const gradeT = (id, lv) => { const g = Grade.of(id, lv); if (!g) return ''; if (Grade.pal(id)) return `소질 <b style="color:${g[1]}">${g[0]} 등급</b>: 함께 자라 Lv.28에 SS가 된다`; const f = k => (k >= 1 ? '+' : '') + Math.round((k - 1) * 100) + '%', a = f(gradeMul(id, lv)), z = f(GRADE_PW[g[0]]); if (Grade.lead(id)) return `주인공: 강함 <b style="color:${Grade.col(Grade.lead(id))}">${Grade.lead(id)} 등급</b>`; return `${g[0] === '★' ? '주인공' : `소질 ${g[0]} 등급`}: 타고난 능력 <b class="${GRADE_PW[g[0]] > 1 ? 'up' : GRADE_PW[g[0]] < 1 ? 'dn' : ''}">${a}</b>${a !== z ? ` (Lv.${GRADE_LV}에 ${z})` : ''}`; };
 const graded = (s, id, lv, k = gradeMul(id, lv)) => { for (const i of ['hp', 'atk', 'def', 'int', 'agi']) s[i] = Math.round(s[i] * k); return s; };
 /* 병사의 활약(아군과 적이 같다): th 맷집, both 장수와 함께 칠 때 병사가 보태는 몫, solo 병사만 닿을 때, sweep 장수에게 휩쓸리는 몫 */
 const TRUP = { th: 1.15, both: .64, solo: .72, sweep: .82 };
@@ -66,7 +66,7 @@ const MDK = { mage: 1.45, dance: 1.3, thief: 1.05, bow: 1, foot: 1, spear: .95, 
 /* 화면에 보이는 한 줄: 공격 +12% · 맷집 -4% */
 const leadT = s => s.la ? [['공격', s.la], ['맷집', s.lh]].map(([n, v]) => { const p = Math.round((v - 1) * 100); return `${n} <b class="${p > 0 ? 'up' : p < 0 ? 'dn' : ''}">${p > 0 ? '+' : ''}${p}%</b>`; }).join(' · ') : '';
 function calc(c, over = {}) { // 아군 장수의 최종 능력치
-  const C = CH[c.id], id = over.cl || c.cl, cl = CL[id], s = baseStats(C.boss ? [C.s[0] * .5, ...C.s.slice(1)] : C.s, grOf(c.id), id, c.lv), k = (1 + .15 * c.reb) * (1 + .03 * (c.aw || 0)); for (const i in s) s[i] = Math.round(s[i] * k); graded(s, c.id, c.lv);
+  const C = CH[c.id], id = over.cl || c.cl, cl = CL[id], s = baseStats(C.boss ? [C.s[0] * .5, ...C.s.slice(1)] : C.s, grOf(c.id), id, c.lv), k = (1 + .15 * c.reb) * (1 + .03 * (c.aw || 0)); for (const i in s) s[i] = Math.round(s[i] * k); graded(s, c.id, c.reb && Grade.pal(c.id) ? 40 : c.lv);
   for (const L of [c.alloc, c.gift || {}]) for (const a in L) s[a] += L[a] * (a === 'hp' ? 6 * HPX : 1); const lead = leadOf(C.s, s, id, c.lv); s.mov = cl.mov; s.rng = cl.rng; s.mp = 0;
   for (const [q] of SLOTS) { const i = inv(over.eq && over.eq[q] !== undefined ? over.eq[q] : c.eq[q]); if (i && canWear(c, i, id)) { const b = itemStat(i); for (const n in b) s[n] = (s[n] || 0) + b[n]; } }
   for (const S of gearSet(c, id, over.eq)) for (const n in S.b) s[n] = Math.round((s[n] || 0) * (1 + S.b[n]));

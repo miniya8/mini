@@ -1,5 +1,14 @@
 # 대전 영웅전 v24
 
+## 일기토, 소문, 자라는 친구들 (v37)
+- `js/scene/ilgi.js` 일기토: 무력·민첩·지력으로 합마다 승패를 가른다(K_ 숫자, MV 싸움법, edge·prob 셈, MOVE 연출)
+- `js/ui/rumor.js` 소문: L 이야기 36편, Q 보답의 크기와 확률, give 보답의 갈래
+- `js/ui/grade.js` 주인공의 강함(표시), 친구들의 자라는 등급(steps, palMul) / `js/data/leads.js` 의 LEADP(주인공의 힘), LEADGR(잰 승률)
+- `js/game/units.js` 의 BAL.story 본편 전장의 적에게만 더하는 힘
+- `js/story/37-errands.js` 의 CHRK, CHUP, chPrize 이어지는 의뢰의 등급과 보수
+- `js/game/ai.js` 의 Encore 앙코르를 누구에게 걸지, aiRun 받은 부대가 바로 이어서 움직이기
+- `js/data/gear.js` 의 ODDS, gradeCap 장비 등급의 확률과 상한 / `js/ui/town2.js` 의 SEED 텃밭, sendGold 귀빈 보내기
+
 ## 범위 기술의 균형과 계산 바로잡기 (v36)
 - `js/game/rules.js` 의 WIDE(닿은 수에 따른 몫, 가장자리, 같은 차례에 또 맞을 때), wideMul, ranOf(이번 차례에 옮긴 거리)
 - `js/data/balance.js` 의 SKCAP 에 sweep(제 둘레를 휩쓰는 기술의 한 방 상한)

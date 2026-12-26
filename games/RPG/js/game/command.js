@@ -20,7 +20,7 @@ const bestCmd = u => u.id === G.me ? 'esc' : SUPPORT.has(u.cl) ? 'sup' : ['bow',
 async function runCmd() {
   const L = B.units.filter(u => !u.side && !u.ally && u.hp > 0 && !u.acted && cmdOf_(u)); if (!L.length) return 0; B.mode = 'busy'; sel = null; UI.hud();
   /* 강화 → 원거리 → 근접 → 치유 순서로 움직여야 서로 돕는다 */ const ord = { sup: 3, rng: 1, free: 2, goal: 2, atk: 2, esc: 2, def: 4, hold: 4 }; const buf = u => SUPPORT.has(u.cl) || u.k === 'dance' ? (mates(u).some(m => m.hp < m.mhp * .5) ? 0 : 1) : 2; if (L.some(u => u.hp > 0)) UI.toast(`맡긴 부대 ${L.length}곳이 움직입니다`); L.sort((a, b) => ord[cmdOf_(a)] - ord[cmdOf_(b)] || buf(a) - buf(b));
-  for (const u of L) { let g = 0; while (u.hp > 0 && !u.acted && !B.over && g++ < 3) await aiUnit(u); if (B.over) return 1; } B.mode = 'idle'; UI.hud(); return 0;
+  const mine = u => !u.side && !u.ally && !!cmdOf_(u); /* 앙코르를 쓰는 이는 다른 부대가 움직인 뒤에 */ L.sort((a, b) => Encore.has(a) - Encore.has(b)); for (const u of L) { if (u.hp > 0 && !u.acted) await aiRun(u, mine); if (B.over) return 1; } B.mode = 'idle'; UI.hud(); return 0;
 }
 
 /* ───── 위임 자동 진행: 내가 직접 움직일 부대가 모두 끝나면 맡긴 부대가 저절로 움직이고 차례가 넘어간다 ─────

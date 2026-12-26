@@ -24,7 +24,7 @@ const Bounty = (() => {
     { g: 'ore', k: 'ore', n: 3, lo: 0, hi: 6, cap: 60, v: lv => 52 + lv * 5.6 }, { g: 'soul', k: 'soul', n: 1, lo: 2, hi: 6, cap: 6, v: lv => 700 + lv * 90 },
     { g: 'feed', k: 'carrot', n: 3, lo: 0, hi: 6, cap: 15, v: () => 45 }, { g: 'train', k: 'pt', n: 1, lo: 1, hi: 6, cap: 3, v: lv => 260 + lv * 55 }, { g: 'gold', k: 'gold', n: 1, lo: 0, hi: 6, cap: 9, v: lv => 90 + lv * 26 }];
   /* 등급마다 나올 수 있는 장비의 최소 등급 [낮은 쪽, 높은 쪽]과 얻는 곳 */
-  const GQ = [[0, 1], [0, 1], [1, 2], [1, 3], [2, 3], [3, 4], [3, 4]], SRC = ['drop', 'hunt', 'hunt', 'hunt', 'hunt', 'raid', 'raid'], SURE = [0, 0, 0, 0, 3, 3, 4];
+  const GQ = [[0, 1], [0, 1], [1, 2], [1, 2], [2, 3], [2, 3], [3, 4]], SRC = ['drop', 'hunt', 'hunt', 'hunt', 'hunt', 'raid', 'raid'], SURE = [0, 0, 0, 0, 3, 3, 3];
   const gv = (q, lv) => (54 + Math.pow(lv, 1.55) * 26) * [.5, .8, 1.4, 2.4, 4, 6][q], worth = (b, lv) => Object.entries(b.items || {}).reduce((s, [k, n]) => s + (USE[k] ? USE[k].cost * n : 0), 0) + (b.gear || []).reduce((s, g) => s + (g[0] === 'id' ? 0 : gv(g[1], lv)), 0) + (b.ore || 0) * (52 + lv * 5.6) + (b.soul || 0) * (700 + lv * 90);
   const seed = id => { if (!G.qsd) G.qsd = 1 + (Math.random() * 1e9 | 0); let h = G.qsd ^ (G.round || 1) * 7919; for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h; };
   const draw = (R, L) => { let q = R() * L.reduce((s, e) => s + e[1], 0); for (const e of L) if ((q -= e[1]) < 0) return e[0]; return L[L.length - 1][0]; };
