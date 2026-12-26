@@ -42,3 +42,9 @@
 .ov { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 25; background: #160a14f0; border-top: 3px solid var(--gold); padding: 16px 28px; font-weight: 700; font-size: 16px; text-align: center; white-space: nowrap; }
 @media (max-aspect-ratio: 4/5) { .phr { right: 10px; top: calc(150px + env(safe-area-inset-top)); } }
 @media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) { #hud .me { width: min(37vw, 330px); } .nm span { display: none; } .top { width: 28vw; } .goal { font-size: 12px; padding: 2px 8px; } }
+
+/* 정예의 이름표 */
+.tag.el b { color: #ffc27a; }
+/* 목표 글이 길면 두 줄로 */
+.goal { white-space: normal; text-wrap: balance; max-width: 100%; box-sizing: border-box; line-height: 1.35; }
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) { .goal { max-width: 84%; } }

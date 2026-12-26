@@ -1,7 +1,7 @@
 // 방: 만들기, 참가, 공개 대기방, 다시 들어오기 (PeerJS 로 기기끼리 직접 연결, 방장 1 + 손님 최대 3)
 import { rnd, store } from '../core/util.js';
 export const NET = {
-  ver: 3, prefix: 'mini-djmusou-v3-', max: 4, slots: 10, // slots: 한꺼번에 보여 줄 수 있는 공개 대기방 수
+  ver: 4, prefix: 'mini-djmusou-v4-', max: 4, slots: 10, // slots: 한꺼번에 보여 줄 수 있는 공개 대기방 수
   options: {}, // 직접 만든 중개 서버나 TURN 을 쓰려면 { host, port, path, secure, config: { iceServers: [...] } }
 };
 const q = new URLSearchParams(location.search); if (q.get('peer')) { const [h, p] = q.get('peer').split(':'); NET.options = { host: h, port: +p, path: '/', secure: false, config: { iceServers: [] } }; }

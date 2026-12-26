@@ -1,6 +1,6 @@
 // 장수 한 명의 상태와 조작. 사람·적장·동료가 모두 같은 규칙으로 움직인다
 import { Actor } from '../gfx/actor.js';
-import { LOOK } from '../data/looks.js';
+import { LOOK, eliteLook } from '../data/looks.js';
 import { HEROES, OFFICERS } from '../data/heroes.js';
 import { kitOf, ART, EXEC, BOSS } from '../data/moves.js';
 import { E, EL } from '../gfx/elements.js';
@@ -10,8 +10,8 @@ export const POLE = /glaive|spear|halberd|axe/;
 export class Fighter {
   constructor(B, o) {
     this.B = B; Object.assign(this, { id: o.id, hid: o.hid, team: o.team, kind: o.kind, own: o.own, pid: o.pid || null, pname: o.pname || '', boss: o.boss, to: o.to || null }); const D = this.D = o.kind === 'hero' ? HEROES[o.hid] : OFFICERS[o.hid]; this.n = D.n; this.el = D.el; this.style = D.style;
-    const lk = LOOK[o.hid]; this.actor = new Actor(o.hid, lk, { outline: B.q.outline !== false }); B.scene.add(this.actor.root); this.sc = lk.sc || 1; this.kit = kitOf(D.style, D.el); this.arts = ART[o.hid]?.arts || []; this.mu = ART[o.hid]?.musou; this.spec = (D.k || []).map(k => [k, BOSS[k](D.el)]);
-    const lv = this.lv = o.lv || 1, up = o.up || {}; if (o.kind === 'hero') { this.mhp = D.hp * (1 + .06 * (lv - 1)) * (1 + .06 * (up.hp || 0)) * (B.S.versus ? 2.2 : 1); this.atk = D.atk * (1 + .07 * (lv - 1)) * (1 + .06 * (up.atk || 0)); this.def = D.def * (1 + .03 * (lv - 1)) * (1 + .05 * (up.def || 0)); this.gmx = 40; } else { this.mhp = D.hp * B.foeHp * B.coopK * (o.boss ? 3.2 : 2.1); this.atk = D.atk * B.foeAtk; this.def = 1; this.gmx = D.g * 1.35 * (1 + (B.coopK - 1) * .4); }
+    this.elite = D.elite || 0; this.home = o.home ?? -1; const lk = this.elite ? eliteLook(o.hid, B.S.army) : LOOK[o.hid]; this.actor = new Actor(this.elite ? o.hid + '@' + B.S.army : o.hid, lk, { outline: B.q.outline !== false }); B.scene.add(this.actor.root); this.sc = lk.sc || 1; this.kit = kitOf(D.style, D.el); this.arts = ART[o.hid]?.arts || []; this.mu = ART[o.hid]?.musou; this.spec = (D.k || []).map(k => [k, BOSS[k](D.el)]);
+    const lv = this.lv = o.lv || 1, up = o.up || {}; if (o.kind === 'hero') { this.mhp = D.hp * (1 + .06 * (lv - 1)) * (1 + .06 * (up.hp || 0)) * (B.S.versus ? 2.2 : 1); this.atk = D.atk * (1 + .07 * (lv - 1)) * (1 + .06 * (up.atk || 0)); this.def = D.def * (1 + .03 * (lv - 1)) * (1 + .05 * (up.def || 0)); this.gmx = 40; } else { this.mhp = D.hp * B.foeHp * B.coopK * (o.boss ? 3.2 : this.elite ? 1 : 2.1); this.atk = D.atk * B.foeAtk; this.def = 1; this.gmx = D.g * 1.35 * (1 + (B.coopK - 1) * .4); }
     this.up = up; this.hp = this.mhp; this.gd = this.gmx; this.spd = D.spd || 5.6; this.mus = o.kind === 'hero' ? 40 + (up.mu || 0) * 6 : 0; this.br = 2; this.rage = 0; this.rageT = 0; this.ko = 0; this.off = 0; this.score = 0; this.combo = 0; this.comboT = 0; this.best = 0;
     this.x = o.x; this.z = o.z; this.y = B.world.ground(o.x, o.z); this.yaw = o.yaw || 0; this.vx = this.vz = this.vy = 0; this.st = 'free'; this.t = 0; this.cn = 0; this.cnT = 0; this.stop = 0; this.inv = 1.2; this.cmd = { x: 0, z: 0, m: 0 }; this.buf = null; this.spinV = 0; this.lift0 = 0; this.leapD = 0; this.poise = 0; this.gdT = 0; this.runT = 0; this.flT = 0; this.nx = o.x; this.nz = o.z; this.nyaw = this.yaw; const c = EL[D.el]; this.trail = B.fx.trail(c.c1, c.c2); if (lk.off) this.trailL = B.fx.trail(c.c1, c.c2);
     if (o.kind === 'officer') { this.st = 'enter'; this.inv = 1.4; this.actor.play('Cheer', { fade: 0 }); }
@@ -47,11 +47,11 @@ export class Fighter {
     if (this.hp <= 0) { this.die(o); return 'dead'; } if (!hero && this.gd <= 0 && this.st !== 'stun') { this.break1(o); return 'break'; } if (o.stun && !armor && hero) o.u = 0;
     if (armor || this.rageT > 0 && !o.u) { this.stop = .03; return 'hit'; }
     if (!hero) { if (this.st === 'stun') { this.stop = .05; if (o.u > 9) { this.vy = 6; this.y += .1; } return 'hit'; } this.poise += o.u > 4 || o.k > 9 ? 2.6 : 1; if (this.poise > 11 + (this.boss ? 4 : 0)) { this.poise = 0; this.ctr = 1; this.inv = .3; return 'hit'; } if (this.guardUp > 0) { this.st = 'guard'; return 'hit'; } if (this.boss && this.poise % 3 > 1 && !(o.u > 4)) return 'hit'; }
-    if (o.mob && !(o.u > 4.5) && !((o.k || 0) > 9) && Math.random() > .4) return 'hit';
+    if (o.mob && !(o.u > 4.5) && !((o.k || 0) > 9) && Math.random() > (this.st === 'mv' ? .08 : .24)) return 'hit';
     const kx = (o.dx || 0) * (o.k || 0), kz = (o.dz || 0) * (o.k || 0); this.mv = null; this.actor.spin = 0; this.leapD = 0; this.cn = 0; this.actor.glow(null); if (o.u > 4.5 || (o.k || 0) > 9) { this.st = 'air'; this.t = 0; this.vx = kx * (hero ? .7 : .6); this.vz = kz * (hero ? .7 : .6); this.vy = Math.max(5, o.u * (hero ? .75 : .72)); this.y += .1; if (Math.hypot(kx, kz) > 1) this.yaw = Math.atan2(-kx, -kz); this.actor.play('Jump_Idle', { fade: .08 }); }
     else { this.st = 'hit'; this.t = 0; this.hT = o.mob ? .2 : .32; this.vx = kx * .6; this.vz = kz * .6; this.actor.play(pick(['Hit_A', 'Hit_B']), { loop: false, dur: .45, fade: .04 }); } return 'hit';
   }
-  break1(o) { this.gd = 0; this.st = 'stun'; this.t = 0; this.stT = this.kind === 'hero' ? 1.1 : this.boss ? 4.2 : 3.8; this.mv = null; this.actor.spin = this.actor.tilt = 0; this.leapD = 0; this.actor.glow(null); this.actor.play('Hit_B', { loop: true, speed: .35, fade: .1 }); this.B.onBreak(this); }
+  break1(o) { this.gd = 0; this.st = 'stun'; this.t = 0; this.stT = this.kind === 'hero' ? 1.1 : this.boss ? 4.2 : this.elite ? 3 : 3.8; this.mv = null; this.actor.spin = this.actor.tilt = 0; this.leapD = 0; this.actor.glow(null); this.actor.play('Hit_B', { loop: true, speed: .35, fade: .1 }); this.B.onBreak(this); }
   die(o = {}) { this.hp = 0; this.st = 'dead'; this.t = 0; this.mv = null; this.leapD = 0; this.actor.spin = 0; this.actor.glow(null); this.vx = (o.dx || 0) * 7; this.vz = (o.dz || 0) * 7; this.vy = 7; this.y += .1; this.actor.play('Death_A', { loop: false, speed: .8 }); this.B.onDie(this, o); }
   revive(x, z, k = 1) { if (x !== undefined) { this.x = this.nx = x; this.z = this.nz = z; } this.hp = this.mhp * k; this.gd = this.gmx; this.st = 'free'; this.t = 0; this.inv = 2.5; this.actor.tilt = 0; this.actor.fade(0); this.actor.play('Idle'); this.y = this.B.world.ground(this.x, this.z); }
   update(dt) {

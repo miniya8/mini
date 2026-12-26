@@ -40,3 +40,7 @@
 .mg > *, .mc > *, .two > * { min-width: 0; }
 /* 휴대폰을 눕혔을 때: 대기방을 두 칸으로 나눠 시작 단추가 늘 보이게 */
 @media (max-height: 520px) and (min-aspect-ratio: 4/3) { .lobby { display: grid; grid-template: "b b" auto "p f" auto "i f" auto "m f" auto "h f" 1fr / 1.25fr 1fr; gap: 4px 14px; align-content: start; } .lobby .bar { grid-area: b; margin: 0; } .ps { grid-area: p; } .iv { grid-area: i; margin: 4px 0 0; } .lobby > .msg { grid-area: m; margin: 0; } .hr { grid-area: h; margin: 0; align-content: start; } .lobby footer { grid-area: f; margin: 0; align-content: start; align-self: start; position: sticky; top: 0; gap: 6px; padding: 8px 10px; } .pc { min-height: 92px; } .pc img { width: 48px; height: 48px; } .pc b { font-size: 15px; } .hr img { width: 40px; height: 40px; } .lobby .df button { padding: 4px 8px; font-size: 12.5px; min-height: 40px; flex: 1 0 22%; } .mg { grid-template-columns: 1fr 1fr; } .ph { display: none; } }
+
+/* 전장 고르기: 부 제목과 거점 수 */
+.list h4 { grid-column: 1 / -1; margin: 8px 2px 0; font: 400 19px "Black Han Sans", "Noto Sans KR", sans-serif; color: #ffe08a; }
+.stc small { display: block; margin-top: 3px; font-size: 13px; opacity: .85; } .list .stc { min-height: 164px; }

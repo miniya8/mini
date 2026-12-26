@@ -9,7 +9,7 @@
 ## 폴더
 | 폴더 | 내용 |
 |---|---|
-| `js/data` | **숫자와 글은 대부분 여기**. `heroes.js` 장수·적장 능력치, `moves.js` 공격과 기술, `stages.js` 전장과 사건, `looks.js` 생김새와 병사 색, `icons.js` 단추 그림 |
+| `js/data` | **숫자와 글은 대부분 여기**. `heroes.js` 장수·적장·정예 능력치, `moves.js` 공격과 기술, `stages.js` 전장과 사건, `looks.js` 생김새와 병사 색, `icons.js` 단추 그림 |
 | `js/game` | 규칙. `battle.js` 판정·피해, `fighter.js` 장수 조작과 상태, `army.js` 병사, `ai.js` 적장·컴퓨터 장수, `director.js` 거점·사기·승패 |
 | `js/gfx` | 그림. `looks.js` 머리·투구·무기 조립, `actor.js` 장수 움직임, `crowd.js` 대군단, `fx.js`·`elements.js` 이펙트, `world.js`·`buildings.js` 전장, `renderer.js` 화질·카메라 |
 | `js/net` | 멀티. `room.js` 방·공개 대기방·재접속, `invite.js` 카톡·QR 초대, `sync.js` 전투 맞춤 |
@@ -23,6 +23,10 @@
 - 장수 능력치: `js/data/heroes.js` 의 `HEROES` (hp, atk, def, spd, unlock)
 - 장수 추가: `heroes.js` 와 `looks.js` 에 한 줄씩, `moves.js` 의 `ART` 에 전법 셋과 무쌍, `icons.js` 에 `a_이름0~2`, `assets/portraits/이름.webp`
 - 전장 추가: `js/data/stages.js` 의 `STAGES` 에 한 덩어리 (사건에서 쓰는 기능은 `js/game/director.js` 맨 위)
+- 거점: `stages.js` 의 `b(이름, x, z, 반지름, 갈래)`. 갈래는 `camp` 병영(아군이 계속 나옴), `supply` 보급소(체력 회복), `arms` 무기고(공격력). 병사 수는 `crowdK`, 지키는 정예는 `elite`
+- 정예: 능력치 `heroes.js` 의 `e_`로 시작하는 줄, 기술 `moves.js` 의 `BOSS`(정예의 기술), 생김새 `looks.js` 의 `eliteLook`
+- 병사의 적극성: `js/game/army.js` 의 `SIGHT`(알아채는 거리)·`AK`(공격 갈래)·`think`, 한꺼번에 덤비는 수는 `battle.js` 의 `DIFF` 에서 `tok`
+- 역습 부대의 잦기: `js/game/director.js` 의 `war`
 - 난이도: `js/game/battle.js` 의 `DIFF` / 적장 체력 배율: `js/game/fighter.js` 의 `o.boss ?`
 - 단추 자리와 크기: `js/core/input.js` 의 `PAD`
 - 화질: `js/gfx/renderer.js` 의 `QUALITY`

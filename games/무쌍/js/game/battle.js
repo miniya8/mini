@@ -10,7 +10,7 @@ import { Director } from './director.js';
 import { HEROES, OFFICERS } from '../data/heroes.js';
 import { Au } from '../core/audio.js';
 import { TAU, clamp, wrap, rnd, pick, dist, damp, lerp, vibrate } from '../core/util.js';
-export const DIFF = { easy: { n: '쉬움', hp: .8, atk: .65, calm: 1.5, tok: 3, xp: .8 }, normal: { n: '보통', hp: 1, atk: 1, calm: 1, tok: 4, xp: 1 }, hard: { n: '어려움', hp: 1.45, atk: 1.5, calm: .7, tok: 6, xp: 1.4 }, hell: { n: '지옥', hp: 2.1, atk: 2.2, calm: .5, tok: 8, xp: 1.9 } };
+export const DIFF = { easy: { n: '쉬움', hp: .8, atk: .65, calm: 1.5, tok: 4, xp: .8 }, normal: { n: '보통', hp: 1, atk: 1, calm: 1, tok: 6, xp: 1 }, hard: { n: '어려움', hp: 1.45, atk: 1.5, calm: .7, tok: 8, xp: 1.4 }, hell: { n: '지옥', hp: 2.1, atk: 2.2, calm: .5, tok: 11, xp: 1.9 } };
 export class Battle {
   // o: stage 전장, players [{pid, hid, team, lv, up, name, me}], host, net, ui, screen, cam, diff
   constructor(o) {
@@ -25,7 +25,11 @@ export class Battle {
   byId(id) { return this.fighters.find(f => f.id === id); }
   heroes(team = 0) { return this.fighters.filter(f => f.kind === 'hero' && f.team === team); }
   nearHero(x, z) { let b = null, d = 1e9; for (const f of this.fighters) if (f.kind === 'hero' && f.team === 0 && !f.dead) { const q = (f.x - x) ** 2 + (f.z - z) ** 2; if (q < d) { d = q; b = f; } } return b; }
-  point(to, team) { if (to === 'keep') return this.bases.find(b => b.keep); if (to === 'enemy') { let b = null, d = 1e9; for (const q of this.bases) if (q.team !== team && !q.locked) { const e = Math.abs(q.x) * .3 + Math.abs(q.z - (team ? -60 : 60)); if (e < d) { d = e; b = q; } } return b; } return this.bases.find(b => b.name === to); }
+  // 거점의 덕: 무기고마다 공격 7%, 보급소마다 체력이 조금씩 찬다
+  own(kind, team) { let n = 0; for (const b of this.bases) if (b.kind === kind && b.team === team) n++; return Math.min(4, n); }
+  // 주술사의 북돋우기
+  rally(f, r) { if (!this.host) return; this.army.near(f.x, f.z, r, s => { if (s.team === f.team && s.st !== ST.DEAD) { s.hp = Math.min(s.mhp, s.hp + s.mhp * .5); s.cd = 0; } }); for (const t of this.fighters) if (t.team === f.team && !t.dead && t !== f && dist(t, f) < r) t.hp = Math.min(t.mhp, t.hp + t.mhp * .08); }
+  point(to, team, s) { if (to === 'keep') return this.bases.find(b => b.keep); if (to === 'enemy') { let b = null, d = 1e9; for (const q of this.bases) if (q.team !== team && !q.locked) { const e = s ? Math.hypot(q.x - s.x, q.z - s.z) : Math.abs(q.x) * .3 + Math.abs(q.z - (team ? -1 : 1) * this.S.size[1]); if (e < d) { d = e; b = q; } } return b; } return this.bases.find(b => b.name === to); }
   inBase(b, x, z, m = 0) { return Math.abs(x - b.x) < b.r + m && Math.abs(z - b.z) < b.r + m; }
   // 담을 피해 문으로 돌아가는 길
   route(s, P) {
@@ -39,7 +43,7 @@ export class Battle {
   execTarget(f) { if (f.kind !== 'hero') return null; let b = null, d = 49; for (const t of this.fighters) if (t.kind === 'officer' && t.team !== f.team && t.st === 'stun') { const q = (t.x - f.x) ** 2 + (t.z - f.z) ** 2; if (q < d) { d = q; b = t; } } return b; }
   // ── 판정
   hit(f, s) {
-    const yaw = s.yaw ?? f.yaw, sx = Math.sin(yaw), cz = Math.cos(yaw), o = s.o || 0, X = s.x ?? f.x + sx * o, Z = s.z ?? f.z + cz * o, R = s.r * (s.x === undefined ? (f.sc > 1.3 ? f.sc * .85 : 1) : 1), mineA = this.mine(f), point = s.x !== undefined || o; let n = 0, big = 0, metal = 0; const P = (s.p || 0) * f.atk * (f.rageT > 0 ? 1.3 : 1) * (this.morale ? .85 + this.morale[f.team] * .003 : 1);
+    const yaw = s.yaw ?? f.yaw, sx = Math.sin(yaw), cz = Math.cos(yaw), o = s.o || 0, X = s.x ?? f.x + sx * o, Z = s.z ?? f.z + cz * o, R = s.r * (s.x === undefined ? (f.sc > 1.3 ? f.sc * .85 : 1) : 1), mineA = this.mine(f), point = s.x !== undefined || o; let n = 0, big = 0, metal = 0; const P = (s.p || 0) * f.atk * (f.rageT > 0 ? 1.3 : 1) * (this.morale ? .85 + this.morale[f.team] * .003 : 1) * (this.S.versus || f.team ? 1 : 1 + .07 * this.own('arms', 0));
     const inS = (x, z, r) => { const dx = x - X, dz = z - Z; if (s.s === 'line') { const l = dx * sx + dz * cz, w = Math.abs(dx * cz - dz * sx); return l > -1 && l < R + r && w < (s.w || 2) / 2 + r; } const d = Math.hypot(dx, dz); if (d > R + r) return false; if (s.s === 'ring' || d < 1.1 + r) return true; return Math.abs(wrap(Math.atan2(dx, dz) - yaw)) < (s.w || 2) / 2 + .15; };
     const dir = (t) => { let dx = t.x - (point ? X : f.x), dz = t.z - (point ? Z : f.z), l = Math.hypot(dx, dz); if (l < .05) { dx = sx; dz = cz; l = 1; } return [dx / l, dz / l, l]; };
     for (const t of this.fighters) { if (t.team === f.team || t.dead || !inS(t.x, t.z, .5 * t.sc)) continue; if (!this.evalF(f, t)) continue; const [dx, dz] = dir(t); let dmg = P * rnd(.93, 1.07) * (t.kind === 'hero' && f.kind === 'hero' ? .3 : 1); const crit = Math.random() < .1; if (crit) dmg *= 1.5; n += 3; if (this.hurtF(t, { dmg, k: s.k || 0, u: s.u || 0, b: s.b ?? 1, dx, dz, red: s.red, stun: s.stun, exec: s.exec, src: f, crit }, f) !== 'no') { big++; metal = 1; if (f.kind === 'hero') { this.gain(f, 1.2, .16); } } }
@@ -61,7 +65,7 @@ export class Battle {
     const c = col(f), y0 = o.y ?? f.y + 1.2 + Math.min(1, f.lift0 * .5), p = { f, team: f.team, x: f.x + Math.sin(o.a) * .8, y: y0, z: f.z + Math.cos(o.a) * .8, vx: Math.sin(o.a) * o.sp, vz: Math.cos(o.a) * o.sp, t: 0, life: o.life, o, seen: new Set(), n: 0 }; const fx = this.fx, s = o.s || 1, K = { arrow: ['pa', 'trace_06', 1.1, .05, c.c3, 3], feather: ['pn', 'flame_05', .9, .02, '#4a2a90', 1], leaf: ['pn', 'flame_05', .8, .02, '#7ac850', 1.2], petal: ['pa', 'flame_05', .9, .02, '#ff7ac0', 2], ox: ['pa', 'light_01', 1.5, 0, '#ffb050', 2.4], orb: ['pa', 'light_03', 1, 0, c.c3, 2.6] }[o.kind] || ['pa', 'trace_06', 1, .05, '#fff', 2];
     p.q = fx.p(K[0], K[1], { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: 0, vz: p.vz, life: o.life + .05, s0: K[2] * s, s1: K[2] * s, st: K[3], c: K[4], k: K[5], fp: 12, vr: o.kind === 'orb' ? 5 : 0 }); if (o.kind === 'arrow') p.q2 = fx.p('pa', 'star_06', { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: 0, vz: p.vz, life: o.life + .05, s0: .8 * s, s1: .5 * s, c: c.c1, k: 2, fp: 12 }); this.proj.push(p); return p;
   }
-  arrow(s, atk) { const a = s.yaw + rnd(-.04, .04), p = { f: null, team: s.team, x: s.x, y: s.y + 1.2, z: s.z, vx: Math.sin(a) * 19, vz: Math.cos(a) * 19, t: 0, life: .95, o: { r: .55, pierce: 1, atk }, seen: new Set(), n: 0 }; p.q = this.fx.p('pa', 'trace_06', { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: 0, vz: p.vz, st: .05, life: 1, s0: .6, s1: .6, c: s.team === this.allyTeam ? '#9ad0ff' : '#ff9a6a', k: 2, fp: 14 }); this.proj.push(p); this.sfx('arrow', s, { v: .35 }); }
+  arrow(s, atk, da = 0) { const a = s.yaw + da + rnd(-.04, .04), p = { f: null, team: s.team, x: s.x, y: s.y + 1.2, z: s.z, vx: Math.sin(a) * 19, vz: Math.cos(a) * 19, t: 0, life: .95, o: { r: .55, pierce: 1, atk }, seen: new Set(), n: 0 }; p.q = this.fx.p('pa', 'trace_06', { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: 0, vz: p.vz, st: .05, life: 1, s0: .6, s1: .6, c: s.team === this.allyTeam ? '#9ad0ff' : '#ff9a6a', k: 2, fp: 14 }); this.proj.push(p); this.sfx('arrow', s, { v: .35 }); }
   updProj(dt) {
     this.proj = this.proj.filter(p => { p.t += dt; const o = p.o, kill = () => { if (p.q) p.q.on = false; if (p.q2) p.q2.on = false; return false; }; if (p.t >= p.life) return kill();
       if (o.home) { const t = this.pickTarget({ x: p.x, z: p.z, team: p.team, own: 0 }, Math.atan2(p.vx, p.vz), 9, 1.4); if (t) { const a0 = Math.atan2(p.vx, p.vz), d = wrap(Math.atan2(t.x - p.x, t.z - p.z) - a0), a = a0 + clamp(d, -o.home * dt, o.home * dt); p.vx = Math.sin(a) * o.sp; p.vz = Math.cos(a) * o.sp; } }
@@ -91,7 +95,7 @@ export class Battle {
   rageOn(f) { E.burst(this, f.x, f.z, 6, 'flame', { big: 1, crack: 0 }); this.hit(f, { s: 'ring', r: 6.5, p: 1, k: 12, u: 6, b: 2 }); f.inv = 1; f.actor.glow('#ff7a2a', .35); this.sfx('tf_burst', f); this.sfx('roar', f, { v: .6 }); if (f.own === 'me') { this.ui?.word('각성!', '#ff9a3a'); this.flash(.4, '#ffd0a0'); this.sendMove(f, 'rage'); } }
   onBreak(t) { this.fx.ring(t.x, t.y, t.z, 6, '#ffe06a', { life: .5, k: 2.4 }); this.fx.dome(t.x, t.y + 1, t.z, { r: .6, r1: 3.6, life: .35, c1: '#fff', c2: '#ffc02a' }); this.fx.spray(t.x, t.y + 1.3, t.z, { c: '#ffe08a', n: 26, sp: 12, up: 8, st: .05, s: .15, k: 3, g: 18 }); this.sfx('im_plate', t, { v: 1.2 }); this.sfx('uni_hit', t); if (this.me && dist(t, this.me) < 20) { this.slowmo(.4, .3); this.shake(t.x, t.z, .5); if (t.kind === 'officer') this.ui?.word('외공 파괴!', '#ffd23a'); } }
   onDie(f, o) {
-    this.sfx('hurt', f); this.sfx('metalfall', f); if (f.kind === 'officer') { E.burst(this, f.x, f.z, 6, f.el, { big: 1, crack: 0 }); if (this.me && f.team !== this.me.team) { this.slowmo(f.boss ? 1.6 : .8, .22); this.shake(f.x, f.z, .6); if (f.boss) this.cam.cine = { x: f.x, y: f.y, z: f.z, t: 0, d: 2.2, a0: 0, a1: .9, d0: 6, d1: 9, h0: 1.4, h1: 3, fov: 44 }; } } if (this.host && (this.mine(f) || f.pid)) this.dir.onFall(f, o.src); if (f.own === 'me' && !this.host) this.net?.fell(o.src?.id ?? -1);
+    this.sfx('hurt', f); this.sfx('metalfall', f); if (f.kind === 'officer') { E.burst(this, f.x, f.z, 6, f.el, { big: 1, crack: 0 }); if (this.me && f.team !== this.me.team) { this.slowmo(f.boss ? 1.6 : f.elite ? .3 : .8, .22); this.shake(f.x, f.z, .6); if (f.boss) this.cam.cine = { x: f.x, y: f.y, z: f.z, t: 0, d: 2.2, a0: 0, a1: .9, d0: 6, d1: 9, h0: 1.4, h1: 3, fov: 44 }; } } if (this.host && (this.mine(f) || f.pid)) this.dir.onFall(f, o.src); if (f.own === 'me' && !this.host) this.net?.fell(o.src?.id ?? -1);
   }
   sendMove(f, key) { this.net?.move(f, key); }
   // ── 사건: 방장이 정하고 모두에게 똑같이 알린다

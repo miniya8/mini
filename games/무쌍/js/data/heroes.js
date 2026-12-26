@@ -23,4 +23,17 @@ export const OFFICERS = {
   yeopo: { n: '여포', t: '비장', style: 'halberd', el: 'flame', hp: 9800, atk: 44, g: 56, k: ['quake', 'spinner', 'dragons'], cry: '나를 막을 자 누구냐!', die: '이 여포가… 물러서다니!' },
   sonchaek: { n: '손책', t: '강동의 소패왕', style: 'dual', el: 'flame', hp: 5800, atk: 34, g: 38, k: ['spinner', 'slam'], cry: '강동의 호랑이가 왔다!', die: '하하, 졌다 졌어!' },
   mawang: { n: '마왕', t: '균열의 주인', style: 'halberd', el: 'dark', hp: 15000, atk: 46, g: 66, k: ['dragons', 'storm', 'quake', 'spinner', 'volley'], cry: '대전의 하늘은 이미 갈라졌다.', die: '빛이… 이 작은 도시에…' },
+  munchu: { n: '문추', t: '하북의 창', style: 'spear', el: 'gold', hp: 6000, atk: 35, g: 38, k: ['charge', 'spinner'], cry: '하북의 창맛을 보여 주마!', die: '안량… 나도 간다…' },
+  heojeo: { n: '허저', t: '호치', style: 'axe', el: 'earth', hp: 7200, atk: 38, g: 46, k: ['quake', 'slam', 'whirl'], cry: '배고파서 화가 난다! 다 비켜!', die: '배가… 고프다…' },
+  juyu: { n: '주유', t: '강동의 대도독', style: 'sword', el: 'flame', hp: 7400, atk: 37, g: 44, k: ['dragons', 'volley', 'blades'], cry: '이 호수를 불바다로 만들어 주마.', die: '하늘은 어찌 나를 내고 또…' },
+  samaui: { n: '사마의', t: '때를 기다린 늑대', style: 'fan', el: 'dark', hp: 7600, atk: 38, g: 44, k: ['storm', 'dragons', 'orbs'], cry: '여기까지 오는 것도 내 계산이었다.', die: '아직… 때가 아니었나.' },
+  jwaja: { n: '좌자', t: '환술의 신선', style: 'fan', el: 'crow', hp: 7000, atk: 38, g: 40, k: ['storm', 'volley', 'bolts'], cry: '허허, 어느 쪽이 진짜 나일까?', die: '재미있는 꿈이었네.' },
+  mawang2: { n: '각성 마왕', t: '균열의 심장', style: 'halberd', el: 'flame', hp: 17000, atk: 48, g: 74, k: ['dragons', 'storm', 'quake', 'spinner', 'slam', 'volley'], cry: '이번에는 이 도시를 통째로 삼키겠다!', die: '이 도시는… 왜 꺼지지 않는가…' },
+  // 정예: 거점을 지키고 역습 부대를 이끈다. 적장보다 약하지만 기술을 두 가지씩 쓴다 (생김새는 js/data/looks.js 의 eliteLook)
+  e_lance: { elite: 1, n: '창기대장', t: '정예', style: 'spear', el: 'ice', hp: 3600, atk: 21, g: 15, spd: 6.4, k: ['charge', 'sweep'] },
+  e_axe: { elite: 1, n: '철퇴거한', t: '정예', style: 'axe', el: 'earth', hp: 4700, atk: 25, g: 20, spd: 5, k: ['crush', 'whirl'] },
+  e_dual: { elite: 1, n: '쌍검객', t: '정예', style: 'dual', el: 'leaf', hp: 3000, atk: 19, g: 13, spd: 7.2, k: ['leap', 'blades'] },
+  e_bow: { elite: 1, n: '신궁대장', t: '정예', style: 'bow', el: 'gold', hp: 2700, atk: 20, g: 12, spd: 6, k: ['fan3', 'rain'] },
+  e_guard: { elite: 1, n: '호위대장', t: '정예', style: 'sword', el: 'water', hp: 4300, atk: 21, g: 22, spd: 5.6, k: ['bash', 'crush'] },
+  e_mage: { elite: 1, n: '주술사', t: '정예', style: 'fan', el: 'dark', hp: 2700, atk: 20, g: 12, spd: 5.4, k: ['orbs', 'bolts', 'heal'] },
 };
