@@ -1,5 +1,11 @@
 # 대전 영웅전 v24
 
+## 음식값, 고친 오류, 난이도 (v38)
+- 음식값: `js/ui/camp.js` 의 FOODUP(meal 주막 한 끼, feast 한 상과 열차표, bite 전투에서 먹는 음식). 전투 횟수마다 조금씩 오르고 상한이 있다
+- 지난 전투를 다시 하면 싸우며 번 금 50%, 마을 세금 30%
+- 이야기 레벨 chapLv: `js/story/00-base.js`. 자유 공략 전장은 lv 가 없으니 반드시 stLv 로 셈할 것
+- 전장별 난이도: `js/story/32-tune.js` 맨 아래, 막바지는 `js/game/units.js` 의 BAL.story
+
 ## 일기토, 소문, 자라는 친구들 (v37)
 - `js/scene/ilgi.js` 일기토: 무력·민첩·지력으로 합마다 승패를 가른다(K_ 숫자, MV 싸움법, edge·prob 셈, MOVE 연출)
 - `js/ui/rumor.js` 소문: L 이야기 36편, Q 보답의 크기와 확률, give 보답의 갈래

@@ -15,7 +15,7 @@ const PLAN = {
 const hubDone = h => h.list().filter(id => G.cleared.includes(id) || G.flags['done_' + id]).length;
 const hubOf = id => Object.values(HUB).find(h => h.list().includes(id));
 /* 지금 이야기의 전장 레벨. 의뢰와 훈련, 고용이 이 값을 따라간다 */
-const chapLv = () => { const h = HUB[G.node], S = STG[G.node]; return S && !S.quest ? stLv(S) : h ? Math.round(h.lv + Math.min(hubDone(h), h.cap || 99) * h.step) : Math.max(1, ...G.cleared.map(i => STG[i] && !STG[i].quest ? STG[i].lv : 1)); };
+const chapLv = () => { const h = HUB[G.node], S = STG[G.node]; return S && !S.quest ? stLv(S) : h ? Math.round(h.lv + Math.min(hubDone(h), h.cap || 99) * h.step) : /* 자유 공략 전장은 레벨이 따로 적혀 있지 않아 stLv 로 셈한다. 그대로 읽으면 결말 뒤와 갈림길에서 값과 경험치가 모두 NaN 이 된다 */ Math.max(1, ...G.cleared.map(i => STG[i] && !STG[i].quest ? stLv(STG[i]) || 1 : 1)); };
 const stLv = S => { if (S.quest) return Math.max(S.lv, chapLv()); const h = !S.tower && hubOf(S.id); return Math.round(h ? h.lv + Math.min(hubDone(h), h.cap || 99) * h.step + (S.dl || 0) : S.lvf && typeof G !== 'undefined' && G ? S.lvf(G) : S.lv); };
 /* 실제로 싸울 때의 스테이지: 레벨, 상황에 따라 늘어나는 적(mod)을 반영한다 */
 function stageOf(id) { if (typeof id === 'string' && /^(hunt|raid)_/.test(id)) return huntStage(id); const S = typeof id === 'string' ? STG[id] : id; if (!S || S.tower || S.rep) return S; const lv = stLv(S), o = { ...S, lv }; const m = S.mod ? S.mod(G) : null; if (m) { o.en = [...S.en, ...(m.en || [])]; o.guest = [...(S.guest || []), ...(m.guest || [])]; o.pre = [...(m.pre || []), ...S.pre]; if (m.win) o.win = m.win; } if (typeof S.army === 'function') o.army = S.army(G); if (o.army) o.army = o.army.filter(a => LETTER[a[0]] || !G.chars[a[0]] && !o.en.some(e => e[0] === a[0]) && !(o.guest || []).some(e => e[0] === a[0])); return o; }

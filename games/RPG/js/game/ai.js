@@ -5,8 +5,8 @@
    앙코르로 다시 힘을 얻은 부대가 있으면 한 바퀴 더 돈다 */
 const turnRank = u => { if (u.boss && u.side) return 9; const S_ = u.buffs.seal ? [] : u.sk.filter(k => SK[k] && u.mp >= mpOf(u, SK[k])).map(k => SK[k]), heal = S_.some(k => k.tp === 'heal') && SUPPORT.has(u.cl), up = S_.some(k => k.tp === 'buff' && !k.foe && k.ar > 0 && [k.st, k.st2].some(q => q && ['atkUp', 'focus', 'spd'].includes(q[0]))), hurt_ = heal && mates(u).some(m => m.hp < m.mhp * .7); return Encore.has(u) ? 6 : up && !hurt_ ? 0 : heal ? 7 : 4 - Math.min(3, maxR(u) * .5); };
 /* 한 부대의 차례를 끝까지. 앙코르를 받은 부대는 뒤로 미루지 않고 바로 이어서 움직인다 */
-async function aiRun(u, mine) { let guard = 0; while (u.hp > 0 && !u.acted && !B.over && guard++ < 4) await aiUnit(u); if (u.hp > 0 && !u.acted && !B.over) await endAct(u); for (let i = 0; i < 6 && !B.over; i++) { const m = B.units.find(v => v.enc && v !== u && v.hp > 0 && !v.acted && mine(v)); if (!m) return; m.enc = 0; await sleep(160 / G.opt.spd); await aiRun(m, mine); } }
-async function aiPhase(side, ally) { const mine = u => u.side === side && (side || (ally ? u.ally : !u.ally)); for (let pass = 0; pass < 8; pass++) { const list = B.units.filter(u => mine(u) && u.hp > 0 && !u.acted).map(u => [u, turnRank(u)]).sort((a, b) => a[1] - b[1]).map(q => q[0]); if (!list.length) return; for (const u of list) { if (u.hp > 0 && !u.acted) await aiRun(u, mine); if (B.over) return; } } }
+async function aiRun(u, mine) { let guard = 0; while (B && u.hp > 0 && !u.acted && !B.over && guard++ < 4) await aiUnit(u); /* 승패가 갈려 전장을 떠난 뒤라면 여기서 멈춘다 */ if (!B) return; if (u.hp > 0 && !u.acted && !B.over) await endAct(u); for (let i = 0; i < 6 && B && !B.over; i++) { const m = B.units.find(v => v.enc && v !== u && v.hp > 0 && !v.acted && mine(v)); if (!m) return; m.enc = 0; await sleep(160 / G.opt.spd); await aiRun(m, mine); } }
+async function aiPhase(side, ally) { const mine = u => u.side === side && (side || (ally ? u.ally : !u.ally)); for (let pass = 0; pass < 8; pass++) { const list = B.units.filter(u => mine(u) && u.hp > 0 && !u.acted).map(u => [u, turnRank(u)]).sort((a, b) => a[1] - b[1]).map(q => q[0]); if (!list.length) return; for (const u of list) { if (u.hp > 0 && !u.acted) await aiRun(u, mine); if (!B || B.over) return; } } }
 /* ───── 앙코르(다시 행동) ─────
    받는 이가 다시 움직여 무엇을 할 수 있는지로 값을 매긴다: 이번에 닿는 적을 얼마나 깎는지, 쓰러뜨리는지, 다친 아군을 고칠 수 있는지. 닿는 적이 없거나 크게 다친 이에게는 쓰지 않는다
    맡긴 부대끼리만 주고받는다. 직접 움직이는 부대에게 걸면 차례가 넘어가며 헛되이 사라지기 때문이다 */
@@ -144,7 +144,10 @@ const Aim = {
 const Rouse = {
   at: u => (['survive', 'base', 'protect'].includes(B.S.win.t) ? 4 : 7 + Math.round(B.W / 10)) + u.uid % 3,
   near: u => B.units.some(b => b.side && b !== u && b.hp > 0 && b.boss && dist(b, u) <= 6) || (B.obj || []).some(o => dist(o, u) <= 6 && (o.k !== 'seize' || !o.own)) || ['reach', 'escort'].includes(B.S.win.t) && B.S.win.x !== undefined && dist(B.S.win, u) <= 6,
-  check(u) { if (!u.side || u.boss || B.turn < Rouse.at(u)) return; if (u.ai === 'h' || u.ai === 'd') u.ai = 'a'; else if (u.ai === 'g' && B.turn >= Rouse.at(u) + 2 && !Rouse.near(u)) { u.ai = 'a'; u.post = 0; } }
+  check(u) {
+    /* 서로 노려보기만 하며 여덟 턴 동안 아무도 다치지 않았으면, 자리를 지키던 적장이 먼저 나선다(끝없이 이어지던 전투를 막는다) */
+    if (u.side && u.boss && 'dgh'.includes(u.ai) && B.turn >= 20 && B.turn - (B.actT || 0) >= 8) { u.ai = 'a'; u.post = 0; UI.toast(`적장 ${josa(u.name, '이', '가')} 기다리다 못해 앞으로 나선다`); return; }
+    if (!u.side || u.boss || B.turn < Rouse.at(u)) return; if (u.ai === 'h' || u.ai === 'd') u.ai = 'a'; else if (u.ai === 'g' && B.turn >= Rouse.at(u) + 2 && !Rouse.near(u)) { u.ai = 'a'; u.post = 0; } }
 };
 const FoeAim = (u, E) => {
   const w = B.S.win, t = w.t, near = Math.min(99, ...E.map(e => dist(u, e))); if (['protect', 'escort'].includes(t) && u.uid % 2) { const m = E.find(e => e.id === w.id); if (m) return m; }

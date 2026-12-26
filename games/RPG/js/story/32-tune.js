@@ -32,3 +32,8 @@ for (const S of ST_) if (S.cw) S.tune = +((S.tune || 1) * Math.pow(S.cw, S.n >= 
 
 /* v35 새 이야기 네 곳: 비슷한 자리의 전장(j_lamp, j_stone)과 같은 부대로 견주어 조금 올렸다 */
 for (const [k, v] of Object.entries({ n_seodong: 1.06, n_maehwa: 1.1, n_ferry: 1.05, n_mother: 1.05 })) if (STG[k]) STG[k].tune = +((STG[k].tune || 1) * v).toFixed(3);
+
+/* v38: 보통 난이도, 동네 친구 위주의 부대로 여섯 판을 겨뤄 한두 판도 이기지 못하던 곳을 둘레의 전장과 맞춘다. 막바지(Lv.28~)는 units.js 의 BAL.story 로 함께 올렸다 */
+{ const F = { ds3: .78, k_ondal: .78, k_ureuk: .88, cs5: .9, a_yus: .9, b_west: .88, b_nanman: .84, b_citizen: .86, k_salsu: .77, k_gwansan: .9, j_chil: .82, j_turtle: .88, n_seodong: .82, j_stone: .86, wei2: .92, nw_radio: .83, a_noeun: .95, a_city: .94, c4a: .94, zb: .92, z0: .93 }; for (const k in F) if (STG[k]) STG[k].tune = +((STG[k].tune || 1) * F[k]).toFixed(3); }
+/* 떡볶이 할머니가 부대보다 앞에 서 있어 두 번째 턴에 지던 것을, 부대 뒤로 옮긴다 */
+{ const g = STG.ms1.guest.find(q => q[0] === 'halmae'); if (g) g[2] = Math.max(0, Math.min(...STG.ms1.al.slice(0, STG.ms1.max).map(q => q[0]))); }

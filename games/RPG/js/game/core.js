@@ -88,4 +88,7 @@ function migrate(g) { if (!g || g.v !== 3) throw Error('다른 판의 기록'); 
   /* gv7: 전장이 크게 넓어지고 체력 단위가 바뀌어, 하던 전투는 처음부터 다시 한다 */ if (g.gv < 7) { g.gv = 7; g.susp = null; }
   /* gv8: 병과와 맞지 않는 무기(창을 든 궁기병)를 맞는 무기로 바꿔 든다 */ if (g.gv < 8) { g.gv = 8; g.susp = null; /* 전장 크기가 바뀌어 하던 전투는 처음부터 */ const G0 = G; G = g; for (const id in g.chars) refit(g.chars[id]); G = G0; }
   /* gv9: 능력 포인트를 손으로 찍지 않는다. 콕 집어 받은 몫(체력·민첩·운)은 따로 두고, 나머지는 병과에 맞게 다시 나눈다 */ if (g.gv < 9) { g.gv = 9; for (const L of [g.chars, g.away || {}]) for (const id in L) { const c = L[id]; c.alloc = c.alloc || {}; c.gift = c.gift || {}; for (const q of ['hp', 'agi', 'luk']) if (c.alloc[q]) { c.gift[q] = (c.gift[q] || 0) + c.alloc[q]; delete c.alloc[q]; } c.ak = ''; autoAlloc(c); } }
-  /* gv10: 6장부터 전장이 커졌다. 그 뒤의 전장에서 하던 전투는 처음부터 다시 한다 */ if (g.gv < 10) { g.gv = 10; const S = g.susp && STG[g.susp.sid]; if (S && S.cw) g.susp = null; } return g; }
+  /* gv10: 6장부터 전장이 커졌다. 그 뒤의 전장에서 하던 전투는 처음부터 다시 한다 */ if (g.gv < 10) { g.gv = 10; const S = g.susp && STG[g.susp.sid]; if (S && S.cw) g.susp = null; }
+  /* v37까지 결말 뒤와 갈림길에서 깨진 숫자가 적힌 기록을 바로잡는다. 사라진 금은 얼마였는지 알 수 없어 넉넉히 채운다 */
+  { const ok = v => typeof v === 'number' && isFinite(v), fix = (o, k, d = 0) => { if (o && k in o && !ok(o[k])) o[k] = d; }; if (!ok(g.gold)) g.gold = 30000; for (const L of [g.mat, g.use, g.bond, g.fav]) for (const k in L || {}) fix(L, k); for (const L of [g.chars, g.away || {}]) for (const id in L) { const c = L[id]; fix(c, 'exp'); fix(c, 'pt'); fix(c, 'lv', 30); fix(c.tr, 'exp'); fix(c.tr, 'lv', c.lv); for (const q of [c.alloc, c.gift]) for (const k in q || {}) fix(q, k); } }
+  return g; }

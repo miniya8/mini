@@ -12,7 +12,7 @@ for (const k of Object.keys(SK)) {
   const o = Math.round(s.mul * 100), n = Math.round(s.mul * POW[skReach(s)] * 100); s.mul = n / 100; if (s.exec && s.d.includes(o * 2 + '%')) s.d = s.d.replace(o * 2 + '%', n * 2 + '%'); else if (s.d.includes(o + '%')) s.d = s.d.replace(o + '%', n + '%');
 }
 /* v26 점검에서 책략에 견준 값이 튀던 기술 [책략(실제 소모), 위력 배율]. 0 은 그대로 둔다 */
-const SKADJ = { selfharm: [18, 1], lifelink: [15, 1], u_doctor6: [72, .8], herbs: [12, 1.35], h_needle: [12, 1.25], reinforce: [18, 1.3], recruitcall: [21, 1.5], fieldward: [30, 1.15], thunder: [18, 1.25], fire: [12, 1.05], h_light: [15, 1.15], stardoom: [36, 1.2], confuse: [15, 1], estrange: [15, 1], bait: [9, 1], spyglass: [9, 1],
+/* v38: 일찍 배우는 값싼 기병 기술 둘이 책략에 견주어 다른 기술의 1.6배나 셌다 */ const SKADJ = { charge: [17, 1], c_pass: [15, 1], selfharm: [18, 1], lifelink: [15, 1], u_doctor6: [72, .8], herbs: [12, 1.35], h_needle: [12, 1.25], reinforce: [18, 1.3], recruitcall: [21, 1.5], fieldward: [30, 1.15], thunder: [18, 1.25], fire: [12, 1.05], h_light: [15, 1.15], stardoom: [36, 1.2], confuse: [15, 1], estrange: [15, 1], bait: [9, 1], spyglass: [9, 1],
   t_end: [39, 1.15], u_thief6: [60, 1.15], u_cav4: [33, 1.1], haste: [8, 1], shroud: [20, 1], t_smoke: [12, 1], d_step: [8, 1], oath: [21, 1], charm: [17, 1], chant: [12, 1], wall: [9, 1], own_honggu0s: [11, 1] };
 for (const k in SKADJ) { const s = SK[k], [mp, f] = SKADJ[k]; if (!s) continue; s.mp = mp; if (f !== 1 && s.mul) { const o = Math.round(s.mul * 100), n = Math.round(s.mul * f * 100); s.mul = n / 100; s.d = s.d.replace(o + '%', n + '%'); } }
 /* 주인공 전용 무공의 위력(js/data/leads.js 의 LEADP.own). 적으로 나온 주인공도 같다 */
