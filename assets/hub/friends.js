@@ -14,6 +14,7 @@
   // room : 방 번호로 바로 들어가는 주소를 만드는 법 (없으면 게임 화면으로만 이동)
   const GAMES = {
     rpg: { name: '대전 영웅전', short: '대전 영웅전', path: 'games/RPG/index.html', solo: 1 }, // solo : 혼자 하는 게임이라 한판 붙자 목록에는 안 나옴
+    musou: { name: '대전무쌍', short: '대전무쌍', path: 'games/무쌍/index.html', room: c => '?room=' + encodeURIComponent(c) },
     samguk: { name: '세미니 삼국장기', short: '삼국장기', path: 'games/삼국장기/index.html', room: c => '#' + c },
     janggi: { name: '커스텀 장기', short: '커스텀 장기', path: 'games/janggi/index.html', room: c => '?room=' + encodeURIComponent(c) },
     ddang: { name: '미니삼국 땅따먹기', short: '땅따먹기', path: 'games/미니삼국 땅따먹기/index.html' },
@@ -59,6 +60,7 @@
     try {
       if (here === 'samguk') return typeof isHost !== 'undefined' && isHost && typeof code !== 'undefined' && code && peer && peer.open && !(conn && conn.open) ? String(code) : '';
       if (here === 'janggi') return window.MJ && MJ.Net && MJ.Net.role() === 'host' && !MJ.Net.connected() ? String(MJ.Net.code() || '') : '';
+      if (here === 'musou') { const M = window.G; return M && M.room && M.room.host && M.L && !M.B && !M.L.play && M.L.players.length < 4 ? String(M.room.code || '') : ''; }
       if (here === 'score') return typeof activeRoomId !== 'undefined' && activeRoomId ? String(activeRoomId) : '';
     } catch (e) {}
     return '';
@@ -66,6 +68,7 @@
   function openRoom() { // 수락한 친구와 할 방을 자동으로 열기
     try {
       if (here === 'samguk' && typeof mkRoom === 'function' && !(peer && peer.open)) { setMode('mp'); mkRoom(); return true; }
+      if (here === 'musou' && window.G && window.G.lounge && !window.G.room && !window.G.B) { window.G.menu.multi('친구와 할 방을 여는 중…'); window.G.mkRoom('coop'); return true; }
       if (here === 'janggi' && window.MJ && MJ.Lobby && !MJ.Net.role()) { MJ.Lobby.open(); setTimeout(() => { const b = [...document.querySelectorAll('button')].find(x => /방만 만들기/.test(x.textContent)); if (b) b.click(); }, 500); return true; }
     } catch (e) {}
     return false;
@@ -155,7 +158,7 @@
   if (here === 'janggi') window.addEventListener('load', () => { // 커스텀 장기 닉네임이 처음 이름 그대로면 메인에서 정한 닉네임으로 맞춤
     try { const P = MJ.Store.get().profile; if (/^장기왕\d{4}$/.test(P.nick) && ls.get('jg_nick_is_custom') === 'true' && me.n !== '손님') { P.nick = me.n.slice(0, 12); MJ.Store.save(); MJ.UI.refreshMenu(); } } catch (e) {}
   });
-  if (here !== 'hub') { const h = ss.get('semini_friend_host'); if (h && h.g === here) { if (GAMES[here].room) setTimeout(tryHost, here === 'janggi' ? 3500 : 2500); else ss.set('semini_friend_host', null); } }
+  if (here !== 'hub') { const h = ss.get('semini_friend_host'); if (h && h.g === here) { if (here === 'musou') { const wait = () => window.G && window.G.lounge ? setTimeout(tryHost, 800) : setTimeout(wait, 500); wait(); /* 3D 그림을 다 받은 뒤에 방을 엶 */ } else if (GAMES[here].room) setTimeout(tryHost, here === 'janggi' ? 3500 : 2500); else ss.set('semini_friend_host', null); } }
 
   /* ---------- 콕 찌르기 (쉬는 친구에게 남겨 두면 다음에 들어왔을 때 보임) + 한마디 외치기 ---------- */
   const SAY = ['안녕!', '한판 할 사람?', 'ㅋㅋㅋㅋ', '축하해!', '잠깐만!', '또 봐!'], says = {};

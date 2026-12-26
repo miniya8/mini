@@ -14,7 +14,7 @@ export const PHRASE = [ // js/ui/hud.js 의 PHRASE 와 같은 차례로
   '가자!', '모여!', '도와줘!', '잠깐만!', '잘한다!', '고마워!', '적장은 내가!', '거점 치자!'];
 const KK = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.500C6.700 3.500 2.500 6.900 2.500 11c0 2.700 1.800 5 4.500 6.300l-.9 3.300 3.800-2.500c.7.100 1.400.200 2.100.200 5.300 0 9.500-3.300 9.500-7.300S17.300 3.500 12 3.500z"/></svg>';
 const sig = m => m === undefined ? '' : `<i class="sg ${m < 90 ? 'g' : m < 200 ? 'y' : 'r'}">${m}ms</i>`;
-export const save = store.get('save', { clear: {}, xp: {}, gold: 300, up: {}, best: 0, last: 'semini', diff: 'normal', name: '' }); export const keep = () => store.set('save', save);
+export const save = store.get('save', { clear: {}, xp: {}, gold: 300, up: {}, best: 0, last: 'semini', diff: 'normal', name: '' }); export const keep = () => store.set('save', save); try { if (!save.name && localStorage.getItem('jg_nick_is_custom') === 'true') save.name = (localStorage.getItem('jg_permanent_nickname') || '').replace(/[<>&"]/g, '').trim().slice(0, 8); } catch { } // 메인 화면에서 정한 별명을 처음 이름으로
 export const lvOf = h => { let x = save.xp[h] || 0, l = 1; while (l < 40 && x >= 120 + l * 60) { x -= 120 + l * 60; l++; } return l; };
 const xpRest = h => { let x = save.xp[h] || 0, l = 1; while (l < 40 && x >= 120 + l * 60) { x -= 120 + l * 60; l++; } return x / (120 + l * 60); };
 export const cleared = () => STAGES.filter(s => save.clear[s.id]).length; export const open = h => !(HEROES[h].unlock > cleared());

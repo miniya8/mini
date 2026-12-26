@@ -21,7 +21,7 @@
     - 방명록 연결 : MQTT.js (MIT License, github.com/mqttjs/MQTT.js)
     - 간판 글꼴 : Jua (SIL Open Font License)
   -->
-  <meta name="description" content="RPG, 장기, 땅따먹기, 핀볼, 디펜스까지! 원하는 게임을 골라 즐기는 세미니의 페스티벌 놀이터">
+  <meta name="description" content="RPG, 무쌍 액션, 장기, 땅따먹기, 핀볼, 디펜스까지! 원하는 게임을 골라 즐기는 세미니의 페스티벌 놀이터">
   <meta property="og:title" content="세미니의 페스티벌 놀이터">
   <meta property="og:description" content="원하는 게임을 골라 축제를 즐겨보세요!">
   <link rel="icon" href="assets/hub/icon-192.png">
@@ -745,6 +745,7 @@
     <div class="ticker" aria-hidden="true">
       <div class="ticker-move" id="ticker-move">
         <span><img data-a="tent" alt="">세미니 페스티벌 <b>성황리에 운영 중!</b></span>
+        <span><img data-a="swords" alt="">4인 협동 <b>대전무쌍</b> 신규 오픈!</span>
         <span><img data-a="crown" alt="">새로운 모험 <b>대전 영웅전</b> 신규 오픈!</span>
         <span><img data-a="swords" alt="">삼국장기, 커스텀 장기 대국실 <b>상시 오픈</b></span>
         <span><img data-a="trophy" alt="">미니 스코어보드로 오늘의 <b>챔피언</b>을 가려보세요</span>
@@ -829,8 +830,18 @@
         </a>
       </div>
 
-      <!-- 3. 커스텀 장기 (BEST) -->
-      <div data-scene="custom" class="game-item featured" data-category="strategy" style="--n:2; --c1:#f59a00; --c2:#ffd43b; --c3:#b35a00; --dk:#5e2600; --pt:#ff9a2e;">
+      <!-- 3. 대전무쌍 -->
+      <div data-scene="musou" class="game-item" data-category="strategy" style="--n:2; --c1:#e2561c; --c2:#ffd05a; --c3:#7a1c22; --dk:#3a0d18; --pt:#ff7a2e;">
+        <span class="lucky-tag">오늘의 픽!</span>
+        <a class="ticket" href="games/무쌍/index.html" target="_self" draggable="false">
+          <span class="tag">신규 오픈</span>
+          <div class="stage"><img data-a="b7" alt=""><div class="bfx" aria-hidden="true"><i class="gl" style="--x:60;--y:70;--w:42;--h:26;--c:130,230,255"></i><i class="clash" style="--x:72;--y:65"></i><i class="tw" style="--x:50;--y:45;--d:-.6s"></i><i class="tw" style="--x:74;--y:40;--d:-1.5s"></i></div></div>
+          <div class="counter"><h3 class="t-title">대전무쌍</h3><p class="t-desc">최대 4명이 함께 수백 대군을 휩쓰는 무쌍 액션!</p><span class="t-cta">출진하기</span></div>
+        </a>
+      </div>
+
+      <!-- 4. 커스텀 장기 (BEST) -->
+      <div data-scene="custom" class="game-item featured" data-category="strategy" style="--n:3; --c1:#f59a00; --c2:#ffd43b; --c3:#b35a00; --dk:#5e2600; --pt:#ff9a2e;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/janggi/index.html" target="_self" draggable="false">
           <span class="best"><b>BEST</b></span>
@@ -840,8 +851,8 @@
         </a>
       </div>
 
-      <!-- 4. 미니삼국 땅따먹기 -->
-      <div data-scene="ddang" class="game-item" data-category="strategy" style="--n:3; --c1:#0c8fd6; --c2:#4fd8ff; --c3:#0a5aa0; --dk:#08285e; --pt:#3aa4ff;">
+      <!-- 5. 미니삼국 땅따먹기 -->
+      <div data-scene="ddang" class="game-item" data-category="strategy" style="--n:4; --c1:#0c8fd6; --c2:#4fd8ff; --c3:#0a5aa0; --dk:#08285e; --pt:#3aa4ff;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/미니삼국 땅따먹기/index.html" target="_self" draggable="false">
           <span class="tag">영토 쟁탈</span>
@@ -850,8 +861,8 @@
         </a>
       </div>
 
-      <!-- 5. 미니멀티디펜스 -->
-      <div data-scene="defense" class="game-item" data-category="party" style="--n:4; --c1:#7a3df0; --c2:#b79bff; --c3:#4e22b0; --dk:#260f6b; --pt:#9a6cff;">
+      <!-- 6. 미니멀티디펜스 -->
+      <div data-scene="defense" class="game-item" data-category="party" style="--n:5; --c1:#7a3df0; --c2:#b79bff; --c3:#4e22b0; --dk:#260f6b; --pt:#9a6cff;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/미니디펜스/index.html" target="_self" draggable="false">
           <span class="tag">기지 방어</span>
@@ -860,8 +871,8 @@
         </a>
       </div>
 
-      <!-- 6. 세미니 삼국장기 -->
-      <div data-scene="samguk" class="game-item" data-category="strategy" style="--n:5; --c1:#f0284a; --c2:#ff7a59; --c3:#a5143a; --dk:#5c0a2a; --pt:#ff4a5e;">
+      <!-- 7. 세미니 삼국장기 -->
+      <div data-scene="samguk" class="game-item" data-category="strategy" style="--n:6; --c1:#f0284a; --c2:#ff7a59; --c3:#a5143a; --dk:#5c0a2a; --pt:#ff4a5e;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/삼국장기/index.html" target="_self" draggable="false">
           <span class="tag">인기 추천</span>
@@ -870,8 +881,8 @@
         </a>
       </div>
 
-      <!-- 7. 복불복 핀볼 -->
-      <div data-scene="pinball" class="game-item" data-category="party" style="--n:6; --c1:#e0369c; --c2:#ff8fd0; --c3:#971f7c; --dk:#4d0d55; --pt:#ff5cb8;">
+      <!-- 8. 복불복 핀볼 -->
+      <div data-scene="pinball" class="game-item" data-category="party" style="--n:7; --c1:#e0369c; --c2:#ff8fd0; --c3:#971f7c; --dk:#4d0d55; --pt:#ff5cb8;">
         <span class="lucky-tag">오늘의 픽!</span>
         <a class="ticket" href="games/pinball/index.html" target="_self" draggable="false">
           <span class="tag">내기 · 추첨</span>
@@ -936,7 +947,7 @@
       const $ = (s, r = document) => r.querySelector(s);
       const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
       const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const A = {}; 'tent tickets clover swords trophy bullseye shield slot crown fx_glow fx_star fx_rays sign0 sign1 b0 b1 b2 b3 b4 b5 b6 ball bg curt plank poster'.split(' ').forEach(k => { A[k] = new URL('assets/hub/base/' + k + '.webp', location.href).href; }); // 평소 그림
+      const A = {}; 'tent tickets clover swords trophy bullseye shield slot crown fx_glow fx_star fx_rays sign0 sign1 b0 b1 b2 b3 b4 b5 b6 b7 ball bg curt plank poster'.split(' ').forEach(k => { A[k] = new URL('assets/hub/base/' + k + '.webp', location.href).href; }); // 평소 그림
       const store = {
         get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
         set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -948,7 +959,7 @@
       const HUB = 'assets/hub/';
       const FRIENDS = window.SeminiFriends || null; // 친구 접속 표시 (파일이 없으면 친구 광장만 숨김)
       const xmas = BOOT.xmas, winter = BOOT.season !== 'none', phone = BOOT.phone;
-      const SEASON_IMG = ['sign0', 'sign1', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6'];
+      const SEASON_IMG = ['sign0', 'sign1', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'];
       if (xmas) {
         const d = new Date(), day = d.getMonth() === 11 ? d.getDate() : 0;
         const line = day && day < 24 ? `크리스마스까지 ${25 - day}일! 함께 축제를 즐겨요` : day === 24 ? '두근두근 크리스마스 이브예요!' : day > 25 ? '따뜻한 연말 보내세요!' : '메리 크리스마스!';
