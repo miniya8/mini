@@ -1,5 +1,11 @@
 # 대전 영웅전 v24
 
+## 범위 기술의 균형과 계산 바로잡기 (v36)
+- `js/game/rules.js` 의 WIDE(닿은 수에 따른 몫, 가장자리, 같은 차례에 또 맞을 때), wideMul, ranOf(이번 차례에 옮긴 거리)
+- `js/data/balance.js` 의 SKCAP 에 sweep(제 둘레를 휩쓰는 기술의 한 방 상한)
+- `js/ui/foresee.js` 예상 창은 실제 전투와 같은 차례로 병사 수를 줄여 가며 셈한다
+- `js/game/ai.js` 의 spread(상대가 범위 기술을 쓸 수 있으면 적이 덜 뭉친다)
+
 ## 무한전장, 의뢰 보수, 새 인물 (v35)
 - `js/game/endless.js` 무한전장: 패배할 때까지 이어지는 층(REST 쉬는 턴, AWAY 적이 나타나는 거리, OLD 이미 넘은 층의 보상), 쌓은 보상의 정산
 - `js/story/37-bounty.js` 의뢰 보수: 갈래(WAY), 물건(POOL), 등급별 장비(GQ, SURE)

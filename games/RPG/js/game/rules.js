@@ -45,7 +45,10 @@ const FAR_K = ['bow', 'mage', 'siege'], pointBlank = u => (FAR_K.includes(u.k) ?
 const SWEEP = { cav: .11, spear: .09, foot: .08, siege: .09, dance: .07, mage: .06, thief: .03, bow: .02 }, CHIP = { cav: .13, foot: .155, spear: .105, dance: .1, thief: .055 };
 const sweepOf = (a, d, n = d.n) => n > 0 ? Math.min(n, SWEEP[a.k] * TRUP.sweep * d.nm * (.35 + .65 * n / d.nm) * (dist(a, d) > 1 ? .5 : 1)) : 0;
 const chipOf = (a, d, n = d.n) => n > 0 && dist(a, d) === 1 && CHIP[a.k] && !a.mon ? Math.min(a.mhp * .085, dmg(d, a, {}, { counter: 1 }) * CHIP[a.k] * n / d.nm) : 0;
+/* 이번 차례를 시작한 자리(q0)에서 얼마나 움직였나. 기술은 이 거리로 「움직이지 않고」「달려와서」를 가린다 */
+const ranOf = u => u.q0 ? Math.abs(u.x - u.q0[0]) + Math.abs(u.y - u.q0[1]) : 0;
 function dmg(a, d, sk = {}, o = {}) {
+  if (o.ran === undefined && sk.tp && sk.tp !== 'atk') o = { ...o, ran: ranOf(a) };
   const mag = sk.tp === 'mag' || ((!sk.tp || sk.own || sk.sig) && isMag(a)), t = ter(d.x, d.y), hs = !sk.tp && menArch(a) && dist(a, d) > 1 ? .8 : 1; /* 달리며 쏘는 화살은 가볍다 */ const ip = sk.tp === 'mag' && !isMag(a) ? Math.max(a.st.int, a.st.atk * .92) : a.st.int; /* 무력으로 싸우는 병과가 계략을 쓰면 무력도 실린다 */ let v = mag ? ip * 1.45 - mdfV(d) : Math.max(a.st.atk, a.st.int * .8) * 1.5 - d.st.def * .95; if (has(a, 'pierce')) v += d.st.def * .16; if (a.k === 'thief' && !mag) v += a.st.agi * .35; /* 경보: 날랜 만큼 급소를 깊이 찌른다 */ v += Path.pen(a, d); v = Math.max(v, (mag ? ip : a.st.atk) * .18);
   v *= sk.mul === undefined ? 1 : sk.mul; v *= 1 + tri(a, d) * .3; if (!mag && has(a, 'power')) v *= 1.16; if (mag && has(a, 'trick')) v *= 1.2; if (sk.el) v *= elMul(sk, d.x, d.y); if (sk.run) v *= 1 + sk.run * (o.ran || 0); if (has(a, 'charger')) v *= 1 + .03 * (o.ran || 0); if (sk.exec) v *= 1 + (1 - d.hp / d.mhp); if ((mag || dist(a, d) > 1) && has(d, 'shieldwall')) v *= .78; { const q = o.n0 === undefined ? a : { ...a, n: Math.max(a.n, o.n0) }; v *= troopMul(q, sk.tp ? 's' : whoHits(a, o.d0 ?? dist(a, d), q.n)); } v *= hs; if (a.extra) v *= .75; if (a.n > 0 && d.n <= 0) v *= 1.16; if (o.counter && dist(a, d) === 1) v *= 1 - .28 * pointBlank(a); if (sk.duel) v *= clamp(1 + (a.st.atk - d.st.atk) / 160, .8, 1.7);
   v *= 1 - Tac.def(a, d, t, mag) / 100; v *= Tac.kind(a, d, sk, o, mag) * Path.mul(a, d, sk, o, mag); if (sk.mul) v *= tierPow(a); if (a.buffs.atkUp) v *= 1.3; if (a.buffs.atkDn) v *= .75; if (d.buffs.defUp) v *= .74; if (d.buffs.defDn) v *= 1.28; if (d.buffs.ward) v *= .7; if (d.buffs.mark) v *= 1.2; if (mag && a.buffs.dull) v *= .75;
@@ -58,6 +61,12 @@ function dmg(a, d, sk = {}, o = {}) {
   v *= Arm.mul(a, d, sk, mag);
   if (o.counter) v *= has(a, 'counter') ? 1.04 : .8; if (o.assist) v *= .45; if (o.soft) v *= o.soft; v = skSoft(a, d, sk, v); return Math.max(1, v);
 }
+/* ───── 범위 기술 ─────
+   여럿에게 닿을수록 힘이 나뉜다. 그래도 합치면 많이 맞힐수록 이득이다(하나 1, 둘 1.86, 셋 2.52, 다섯 3.5배)
+   n 닿은 수에 따른 한 부대의 몫, edge 두 칸 떨어진 가장자리, again 같은 차례에 다른 범위 기술을 이미 맞아 흩어진 부대가 받는 몫. 아군과 적이 같다 */
+const WIDE = { n: [1, 1, .93, .84, .76, .7, .65], edge: .85, again: [1, .78, .62, .5] }, isWide = sk => !!(sk && sk.mul && !sk.uni && (sk.tp === 'mag' || sk.tp === 'aoe') && ((sk.ar || 0) > 0 || sk.line || sk.chain));
+const phNo = () => B.turn * 2 + (B.side ? 1 : 0), scatN = d => d.wh && d.wh[0] === phNo() ? d.wh[1] : 0, scatter = d => { d.wh = [phNo(), scatN(d) + 1]; };
+const wideMul = (d, sk, x, y, n) => !isWide(sk) ? 1 : WIDE.n[Math.min(6, sk.chain ? 1 : n)] * (!sk.line && Math.abs(d.x - x) + Math.abs(d.y - y) >= 2 ? WIDE.edge : 1) * WIDE.again[Math.min(3, scatN(d))];
 function hitP(a, d, sk = {}) { if (sk.tp === 'mag') return 97; let h = 96 + (a.st.agi - d.st.agi) * .35 - ter(d.x, d.y).av * (d.k === 'thief' ? 1.5 : 1) + (ter(a.x, a.y).high && dist(a, d) > 1 ? 8 : 0) - (has(d, 'evade') ? 15 : 0) - (!d.side && G.form === 'bagua' ? 10 : 0) - (B.wx === 'rain' && a.k === 'bow' ? 12 : 0) - (B.wx === 'snow' ? 4 : 0) - (B.wx === 'fog' && dist(a, d) > 1 ? 10 : 0); h += Path.hit(a) - Path.eva(d) + Arm.hit(a, d); if (d.buffs.stun) h = 100; return clamp(h, 35, 100); }
 function critP(a, d, sk = {}) { return clamp(5 + (a.k === 'thief' && Tac.flank(a, d) ? 10 : 0) + (a.st.luk - d.st.luk * .4) * .35 + (has(a, 'crit') ? 15 : 0) + (sk.crit || 0) + (a.buffs.stealth ? 25 : 0) + (a.buffs.focus ? 25 : 0) + Path.crit(a) + Arm.crit(a), 1, 75); }
 const inRng = (u, d, r) => r ? d >= r[0] && d <= r[1] : hitG(u, d) || hitT(u, d);

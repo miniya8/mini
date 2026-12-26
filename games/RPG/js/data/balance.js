@@ -2,10 +2,10 @@
    COST   책략 소모 배율. 본래 값은 s.mp0 에 남는다(연출의 크기, 스킬 추천이 본다)
    POW    위력 배율. 멀리서 쏘는 계략과 범위 기술을 가장 많이, 붙어서 치는 기술은 조금만 낮춘다
    SKCAP  기술 한 방으로 깎을 수 있는 몫(체력 + 병사). 이 선을 넘는 피해는 SKOVER 만 들어간다. 적의 기술도 똑같다 (rules.js 의 dmg)
-             wide 는 여러 칸에 닿는 계략, spell 은 한 부대를 치는 계략(지력으로 싸우는 장수의 전용기 포함)
+             wide 는 멀리서 여러 칸에 닿는 기술(계략·화살·포), sweep 은 제 둘레를 휩쓰는 기술, spell 은 한 부대를 치는 계략(지력으로 싸우는 장수의 전용기 포함)
    HITCAP 평범한 공격 한 번의 상한(지력으로 때리면 MAGCAP). 멀쩡한 부대가 한 번에 사라지지 않게 한다 (필살은 넘을 수 있다) */
 'use strict';
-const COST = 1.5, POW = { far: .85, near: .92, shot: .92, hit: .96 }, SKCAP = { wide: .4, spell: .46, far: .5, near: .62, hit: .72 }, SKOVER = .22, HITCAP = .66, MAGCAP = .5;
+const COST = 1.5, POW = { far: .85, near: .92, shot: .92, hit: .96 }, SKCAP = { wide: .38, sweep: .46, spell: .46, far: .5, near: .62, hit: .72 }, SKOVER = .22, HITCAP = .66, MAGCAP = .5;
 const skReach = s => s.tp === 'mag' || s.tp === 'aoe' ? (s.rng && s.rng[1] > 1 ? 'far' : 'near') : s.rng && s.rng[1] > 1 ? 'shot' : 'hit';
 for (const k of Object.keys(SK)) {
   const s = SK[k]; if (s.mp0 !== undefined) continue; s.mp0 = s.mp; s.mp = Math.round(s.mp * COST); if (!s.mul || !['atk', 'mag', 'aoe'].includes(s.tp) || CTRL.has(k)) continue;
@@ -23,4 +23,4 @@ const REACH = { 2: 't_star', 3: 'fire bait fire2 water thunder ice poison confus
 /* 책략의 그릇: SOFT 를 넘는 몫은 KEEP 만 담긴다. 지력 병과가 매 턴 큰 기술을 쓰고도 남던 것을 막는다. 아군과 적이 같다 */
 const MPB = { SOFT: 60, KEEP: .35 }, mpCap = v => Math.round(v <= MPB.SOFT ? v : MPB.SOFT + (v - MPB.SOFT) * MPB.KEEP);
 /* 한 방의 상한을 넘은 피해를 눌러 준다. 적장과 이미 다친 부대도 '본래의 몸집'을 기준으로 한다 */
-const skSoft = (a, d, sk, v) => { if (!sk || !sk.tp) { const c = (isMag(a) ? MAGCAP : HITCAP) * (d.mhp + d.nm * d.th); return v <= c ? v : c + (v - c) * SKOVER; } if (sk.raw) return v; if (sk.uni) { const [x, y] = sk.at || (sel && sel.sk === 'uni' && sel.tx !== undefined ? [sel.tx, sel.ty] : []); return Unison.soft(d, v * Unison.at(d, x, y)); } if (!sk.mul) return v; const mg = sk.tp === 'mag' || (sk.own || sk.sig) && isMag(a), q = mg && (sk.ar || sk.line || sk.chain) ? 'wide' : mg ? 'spell' : skReach(sk), c = (SKCAP[q] || SKCAP.near) * (d.mhp + d.nm * d.th) / (sk.hits || 1); return v <= c ? v : c + (v - c) * SKOVER; };
+const skSoft = (a, d, sk, v) => { if (!sk || !sk.tp) { const c = (isMag(a) ? MAGCAP : HITCAP) * (d.mhp + d.nm * d.th); return v <= c ? v : c + (v - c) * SKOVER; } if (sk.raw) return v; if (sk.uni) { const [x, y] = sk.at || (sel && sel.sk === 'uni' && sel.tx !== undefined ? [sel.tx, sel.ty] : []); return Unison.soft(d, v * Unison.at(d, x, y)); } if (!sk.mul) return v; const mg = sk.tp === 'mag' || (sk.own || sk.sig) && isMag(a), q = isWide(sk) ? (mg || skReach(sk) === 'far' ? 'wide' : 'sweep') : mg ? 'spell' : skReach(sk), c = (SKCAP[q] || SKCAP.near) * (d.mhp + d.nm * d.th) / (sk.hits || 1); return v <= c ? v : c + (v - c) * SKOVER; };
