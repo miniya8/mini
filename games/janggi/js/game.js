@@ -141,6 +141,7 @@ MJ.Game = (function () {
       if (side === 'cho' || side === 'han') hc = { side, drop: setup.hcDrop || 'C' };
     }
     setup = Object.assign({}, setup, { hc });
+    if (!(opts.replay && opts.replay.length)) delete setup.woke;   // v4.86.1 새 판은 각성 안 한 상태로
     stopTimer();
     inbox = [];
     st = {
